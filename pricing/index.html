@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MmD3C3lnmVgH/3LSs/RX6xUQ/QvmFzr2E1EWT5pGEno='; style-src 'self' 'sha256-2gUdrB5WMdq0rhc5hJCAKL5XHwXjq3FV/1XLdA3jXl0='; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RTPBaWmatVRpQuWdMxhcTku28GOHV5Zf2XXRgWRsE10='; style-src 'self' 'sha256-SalUukf7yWE2B4wBLZoeEBAkADmJ+IwjeXZE3nU1M/M='; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI MVP Development Cost and Timeline | Will West</title>
@@ -74,6 +74,52 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--w);color:#0a0a0c;
        padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:200}
 
+  /* estimator */
+  .est{margin-top:24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:16px;align-items:start}
+  .est-q,.est-r{border:1px solid var(--hair);border-radius:14px;background:var(--s1);padding:clamp(18px,2.6vw,26px)}
+  .est-r{position:sticky;top:calc(var(--hdr) + 16px);background:linear-gradient(180deg,#121217,var(--s1))}
+  .est-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  .est-no{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+  .est-prog{flex:1;height:3px;border-radius:3px;background:var(--hair)}
+  .est-prog i{display:block;height:100%;width:0;border-radius:3px;background:var(--w);transition:width .4s cubic-bezier(.22,.61,.36,1)}
+  .est-s{border:0;min-width:0}
+  .est-s legend{font-size:19px;line-height:1.3;font-weight:640;letter-spacing:-.015em;color:var(--w);outline:none}
+  .hint{margin-top:6px!important;font-size:14px;color:var(--t3)}
+  .opts{margin-top:14px;display:grid;gap:8px}
+  .opts label{position:relative;display:block}
+  .opts input,.chips input{position:absolute;opacity:0;width:1px;height:1px}
+  .opts span{display:block;padding:11px 14px;border:1px solid var(--hair);border-radius:10px;font-size:14.5px;line-height:1.45;color:var(--t2);cursor:pointer;transition:border-color .2s,background .2s}
+  .opts span b{color:var(--t1);font-weight:600}
+  .opts label:hover span{border-color:rgba(255,255,255,.28)}
+  .opts input:checked+span{border-color:var(--w);background:rgba(255,255,255,.06)}
+  .opts input:focus-visible+span{outline:2px solid var(--w);outline-offset:2px}
+  .rng{margin-top:16px;display:block}
+  .rng>span{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:600;color:var(--t1)}
+  .rng output{font-variant-numeric:tabular-nums;color:var(--w)}
+  input[type=range]{width:100%;margin-top:8px;padding:0;border:0;background:none;accent-color:#fff}
+  .est-nav{margin-top:20px;display:flex;align-items:center;gap:12px}
+  .est-nav [data-next]{margin-left:auto}
+  .restart{font-size:13.5px;color:var(--t3)}
+  .est-price{margin-top:8px;font-size:clamp(22px,2.5vw,28px);font-weight:700;letter-spacing:-.025em;color:var(--w);font-variant-numeric:tabular-nums;line-height:1.15}
+  .est-time{margin-top:4px;font-size:14.5px;color:var(--t1)}
+  .meter{position:relative;margin-top:16px;height:6px;border-radius:6px;background:var(--hair)}
+  .meter i{position:absolute;top:0;bottom:0;left:0;width:100%;border-radius:6px;background:var(--w);transition:left .45s cubic-bezier(.22,.61,.36,1),width .45s cubic-bezier(.22,.61,.36,1)}
+  .meter-l{display:flex;justify-content:space-between;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--t4)}
+  .why{list-style:none;padding:0!important;margin-top:16px!important;font-size:13.5px}
+  .why li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--hair2);margin:0}
+  .why li b{font-weight:500;color:var(--t1);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .roi{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(184,230,196,.07);border:1px solid rgba(184,230,196,.18);font-size:14px;line-height:1.5;color:var(--t1)}
+  .roi b{color:var(--good)}
+  .anchor{margin-top:14px!important;font-size:12.5px;color:var(--t4)}
+  .rec{font-size:15.5px;color:var(--t1)}
+  .sum-l{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}
+  .sum-l dt{color:var(--t4)} .sum-l dd{color:var(--t1)}
+  @media(max-width:760px){
+    .est{grid-template-columns:1fr}
+    .est-r{position:static;order:-1;padding:16px 18px}
+    .est-r .why,.est-r .anchor{display:none}
+  }
+
   @media(max-width:640px){
     .hdr nav .hide-s{display:none}
     .row2{grid-template-columns:1fr}
@@ -107,6 +153,7 @@
   <p>I publish three offers: a one-week Idea Sprint, an MVP build, and a monthly Product Partner
   retainer. I'm one person, based in Phoenix, building AI applications inside the customer's own
   environment. You talk to the person who writes the code, and the price is fixed before work starts.</p>
+  <p><a class="btn ghost" href="#estimate">Estimate your build in about a minute ↓</a></p>
 
   <h2>My prices and timelines</h2>
   <div class="tbl offers">
@@ -124,6 +171,124 @@
     <li><b>MVP build.</b> A production first version, built where your data already lives, through your security review, and handed to the team that will run it.</li>
     <li><b>Product Partner.</b> Ongoing building and enablement after launch, billed monthly.</li>
   </ul>
+
+  <h2 id="estimate">Estimate your build</h2>
+  <p>Six questions, about a minute. The range starts at the full published MVP price and narrows
+  with each answer, using the same factors I use to write a fixed quote.</p>
+  <noscript><p class="note">The estimator needs JavaScript. The published prices above still apply,
+  and a short email to quotes@willwest.dev gets you a written quote.</p></noscript>
+
+  <div class="est" data-est hidden>
+    <div class="est-q">
+      <div class="est-top">
+        <span class="est-no" data-stepno>Question 1 of 6</span>
+        <div class="est-prog" role="progressbar" aria-label="Estimator progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-bar></i></div>
+      </div>
+
+      <fieldset class="est-s" data-step="goal">
+        <legend tabindex="-1">What do you want AI to do?</legend>
+        <div class="opts">
+          <label><input type="radio" name="goal" value="docs"><span><b>Answer questions</b> from our documents and data</span></label>
+          <label><input type="radio" name="goal" value="ops"><span><b>Take over a workflow</b> people repeat every week</span></label>
+          <label><input type="radio" name="goal" value="bi"><span><b>Give a team an agent</b> on our warehouse or BI</span></label>
+          <label><input type="radio" name="goal" value="product"><span><b>Ship an AI feature</b> to our customers</span></label>
+          <label><input type="radio" name="goal" value="unsure"><span><b>Not sure yet.</b> Help me find the right first project</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="est-s" data-step="systems" hidden>
+        <legend tabindex="-1">How many systems does it read from or write to?</legend>
+        <p class="hint">A CRM, a warehouse, a shared drive and a ticketing tool count as four.</p>
+        <div class="opts">
+          <label><input type="radio" name="systems" value="one"><span><b>One</b></span></label>
+          <label><input type="radio" name="systems" value="few"><span><b>Two or three</b></span></label>
+          <label><input type="radio" name="systems" value="many"><span><b>Four or more</b></span></label>
+          <label><input type="radio" name="systems" value="unsure"><span><b>Not sure</b></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="est-s" data-step="security" hidden>
+        <legend tabindex="-1">What review will it have to pass?</legend>
+        <div class="opts">
+          <label><input type="radio" name="security" value="light"><span><b>Light.</b> Internal data, a quick sign-off</span></label>
+          <label><input type="radio" name="security" value="standard"><span><b>Standard IT and security review</b></span></label>
+          <label><input type="radio" name="security" value="regulated"><span><b>Regulated.</b> Banking, insurance, health or education</span></label>
+          <label><input type="radio" name="security" value="unsure"><span><b>Not sure</b></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="est-s" data-step="users" hidden>
+        <legend tabindex="-1">Who will use it?</legend>
+        <div class="opts">
+          <label><input type="radio" name="users" value="team"><span><b>One team</b></span></label>
+          <label><input type="radio" name="users" value="company"><span><b>People across the company</b></span></label>
+          <label><input type="radio" name="users" value="customers"><span><b>Our customers</b></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="est-s" data-step="cost" hidden>
+        <legend tabindex="-1">What does this work cost you today?</legend>
+        <p class="hint">Rough numbers are fine. They stay in your browser unless you send them.</p>
+        <label class="rng"><span>People doing it <output data-out="people"></output></span>
+          <input type="range" name="people" min="1" max="50" step="1" value="3"></label>
+        <label class="rng"><span>Hours each, per week <output data-out="hours"></output></span>
+          <input type="range" name="hours" min="1" max="40" step="1" value="8"></label>
+        <label class="rng"><span>Cost per hour, salary and overhead <output data-out="rate"></output></span>
+          <input type="range" name="rate" min="25" max="200" step="5" value="65"></label>
+        <div class="fld"><span>How much of that could it take back?</span>
+          <div class="chips">
+            <label><input type="radio" name="share" value="25"><span>A quarter</span></label>
+            <label><input type="radio" name="share" value="50" checked><span>About half</span></label>
+            <label><input type="radio" name="share" value="75"><span>Most of it</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="est-s" data-step="after" hidden>
+        <legend tabindex="-1">After launch, who runs it?</legend>
+        <div class="opts">
+          <label><input type="radio" name="after" value="self"><span><b>Our team takes it over</b></span></label>
+          <label><input type="radio" name="after" value="partner"><span><b>We'd like ongoing help</b> building on it</span></label>
+          <label><input type="radio" name="after" value="unsure"><span><b>Decide later</b></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="est-s" data-step="done" hidden>
+        <legend tabindex="-1">Your scope</legend>
+        <p class="rec" data-rec></p>
+        <dl class="sum-l" data-summary></dl>
+        <label class="fld"><span>Email for the written quote</span>
+          <input type="email" name="email" maxlength="254" autocomplete="email" placeholder="name@company.com"></label>
+        <label class="fld"><span>Anything else? <em>(optional)</em></span>
+          <textarea name="note" maxlength="800" placeholder="Deadline, the system names, what has blocked it so far"></textarea></label>
+        <div class="acts">
+          <button class="btn solid" type="button" data-send>Send me a fixed quote</button>
+          <button class="btn ghost" type="button" data-copyscope>Copy scope</button>
+        </div>
+        <p class="msg ok" data-eok hidden></p>
+        <p class="msg err" data-eerr hidden></p>
+        <p class="note">A written, fixed quote within 24 hours. Every build starts with a Day-1 checkpoint:
+        if the first day's working software isn't the direction you want, you stop and the first payment is refunded.</p>
+      </fieldset>
+
+      <div class="est-nav">
+        <button class="btn ghost" type="button" data-back>Back</button>
+        <button class="btn solid" type="button" data-next>Next</button>
+        <button class="lnk restart" type="button" data-restart hidden>Start over</button>
+      </div>
+    </div>
+
+    <aside class="est-r" aria-label="Your estimate">
+      <span class="kick" data-reclabel>MVP build</span>
+      <div class="est-price" data-price aria-live="polite">$15,000 – $30,000</div>
+      <div class="est-time" data-time>2 to 4 weeks</div>
+      <div class="meter" aria-hidden="true"><i data-band></i></div>
+      <div class="meter-l" aria-hidden="true"><span>$15k</span><span>$30k</span></div>
+      <ul class="why" data-why></ul>
+      <div class="roi" data-roi hidden></div>
+      <p class="anchor">Other studios publish MVP timelines from 2 to 12 weeks. Sources are further down this page.</p>
+    </aside>
+  </div>
 
   <h2>How I scope an AI MVP</h2>
   <p>For a fixed quote, tell me which workflow you want to change, where its data lives,
@@ -302,6 +467,173 @@
       e.preventDefault();
       qm.showModal();
     });
+  }
+
+  /* Build estimator.
+     Pricing factors: every answer maps to a fixed add-on, so the range shown is the range the
+     written quote will land in. Change the numbers here, nowhere else. */
+  var P = {
+    base: 15000, cap: 30000, spread: 2500,
+    systems:  { one: 0, few: 4000, many: 8000 },
+    security: { light: 0, standard: 2500, regulated: 6000 },
+    users:    { team: 0, company: 2000, customers: 5000 }
+  };
+  var L = {
+    goal: { docs: 'Answer questions from documents and data', ops: 'Take over a repeated workflow',
+            bi: 'An agent on the warehouse or BI', product: 'An AI feature for customers', unsure: 'Not sure yet' },
+    systems: { one: 'One system', few: 'Two or three systems', many: 'Four or more systems', unsure: 'Systems not known yet' },
+    security: { light: 'Light review', standard: 'Standard IT and security review', regulated: 'Regulated review', unsure: 'Review not known yet' },
+    users: { team: 'One team', company: 'Across the company', customers: 'Customer-facing' },
+    after: { self: 'Our team takes it over', partner: 'Ongoing help wanted', unsure: 'Decide later' }
+  };
+  var est = document.querySelector('[data-est]');
+  if (est){
+    var KEY = 'ww-estimate-v1';
+    var steps = [].slice.call(est.querySelectorAll('[data-step]'));
+    var names = steps.map(function(s){ return s.getAttribute('data-step'); });
+    var S = { step: 0, people: 3, hours: 8, rate: 65, share: '50', costSeen: false };
+    try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) for (var k in saved) S[k] = saved[k]; } catch (e) {}
+    var q = function(sel){ return est.querySelector(sel); };
+    var money = function(n){ return '$' + Math.round(n).toLocaleString('en-US'); };
+    var r500 = function(n){ return Math.round(n / 500) * 500; };
+    var save = function(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+    // restore inputs
+    ['goal','systems','security','users','after','share'].forEach(function(n){
+      if (S[n] == null) return;
+      var el = est.querySelector('input[name="' + n + '"][value="' + S[n] + '"]'); if (el) el.checked = true;
+    });
+    ['people','hours','rate'].forEach(function(n){ est.querySelector('input[name="' + n + '"]').value = S[n]; });
+
+    function range(){
+      var lo = P.base, hi = P.base, known = 0, rows = [['Core build', money(P.base)]];
+      ['systems','security','users'].forEach(function(k){
+        var v = S[k], t = P[k], vals = Object.keys(t).map(function(x){ return t[x]; });
+        if (v && v !== 'unsure'){ lo += t[v]; hi += t[v]; known++; rows.push([L[k][v], t[v] ? '+' + money(t[v]) : 'included']); }
+        else { lo += Math.min.apply(null, vals); hi += Math.max.apply(null, vals);
+               if (v === 'unsure') rows.push([L[k][v], 'up to +' + money(Math.max.apply(null, vals))]); }
+      });
+      if (known === 3) hi = lo + P.spread;
+      return { lo: lo, hi: hi, rows: rows, over: lo > P.cap };
+    }
+    function weeks(x){ var add = x - P.base; return add <= 3000 ? 2 : add <= 8000 ? 3 : 4; }
+    function sprintFirst(r){
+      var unsure = ['goal','systems','security'].filter(function(k){ return S[k] === 'unsure'; }).length;
+      return S.goal === 'unsure' || unsure >= 2 || r.over;
+    }
+    function roi(r){
+      var monthly = S.people * S.hours * S.rate * 52 / 12, back = monthly * Number(S.share) / 100;
+      var mid = (Math.min(r.lo, P.cap) + Math.min(r.hi, P.cap)) / 2, months = mid / back;
+      return { monthly: monthly, back: back, months: months };
+    }
+    function paint(){
+      var r = range(), lo = Math.min(r.lo, P.cap), hi = Math.min(r.hi, P.cap), sprint = sprintFirst(r);
+      q('[data-price]').textContent = r.over ? 'Over ' + money(P.cap) : money(r500(lo)) + ' – ' + money(r500(hi));
+      var w1 = weeks(lo), w2 = weeks(hi);
+      q('[data-time]').textContent = r.over ? 'Best split into phases' : (w1 === w2 ? 'About ' + w1 + ' weeks' : w1 + ' to ' + w2 + ' weeks');
+      q('[data-reclabel]').textContent = sprint ? 'Start with an Idea Sprint · then MVP build' : 'MVP build';
+      var band = q('[data-band]'), span = P.cap - P.base;
+      band.style.left = ((lo - P.base) / span * 100) + '%';
+      band.style.width = Math.max(3, (hi - lo) / span * 100) + '%';
+      var why = q('[data-why]'); why.textContent = '';
+      r.rows.forEach(function(row){ var li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b');
+        s.textContent = row[0]; b.textContent = row[1]; li.appendChild(s); li.appendChild(b); why.appendChild(li); });
+      if (S.after === 'partner'){ var li = document.createElement('li'); li.innerHTML = '<span></span><b></b>';
+        li.firstChild.textContent = 'Product Partner, after launch'; li.lastChild.textContent = '$6,000–$10,000/mo'; why.appendChild(li); }
+      var box = q('[data-roi]');
+      if (S.costSeen){
+        var x = roi(r); box.hidden = false;
+        var pay = x.months < 1 ? 'in under a month' : 'in about ' + (x.months < 10 ? x.months.toFixed(1) : Math.round(x.months)) + ' months';
+        box.innerHTML = 'Today this work costs about <b></b> a month. If the build takes back ' +
+          { '25': 'a quarter', '50': 'half', '75': 'most' }[S.share] + ' of it, it pays for itself <b></b>.';
+        box.querySelectorAll('b')[0].textContent = money(r500(x.monthly));
+        box.querySelectorAll('b')[1].textContent = r.over ? 'once it is phased' : pay;
+      } else box.hidden = true;
+      q('[data-out="people"]').textContent = S.people;
+      q('[data-out="hours"]').textContent = S.hours + ' h';
+      q('[data-out="rate"]').textContent = money(S.rate);
+      if (names[S.step] === 'done') summary(r, sprint, lo, hi);
+    }
+    function summary(r, sprint, lo, hi){
+      q('[data-rec]').textContent = sprint
+        ? (r.over ? 'This is more than one MVP. Start with a one-week Idea Sprint ($2,000 to $3,000) to split it into phases, each with its own fixed price.'
+                  : 'Start with a one-week Idea Sprint ($2,000 to $3,000) to settle the open questions on your real data, then a fixed-price build.')
+        : 'An MVP build fits. Expect a fixed quote between ' + money(r500(lo)) + ' and ' + money(r500(hi)) + '.';
+      var dl = q('[data-summary]'); dl.textContent = '';
+      scopeRows().forEach(function(row){ var dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = row[0]; dd.textContent = row[1]; dl.appendChild(dt); dl.appendChild(dd); });
+    }
+    function scopeRows(){
+      var r = range(), x = roi(r), rows = [];
+      if (S.goal) rows.push(['Goal', L.goal[S.goal]]);
+      if (S.systems) rows.push(['Systems', L.systems[S.systems]]);
+      if (S.security) rows.push(['Review', L.security[S.security]]);
+      if (S.users) rows.push(['Users', L.users[S.users]]);
+      if (S.costSeen) rows.push(['Today', S.people + ' people × ' + S.hours + ' h/week at ' + money(S.rate) + '/h ≈ ' + money(r500(x.monthly)) + '/month']);
+      if (S.after) rows.push(['After launch', L.after[S.after]]);
+      rows.push(['Estimate', q('[data-price]').textContent + ', ' + q('[data-time]').textContent.toLowerCase()]);
+      return rows;
+    }
+    function show(i, focus){
+      S.step = Math.max(0, Math.min(steps.length - 1, i)); save();
+      steps.forEach(function(s, n){ s.hidden = n !== S.step; });
+      var name = names[S.step], last = name === 'done', total = steps.length - 1;
+      if (name === 'cost'){ S.costSeen = true; save(); }
+      q('[data-stepno]').textContent = last ? 'Done' : 'Question ' + (S.step + 1) + ' of ' + total;
+      // the bar starts part-filled: a head start makes people likelier to finish (endowed progress)
+      var pct = Math.round(10 + 90 * S.step / total);
+      q('[data-bar]').style.width = pct + '%'; q('.est-prog').setAttribute('aria-valuenow', pct);
+      q('[data-back]').hidden = S.step === 0;
+      q('[data-next]').hidden = last;
+      q('[data-restart]').hidden = !last;
+      q('[data-next]').textContent = names[S.step + 1] === 'done' ? 'See my scope' : 'Next';
+      paint();
+      if (focus) steps[S.step].querySelector('legend').focus({ preventScroll: true });
+    }
+
+    // Choosing an answer with a pointer moves on by itself; arrow keys inside a radio group
+    // change the answer without jumping ahead.
+    var pointer = false;
+    est.addEventListener('pointerdown', function(){ pointer = true; });
+    est.addEventListener('keydown', function(){ pointer = false; });
+    est.addEventListener('change', function(e){
+      var t = e.target, n = t.name;
+      if (t.type === 'radio'){ S[n] = t.value; save(); paint();
+        if (pointer && n !== 'share' && names[S.step] === n) setTimeout(function(){ show(S.step + 1, true); }, 260); }
+    });
+    est.addEventListener('input', function(e){
+      var t = e.target; if (t.type === 'range'){ S[t.name] = Number(t.value); save(); paint(); }
+    });
+    q('[data-next]').addEventListener('click', function(){ show(S.step + 1, true); });
+    q('[data-back]').addEventListener('click', function(){ show(S.step - 1, true); });
+    q('[data-restart]').addEventListener('click', function(){
+      ['goal','systems','security','users','after'].forEach(function(n){ delete S[n]; });
+      S.costSeen = false; est.querySelectorAll('.opts input').forEach(function(i){ i.checked = false; }); show(0, true);
+    });
+
+    function scopeText(){
+      var lines = ['Scope from the willwest.dev estimator', ''];
+      scopeRows().forEach(function(r){ lines.push(r[0] + ': ' + r[1]); });
+      var note = (q('textarea[name="note"]').value || '').trim(); if (note) lines.push('', 'Notes: ' + note);
+      var email = (q('input[name="email"]').value || '').trim(); if (email) lines.push('', 'Reply to: ' + email);
+      return lines.join('\n');
+    }
+    var eok = q('[data-eok]'), eerr = q('[data-eerr]');
+    q('[data-send]').addEventListener('click', function(){
+      eok.hidden = eerr.hidden = true;
+      var em = q('input[name="email"]'), v = (em.value || '').trim();
+      if (em.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ eerr.textContent = 'Enter an email I can reply to, like name@company.com.'; eerr.hidden = false; em.focus(); return; }
+      location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Fixed quote request: ' + (L.goal[S.goal] || 'AI build')) +
+        '&body=' + encodeURIComponent(scopeText());
+      eok.textContent = 'Your email app should open with your scope filled in. Send it and the written quote comes back within 24 hours.'; eok.hidden = false;
+    });
+    q('[data-copyscope]').addEventListener('click', function(){
+      (navigator.clipboard ? navigator.clipboard.writeText(scopeText()) : Promise.reject())
+        .then(function(){ toast('Scope copied'); }, function(){ eerr.textContent = 'Copy didn’t work in this browser. Select the summary above instead.'; eerr.hidden = false; });
+    });
+
+    est.hidden = false;
+    show(S.step, false);
   }
 })();
 </script>
