@@ -1,0 +1,5 @@
+/* Reserved for a scene whatever happens: no html.no-fx / .is-static release. */
+body { margin: 0; padding: 16px; background: #070B16; color: #F4F6FF; font: 16px/1.5 system-ui, sans-serif; }
+a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: #F4F6FF; }
+.hero { position: relative; }
+.hero-nodes { display: grid; align-content: center; min-height: 400px; }

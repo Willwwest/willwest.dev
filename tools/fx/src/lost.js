@@ -1,11 +1,14 @@
 // 404: the numerals as a point cloud that has come apart. Points near the cursor (or a finger)
 // pull back into place and slowly drift loose again once it moves on. With no pointer around,
 // an invisible one wanders the numerals so touch screens and idle visitors still see it mend.
+// Control Room palette: loose points are amber (needs action), mended ones teal (live), on the
+// page's navy.
 import { Points, Vector2 } from 'three';
-import { stage, run, material, buffers, rng, clamp01, easeInOut, reduce } from './lib.js';
+import { stage, run, material, buffers, rng, clamp01, easeInOut, rgb, reduce } from './lib.js';
 
-const FONT = '800 320px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const FONT = '700 320px "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const STEP = 5;
+const AMBER = rgb('#FFB547'), TEAL = rgb('#2EE6C5');
 
 function sample() {
   const c = document.createElement('canvas');
@@ -27,7 +30,8 @@ function sample() {
   return out;
 }
 
-export function mount(host) {
+// Lifecycle: see boot.js. mount(host, kind, { onDown }) -> { destroy }.
+export function mount(host, kind, { onDown = () => {} } = {}) {
   const st = stage(host);
   const home = sample(), N = home.length / 2;
   const R = rng(4040);
@@ -38,8 +42,8 @@ export function mount(host) {
     drift[i * 2] = R() * Math.PI * 2; drift[i * 2 + 1] = 0.3 + R() * 0.5;
     heal[i] = reduce ? 1 : R() * 0.3;
   }
-  const pts = buffers(N);
-  const mat = material(st, { points: true, maskK: 0.45, glow: 0 });
+  const pts = buffers(N, { colors: true });
+  const mat = material(st, { points: true, colors: true, maskK: 0.45, glow: 0 });
   const P = new Points(pts.g, mat);
   P.frustumCulled = false;
   st.scene.add(P);
@@ -55,7 +59,19 @@ export function mount(host) {
     addEventListener('pointerdown', onPtr, { passive: true });
   }
 
-  run(st, host, (dt, t) => {
+  let dead = false;
+  // reason 'destroy' (boot.js, pagehide) is silent; anything else goes to boot.js via onDown
+  const teardown = (reason) => {
+    if (dead) return;
+    dead = true;
+    if (loop) loop.stop();
+    removeEventListener('pointermove', onPtr);
+    removeEventListener('pointerdown', onPtr);
+    host.classList.remove('is-live', 'on');
+    st.dispose();
+    if (reason !== 'destroy') onDown(reason);
+  };
+  const loop = run(st, host, (dt, t) => {
     clock = t;
     const S = Math.min(st.w * 0.9, 1150);
     const idle = t - lastMove > 2.2;
@@ -76,11 +92,22 @@ export function mount(host) {
       pts.pos[n] = hx + (dir[n] * S + Math.sin(w) * 10) * loose;
       pts.pos[n + 1] = hy + (dir[n + 1] * S + Math.cos(w * 1.3) * 10) * loose;
       pts.pos[n + 2] = (dir[n + 2] * S) * loose;
-      pts.alpha[i] = 0.2 + 0.5 * e;
+      pts.alpha[i] = 0.26 + 0.52 * e;
       pts.size[i] = 1.8 + 0.8 * e;
+      pts.color[n] = AMBER[0] + (TEAL[0] - AMBER[0]) * e;
+      pts.color[n + 1] = AMBER[1] + (TEAL[1] - AMBER[1]) * e;
+      pts.color[n + 2] = AMBER[2] + (TEAL[2] - AMBER[2]) * e;
     }
     pts.dirty();
     st.u.mouse.value.copy(idle ? FAR : cur);
     mat.uniforms.uGlow.value = idle ? 0 : 0.6;
-  }, { still: reduce, onResize: fitMask, onFirst: () => { fitMask(); host.classList.add('on'); } });
+  }, {
+    still: reduce,
+    onResize: fitMask,
+    // 'on' is for the legacy hand-written 404.html (.lfx.on) until the generator replaces it
+    onFirst: () => { fitMask(); host.classList.add('is-live', 'on'); },
+    onError: (err) => { console.warn('fx: lost', err); teardown('error'); },
+  });
+  st.canvas.addEventListener('webglcontextlost', () => teardown('lost'), { once: true });
+  return { destroy: () => teardown('destroy') };
 }

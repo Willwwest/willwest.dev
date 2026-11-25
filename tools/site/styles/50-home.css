@@ -1,0 +1,202 @@
+/* ==========================================================================
+   50-home.css: home page (platform builder; Week 2 sections append below)
+   Hero: copy column + "control panel". Without WebGL the panel holds a tidy
+   grid of service-coloured chips (.hero-nodes); with the controlroom scene
+   live, styles/60-fx.css (fx builder) takes over label positioning. Nothing
+   here styles live/.is-live states.
+   The <h1> is the LCP element; nothing above it waits on JS or images.
+   Loads before 30-components, so rules that adjust a design-system class
+   (.display, .lede, .btn, .eyebrow) use two classes.
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: clamp(var(--space-10), 1.75rem + 3vw, var(--space-16));
+  padding-bottom: clamp(var(--space-12), 2.25rem + 4vw, var(--space-20));
+}
+
+/* Soft teal/violet light behind the panel side. Decorative, CSS only. The box
+   is exactly the hero's height and closest-side ellipses reach transparent at
+   its edges, so the hero's overflow clip never shows a seam. */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -10%;
+  bottom: 0;
+  z-index: -1;
+  width: min(1000px, 110vw);
+  background:
+    radial-gradient(closest-side at 55% 45%, rgba(46, 230, 197, .09), transparent),
+    radial-gradient(closest-side at 70% 62%, rgba(139, 124, 255, .09), transparent);
+  pointer-events: none;
+}
+
+.hero__inner {
+  display: grid;
+  gap: clamp(var(--space-10), 1.5rem + 3vw, var(--space-16));
+  align-items: center;
+}
+
+.hero__copy {
+  min-width: 0;
+}
+
+.hero .hero__eyebrow {
+  margin-bottom: var(--space-4);
+}
+
+.hero .hero__title {
+  max-width: 11ch;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.hero .hero__lede {
+  max-width: 34rem;
+  margin-top: var(--space-5);
+}
+
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.hero .hero__cta {
+  min-height: 48px;
+}
+
+/* Phones: full-width, stacked CTAs (big, easy thumbs). */
+@media (max-width: 479.98px) {
+  .hero .hero__cta {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* The control panel ------------------------------------------------------- */
+.hero__panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: clamp(var(--space-4), 0.75rem + 1.5vw, var(--space-8));
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-3);
+  background:
+    linear-gradient(rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(120% 90% at 50% 0%, rgba(46, 230, 197, .07), transparent 60%),
+    linear-gradient(180deg, rgba(18, 26, 51, .92), rgba(11, 16, 32, .92));
+  box-shadow: var(--shadow-2), var(--inset-hi);
+}
+
+/* Scene canvas host: fills the panel, behind the labels. */
+.hero-fx {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Panel caption: .eyebrow.eyebrow--live from the design system (pulsing teal
+   dot), toned down to meta ink inside the panel. */
+.hero .hero__panel-label {
+  justify-self: start;
+  color: var(--ink-3);
+}
+
+/* Service chips (static mode). Two columns everywhere; an odd last chip spans
+   the row so the grid always closes square. */
+.hero-nodes {
+  position: relative;
+  z-index: var(--z-raised);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.hero-node {
+  --node: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--node) 30%, transparent);
+  border-radius: var(--radius-1);
+  background: color-mix(in srgb, var(--node) 9%, var(--bg-2));
+  color: var(--ink-1);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+
+.hero-node:hover,
+.hero-node:focus-visible {
+  border-color: var(--node);
+  background: color-mix(in srgb, var(--node) 16%, var(--bg-2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--node) 40%, transparent), 0 10px 28px -14px var(--node);
+  color: var(--ink-1);
+}
+
+.hero-node:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.hero-node__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--node);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--node) 18%, transparent), 0 0 12px var(--node);
+}
+
+.hero-node__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Tablet portrait: chips get a little more room. */
+@media (min-width: 640px) {
+  .hero-nodes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero-node:last-child:nth-child(odd) { grid-column: auto; }
+  .hero-node:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+}
+
+/* Laptop and up: two columns, copy left, panel right. */
+@media (min-width: 1024px) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+
+  .hero__panel {
+    min-height: 460px;
+  }
+
+  .hero-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-node:last-child:nth-child(3n + 1) { grid-column: auto; }
+  .hero-node:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1280px) {
+  .hero__panel { min-height: 500px; }
+}

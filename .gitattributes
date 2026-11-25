@@ -1,1 +1,10 @@
 * -text
+
+# Not part of the published site. The Pages deploy (.github/workflows/site.yml) builds its
+# artifact with `git archive`, which leaves these out, so generator sources, notes and QA
+# fixtures never reach the production domain. tools/qa/serve.mjs --allow-lan mirrors this list.
+/tools export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/README.md export-ignore

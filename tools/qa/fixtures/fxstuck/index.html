@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA fixture: a scene that fails and keeps its space</title>
+<meta name="description" content="Deliberately broken page for tools/qa/selftest.mjs: the fallback check must fire">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/fxstuck/fxstuck.css">
+<script type="module" src="/fxstuck/fxstuck.js"></script>
+</head>
+<body>
+<!-- Wrong on purpose (the Week 1 bug): the hero reserves room for its scene, the "boot" script
+     claims a scene runs (html.fx) and never gives the room back when WebGL fails, so the chips
+     sit in a box far taller than they need. selftest.mjs expects fallback / not-released. -->
+<main>
+  <h1>Fixture</h1>
+  <section class="hero" data-fx-scope>
+    <div class="fx-host" data-fx="controlroom" aria-hidden="true"></div>
+    <nav class="hero-nodes" aria-label="Services"><a href="/fxstuck/">One</a> <a href="/fxstuck/">Two</a></nav>
+  </section>
+</main>
+</body>
+</html>

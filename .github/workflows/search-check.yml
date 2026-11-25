@@ -2,6 +2,7 @@ name: Production search check
 
 on:
   workflow_run:
+    # after a branch deployment (GitHub's own workflow); site.yml checks its own deployments
     workflows: ["pages-build-deployment", "pages build and deployment"]
     types: [completed]
     branches: [main]

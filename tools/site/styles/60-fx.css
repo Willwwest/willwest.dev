@@ -1,0 +1,179 @@
+/* ==========================================================================
+   60-fx.css: three.js scene hosts and the live Control Room hero (fx builder)
+
+   Contract with tools/fx (scenes) and the platform builder (markup, static
+   styles in 50-home.css):
+
+   - .fx-host[data-fx="<scene>"][aria-hidden="true"] fills its nearest
+     positioned ancestor, behind that ancestor's content (z-index -1; the
+     ancestor should be positioned and isolate, :where() default below). The
+     scene appends a <canvas> and adds .is-live to the host on its first
+     frame; the canvas fades in.
+   - Home hero: the scope is [data-fx-scope] (.hero). The controlroom scene
+     lays its seven nodes out inside the .hero-nodes box and adds .is-live to
+     the scope on its first frame. Only then does anything below apply: each
+     a[data-node] becomes a pill absolutely positioned at 0,0 of .hero-nodes,
+     and the scene moves it with el.style.transform every frame (going live,
+     each pill glides from its chip's place to its node, visible and
+     clickable throughout). Without .is-live (no WebGL, Save-Data, scene
+     failed or not loaded yet) nothing here touches .hero-nodes except its
+     reserved height (below): it is the static chip grid from 50-home.css.
+   - Scene state (tools/fx/src/boot.js): html.fx while a scene runs or is on
+     its way, html.no-fx when none will, and .is-static on a scope whose
+     scene will not run (failed, or lost its GPU context for good).
+   - --node on each label is its service colour (50-home.css: var(--accent)).
+   - --fx-nodes-h: height reserved for the live graph inside .hero-nodes.
+     Override it on .hero to resize the graph; the scene adapts to any box.
+   ========================================================================== */
+
+:where([data-fx-scope]) {
+  position: relative;
+  isolation: isolate;
+}
+
+.fx-host {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-below, -1);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fx-host > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out, ease-out);
+}
+
+.fx-host.is-live > canvas {
+  opacity: 1;
+}
+
+/* 404: the numerals cloud sits behind the whole page */
+.fx-host[data-fx="lost"] {
+  position: fixed;
+}
+
+/* Live Control Room hero ------------------------------------------------- */
+/* The graph's height is reserved from the very first paint whenever scripting
+   is on, not when the scene goes live, so the static chips that show while
+   three.js loads already sit in the final box and the hero never shifts (CLS),
+   however late boot.js arrives. The chips centre in it. The space is given
+   back (the chip grid takes its natural height) as soon as the scene will not
+   run: html.no-fx (no WebGL2, Save-Data, boot.js failed to load: set by
+   boot.js or client/fxguard.js) or .is-static on the hero (the scene failed,
+   or lost its GPU context and could not come back). With scripting off nothing
+   is reserved. Browsers without the scripting media feature reserve nothing
+   and behave as before. */
+@media (scripting: enabled) {
+  html:not(.no-fx) [data-fx-scope]:not(.is-static) .hero-nodes {
+    min-height: var(--fx-nodes-h, 400px);
+    align-content: center;
+  }
+}
+
+.is-live .hero-nodes {
+  position: relative;
+  display: block;
+  min-height: var(--fx-nodes-h, 400px);
+  pointer-events: none;
+}
+
+@media (scripting: enabled) and (min-width: 640px) {
+  html:not(.no-fx) [data-fx-scope]:not(.is-static) .hero-nodes { min-height: var(--fx-nodes-h, 440px); }
+}
+
+@media (min-width: 640px) {
+  .is-live .hero-nodes { min-height: var(--fx-nodes-h, 440px); }
+}
+
+/* laptop and up: fits inside .hero__panel's own min-height (460 / 500px in
+   50-home.css), so going live does not move anything */
+@media (scripting: enabled) and (min-width: 1024px) {
+  html:not(.no-fx) [data-fx-scope]:not(.is-static) .hero-nodes { min-height: var(--fx-nodes-h, 368px); }
+}
+
+@media (min-width: 1024px) {
+  .is-live .hero-nodes { min-height: var(--fx-nodes-h, 368px); }
+}
+
+@media (scripting: enabled) and (min-width: 1280px) {
+  html:not(.no-fx) [data-fx-scope]:not(.is-static) .hero-nodes { min-height: var(--fx-nodes-h, 398px); }
+}
+
+@media (min-width: 1280px) {
+  .is-live .hero-nodes { min-height: var(--fx-nodes-h, 398px); }
+}
+
+.is-live .hero-nodes [data-node] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 var(--space-4, 16px) 0 var(--space-3, 12px);
+  border: 1px solid color-mix(in srgb, var(--node, #2EE6C5) 34%, rgba(148, 163, 255, .24));
+  border-radius: var(--radius-pill, 999px);
+  background: rgba(10, 15, 31, .86);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .8);
+  color: var(--ink-1, #F4F6FF);
+  font-family: var(--font-display, sans-serif);
+  font-size: var(--text-sm, .875rem);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  pointer-events: auto;
+  will-change: transform;
+  /* The scene moves the pill every frame (and glides it in from its chip's
+     place when going live), so nothing here may transition or animate it:
+     the pill stays visible, focusable and clickable the whole time. */
+}
+
+.is-live .hero-nodes .hero-node__dot {
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--node, #2EE6C5) 22%, transparent), 0 0 10px var(--node, #2EE6C5);
+}
+
+/* "An agent takes it": hover, keyboard focus, or the pointer on the node
+   itself (.is-hot, set by the scene) */
+.is-live .hero-nodes [data-node].is-hot,
+.is-live .hero-nodes [data-node]:focus-visible {
+  border-color: var(--node, #2EE6C5);
+  background: color-mix(in srgb, var(--node, #2EE6C5) 14%, rgb(10, 15, 31));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--node, #2EE6C5) 40%, transparent), 0 12px 28px -12px var(--node, #2EE6C5);
+}
+
+@media (hover: hover) {
+  .is-live .hero-nodes [data-node]:hover {
+    border-color: var(--node, #2EE6C5);
+    background: color-mix(in srgb, var(--node, #2EE6C5) 14%, rgb(10, 15, 31));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--node, #2EE6C5) 40%, transparent), 0 12px 28px -12px var(--node, #2EE6C5);
+  }
+}
+
+.is-live .hero-nodes [data-node]:focus-visible {
+  outline: 2px solid var(--focus, #2EE6C5);
+  outline-offset: 3px;
+}
+
+/* touch layouts: a full 44px target */
+@media (pointer: coarse) {
+  .is-live .hero-nodes [data-node] {
+    min-height: var(--tap, 44px);
+    padding-inline: 14px 18px;
+  }
+}
+
+/* Reduced motion: no canvas fade, and the scene puts each pill on its node at
+   once instead of gliding it there (controlroom.js). */
+@media (prefers-reduced-motion: reduce) {
+  .fx-host > canvas { transition: none; }
+}

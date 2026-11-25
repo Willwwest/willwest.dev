@@ -1,0 +1,93 @@
+name: Site release gate and deploy
+
+# Gate: every push and pull request to main runs the release check before anything can deploy:
+# CSP matches the reviewed source, sitemap, canonicals, internal links and #fragments, assets,
+# and no tools/site build stub left (check_search.py --release). It checks the very tree that
+# would be published (the git archive below), so a page that needs a file the archive leaves out
+# fails here, not in production. Make the "gate" job a required status check on main so a failing
+# pull request cannot be merged.
+#
+# Deploy: publishes only the site files, as a Pages artifact built with `git archive`, which
+# leaves out everything marked export-ignore in .gitattributes (tools/, .github/, README.md, …),
+# so generator sources, notes and QA fixtures never reach https://willwest.dev. It runs only
+# once the repository is switched over (see README.md, Deploy): Settings → Pages → Source:
+# "GitHub Actions", and the repository variable PAGES_DEPLOY set to "actions". Until then Pages
+# keeps deploying the branch as it is and this workflow is the gate only.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Assemble the files that would be published
+        run: |
+          mkdir -p _site
+          git archive --format=tar HEAD | tar -x -C _site
+      - name: Release check on them (fails while any build stub remains)
+        run: python3 .github/scripts/check_search.py --release --root _site
+
+  deploy:
+    needs: gate
+    if: vars.PAGES_DEPLOY == 'actions' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Assemble the published files
+        run: |
+          mkdir -p _site
+          git archive --format=tar HEAD | tar -x -C _site
+          # nothing private may ride along: fail loudly if export-ignore stopped working
+          for private in tools .github README.md; do
+            if [ -e "_site/$private" ]; then echo "::error::$private is in the Pages artifact"; exit 1; fi
+          done
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+
+  # the same production check search-check.yml runs after a branch deployment
+  live-check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Check deployed pages, sitemap, and crawler access
+        run: |
+          for delay in 0 15 45; do
+            sleep "$delay"
+            if python3 .github/scripts/check_search.py --live; then
+              exit 0
+            fi
+          done
+          exit 1

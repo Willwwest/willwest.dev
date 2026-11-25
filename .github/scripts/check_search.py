@@ -11,13 +11,25 @@ from urllib.request import Request, urlopen
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 
-from page_policy import policy_tags
+from page_policy import policy_tags, site_pages
 
+# the deployment source: the checkout, or with --root the tree that is actually published (the
+# Pages artifact, which leaves out tools/, .github/ and README.md)
 ROOT = Path(__file__).resolve().parents[2]
 ORIGIN = 'https://willwest.dev'
+# Published on purpose but kept out of search: noindex, absent from the sitemap, and not required
+# to be linked from home. Every other page must be indexable. (tools/site: page.noindex)
+UNLISTED = {'/styleguide/'}
+# tools/site build stubs (<meta name="build-status" content="stub">): noindex placeholders for pages a
+# later sprint builds. Treated like UNLISTED while the redesign is in progress; --live and --release
+# fail while any stub remains, so one can never ship to production unnoticed.
+STUB_META = 'build-status'
 # relative module specifiers in a built script: static imports and dynamic import() chunks
 IMPORTS = re.compile(r'(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)["\'](\.{1,2}/[^"\']+\.js)["\']')
+# url() references in a built stylesheet (fonts, images); data: URIs are skipped
+CSS_URLS = re.compile(r'url\(\s*(?:"([^"]*)"|\'([^\']*)\'|([^)\s]*))\s*\)')
 SCRIPT_TYPES = ('text/javascript', 'application/javascript')
+FONT_TYPES = ('font/woff2', 'application/font-woff2')
 
 
 def srcset_urls(value):
@@ -36,7 +48,9 @@ class Page(HTMLParser):
         self.canonicals = []
         self.description = ''
         self.robots = []
+        self.stub = False
         self.links = []
+        self.ids = set()
         self.assets = []
         self.headings = 0
         self.title = ''
@@ -46,6 +60,11 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        # fragment targets: any id, and the legacy <a name>
+        if attrs.get('id'):
+            self.ids.add(attrs['id'])
+        if tag == 'a' and attrs.get('name'):
+            self.ids.add(attrs['name'])
         if tag == 'title':
             self.in_title = True
         if tag == 'h1':
@@ -58,6 +77,8 @@ class Page(HTMLParser):
                 self.description = attrs.get('content', '').strip()
             if name in ('robots', 'googlebot'):
                 self.robots.append(attrs.get('content', ''))
+            if name == STUB_META and attrs.get('content', '').strip().lower() == 'stub':
+                self.stub = True
         if tag == 'a' and attrs.get('href'):
             self.links.append(attrs['href'])
 
@@ -69,6 +90,9 @@ class Page(HTMLParser):
             self.assets.append((attrs['src'], 'script'))
         if tag == 'link' and 'stylesheet' in attrs.get('rel', '').lower().split() and attrs.get('href'):
             self.assets.append((attrs['href'], 'stylesheet'))
+        if (tag == 'link' and 'preload' in attrs.get('rel', '').lower().split()
+                and attrs.get('as') == 'font' and attrs.get('href')):
+            self.assets.append((attrs['href'], 'font'))
         if tag == 'a' and attrs.get('href'):
             mime = guess_type(urlsplit(attrs['href']).path)[0] or ''
             if mime.startswith('image/'):
@@ -108,7 +132,7 @@ def check_asset(url, kind, live, seen=None):
             if response.status != 200 or response.url != url:
                 raise ValueError(f'HTTP {response.status} at {response.url}')
             expected = {'image': mime.startswith('image/'), 'stylesheet': mime == 'text/css',
-                        'script': mime in SCRIPT_TYPES}[kind]
+                        'script': mime in SCRIPT_TYPES, 'font': mime in FONT_TYPES}[kind]
             if not expected:
                 raise ValueError(f'{url} unexpected content type {mime}')
             if response.read() != path.read_bytes():
@@ -121,6 +145,17 @@ def check_asset(url, kind, live, seen=None):
             target = urljoin(url, spec)
             if target not in seen:
                 check_asset(target, 'script', live, seen)
+    # a stylesheet pulls in its fonts and images itself: follow its url() references too
+    if kind == 'stylesheet':
+        for groups in CSS_URLS.findall(path.read_text()):
+            reference = next((g for g in groups if g), '')
+            if not reference or reference.startswith(('data:', '#')):
+                continue
+            target, _ = urldefrag(urljoin(url, reference))
+            if target.startswith(ORIGIN + '/'):
+                mime = guess_type(urlsplit(target).path)[0] or ''
+                sub = 'font' if mime.startswith('font/') or target.endswith('.woff2') else 'image'
+                check_asset(target, sub, live)
 
 
 def check_privacy(path, markup, page, errors):
@@ -135,18 +170,23 @@ def check_privacy(path, markup, page, errors):
             errors.append(f'{path} publishes an unexpected contact link')
 
 
-def check(live):
+def check(live, release=False):
     paths = set()
-    for file in ROOT.rglob('index.html'):
-        relative = file.relative_to(ROOT)
-        if not any(part.startswith('.') for part in relative.parts):
-            paths.add('/' + relative.as_posix().removesuffix('index.html'))
+    for file in site_pages(ROOT):
+        relative = file.relative_to(ROOT).as_posix()
+        if relative.endswith('index.html'):
+            paths.add('/' + relative.removesuffix('index.html'))
+    stubs = {path for path in paths if Page(read(path, False)[0]).stub}
+    unlisted = paths & (UNLISTED | stubs)
     sitemap, _ = read('/sitemap.xml', live)
     root = ElementTree.fromstring(sitemap)
     namespace = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
     urls = [node.text for node in root.findall(f'{namespace}url/{namespace}loc')]
-    expected = {ORIGIN + path for path in paths}
+    expected = {ORIGIN + path for path in paths - unlisted}
     errors = []
+    gate_stubs = live or release
+    stub_error = ('{} is a build stub (tools/site/src/pages/stubs.mjs): build the real page before '
+                  'release')
     if Counter(urls) != Counter(expected):
         errors.append(f'Sitemap differs from the published pages. Expected {sorted(expected)}, got {urls}')
 
@@ -158,7 +198,10 @@ def check(live):
 
     missing_page, _ = read('/404.html', live)
     missing = Page(missing_page)
+    ids = {'/404.html': missing.ids}
     check_privacy('/404.html', missing_page, missing, errors)
+    if gate_stubs and missing.stub:
+        errors.append(stub_error.format('/404.html'))
 
     assets = {}
     for reference, kind in missing.assets:
@@ -166,36 +209,57 @@ def check(live):
         if target.startswith(ORIGIN + '/'):
             assets.setdefault((target, kind), '/404.html')
     links = {}
+    fragments = []  # (from page, link as written, target page, fragment)
     titles = Counter()
     for path in sorted(paths):
         url = ORIGIN + path
         markup, headers = read(path, live)
         page = Page(markup)
         check_privacy(path, markup, page, errors)
+        # the marker is read from what is actually served (--live), so a stub left in production
+        # fails even when the checkout already holds the finished page
+        if gate_stubs and (page.stub or path in stubs):
+            errors.append(stub_error.format(path))
         if page.canonicals != [url]:
             errors.append(f'{path} canonical: {page.canonicals}')
-        if page.headings != 1 or not page.title.strip() or not page.description:
+        if not page.title.strip() or (path not in unlisted and (page.headings != 1 or not page.description)):
             errors.append(f'{path} needs one H1, a title and a description')
         directives = ','.join(page.robots + headers).lower()
-        if any(token in directives for token in ('noindex', 'nosnippet', 'none', 'max-snippet:0')):
+        if path in unlisted:
+            if 'noindex' not in directives:
+                errors.append(f'{path} is unlisted, so it must carry a noindex robots meta')
+        elif any(token in directives for token in ('noindex', 'nosnippet', 'none', 'max-snippet:0')):
             errors.append(f'{path} restricts indexing or snippets: {directives}')
         for crawler in ('Googlebot', 'OAI-SearchBot', 'Bingbot'):
-            if not rules.can_fetch(crawler, url):
+            if path not in unlisted and not rules.can_fetch(crawler, url):
                 errors.append(f'{path} blocked for {crawler} by robots.txt')
         for reference, kind in page.assets:
             target, _ = urldefrag(urljoin(url, reference))
             if target.startswith(ORIGIN + '/'):
                 assets.setdefault((target, kind), path)
-        titles[page.title.strip()] += 1
+        if path not in unlisted:
+            titles[page.title.strip()] += 1
+        ids[path] = page.ids
         links[path] = set()
         for link in page.links:
             target = urlsplit(urljoin(url, link))
             if target.netloc != urlsplit(ORIGIN).netloc:
                 continue
-            if target.path in paths:
-                links[path].add(target.path)
+            # /dir/index.html is the page /dir/ (GitHub Pages serves both)
+            page_path = target.path.removesuffix('index.html') if target.path.endswith('/index.html') else target.path
+            if page_path in paths:
+                links[path].add(page_path)
             elif not (ROOT / target.path.lstrip('/')).is_file():
                 errors.append(f'{path} broken internal link: {link}')
+                continue
+            # '#' alone and '#top' scroll to the top of any page (HTML spec)
+            if (page_path in paths or page_path == '/404.html') and target.fragment and target.fragment.lower() != 'top':
+                fragments.append((path, link, page_path, target.fragment))
+
+    # a link to a spot on a page must land on that spot: the target page needs the id
+    for path, link, target, fragment in fragments:
+        if fragment not in ids[target] and unquote(fragment) not in ids[target]:
+            errors.append(f'{path} links to {link}, but {target} has no element with id="{unquote(fragment)}"')
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         checks = {key: pool.submit(check_asset, *key, live) for key in assets}
@@ -212,7 +276,7 @@ def check(live):
         if path not in seen:
             seen.add(path)
             queue.extend(links[path] - seen)
-    for path in sorted(paths - seen):
+    for path in sorted(paths - seen - unlisted):
         errors.append(f'{path} unreachable via links from home')
     for title, count in titles.items():
         if count > 1:
@@ -220,14 +284,25 @@ def check(live):
     if errors:
         raise ValueError('\n'.join(errors))
     counts = Counter(kind for _, kind in assets)
-    print(f'Passed: {len(paths)} pages, {counts["image"]} images, {counts["stylesheet"]} stylesheets, '
-          f'{counts["script"]} scripts, robots.txt and sitemap.xml.')
+    if stubs:
+        print(f'Note: {len(stubs)} build stubs still stand in for unbuilt pages (fails with --release): '
+              + ' '.join(sorted(stubs)))
+    print(f'Passed: {len(paths)} pages ({len(unlisted)} unlisted), {counts["image"]} images, '
+          f'{counts["stylesheet"]} stylesheets, {counts["script"]} scripts, {counts["font"]} fonts, '
+          'robots.txt and sitemap.xml.')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--live', action='store_true', help='fetch the canonical HTTPS URLs')
+    parser.add_argument('--release', action='store_true',
+                        help='also fail while any build stub remains (implied by --live)')
+    parser.add_argument('--root', type=Path,
+                        help='check this tree instead of the checkout (e.g. the Pages artifact)')
     try:
-        check(parser.parse_args().live)
+        arguments = parser.parse_args()
+        if arguments.root:
+            ROOT = arguments.root.resolve()
+        check(arguments.live, arguments.release)
     except (OSError, ValueError, ElementTree.ParseError) as error:
         raise SystemExit(f'Search check failed: {error}')

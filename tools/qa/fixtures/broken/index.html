@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA fixture: every check should fire here</title>
+<meta name="description" content="Deliberately broken page for tools/qa/selftest.mjs">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/broken/broken.css">
+<script type="module" src="/broken/broken.js"></script>
+</head>
+<body>
+<!-- Every element below is wrong on purpose. selftest.mjs asserts that each check reports it. -->
+<header class="site-header">
+  <a class="wordmark" href="/broken/">W</a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<nav class="mobile-menu" id="menu" hidden><a href="/broken/">Home</a><a href="/broken/">Work</a></nav>
+<main>
+  <h1>Fixture</h1>
+  <div class="wide">This row is 600px wide and makes the page scroll sideways.</div>
+  <p class="clip">This sentence is far too long for its fixed-height box and gets cut off.</p>
+  <div class="pair"><p>First line of text here</p><p class="pull">Second line overlapping it</p></div>
+  <p><button class="tiny" type="button">x</button></p>
+  <p><a class="nofocus" href="/broken/#top">No focus ring</a></p>
+  <img src="/broken/missing.png" width="10" height="10">
+  <div style="color: red">Inline style attribute</div>
+  <p class="low">Low contrast text</p>
+  <canvas class="cv" width="1170" height="300"></canvas>
+  <p><a class="block-link" href="/nowhere/">Broken internal link</a></p>
+  <p><a class="block-link" href="#missing">Missing fragment</a></p>
+</main>
+<footer><p>Last line, covered by the bottom bar</p></footer>
+<nav class="bottom-bar"><a href="/broken/">Book a call</a></nav>
+</body>
+</html>

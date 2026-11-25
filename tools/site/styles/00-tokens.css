@@ -1,0 +1,180 @@
+/* ==========================================================================
+   00-tokens.css: "Control Room" design tokens (design-system builder)
+
+   Colour values are the contract in tools/site/REDESIGN.md section 5. Change a
+   value here only together with that section, then run
+   `node tools/site/scripts/contrast.mjs` (it reads this file).
+
+   Breakpoints. Media queries cannot read custom properties, so the scale lives
+   here as documentation. Write mobile-first: base styles target 320px, then
+   layer on with min-width queries.
+     640px   sm  large phones → small tablets (.price-table stops stacking)
+     768px   md  tablet portrait (.bottom-bar is shown below this)
+     1024px  lg  tablet landscape / laptop (full header nav at and above this)
+     1280px  xl  desktop
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces ------------------------------------------------------------- */
+  --bg-0: #070B16;              /* page */
+  --bg-1: #0B1020;              /* base sections, field fill */
+  --bg-2: #121A33;              /* cards */
+  --bg-3: #1B2547;              /* raised / hover / selected */
+  --bg-4: #222D55;              /* hover on an already raised control (.btn) */
+
+  /* Ink ------------------------------------------------------------------ */
+  --ink-1: #F4F6FF;             /* headings, strong text */
+  --ink-2: #B8C0DA;             /* body */
+  --ink-3: #8D96B8;             /* meta: 5.1:1 even on --bg-3 */
+
+  /* Lines: --line / --line-2 are decorative. --line-field is the boundary of
+     form controls and must clear 3:1 against every surface (WCAG 1.4.11). */
+  --line: rgba(148, 163, 255, .14);
+  --line-2: rgba(148, 163, 255, .24);
+  --line-field: #6872A0;
+  --logo-keyline: #CFD2D8;      /* legacy 1px outline that keeps dark-ink client logos visible */
+
+  /* Signal colours ------------------------------------------------------- */
+  --teal: #2EE6C5;              /* live data, links, focus ring */
+  --amber: #FFB547;             /* primary CTA fill */
+  --amber-hi: #FFC870;          /* primary CTA hover fill */
+  --on-amber: #1A1200;          /* text on amber */
+  --violet: #8B7CFF;
+  --sky: #5CC8FF;
+  --coral: #FF6B6B;
+  --lime: #7EE787;
+  --orchid: #C792EA;
+
+  /* Semantic aliases ----------------------------------------------------- */
+  --link: var(--teal);
+  --focus: var(--teal);
+  --danger: var(--coral);
+  --success: var(--lime);
+  --accent: var(--teal);        /* overridden per service below */
+
+  /* Type ----------------------------------------------------------------- */
+  --font-display: 'Space Grotesk', 'Space Grotesk Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-body: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Fluid scale, linear from a 360px to a 1280px viewport. */
+  --text-xs: clamp(0.75rem, 0.7255rem + 0.109vw, 0.8125rem);    /* 12 → 13  labels */
+  --text-sm: clamp(0.875rem, 0.8505rem + 0.109vw, 0.9375rem);   /* 14 → 15  meta, notes */
+  --text-base: clamp(1rem, 0.9511rem + 0.217vw, 1.125rem);      /* 16 → 18  body */
+  --text-lg: clamp(1.125rem, 1.0516rem + 0.326vw, 1.3125rem);   /* 18 → 21  lede */
+  --text-xl: clamp(1.25rem, 1.1522rem + 0.435vw, 1.5rem);       /* 20 → 24  h3 */
+  --text-2xl: clamp(1.75rem, 1.4565rem + 1.304vw, 2.5rem);      /* 28 → 40  h2 */
+  --text-3xl: clamp(2.125rem, 1.587rem + 2.391vw, 3.5rem);      /* 34 → 56  h1 */
+  --text-display: clamp(2.375rem, 1.3478rem + 4.565vw, 5rem);   /* 38 → 80  hero */
+  --text-stat: clamp(2.25rem, 1.7609rem + 2.174vw, 3.5rem);     /* 36 → 56  .stat value */
+
+  --leading-display: 1.04;
+  --leading-heading: 1.12;
+  --leading-snug: 1.35;
+  --leading-body: 1.6;
+  --tracking-display: -0.02em;
+  --tracking-label: 0.12em;
+
+  /* Spacing: 4px grid ----------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  --gutter: clamp(16px, 4vw, 40px);
+  --section-y: clamp(64px, 38.96px + 6.957vw, 128px);
+  --section-y-tight: clamp(40px, 27.48px + 3.478vw, 72px);
+  --grid-gap: clamp(16px, 2.4vw, 24px);
+  --card-pad: clamp(20px, 3vw, 28px);
+
+  /* Widths --------------------------------------------------------------- */
+  --max: 1200px;
+  --max-narrow: 760px;
+  --max-wide: 1440px;
+  --measure: 65ch;
+  --header-h: 64px;             /* platform builder may override; used for scroll padding */
+  --tap: 44px;                  /* minimum touch target */
+
+  /* Radii: 12 / 18 / 28 --------------------------------------------------- */
+  --radius-1: 12px;
+  --radius-2: 18px;
+  --radius-3: 28px;
+  --radius-pill: 999px;
+
+  /* Shadows and glows ---------------------------------------------------- */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -12px rgba(0, 0, 0, .6);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, .3), 0 24px 48px -20px rgba(0, 0, 0, .75);
+  --shadow-3: 0 4px 12px rgba(0, 0, 0, .35), 0 40px 80px -24px rgba(0, 0, 0, .8);
+  --inset-hi: inset 0 1px 0 rgba(255, 255, 255, .05);
+  /* teal = "live" (status dots, active nodes, selected controls) */
+  --glow-teal: 0 0 0 1px rgba(46, 230, 197, .35), 0 0 24px -2px rgba(46, 230, 197, .35);
+  --glow-teal-sm: 0 0 10px rgba(46, 230, 197, .55);
+  /* amber = primary CTA hover */
+  --glow-amber: 0 0 0 1px rgba(255, 181, 71, .55), 0 10px 32px -6px rgba(255, 181, 71, .5);
+  /* --glow-accent is declared further down, wherever --accent changes */
+
+  /* Z-index scale -------------------------------------------------------- */
+  --z-below: -1;                /* page texture, .fx-host backdrops */
+  --z-base: 0;
+  --z-raised: 1;                /* stretched card links, labels over a canvas */
+  --z-sticky: 100;              /* sticky sub-navs */
+  --z-meter: 150;               /* .ops-meter */
+  --z-header: 200;              /* .site-header */
+  --z-bottom-bar: 300;          /* .bottom-bar */
+  --z-overlay: 400;             /* .mobile-menu */
+  --z-modal: 500;
+  --z-toast: 600;
+  --z-skip: 1000;               /* .skip-link */
+
+  /* Motion --------------------------------------------------------------- */
+  --dur-1: 120ms;               /* colour, opacity */
+  --dur-2: 200ms;               /* hover lifts, borders */
+  --dur-3: 320ms;               /* panels, disclosure */
+  --dur-4: 600ms;               /* entrances */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@media (min-width: 1024px) {
+  :root { --header-h: 72px; }
+}
+
+/* Service accents: the node, chip, card glow and scene colour for each service. */
+[data-service="websites"] { --accent: var(--sky); }
+[data-service="forward-deployed-engineering"] { --accent: var(--teal); }
+[data-service="agentic-workflows"] { --accent: var(--violet); }
+[data-service="saas-replacement"] { --accent: var(--coral); }
+[data-service="ai-training"] { --accent: var(--lime); }
+[data-service="hackathons"] { --accent: var(--amber); }
+[data-service="consulting"] { --accent: var(--orchid); }
+[data-service="partners"] { --accent: var(--ink-3); }
+
+/* Tokens that read --accent must be declared again wherever --accent changes:
+   a custom property is computed where it is declared and inherited as that
+   value, so a :root-only declaration would stay teal inside every service. */
+:root,
+[data-service],
+[data-color] {
+  --glow-accent: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 18px 48px -18px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Same mapping by colour token, for anything keyed on services.mjs `color`. */
+[data-color="sky"] { --accent: var(--sky); }
+[data-color="teal"] { --accent: var(--teal); }
+[data-color="violet"] { --accent: var(--violet); }
+[data-color="coral"] { --accent: var(--coral); }
+[data-color="lime"] { --accent: var(--lime); }
+[data-color="amber"] { --accent: var(--amber); }
+[data-color="orchid"] { --accent: var(--orchid); }

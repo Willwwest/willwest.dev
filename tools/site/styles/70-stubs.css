@@ -1,0 +1,39 @@
+/* ==========================================================================
+   70-stubs.css: build stubs (src/pages/stubs.mjs, integration)
+   Placeholder pages for routes a later sprint builds. Loads last, so single
+   classes win. Delete this file together with the last stub.
+   ========================================================================== */
+
+.page-stub__head {
+  max-width: 46rem;
+}
+
+.page-stub__text {
+  max-width: var(--measure);
+  color: var(--ink-2);
+}
+
+.page-stub__meta {
+  color: var(--ink-3);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+/* No margin reset here: the parent .stack spaces it with margin-block-start. */
+.page-stub__grid {
+  padding: 0;
+  list-style: none;
+}
+
+.page-stub__status {
+  color: var(--ink-3);
+}
+
+/* Phones: full-width, stacked actions, as in the home hero. */
+@media (max-width: 479.98px) {
+  .page-stub__actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

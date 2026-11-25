@@ -8,8 +8,11 @@ import {
 
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+export const coarse = matchMedia('(pointer: coarse)').matches;
+// REDESIGN.md §8: pixel ratio ≤ 1.5, ≤ 1.25 on phones and tablets
+export const DPR_CAP = coarse ? 1.25 : 1.5;
 
-// Seeded, so every visitor sees the same constellation and the layout never jumps on reload.
+// Seeded, so every visitor sees the same picture and the layout never jumps on reload.
 export function rng(seed) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -23,14 +26,21 @@ export const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 export const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+// '#2EE6C5' -> [r, g, b] in 0..1 (sRGB as written: the shaders below do no colour management)
+export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 // One shader for points and lines. Two page-aware extras live here so no scene re-implements
 // them: uMask dims anything drawn under a block of text (rect in canvas pixels, y up), so the
 // copy above keeps its contrast; uMouse/uGlow brighten whatever sits near the pointer.
+// COLOR switches the flat uColor for a per-vertex colour.
 const VERT = /* glsl */ `
 attribute float alpha;
 #ifdef POINTS
 attribute float size;
+#endif
+#ifdef COLOR
+attribute vec3 color;
+varying vec3 vC;
 #endif
 uniform float uDpr, uDist, uMaskK, uGlow;
 uniform vec2 uHalf, uMouse;
@@ -45,6 +55,9 @@ void main() {
   float near = 1.0 - smoothstep(0.0, 170.0, length(px - uMouse));
   vA = alpha * clamp(persp, 0.5, 1.3) * mix(1.0, uMaskK, smoothstep(-24.0, 36.0, edge))
              * (1.0 + uGlow * near);
+#ifdef COLOR
+  vC = color;
+#endif
 #ifdef POINTS
   gl_PointSize = max(1.0, size * uDpr * persp * (1.0 + 0.3 * uGlow * near));
 #endif
@@ -53,23 +66,33 @@ void main() {
 const FRAG = /* glsl */ `
 uniform vec3 uColor;
 varying float vA;
+#ifdef COLOR
+varying vec3 vC;
+#endif
 void main() {
   float a = vA;
 #ifdef POINTS
   a *= 1.0 - smoothstep(0.26, 0.5, length(gl_PointCoord - 0.5));
 #endif
   if (a < 0.004) discard;
+#ifdef COLOR
+  gl_FragColor = vec4(vC, min(a, 1.0));
+#else
   gl_FragColor = vec4(uColor, min(a, 1.0));
+#endif
 }`;
 
-// --t1-ish cool grey rather than #fff, matching the keyline the logo wall uses
-const INK = [0.84, 0.85, 0.88];
+// --ink-2-ish cool grey rather than #fff
+const INK = [0.72, 0.75, 0.85];
 
-export function material(st, { points = false, color = INK, maskK = 1, glow = 0 } = {}) {
+export function material(st, { points = false, colors = false, color = INK, maskK = 1, glow = 0 } = {}) {
+  const defines = {};
+  if (points) defines.POINTS = '';
+  if (colors) defines.COLOR = '';
   return new ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: FRAG,
-    defines: points ? { POINTS: '' } : {},
+    defines,
     transparent: true,
     depthWrite: false,
     depthTest: false,
@@ -80,31 +103,22 @@ export function material(st, { points = false, color = INK, maskK = 1, glow = 0 
   });
 }
 
-// Position + per-vertex alpha (+ size for points), all rewritten every frame.
-export function buffers(n, { sizes = true } = {}) {
+// Position + per-vertex alpha (+ size for points, + colour), all rewritten every frame.
+export function buffers(n, { sizes = true, colors = false } = {}) {
   const g = new BufferGeometry();
-  const pos = new Float32Array(n * 3), alpha = new Float32Array(n), size = sizes ? new Float32Array(n) : null;
+  const pos = new Float32Array(n * 3), alpha = new Float32Array(n);
+  const size = sizes ? new Float32Array(n) : null, color = colors ? new Float32Array(n * 3) : null;
   const attrs = [
     ['position', new BufferAttribute(pos, 3)],
     ['alpha', new BufferAttribute(alpha, 1)],
     ...(sizes ? [['size', new BufferAttribute(size, 1)]] : []),
+    ...(colors ? [['color', new BufferAttribute(color, 3)]] : []),
   ];
   for (const [name, a] of attrs) { a.setUsage(DynamicDrawUsage); g.setAttribute(name, a); }
-  return { g, pos, alpha, size, dirty() { for (const [, a] of attrs) a.needsUpdate = true; } };
+  return { g, pos, alpha, size, color, dirty() { for (const [, a] of attrs) a.needsUpdate = true; } };
 }
 
-// A line set that reuses another buffer's positions, joined by an index of vertex pairs.
-export function linesOver(src, pairs) {
-  const g = new BufferGeometry();
-  const alpha = new Float32Array(src.pos.length / 3);
-  const a = new BufferAttribute(alpha, 1).setUsage(DynamicDrawUsage);
-  g.setAttribute('position', src.g.getAttribute('position'));
-  g.setAttribute('alpha', a);
-  g.setIndex(pairs);
-  return { g, alpha, dirty() { a.needsUpdate = true; } };
-}
-
-export function stage(host, { maxDpr = 1.75 } = {}) {
+export function stage(host, { maxDpr = DPR_CAP } = {}) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
@@ -119,19 +133,22 @@ export function stage(host, { maxDpr = 1.75 } = {}) {
     mask: { value: new Vector4(1e5, 1e5, -1e5, -1e5) },
   };
   const st = {
-    renderer, camera, scene, u, w: 0, h: 0,
+    renderer, camera, scene, u, canvas, w: 0, h: 0, dist: 1,
     resize() {
       const w = host.clientWidth, h = host.clientHeight;
       if (!w || !h) return false;
+      if (w === st.w && h === st.h) return true;
       const dpr = Math.min(devicePixelRatio || 1, maxDpr);
       st.w = w; st.h = h;
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       const dist = h / 2 / Math.tan((camera.fov * Math.PI) / 360);
+      st.dist = dist;
       camera.aspect = w / h;
       camera.position.set(0, 0, dist);
       camera.far = dist + 6000;
       camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
       u.dpr.value = dpr; u.dist.value = dist; u.half.value.set(w / 2, h / 2);
       return true;
     },
@@ -145,6 +162,13 @@ export function stage(host, { maxDpr = 1.75 } = {}) {
       const c = host.getBoundingClientRect();
       return out.set(clientX - (c.left + c.width / 2), c.top + c.height / 2 - clientY);
     },
+    // frees the GPU side at once (geometries, programs, the context) and takes the canvas out
+    dispose() {
+      scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    },
   };
   st.resize();
   return st;
@@ -152,26 +176,49 @@ export function stage(host, { maxDpr = 1.75 } = {}) {
 
 // Drives frame(dt, t) then a render. Runs only while the host intersects the viewport and the
 // tab is visible. still: draw one frame per resize/visibility change and never loop, which is
-// what reduced-motion visitors get.
-export function run(st, host, frame, { still = false, onResize, onFirst } = {}) {
-  let visible = false, raf = 0, last = 0, t = 0, first = true;
+// what reduced-motion visitors get. Returns kick() (draw again soon) and stop(). An exception in
+// a frame or the render stops the loop and goes to onError, so a scene can restore the static
+// design instead of leaving a frozen or blank canvas.
+export function run(st, host, frame, { still = false, onResize, onFirst, onError } = {}) {
+  let visible = false, raf = 0, last = 0, t = 0, first = true, stopped = false;
   const tick = (now) => {
     raf = 0;
+    if (stopped) return;
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now; t += dt;
-    frame(dt, t);
-    st.renderer.render(st.scene, st.camera);
+    try {
+      frame(dt, t);
+      if (stopped) return;
+      st.renderer.render(st.scene, st.camera);
+    } catch (err) {
+      api.stop();
+      if (onError) onError(err); else console.warn('fx:', err);
+      return;
+    }
     if (first) { first = false; onFirst && onFirst(); }
     if (!still && visible && !document.hidden) raf = requestAnimationFrame(tick);
   };
   const kick = () => {
-    if (!raf && visible && !document.hidden && st.w) { last = 0; raf = requestAnimationFrame(tick); }
+    if (!stopped && !raf && visible && !document.hidden && st.w) { last = 0; raf = requestAnimationFrame(tick); }
   };
-  new IntersectionObserver((es) => {
-    visible = es[es.length - 1].isIntersecting;
+  // a host merely touching the viewport edge intersects with zero area: that is not visible
+  const io = new IntersectionObserver((es) => {
+    const e = es[es.length - 1];
+    visible = e.isIntersecting && e.intersectionRatio > 0;
     if (visible) kick(); else { cancelAnimationFrame(raf); raf = 0; }
-  }).observe(host);
-  new ResizeObserver(() => { if (st.resize()) { onResize && onResize(); kick(); } }).observe(host);
+  }, { threshold: [0, 0.01] });
+  io.observe(host);
+  const ro = new ResizeObserver(() => { if (st.resize()) { onResize && onResize(); kick(); } });
+  ro.observe(host);
   document.addEventListener('visibilitychange', kick);
-  return { kick };
+  const api = {
+    kick,
+    stop() {
+      stopped = true;
+      cancelAnimationFrame(raf); raf = 0;
+      io.disconnect(); ro.disconnect();
+      document.removeEventListener('visibilitychange', kick);
+    },
+  };
+  return api;
 }

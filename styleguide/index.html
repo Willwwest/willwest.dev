@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Style guide — Will West</title>
+<meta name="description" content="Internal QA page for the Control Room design system: tokens, type and every component state.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://willwest.dev/styleguide/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Will West">
+<meta property="og:title" content="Style guide — Will West">
+<meta property="og:description" content="Internal QA page for the Control Room design system: tokens, type and every component state.">
+<meta property="og:url" content="https://willwest.dev/styleguide/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#070B16">
+<meta name="color-scheme" content="dark">
+<meta name="generator" content="willwest.dev/tools/site">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; rx=&#39;14&#39; fill=&#39;%23070B16&#39;/%3E%3Cpath d=&#39;M17 45 32 19l15 26H17Z&#39; fill=&#39;none&#39; stroke=&#39;%238D96B8&#39; stroke-width=&#39;3&#39; stroke-linejoin=&#39;round&#39;/%3E%3Ccircle cx=&#39;32&#39; cy=&#39;19&#39; r=&#39;7&#39; fill=&#39;%232EE6C5&#39;/%3E%3Ccircle cx=&#39;17&#39; cy=&#39;45&#39; r=&#39;7&#39; fill=&#39;%238B7CFF&#39;/%3E%3Ccircle cx=&#39;47&#39; cy=&#39;45&#39; r=&#39;7&#39; fill=&#39;%23FFB547&#39;/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/space-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site/site.ce298ebab4.css">
+<script type="module" src="/assets/site/site.8b2c3442d1.js"></script>
+</head>
+<body >
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-site-header>
+  <div class="container site-header__inner">
+    <a class="wordmark" href="/"><svg class="wordmark__mark" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false"><path d="M7 20 14 8l7 12H7Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/><circle cx="14" cy="8" r="3.2" fill="#2EE6C5"/><circle cx="7" cy="20" r="3.2" fill="#8B7CFF"/><circle cx="21" cy="20" r="3.2" fill="#FFB547"/></svg><span class="wordmark__name">Will West</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        <li><a class="site-nav__link" href="/services/">Services</a></li><li><a class="site-nav__link" href="/work/">Work</a></li><li><a class="site-nav__link" href="/replace/">Replace SaaS</a></li><li><a class="site-nav__link" href="/partners/">Partners</a></li><li><a class="site-nav__link" href="/pricing/">Pricing</a></li>
+      </ul>
+    </nav>
+    
+    <a class="btn btn--primary btn--sm site-header__cta" href="/book/">Book a call</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">
+      <span class="nav-toggle__bars" aria-hidden="true"></span>
+    </button>
+    <a class="nav-jump" href="#footer-nav" aria-label="Menu">
+      <span class="nav-toggle__bars" aria-hidden="true"></span>
+    </a>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <nav class="container mobile-menu__inner" aria-label="Menu">
+    <ul class="mobile-menu__list">
+      <li><a class="mobile-menu__link" href="/services/">Services</a></li><li><a class="mobile-menu__link" href="/work/">Work</a></li><li><a class="mobile-menu__link" href="/replace/">Replace SaaS</a></li><li><a class="mobile-menu__link" href="/partners/">Partners</a></li><li><a class="mobile-menu__link" href="/pricing/">Pricing</a></li>
+    </ul>
+    <p class="mobile-menu__label">Services</p>
+    <ul class="mobile-menu__services">
+      <li><a class="mobile-menu__service" href="/services/websites/" data-color="sky"><span class="mobile-menu__dot" aria-hidden="true"></span>Websites</a></li><li><a class="mobile-menu__service" href="/services/forward-deployed-engineering/" data-color="teal"><span class="mobile-menu__dot" aria-hidden="true"></span>Engineering</a></li><li><a class="mobile-menu__service" href="/services/agentic-workflows/" data-color="violet"><span class="mobile-menu__dot" aria-hidden="true"></span>Agents</a></li><li><a class="mobile-menu__service" href="/services/saas-replacement/" data-color="coral"><span class="mobile-menu__dot" aria-hidden="true"></span>Replace SaaS</a></li><li><a class="mobile-menu__service" href="/services/ai-training/" data-color="lime"><span class="mobile-menu__dot" aria-hidden="true"></span>Training</a></li><li><a class="mobile-menu__service" href="/services/hackathons/" data-color="amber"><span class="mobile-menu__dot" aria-hidden="true"></span>Hackathons</a></li><li><a class="mobile-menu__service" href="/consulting/" data-color="orchid"><span class="mobile-menu__dot" aria-hidden="true"></span>Consulting</a></li>
+    </ul>
+    <div class="mobile-menu__actions">
+      <a class="btn btn--primary" href="/book/">Book a call</a>
+      <a class="mobile-menu__email" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a>
+    </div>
+  </nav>
+</div>
+<main id="main" tabindex="-1">
+<section class="section section--tight" aria-labelledby="sg-title">
+  <div class="container stack">
+    <p class="eyebrow eyebrow--live">Internal QA · not indexed</p>
+    <h1 class="h1" id="sg-title">Style guide</h1>
+    <p class="lede">Every token, type size and component state of the Control Room system. Contrast ratios are measured from the shipped tokens at build time.</p>
+    <nav aria-label="Style guide sections">
+      <ul class="cluster cluster--xs" role="list">
+        <li><a href="#sg-colour" class="chip">Colour</a></li><li><a href="#sg-type" class="chip">Type</a></li><li><a href="#sg-space" class="chip">Space, radius, depth</a></li><li><a href="#sg-actions" class="chip">Actions</a></li><li><a href="#sg-surfaces" class="chip">Cards, chips, stats</a></li><li><a href="#sg-logos" class="chip">Logo strip</a></li><li><a href="#sg-pricing" class="chip">Price table and tabs</a></li><li><a href="#sg-faq" class="chip">FAQ</a></li><li><a href="#sg-forms" class="chip">Forms</a></li>
+      </ul>
+    </nav>
+  </div>
+</section><section class="section section--tight" aria-labelledby="sg-colour">
+  <div class="container">
+    <div class="section-header">
+  <p class="eyebrow">Style guide</p>
+  <h2 class="h2" id="sg-colour">Colour</h2>
+  <p class="lede">Dark only. Deep navy base, electric teal for live data, warm amber for action.</p>
+</div>
+    <div class="stack stack--xl"><div class="stack">
+  <h3 class="h3">Surfaces</h3>
+  <p class="muted">Each surface with the three inks on it.</p>
+  <div class="grid grid--4"><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#070B16"/></svg>
+  <p class="swatch__name">--bg-0</p>
+  <p class="muted">page<br><span class="mono">#070B16</span></p>
+  <ul class="swatch__ratios" role="list"><li>ink-1 on it <span class="swatch__pass">18.22:1 AA pass</span></li><li>ink-2 on it <span class="swatch__pass">10.85:1 AA pass</span></li><li>ink-3 on it <span class="swatch__pass">6.73:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#0B1020"/></svg>
+  <p class="swatch__name">--bg-1</p>
+  <p class="muted">base sections, field fill<br><span class="mono">#0B1020</span></p>
+  <ul class="swatch__ratios" role="list"><li>ink-1 on it <span class="swatch__pass">17.56:1 AA pass</span></li><li>ink-2 on it <span class="swatch__pass">10.45:1 AA pass</span></li><li>ink-3 on it <span class="swatch__pass">6.48:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#121A33"/></svg>
+  <p class="swatch__name">--bg-2</p>
+  <p class="muted">cards<br><span class="mono">#121A33</span></p>
+  <ul class="swatch__ratios" role="list"><li>ink-1 on it <span class="swatch__pass">15.94:1 AA pass</span></li><li>ink-2 on it <span class="swatch__pass">9.49:1 AA pass</span></li><li>ink-3 on it <span class="swatch__pass">5.88:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#1B2547"/></svg>
+  <p class="swatch__name">--bg-3</p>
+  <p class="muted">raised, hover, selected<br><span class="mono">#1B2547</span></p>
+  <ul class="swatch__ratios" role="list"><li>ink-1 on it <span class="swatch__pass">13.89:1 AA pass</span></li><li>ink-2 on it <span class="swatch__pass">8.27:1 AA pass</span></li><li>ink-3 on it <span class="swatch__pass">5.13:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#222D55"/></svg>
+  <p class="swatch__name">--bg-4</p>
+  <p class="muted">hover on a raised control<br><span class="mono">#222D55</span></p>
+  <ul class="swatch__ratios" role="list"><li>ink-1 on it <span class="swatch__pass">12.37:1 AA pass</span></li><li>ink-2 on it <span class="swatch__pass">7.36:1 AA pass</span></li><li>ink-3 on it <span class="swatch__pass">4.56:1 AA pass</span></li></ul>
+</div></div>
+</div><div class="stack">
+  <h3 class="h3">Ink</h3>
+  <p class="muted">Text colours on every surface. Body text needs 4.5:1.</p>
+  <div class="grid grid--4"><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#F4F6FF"/></svg>
+  <p class="swatch__name">--ink-1</p>
+  <p class="muted">headings, strong text<br><span class="mono">#F4F6FF</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">18.22:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">17.56:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">15.94:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">13.89:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#B8C0DA"/></svg>
+  <p class="swatch__name">--ink-2</p>
+  <p class="muted">body<br><span class="mono">#B8C0DA</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">10.85:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">10.45:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">9.49:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">8.27:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#8D96B8"/></svg>
+  <p class="swatch__name">--ink-3</p>
+  <p class="muted">meta, notes, placeholders<br><span class="mono">#8D96B8</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">6.73:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">6.48:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">5.88:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">5.13:1 AA pass</span></li></ul>
+</div></div>
+</div><div class="stack">
+  <h3 class="h3">Signal</h3>
+  <p class="muted">Teal is live data, links and focus. Amber is action.</p>
+  <div class="grid grid--4"><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#2EE6C5"/></svg>
+  <p class="swatch__name">--teal</p>
+  <p class="muted">live, links, focus ring<br><span class="mono">#2EE6C5</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">12.39:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">11.94:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">10.84:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">9.44:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#FFB547"/></svg>
+  <p class="swatch__name">--amber</p>
+  <p class="muted">primary CTA fill<br><span class="mono">#FFB547</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">11.19:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">10.78:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">9.79:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">8.52:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#FFC870"/></svg>
+  <p class="swatch__name">--amber-hi</p>
+  <p class="muted">primary CTA hover<br><span class="mono">#FFC870</span></p>
+  <ul class="swatch__ratios" role="list"><li>on-amber on it <span class="swatch__pass">12.16:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#1A1200"/></svg>
+  <p class="swatch__name">--on-amber</p>
+  <p class="muted">text on amber<br><span class="mono">#1A1200</span></p>
+  <ul class="swatch__ratios" role="list"><li>on amber <span class="swatch__pass">10.57:1 AA pass</span></li><li>on amber-hi <span class="swatch__pass">12.16:1 AA pass</span></li></ul>
+</div></div>
+</div><div class="stack">
+  <h3 class="h3">Service colours</h3>
+  <p class="muted">Node, chip, card glow and scene colour for each service. Checked as small text.</p>
+  <div class="grid grid--4"><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#5CC8FF"/></svg>
+  <p class="swatch__name">--sky</p>
+  <p class="muted">Websites<br><span class="mono">#5CC8FF</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">10.45:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">10.06:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">9.14:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">7.96:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#2EE6C5"/></svg>
+  <p class="swatch__name">--teal</p>
+  <p class="muted">Forward deployed engineering<br><span class="mono">#2EE6C5</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">12.39:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">11.94:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">10.84:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">9.44:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#8B7CFF"/></svg>
+  <p class="swatch__name">--violet</p>
+  <p class="muted">Agentic workflows<br><span class="mono">#8B7CFF</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">6.01:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">5.79:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">5.26:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">4.58:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#FF6B6B"/></svg>
+  <p class="swatch__name">--coral</p>
+  <p class="muted">SaaS replacement; also errors<br><span class="mono">#FF6B6B</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">7.08:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">6.82:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">6.20:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">5.40:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#7EE787"/></svg>
+  <p class="swatch__name">--lime</p>
+  <p class="muted">AI training<br><span class="mono">#7EE787</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">12.79:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">12.32:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">11.19:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">9.75:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#FFB547"/></svg>
+  <p class="swatch__name">--amber</p>
+  <p class="muted">Hackathons<br><span class="mono">#FFB547</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">11.19:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">10.78:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">9.79:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">8.52:1 AA pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#C792EA"/></svg>
+  <p class="swatch__name">--orchid</p>
+  <p class="muted">Consulting<br><span class="mono">#C792EA</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">8.17:1 AA pass</span></li><li>on bg-1 <span class="swatch__pass">7.87:1 AA pass</span></li><li>on bg-2 <span class="swatch__pass">7.15:1 AA pass</span></li><li>on bg-3 <span class="swatch__pass">6.22:1 AA pass</span></li></ul>
+</div></div>
+</div><div class="stack">
+  <h3 class="h3">Lines</h3>
+  <p class="muted">Field borders must reach 3:1 (WCAG 1.4.11). The others are decorative.</p>
+  <div class="grid grid--4"><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#1B2037"/></svg>
+  <p class="swatch__name">--line</p>
+  <p class="muted">hairlines, card borders<br><span class="mono">rgba(148, 163, 255, .14)</span></p>
+  <p class="swatch__ratios">decorative, no minimum</p>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#292F4E"/></svg>
+  <p class="swatch__name">--line-2</p>
+  <p class="muted">stronger dividers, ghost buttons<br><span class="mono">rgba(148, 163, 255, .24)</span></p>
+  <p class="swatch__ratios">decorative, no minimum</p>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#6872A0"/></svg>
+  <p class="swatch__name">--line-field</p>
+  <p class="muted">input, select boundary<br><span class="mono">#6872A0</span></p>
+  <ul class="swatch__ratios" role="list"><li>on bg-0 <span class="swatch__pass">4.21:1 UI pass</span></li><li>on bg-1 <span class="swatch__pass">4.06:1 UI pass</span></li><li>on bg-2 <span class="swatch__pass">3.69:1 UI pass</span></li><li>on bg-3 <span class="swatch__pass">3.21:1 UI pass</span></li></ul>
+</div><div class="swatch">
+  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="#CFD2D8"/></svg>
+  <p class="swatch__name">--logo-keyline</p>
+  <p class="muted">outline on dark-ink client logos<br><span class="mono">#CFD2D8</span></p>
+  <p class="swatch__ratios">decorative, no minimum</p>
+</div></div>
+</div></div>
+  </div>
+</section><section class="section section--tight" aria-labelledby="sg-type">
+  <div class="container">
+    <div class="section-header">
+  <p class="eyebrow">Style guide</p>
+  <h2 class="h2" id="sg-type">Type</h2>
+  <p class="lede">Space Grotesk for display and labels, Inter for body. Fluid from a 360px to a 1280px viewport.</p>
+</div>
+    <div class="stack stack--xl"><div class="stack stack--lg"><div class="stack stack--xs">
+  <p class="display">Your business, running itself.</p>
+  <p class="muted mono">.display · --text-display · 38–80px</p>
+</div><div class="stack stack--xs">
+  <p class="h1">An engineer inside your walls.</p>
+  <p class="muted mono">.h1 · --text-3xl · 34–56px</p>
+</div><div class="stack stack--xs">
+  <p class="h2">Stop renting your software.</p>
+  <p class="muted mono">.h2 · --text-2xl · 28–40px</p>
+</div><div class="stack stack--xs">
+  <p class="h3">Ideas in. Prototypes out.</p>
+  <p class="muted mono">.h3 · --text-xl · 20–24px</p>
+</div><div class="stack stack--xs">
+  <p class="lede">Agents, apps and training that cut cost in weeks, not quarters.</p>
+  <p class="muted mono">.lede · --text-lg · 18–21px</p>
+</div><div class="stack stack--xs">
+  <p class="">Body copy in Inter. Hands-on training for teams of 10 to 200, built on the tools they already use.</p>
+  <p class="muted mono">body · --text-base · 16–18px</p>
+</div><div class="stack stack--xs">
+  <p class="muted">Meta text: a written, fixed quote within 24 hours.</p>
+  <p class="muted mono">.muted · --text-base, --ink-3 · 16–18px</p>
+</div><div class="stack stack--xs">
+  <p class="eyebrow">Forward deployed engineering</p>
+  <p class="muted mono">.eyebrow · --text-xs · 12–13px</p>
+</div><div class="stack stack--xs">
+  <p class="eyebrow eyebrow--live">7 services online</p>
+  <p class="muted mono">.eyebrow .eyebrow--live · --text-xs · 12–13px</p>
+</div><div class="stack stack--xs">
+  <p class="mono">quotes@willwest.dev · $15,000–$30,000</p>
+  <p class="muted mono">.mono · --font-mono · 0.9em</p>
+</div></div><div class="stack">
+  <h3 class="h3">Long words on small screens</h3>
+  <p class="muted">Headings wrap anywhere rather than push the page sideways at 320px.</p>
+  <p class="h2">Supercalifragilisticexpialidocious-operationalization-pipeline</p>
+</div><div class="stack">
+  <h3 class="h3">Links and prose</h3>
+  
+  <div class="prose">
+  <p>Inline links look like <a href="#sg-type">this teal link</a>, underlined so colour is not the only cue. <strong>Strong text</strong> lifts to ink-1.</p>
+  <ul><li>Lists in long-form copy get teal markers.</li><li>Spacing comes from .prose, not element margins.</li></ul>
+  <blockquote>We build where your data lives.</blockquote>
+</div>
+</div></div>
+  </div>
+</section><section class="section section--tight section--band" aria-labelledby="sg-space">
+  <div class="container">
+    <div class="section-header">
+  <p class="eyebrow">Style guide</p>
+  <h2 class="h2" id="sg-space">Space, radius, depth</h2>
+  <p class="lede">A 4px grid. Radii 12, 18 and 28. Teal glows mean live; amber glows mean act.</p>
+</div>
+    <div class="stack stack--xl"><div class="stack">
+  <h3 class="h3">Spacing scale</h3>
+  
+  <ul class="stack stack--xs" role="list"><li class="cluster">
+  <svg width="4" height="12" viewBox="0 0 4 12" aria-hidden="true" focusable="false"><rect width="4" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-1 · 4px</span>
+</li><li class="cluster">
+  <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" focusable="false"><rect width="8" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-2 · 8px</span>
+</li><li class="cluster">
+  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect width="12" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-3 · 12px</span>
+</li><li class="cluster">
+  <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><rect width="16" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-4 · 16px</span>
+</li><li class="cluster">
+  <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true" focusable="false"><rect width="20" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-5 · 20px</span>
+</li><li class="cluster">
+  <svg width="24" height="12" viewBox="0 0 24 12" aria-hidden="true" focusable="false"><rect width="24" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-6 · 24px</span>
+</li><li class="cluster">
+  <svg width="32" height="12" viewBox="0 0 32 12" aria-hidden="true" focusable="false"><rect width="32" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-8 · 32px</span>
+</li><li class="cluster">
+  <svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true" focusable="false"><rect width="40" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-10 · 40px</span>
+</li><li class="cluster">
+  <svg width="48" height="12" viewBox="0 0 48 12" aria-hidden="true" focusable="false"><rect width="48" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-12 · 48px</span>
+</li><li class="cluster">
+  <svg width="64" height="12" viewBox="0 0 64 12" aria-hidden="true" focusable="false"><rect width="64" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-16 · 64px</span>
+</li><li class="cluster">
+  <svg width="80" height="12" viewBox="0 0 80 12" aria-hidden="true" focusable="false"><rect width="80" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-20 · 80px</span>
+</li><li class="cluster">
+  <svg width="96" height="12" viewBox="0 0 96 12" aria-hidden="true" focusable="false"><rect width="96" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-24 · 96px</span>
+</li><li class="cluster">
+  <svg width="128" height="12" viewBox="0 0 128 12" aria-hidden="true" focusable="false"><rect width="128" height="12" rx="2" fill="#2EE6C5"/></svg>
+  <span class="mono muted">--space-32 · 128px</span>
+</li></ul>
+</div><div class="stack">
+  <h3 class="h3">Radius</h3>
+  
+  <div class="grid grid--3"><div class="sg-demo" data-demo="radius-1"><span class="mono">--radius-1 · 12px</span></div><div class="sg-demo" data-demo="radius-2"><span class="mono">--radius-2 · 18px</span></div><div class="sg-demo" data-demo="radius-3"><span class="mono">--radius-3 · 28px</span></div></div>
+</div><div class="stack">
+  <h3 class="h3">Shadows and glows</h3>
+  <p class="muted">--glow-accent reads the nearest --accent; shown here in the SaaS replacement coral.</p>
+  <div class="grid grid--3" data-service="saas-replacement"><div class="sg-demo" data-demo="shadow-1"><span class="mono">--shadow-1</span></div><div class="sg-demo" data-demo="shadow-2"><span class="mono">--shadow-2</span></div><div class="sg-demo" data-demo="shadow-3"><span class="mono">--shadow-3</span></div><div class="sg-demo" data-demo="glow-teal"><span class="mono">--glow-teal</span></div><div class="sg-demo" data-demo="glow-amber"><span class="mono">--glow-amber</span></div><div class="sg-demo" data-demo="glow-accent"><span class="mono">--glow-accent</span></div></div>
+</div></div>
+  </div>
+</section><section class="section section--tight" aria-labelledby="sg-actions">
+  <div class="container">
+    <div class="section-header">
+  <p class="eyebrow">Style guide</p>
+  <h2 class="h2" id="sg-actions">Actions</h2>
+  <p class="lede">Buttons are at least 44px tall at every size. One amber CTA per block.</p>
+</div>
+    <div class="stack stack--xl"><div class="stack">
+  <h3 class="h3">Primary (amber)</h3>
+  
+  <div class="cluster">
+  <a href="#sg-actions" class="btn btn--primary">Book a call</a>
+  <button type="button" class="btn btn--primary is-hover">Hover</button>
+  <button type="button" class="btn btn--primary is-focus">Focus</button>
+  <button disabled type="button" class="btn btn--primary">Disabled</button>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Default</h3>
+  
+  <div class="cluster">
+  <a href="#sg-actions" class="btn">See the work</a>
+  <button type="button" class="btn is-hover">Hover</button>
+  <button type="button" class="btn is-focus">Focus</button>
+  <button disabled type="button" class="btn">Disabled</button>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Ghost</h3>
+  
+  <div class="cluster">
+  <a href="#sg-actions" class="btn btn--ghost">See what it costs</a>
+  <button type="button" class="btn btn--ghost is-hover">Hover</button>
+  <button type="button" class="btn btn--ghost is-focus">Focus</button>
+  <button disabled type="button" class="btn btn--ghost">Disabled</button>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Sizes and icons</h3>
+  
+  <div class="cluster">
+  <button type="button" class="btn btn--primary btn--sm">Small</button>
+  <button type="button" class="btn btn--primary">Medium</button>
+  <button type="button" class="btn btn--primary btn--lg">Large<svg class="btn__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="btn btn--ghost">Price my build<svg class="btn__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="btn btn--sm">Watch the keynote<svg class="btn__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 3.5H3.5v9h9V10M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Block (full width)</h3>
+  
+  <a href="#sg-actions" class="btn btn--primary btn--block">Book a 20-min call</a>
+</div><div class="stack">
+  <h3 class="h3">Arrow links</h3>
+  
+  <div class="cluster cluster--lg">
+  <a href="#sg-actions" class="link-arrow">See all services</a>
+  <a href="#sg-actions" class="link-arrow is-hover">Hover</a>
+  <a href="#sg-actions" class="link-arrow is-focus">Focus</a>
+</div>
+</div></div>
+  </div>
+</section><section class="section section--tight" aria-labelledby="sg-surfaces">
+  <div class="container">
+    <div class="section-header">
+  <p class="eyebrow">Style guide</p>
+  <h2 class="h2" id="sg-surfaces">Cards, chips, stats</h2>
+  <p class="lede">Service colour arrives through data-service on the element.</p>
+</div>
+    <div class="stack stack--xl"><div class="stack">
+  <h3 class="h3">Service cards</h3>
+  <p class="muted">The whole card is one link. Hover lifts it and widens the accent line; focus rings the card.</p>
+  <div class="grid grid--3"><article class="card card--service" data-service="websites">
+  <p class="eyebrow card__eyebrow">Websites</p>
+  <h4 class="h3 card__title">Your site sells while you sleep.</h4>
+  <p class="card__text">Live in 3 weeks. Managed for one monthly fee.</p>
+  <p class="card__meta">From $4,000</p>
+  <a class="link-arrow card__link" href="/services/websites/">Website build &amp; management</a>
+</article><article class="card card--service" data-service="forward-deployed-engineering">
+  <p class="eyebrow card__eyebrow">Engineering</p>
+  <h4 class="h3 card__title">An engineer inside your walls.</h4>
+  <p class="card__text">We build where your data lives. Production in 4 weeks.</p>
+  <p class="card__meta">From $2,000</p>
+  <a class="link-arrow card__link" href="/services/forward-deployed-engineering/">Forward deployed engineering</a>
+</article><article class="card card--service" data-service="agentic-workflows">
+  <p class="eyebrow card__eyebrow">Agents</p>
+  <h4 class="h3 card__title">Fire the busywork.</h4>
+  <p class="card__text">Agents take the repeat tasks. Your people take the wins.</p>
+  <p class="card__meta">From $5,000</p>
+  <a class="link-arrow card__link" href="/services/agentic-workflows/">Agentic workflow optimization</a>
+</article><article class="card card--service" data-service="saas-replacement">
+  <p class="eyebrow card__eyebrow">Replace SaaS</p>
+  <h4 class="h3 card__title">Stop renting your software.</h4>
+  <p class="card__text">One custom app. No per-seat tax.</p>
+  <p class="card__meta">From $10,000</p>
+  <a class="link-arrow card__link" href="/services/saas-replacement/">SaaS replacement</a>
+</article><article class="card card--service" data-service="ai-training">
+  <p class="eyebrow card__eyebrow">Training</p>
+  <h4 class="h3 card__title">200 people. One day. Fluent.</h4>
+  <p class="card__text">Hands-on training for teams of 10 to 200.</p>
+  <p class="card__meta">From $3,500</p>
+  <a class="link-arrow card__link" href="/services/ai-training/">AI training</a>
+</article><article class="card card--service" data-service="hackathons">
+  <p class="eyebrow card__eyebrow">Hackathons</p>
+  <h4 class="h3 card__title">Ideas in. Prototypes out.</h4>
+  <p class="card__text">We run the room. You keep the builds.</p>
+  <p class="card__meta">From $15,000</p>
+  <a class="link-arrow card__link" href="/services/hackathons/">Hackathon hosting</a>
+</article><article class="card card--service" data-service="consulting">
+  <p class="eyebrow card__eyebrow">Consulting</p>
+  <h4 class="h3 card__title">Know your next move.</h4>
+  <p class="card__text">A clear AI plan in two weeks, priced up front.</p>
+  <p class="card__meta">From $2,000</p>
+  <a class="link-arrow card__link" href="/consulting/">Business consulting</a>
+</article></div>
+</div><div class="stack">
+  <h3 class="h3">Card states</h3>
+  <p class="muted">Left: hover. Middle: keyboard focus. Right: a plain .card.</p>
+  <div class="grid grid--3">
+  <article class="card card--service is-hover" data-service="agentic-workflows">
+  <p class="eyebrow card__eyebrow">Agents</p>
+  <h4 class="h3 card__title">Fire the busywork.</h4>
+  <p class="card__text">Agents take the repeat tasks. Your people take the wins.</p>
+  
+  <a class="link-arrow card__link" href="/services/agentic-workflows/">Agentic workflow optimization</a>
+</article>
+  <article class="card card--service is-focus" data-service="saas-replacement">
+  <p class="eyebrow card__eyebrow">Replace SaaS</p>
+  <h4 class="h3 card__title">Stop renting your software.</h4>
+  <p class="card__text">One custom app. No per-seat tax.</p>
+  
+  <a class="link-arrow card__link" href="/services/saas-replacement/">SaaS replacement</a>
+</article>
+  <article class="card"><p class="eyebrow">Plain card</p><h4 class="h3 card__title">No link, no lift.</h4><p class="card__text">A static surface for content that is not a destination.</p><p class="card__meta">Meta line in ink-3.</p></article>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Chips</h3>
+  
+  <div class="cluster"><span data-service="websites" class="chip">Websites</span><span data-service="forward-deployed-engineering" class="chip">Engineering</span><span data-service="agentic-workflows" class="chip">Agents</span><span data-service="saas-replacement" class="chip">Replace SaaS</span><span data-service="ai-training" class="chip">Training</span><span data-service="hackathons" class="chip">Hackathons</span><span data-service="consulting" class="chip">Consulting</span></div>
+</div><div class="stack">
+  <h3 class="h3">Filter chips</h3>
+  <p class="muted">Buttons with aria-pressed. The first is selected.</p>
+  <div class="cluster">
+  <button type="button" aria-pressed="true" class="chip">Websites</button><button type="button" aria-pressed="false" class="chip">Agents</button><button type="button" aria-pressed="false" class="chip">Apps</button><button type="button" aria-pressed="false" class="chip">Training</button><button type="button" aria-pressed="false" class="chip">Hackathons</button><button type="button" aria-pressed="false" class="chip">SaaS</button>
+  <button type="button" aria-pressed="false" class="chip is-hover">Hover</button>
+  <button type="button" aria-pressed="false" class="chip is-focus">Focus</button>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Stats</h3>
+  
+  <div class="grid grid--4"><p class="stat"><span class="stat__value">67</span> <span class="stat__label">people in a delivery practice built from zero</span></p><p class="stat"><span class="stat__value">100s</span> <span class="stat__label">trained, across departments and customer teams</span></p><p class="stat"><span class="stat__value">12</span> <span class="stat__label">industries, from banking to higher education</span></p><p class="stat"><span class="stat__value">4 wks</span> <span class="stat__label">first conversation to production</span></p></div>
+</div></div>
+  </div>
+</section><section class="section section--tight section--band" aria-labelledby="sg-logos">
+  <div class="container">
+    <div class="section-header">
+  <p class="eyebrow">Style guide</p>
+  <h2 class="h2" id="sg-logos">Logo strip</h2>
+  <p class="lede">Grayscale at rest, brand colour on hover. Dark-ink marks carry the legacy keyline.</p>
+</div>
+    <div class="stack stack--xl"><div class="stack">
+  <h3 class="h3">Wrapped grid</h3>
+  
+  <div class="logo-strip">
+  <p class="eyebrow logo-strip__label">Built for</p>
+  <div class="logo-strip__viewport">
+    <ul class="logo-strip__track" role="list"><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-regions.51b1004c.png" alt="Regions Bank" width="528" height="88" loading="lazy" decoding="async" data-logo="regions"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-usbank.8658b7de.png" alt="U.S. Bank" width="316" height="88" loading="lazy" decoding="async" data-logo="usbank" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fidelity.ca207bc9.png" alt="Fidelity" width="404" height="88" loading="lazy" decoding="async" data-logo="fidelity" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-manulife.d47fb3d9.png" alt="Manulife" width="478" height="88" loading="lazy" decoding="async" data-logo="manulife" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cisco.2be52e64.png" alt="Cisco" width="167" height="88" loading="lazy" decoding="async" data-logo="cisco"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-ups.fdbeb43e.png" alt="UPS" width="74" height="88" loading="lazy" decoding="async" data-logo="ups" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-omnicom.91aba5e6.png" alt="Omnicom" width="742" height="88" loading="lazy" decoding="async" data-logo="omnicom"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-concentrix.91c2a730.png" alt="Concentrix" width="569" height="88" loading="lazy" decoding="async" data-logo="concentrix" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-roberthalf.e3eb251c.png" alt="Robert Half" width="639" height="88" loading="lazy" decoding="async" data-logo="roberthalf" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-yum.19d61ec0.png" alt="Yum! Brands" width="106" height="88" loading="lazy" decoding="async" data-logo="yum"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-sixflags.9b398d22.png" alt="Six Flags" width="409" height="88" loading="lazy" decoding="async" data-logo="sixflags" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fogo.2238f260.png" alt="Fogo de Chão" width="652" height="88" loading="lazy" decoding="async" data-logo="fogo" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-capsa.9a4b92aa.png" alt="Capsa Healthcare" width="407" height="88" loading="lazy" decoding="async" data-logo="capsa" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cti.614f6086.png" alt="CTI Foods" width="343" height="88" loading="lazy" decoding="async" data-logo="cti"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fwm.685d3868.png" alt="Fort Wayne Metals" width="451" height="88" loading="lazy" decoding="async" data-logo="fwm"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-seattletimes.4f52fcb6.png" alt="The Seattle Times" width="591" height="88" loading="lazy" decoding="async" data-logo="seattletimes" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-tamu.03e11cba.png" alt="Texas A&amp;M AgriLife" width="334" height="88" loading="lazy" decoding="async" data-logo="tamu" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-alchemer.932acddc.png" alt="Alchemer" width="548" height="88" loading="lazy" decoding="async" data-logo="alchemer" data-keyline></li></ul>
+    
+  </div>
+  
+  <p class="logo-strip__note">Built at Domo and through independent consulting.</p>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Marquee</h3>
+  <p class="muted">Scrolls only when motion is allowed; pauses on hover, focus or the Pause toggle. Reduced motion gets the grid.</p>
+  <div class="logo-strip logo-strip--marquee">
+  
+  <div class="logo-strip__viewport">
+    <ul class="logo-strip__track" role="list"><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-regions.51b1004c.png" alt="Regions Bank" width="528" height="88" loading="lazy" decoding="async" data-logo="regions"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-usbank.8658b7de.png" alt="U.S. Bank" width="316" height="88" loading="lazy" decoding="async" data-logo="usbank" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fidelity.ca207bc9.png" alt="Fidelity" width="404" height="88" loading="lazy" decoding="async" data-logo="fidelity" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-manulife.d47fb3d9.png" alt="Manulife" width="478" height="88" loading="lazy" decoding="async" data-logo="manulife" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cisco.2be52e64.png" alt="Cisco" width="167" height="88" loading="lazy" decoding="async" data-logo="cisco"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-ups.fdbeb43e.png" alt="UPS" width="74" height="88" loading="lazy" decoding="async" data-logo="ups" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-omnicom.91aba5e6.png" alt="Omnicom" width="742" height="88" loading="lazy" decoding="async" data-logo="omnicom"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-concentrix.91c2a730.png" alt="Concentrix" width="569" height="88" loading="lazy" decoding="async" data-logo="concentrix" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-roberthalf.e3eb251c.png" alt="Robert Half" width="639" height="88" loading="lazy" decoding="async" data-logo="roberthalf" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-yum.19d61ec0.png" alt="Yum! Brands" width="106" height="88" loading="lazy" decoding="async" data-logo="yum"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-sixflags.9b398d22.png" alt="Six Flags" width="409" height="88" loading="lazy" decoding="async" data-logo="sixflags" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fogo.2238f260.png" alt="Fogo de Chão" width="652" height="88" loading="lazy" decoding="async" data-logo="fogo" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-capsa.9a4b92aa.png" alt="Capsa Healthcare" width="407" height="88" loading="lazy" decoding="async" data-logo="capsa" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cti.614f6086.png" alt="CTI Foods" width="343" height="88" loading="lazy" decoding="async" data-logo="cti"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fwm.685d3868.png" alt="Fort Wayne Metals" width="451" height="88" loading="lazy" decoding="async" data-logo="fwm"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-seattletimes.4f52fcb6.png" alt="The Seattle Times" width="591" height="88" loading="lazy" decoding="async" data-logo="seattletimes" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-tamu.03e11cba.png" alt="Texas A&amp;M AgriLife" width="334" height="88" loading="lazy" decoding="async" data-logo="tamu" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-alchemer.932acddc.png" alt="Alchemer" width="548" height="88" loading="lazy" decoding="async" data-logo="alchemer" data-keyline></li></ul>
+    <ul class="logo-strip__track logo-strip__track--dup" role="list" aria-hidden="true"><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-regions.51b1004c.png" alt="" width="528" height="88" loading="lazy" decoding="async" data-logo="regions"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-usbank.8658b7de.png" alt="" width="316" height="88" loading="lazy" decoding="async" data-logo="usbank" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fidelity.ca207bc9.png" alt="" width="404" height="88" loading="lazy" decoding="async" data-logo="fidelity" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-manulife.d47fb3d9.png" alt="" width="478" height="88" loading="lazy" decoding="async" data-logo="manulife" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cisco.2be52e64.png" alt="" width="167" height="88" loading="lazy" decoding="async" data-logo="cisco"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-ups.fdbeb43e.png" alt="" width="74" height="88" loading="lazy" decoding="async" data-logo="ups" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-omnicom.91aba5e6.png" alt="" width="742" height="88" loading="lazy" decoding="async" data-logo="omnicom"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-concentrix.91c2a730.png" alt="" width="569" height="88" loading="lazy" decoding="async" data-logo="concentrix" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-roberthalf.e3eb251c.png" alt="" width="639" height="88" loading="lazy" decoding="async" data-logo="roberthalf" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-yum.19d61ec0.png" alt="" width="106" height="88" loading="lazy" decoding="async" data-logo="yum"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-sixflags.9b398d22.png" alt="" width="409" height="88" loading="lazy" decoding="async" data-logo="sixflags" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fogo.2238f260.png" alt="" width="652" height="88" loading="lazy" decoding="async" data-logo="fogo" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-capsa.9a4b92aa.png" alt="" width="407" height="88" loading="lazy" decoding="async" data-logo="capsa" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cti.614f6086.png" alt="" width="343" height="88" loading="lazy" decoding="async" data-logo="cti"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fwm.685d3868.png" alt="" width="451" height="88" loading="lazy" decoding="async" data-logo="fwm"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-seattletimes.4f52fcb6.png" alt="" width="591" height="88" loading="lazy" decoding="async" data-logo="seattletimes" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-tamu.03e11cba.png" alt="" width="334" height="88" loading="lazy" decoding="async" data-logo="tamu" data-keyline></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-alchemer.932acddc.png" alt="" width="548" height="88" loading="lazy" decoding="async" data-logo="alchemer" data-keyline></li></ul>
+  </div>
+  <label class="logo-strip__pause"><input class="logo-strip__pause-input" type="checkbox"><span>Pause</span><span class="visually-hidden"> logo animation</span></label>
+  
+</div>
+</div></div>
+  </div>
+</section><section class="section section--tight" aria-labelledby="sg-pricing">
+  <div class="container">
+    <div class="section-header">
+  <p class="eyebrow">Style guide</p>
+  <h2 class="h2" id="sg-pricing">Price table and tabs</h2>
+  <p class="lede">The table turns into stacked cards below 640px. Tabs scroll inside their own rail.</p>
+</div>
+    <div class="stack stack--xl"><div class="stack">
+  <h3 class="h3">Price table</h3>
+  
+  <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Forward deployed engineering prices</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Offer</th>
+      <th scope="col" role="columnheader">Price</th>
+      <th scope="col" role="columnheader">Timeline</th>
+      <th scope="col" role="columnheader">What's included</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="idea-sprint" data-service="forward-deployed-engineering">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Idea Sprint</span><span class="price-table__blurb">A week to test whether the idea holds up on your real data.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$2,000–$3,000</span></td>
+      <td role="cell" data-label="Timeline">1 week</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>A working prototype on your real data</li><li>The risks, in writing</li><li>A fixed quote for the build</li></ul></td>
+    </tr><tr role="row" data-pricing-key="mvp-build" data-service="forward-deployed-engineering">
+      <th scope="row" role="rowheader"><span class="price-table__offer">MVP build</span><span class="price-table__blurb">A production first version, built where your data already lives.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$15,000–$30,000</span></td>
+      <td role="cell" data-label="Timeline">2–4 weeks</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Built inside your environment</li><li>Through your security review</li><li>Handed to the team that will run it</li></ul></td>
+    </tr><tr role="row" data-pricing-key="product-partner" data-service="forward-deployed-engineering">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Product Partner</span><span class="price-table__blurb">Ongoing building and enablement after launch, billed monthly.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$6,000–$10,000/mo</span></td>
+      <td role="cell" data-label="Timeline">Billed monthly</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Ongoing building after launch</li><li>Enablement for your team</li><li>Billed monthly</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Tabs</h3>
+  
+  <div class="tabs" id="sg-tabs" data-tabs>
+  <div class="tabs__list" role="tablist" aria-label="Prices by service">
+    <a class="tab" role="tab" id="sg-tabs-websites-tab" href="#sg-tabs-websites" aria-controls="sg-tabs-websites" aria-selected="true" data-service="websites">Websites</a><a class="tab" role="tab" id="sg-tabs-forward-deployed-engineering-tab" href="#sg-tabs-forward-deployed-engineering" aria-controls="sg-tabs-forward-deployed-engineering" aria-selected="false" data-service="forward-deployed-engineering">Engineering</a><a class="tab" role="tab" id="sg-tabs-agentic-workflows-tab" href="#sg-tabs-agentic-workflows" aria-controls="sg-tabs-agentic-workflows" aria-selected="false" data-service="agentic-workflows">Agents</a><a class="tab" role="tab" id="sg-tabs-saas-replacement-tab" href="#sg-tabs-saas-replacement" aria-controls="sg-tabs-saas-replacement" aria-selected="false" data-service="saas-replacement">Replace SaaS</a><a class="tab" role="tab" id="sg-tabs-ai-training-tab" href="#sg-tabs-ai-training" aria-controls="sg-tabs-ai-training" aria-selected="false" data-service="ai-training">Training</a><a class="tab" role="tab" id="sg-tabs-hackathons-tab" href="#sg-tabs-hackathons" aria-controls="sg-tabs-hackathons" aria-selected="false" data-service="hackathons">Hackathons</a><a class="tab" role="tab" id="sg-tabs-consulting-tab" href="#sg-tabs-consulting" aria-controls="sg-tabs-consulting" aria-selected="false" data-service="consulting">Consulting</a><a class="tab" role="tab" id="sg-tabs-partners-tab" href="#sg-tabs-partners" aria-controls="sg-tabs-partners" aria-selected="false">Partners</a>
+  </div>
+  <div class="tabs__panels">
+    <section class="tab-panel" role="tabpanel" id="sg-tabs-websites" aria-labelledby="sg-tabs-websites-tab" tabindex="0" data-tab-default data-service="websites">
+      <h4 class="h3 tab-panel__title">Websites</h4>
+      <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Website build &amp; management prices</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Offer</th>
+      <th scope="col" role="columnheader">Price</th>
+      <th scope="col" role="columnheader">Timeline</th>
+      <th scope="col" role="columnheader">What's included</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="launch-site" data-service="websites">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Launch site</span><span class="price-table__blurb">A custom site, written and built to turn visitors into booked calls.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$4,000–$8,000</span></td>
+      <td role="cell" data-label="Timeline">2–3 weeks</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Custom design and copy</li><li>Tested at 11 screen sizes, phone to desktop</li><li>Search basics: titles, sitemap, speed</li><li>Launch on your domain</li></ul></td>
+    </tr><tr role="row" data-pricing-key="managed-site" data-service="websites">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Managed site</span><span class="price-table__blurb">We host it, update it and watch it, for one monthly fee.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$300–$900/mo</span></td>
+      <td role="cell" data-label="Timeline">Billed monthly</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Hosting and security updates</li><li>Content edits on request</li><li>Uptime monitoring</li><li>One point of contact</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabs-forward-deployed-engineering" aria-labelledby="sg-tabs-forward-deployed-engineering-tab" tabindex="0" data-service="forward-deployed-engineering">
+      <h4 class="h3 tab-panel__title">Engineering</h4>
+      <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Forward deployed engineering prices</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Offer</th>
+      <th scope="col" role="columnheader">Price</th>
+      <th scope="col" role="columnheader">Timeline</th>
+      <th scope="col" role="columnheader">What's included</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="idea-sprint" data-service="forward-deployed-engineering">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Idea Sprint</span><span class="price-table__blurb">A week to test whether the idea holds up on your real data.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$2,000–$3,000</span></td>
+      <td role="cell" data-label="Timeline">1 week</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>A working prototype on your real data</li><li>The risks, in writing</li><li>A fixed quote for the build</li></ul></td>
+    </tr><tr role="row" data-pricing-key="mvp-build" data-service="forward-deployed-engineering">
+      <th scope="row" role="rowheader"><span class="price-table__offer">MVP build</span><span class="price-table__blurb">A production first version, built where your data already lives.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$15,000–$30,000</span></td>
+      <td role="cell" data-label="Timeline">2–4 weeks</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Built inside your environment</li><li>Through your security review</li><li>Handed to the team that will run it</li></ul></td>
+    </tr><tr role="row" data-pricing-key="product-partner" data-service="forward-deployed-engineering">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Product Partner</span><span class="price-table__blurb">Ongoing building and enablement after launch, billed monthly.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$6,000–$10,000/mo</span></td>
+      <td role="cell" data-label="Timeline">Billed monthly</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Ongoing building after launch</li><li>Enablement for your team</li><li>Billed monthly</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabs-agentic-workflows" aria-labelledby="sg-tabs-agentic-workflows-tab" tabindex="0" data-service="agentic-workflows">
+      <h4 class="h3 tab-panel__title">Agents</h4>
+      <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Agentic workflow optimization prices</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Offer</th>
+      <th scope="col" role="columnheader">Price</th>
+      <th scope="col" role="columnheader">Timeline</th>
+      <th scope="col" role="columnheader">What's included</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="workflow-audit" data-service="agentic-workflows">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Workflow audit + 1 agent</span><span class="price-table__blurb">Map one team&#39;s repeat work, then put the best target on an agent.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$5,000–$12,000</span></td>
+      <td role="cell" data-label="Timeline">2–3 weeks</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>A map of one team&#39;s repeat work</li><li>Ranked automation targets</li><li>One agent in production</li><li>Human checkpoints on judgment calls</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabs-saas-replacement" aria-labelledby="sg-tabs-saas-replacement-tab" tabindex="0" data-service="saas-replacement">
+      <h4 class="h3 tab-panel__title">Replace SaaS</h4>
+      <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">SaaS replacement prices</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Offer</th>
+      <th scope="col" role="columnheader">Price</th>
+      <th scope="col" role="columnheader">Timeline</th>
+      <th scope="col" role="columnheader">What's included</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="saas-replacement-app" data-service="saas-replacement">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Custom SaaS replacement app</span><span class="price-table__blurb">One custom app that does the job you rent a tool for today.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$10,000–$40,000</span></td>
+      <td role="cell" data-label="Timeline">3–6 weeks</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Audit of the tool you replace</li><li>Custom app on your data</li><li>Data migrated from the old tool</li><li>Code and data you own</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabs-ai-training" aria-labelledby="sg-tabs-ai-training-tab" tabindex="0" data-service="ai-training">
+      <h4 class="h3 tab-panel__title">Training</h4>
+      <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">AI training prices</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Offer</th>
+      <th scope="col" role="columnheader">Price</th>
+      <th scope="col" role="columnheader">Timeline</th>
+      <th scope="col" role="columnheader">What's included</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="training-team" data-service="ai-training">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Team training, up to 25</span><span class="price-table__blurb">Hands-on training for one team, built on the tools it uses.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$3,500–$6,000</span></td>
+      <td role="cell" data-label="Timeline">Half or full day</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Up to 25 people</li><li>Hands-on, on your tools</li><li>A prompt and workflow playbook</li></ul></td>
+    </tr><tr role="row" data-pricing-key="training-department" data-service="ai-training">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Department training, up to 75</span><span class="price-table__blurb">A full day of hands-on training for a whole department.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$7,500–$12,000</span></td>
+      <td role="cell" data-label="Timeline">Full day</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Up to 75 people</li><li>Exercises built on your workflows</li><li>A prompt and workflow playbook</li><li>A shortlist of ideas worth building</li></ul></td>
+    </tr><tr role="row" data-pricing-key="training-all-hands" data-service="ai-training">
+      <th scope="row" role="rowheader"><span class="price-table__offer">All-hands training, up to 200</span><span class="price-table__blurb">One day that gets the whole company working with AI.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$12,000–$25,000</span></td>
+      <td role="cell" data-label="Timeline">Full day</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Up to 200 people</li><li>Keynote plus hands-on labs</li><li>A prompt and workflow playbook</li><li>A shortlist of ideas worth building</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabs-hackathons" aria-labelledby="sg-tabs-hackathons-tab" tabindex="0" data-service="hackathons">
+      <h4 class="h3 tab-panel__title">Hackathons</h4>
+      <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Hackathon hosting prices</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Offer</th>
+      <th scope="col" role="columnheader">Price</th>
+      <th scope="col" role="columnheader">Timeline</th>
+      <th scope="col" role="columnheader">What's included</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="hackathon" data-service="hackathons">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Hosted hackathon</span><span class="price-table__blurb">Your teams build working prototypes on real data. We run the event.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$15,000–$40,000</span></td>
+      <td role="cell" data-label="Timeline">1–2 days plus prep</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Prep with your leads</li><li>We run the room, the judging and the demos</li><li>Working prototypes your teams keep</li><li>A ranked shortlist to fund next</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabs-consulting" aria-labelledby="sg-tabs-consulting-tab" tabindex="0" data-service="consulting">
+      <h4 class="h3 tab-panel__title">Consulting</h4>
+      <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Business consulting prices</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Offer</th>
+      <th scope="col" role="columnheader">Price</th>
+      <th scope="col" role="columnheader">Timeline</th>
+      <th scope="col" role="columnheader">What's included</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="strategy-sprint" data-service="consulting">
+      <th scope="row" role="rowheader"><span class="price-table__offer">AI strategy sprint</span><span class="price-table__blurb">Two weeks to find where AI pays back in your business.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">$5,000–$10,000</span></td>
+      <td role="cell" data-label="Timeline">2 weeks</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Interviews with leaders and the people doing the work</li><li>Ranked AI opportunities with costs</li><li>A written 90-day plan</li><li>Fixed quotes for the first builds</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabs-partners" aria-labelledby="sg-tabs-partners-tab" tabindex="0">
+      <h4 class="h3 tab-panel__title">Partners</h4>
+      <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Partner offerings</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Offer</th>
+      <th scope="col" role="columnheader">Price</th>
+      <th scope="col" role="columnheader">Timeline</th>
+      <th scope="col" role="columnheader">What's included</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="blue-finch" data-service="partners">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Card processing through Blue Finch</span><span class="price-table__blurb">Credit card transaction processing we offer through Blue Finch.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">Quoted on request</span></td>
+      <td role="cell" data-label="Timeline">On request</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Credit card transaction processing</li><li>Offered through Blue Finch</li></ul></td>
+    </tr><tr role="row" data-pricing-key="go-ai" data-service="partners">
+      <th scope="row" role="rowheader"><span class="price-table__offer">Private inference through Go.AI</span><span class="price-table__blurb">We sell local / private model inference through Go.AI.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">Quoted on request</span></td>
+      <td role="cell" data-label="Timeline">On request</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>Local / private model inference</li><li>Sold through Go.AI</li></ul></td>
+    </tr><tr role="row" data-pricing-key="clearsquare" data-service="partners">
+      <th scope="row" role="rowheader"><span class="price-table__offer">BI and team builds with ClearSquare</span><span class="price-table__blurb">Our partner for BI work and heavier builds that need a team on a shorter timeline.</span></th>
+      <td role="cell" data-label="Price"><span class="price-table__price">Quoted on request</span></td>
+      <td role="cell" data-label="Timeline">On request</td>
+      <td role="cell" data-label="What's included"><ul class="price-table__includes" role="list"><li>BI work</li><li>Heavier builds that need a team on a shorter timeline</li></ul></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    </section>
+  </div>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Tab states</h3>
+  
+  <div class="tabs" id="sg-tabstates" data-tabs>
+  <div class="tabs__list" role="tablist" aria-label="Tab states">
+    <a class="tab" role="tab" id="sg-tabstates-selected-tab" href="#sg-tabstates-selected" aria-controls="sg-tabstates-selected" aria-selected="true">Selected</a><a class="tab is-hover" role="tab" id="sg-tabstates-hover-tab" href="#sg-tabstates-hover" aria-controls="sg-tabstates-hover" aria-selected="false">Hover</a><a class="tab is-focus" role="tab" id="sg-tabstates-focus-tab" href="#sg-tabstates-focus" aria-controls="sg-tabstates-focus" aria-selected="false">Focus</a><a class="tab" role="tab" id="sg-tabstates-rest-tab" href="#sg-tabstates-rest" aria-controls="sg-tabstates-rest" aria-selected="false">Rest</a>
+  </div>
+  <div class="tabs__panels">
+    <section class="tab-panel" role="tabpanel" id="sg-tabstates-selected" aria-labelledby="sg-tabstates-selected-tab" tabindex="0" data-tab-default>
+      <h4 class="h3 tab-panel__title">Selected</h4>
+      <p class="muted">Selected tab: raised fill and an accent bar.</p>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabstates-hover" aria-labelledby="sg-tabstates-hover-tab" tabindex="0">
+      <h4 class="h3 tab-panel__title">Hover</h4>
+      <p class="muted">Hover.</p>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabstates-focus" aria-labelledby="sg-tabstates-focus-tab" tabindex="0">
+      <h4 class="h3 tab-panel__title">Focus</h4>
+      <p class="muted">Focus.</p>
+    </section><section class="tab-panel" role="tabpanel" id="sg-tabstates-rest" aria-labelledby="sg-tabstates-rest-tab" tabindex="0">
+      <h4 class="h3 tab-panel__title">Rest</h4>
+      <p class="muted">Rest.</p>
+    </section>
+  </div>
+</div>
+</div></div>
+  </div>
+</section><section class="section section--tight" aria-labelledby="sg-faq">
+  <div class="container">
+    <div class="section-header">
+  <p class="eyebrow">Style guide</p>
+  <h2 class="h2" id="sg-faq">FAQ</h2>
+  <p class="lede">Native details and summary. The plus turns into a cross as the answer opens.</p>
+</div>
+    <div class="stack stack--xl"><div class="stack">
+  <h3 class="h3">Questions</h3>
+  
+  <div class="faq">
+  <details class="faq__item" open>
+    <summary class="faq__q"><span>What does a site cost?</span></summary>
+    <div class="faq__a"><p>A launch site is $4,000–$8,000. Management is $300–$900/mo.</p></div>
+  </details><details class="faq__item">
+    <summary class="faq__q"><span>How fast can it launch?</span></summary>
+    <div class="faq__a"><p>Two to three weeks for a launch site. You see real pages in week one.</p></div>
+  </details><details class="faq__item">
+    <summary class="faq__q"><span>Do I own the site?</span></summary>
+    <div class="faq__a"><p>Yes. The domain, the content and the code stay yours if you leave.</p></div>
+  </details><details class="faq__item">
+    <summary class="faq__q"><span>Can you rebuild my current site?</span></summary>
+    <div class="faq__a"><p>Yes. We keep what works, move the content and redirect old links so search traffic carries over.</p></div>
+  </details><details class="faq__item">
+    <summary class="faq__q"><span>What does management cover?</span></summary>
+    <div class="faq__a"><p>Hosting, security updates, content edits and uptime monitoring. Send a change and we ship it.</p></div>
+  </details>
+</div>
+</div><div class="stack">
+  <h3 class="h3">Focus state</h3>
+  
+  <div class="faq"><details class="faq__item"><summary class="faq__q is-focus"><span>Focused question</span></summary><div class="faq__a"><p>Answer.</p></div></details></div>
+</div></div>
+  </div>
+</section><section class="section section--tight section--band" aria-labelledby="sg-forms">
+  <div class="container">
+    <div class="section-header">
+  <p class="eyebrow">Style guide</p>
+  <h2 class="h2" id="sg-forms">Forms</h2>
+  <p class="lede">Visible labels, 16px text so phones never zoom, and field borders at 3:1.</p>
+</div>
+    <div class="stack stack--xl"><div class="grid grid--2">
+  <div class="field">
+  <label class="field__label" for="sg-name">Your name<span class="field__req" aria-hidden="true">*</span></label>
+  <input id="sg-name" name="sg-name" type="text" required autocomplete="name" aria-describedby="sg-name-error" class="input">
+  <p class="form-error" id="sg-name-error"></p>
+</div>
+  <div class="field">
+  <label class="field__label" for="sg-email">Work email<span class="field__req" aria-hidden="true">*</span></label>
+  <input id="sg-email" name="sg-email" type="email" required autocomplete="email" inputmode="email" aria-describedby="sg-email-note sg-email-error" class="input">
+  <p class="form-note" id="sg-email-note">We reply from quotes@willwest.dev within 24 hours.</p><p class="form-error" id="sg-email-error"></p>
+</div>
+  <div class="field">
+  <label class="field__label" for="sg-company">Company<span class="field__optional">(optional)</span></label>
+  <input id="sg-company" name="sg-company" type="text" placeholder="Placeholder text in ink-3" aria-describedby="sg-company-error" class="input">
+  <p class="form-error" id="sg-company-error"></p>
+</div>
+  <div class="field">
+  <label class="field__label" for="sg-hover">Hover state</label>
+  <input id="sg-hover" name="sg-hover" type="text" value="Hovered field" aria-describedby="sg-hover-error" class="input is-hover">
+  <p class="form-error" id="sg-hover-error"></p>
+</div>
+  <div class="field">
+  <label class="field__label" for="sg-focus">Focus state</label>
+  <input id="sg-focus" name="sg-focus" type="text" value="Focused field" aria-describedby="sg-focus-error" class="input is-focus">
+  <p class="form-error" id="sg-focus-error"></p>
+</div>
+  <div class="field">
+  <label class="field__label" for="sg-error">Phone</label>
+  <input id="sg-error" name="sg-error" type="tel" value="555" aria-invalid="true" aria-describedby="sg-error-error" class="input">
+  <p class="form-error" id="sg-error-error">Enter a full phone number, or leave it blank.</p>
+</div>
+  <div class="field">
+  <label class="field__label" for="sg-disabled">Disabled</label>
+  <input id="sg-disabled" name="sg-disabled" type="text" value="Not editable" disabled aria-describedby="sg-disabled-error" class="input">
+  <p class="form-error" id="sg-disabled-error"></p>
+</div>
+  <div class="field">
+  <label class="field__label" for="sg-select-error">Team size</label>
+  <select id="sg-select-error" name="sg-select-error" aria-invalid="true" aria-describedby="sg-select-error-error" class="select">
+    
+    <option value="25">Up to 25</option><option value="75">Up to 75</option><option value="200">Up to 200</option>
+  </select>
+  <p class="form-error" id="sg-select-error-error">Pick a team size.</p>
+</div>
+  <div class="field field--wide">
+  <label class="field__label" for="sg-service">Service<span class="field__req" aria-hidden="true">*</span></label>
+  <select id="sg-service" name="sg-service" required aria-describedby="sg-service-error" class="select">
+    <option value="" disabled selected>Choose a service</option>
+    <option value="websites">Website build &amp; management</option><option value="forward-deployed-engineering">Forward deployed engineering</option><option value="agentic-workflows">Agentic workflow optimization</option><option value="saas-replacement">SaaS replacement</option><option value="ai-training">AI training</option><option value="hackathons">Hackathon hosting</option><option value="consulting">Business consulting</option>
+  </select>
+  <p class="form-error" id="sg-service-error"></p>
+</div>
+  <div class="field range-field field--wide">
+  <div class="range-field__head">
+    <label class="field__label" for="sg-range">Seats you pay for</label>
+    <output class="range-field__value" id="sg-range-value" for="sg-range">120 seats</output>
+  </div>
+  <input id="sg-range" name="sg-range" type="range" min="0" max="500" step="5" value="120" aria-valuetext="120 seats" aria-describedby="sg-range-note" data-range class="range">
+  <div class="range-field__scale" aria-hidden="true"><span>0</span><span>500</span></div>
+  <p class="form-note" id="sg-range-note">Drag, or use the arrow keys.</p>
+</div>
+</div><div class="field">
+  <label class="field__label" for="sg-message">What should we build?</label>
+  <textarea id="sg-message" name="sg-message" rows="4" aria-describedby="sg-message-note sg-message-error" class="input"></textarea>
+  <p class="form-note" id="sg-message-note">A line or two is enough.</p><p class="form-error" id="sg-message-error"></p>
+</div><fieldset class="radio-group" id="sg-size" aria-describedby="sg-size-note sg-size-error">
+  <legend class="field__label">How many people?<span class="field__req" aria-hidden="true">*</span></legend>
+  <div class="radio-group__options radio-group__options--3">
+    <label class="radio-card" for="sg-size-0">
+      <input class="radio-card__input" id="sg-size-0" type="radio" name="sg-size" value="25" checked required>
+      <span class="radio-card__body"><span class="radio-card__title">Up to 25</span><span class="radio-card__text">One team</span></span>
+      <span class="radio-card__meta">Half day</span>
+    </label><label class="radio-card is-hover" for="sg-size-1">
+      <input class="radio-card__input" id="sg-size-1" type="radio" name="sg-size" value="75">
+      <span class="radio-card__body"><span class="radio-card__title">Up to 75</span><span class="radio-card__text">A department</span></span>
+      <span class="radio-card__meta">Full day</span>
+    </label><label class="radio-card is-focus" for="sg-size-2">
+      <input class="radio-card__input" id="sg-size-2" type="radio" name="sg-size" value="200">
+      <span class="radio-card__body"><span class="radio-card__title">Up to 200</span><span class="radio-card__text">The whole company</span></span>
+      <span class="radio-card__meta">Full day</span>
+    </label>
+  </div>
+  <p class="form-note" id="sg-size-note">Checked, hover and focus states, left to right.</p><p class="form-error" id="sg-size-error"></p>
+</fieldset><fieldset class="radio-group" id="sg-addons" aria-describedby="sg-addons-error">
+  <legend class="field__label">Add-ons</legend>
+  <div class="radio-group__options radio-group__options--2">
+    <label class="radio-card" for="sg-addons-0">
+      <input class="radio-card__input" id="sg-addons-0" type="checkbox" name="sg-addons" value="managed" checked>
+      <span class="radio-card__body"><span class="radio-card__title">Managed site</span><span class="radio-card__text">Hosting, updates and monitoring</span></span>
+      
+    </label><label class="radio-card" for="sg-addons-1">
+      <input class="radio-card__input" id="sg-addons-1" type="checkbox" name="sg-addons" value="disabled" disabled>
+      <span class="radio-card__body"><span class="radio-card__title">Unavailable option</span><span class="radio-card__text">Disabled state</span></span>
+      
+    </label>
+  </div>
+  <p class="form-error" id="sg-addons-error">Example group error.</p>
+</fieldset><div class="stack stack--xs"><p class="form-note">.form-note: helper text under a field.</p><p class="form-error">.form-error: what went wrong and how to fix it.</p></div></div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <a class="wordmark site-footer__wordmark" href="/"><svg class="wordmark__mark" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false"><path d="M7 20 14 8l7 12H7Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/><circle cx="14" cy="8" r="3.2" fill="#2EE6C5"/><circle cx="7" cy="20" r="3.2" fill="#8B7CFF"/><circle cx="21" cy="20" r="3.2" fill="#FFB547"/></svg><span class="wordmark__name">Will West</span></a>
+      <p class="site-footer__tagline">Agents, apps and training, built from Phoenix. Remote first, on site when the work earns the trip.</p>
+      <div class="site-footer__contact">
+        <a class="btn btn--primary btn--sm" href="/book/">Book a call</a>
+        <a class="site-footer__email" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a>
+      </div>
+    </div>
+    <nav class="site-footer__nav" id="footer-nav" aria-label="Footer">
+      <div class="site-footer__col">
+        <h2 class="site-footer__title" id="footer-services">Services</h2>
+        <ul class="site-footer__list" aria-labelledby="footer-services">
+          <li><a href="/services/">All services</a></li><li><a href="/services/websites/">Website build &amp; management</a></li><li><a href="/services/forward-deployed-engineering/">Forward deployed engineering</a></li><li><a href="/services/agentic-workflows/">Agentic workflow optimization</a></li><li><a href="/services/saas-replacement/">SaaS replacement</a></li><li><a href="/services/ai-training/">AI training</a></li><li><a href="/services/hackathons/">Hackathon hosting</a></li><li><a href="/consulting/">Business consulting</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__col">
+        <h2 class="site-footer__title" id="footer-partners">Partners</h2>
+        <ul class="site-footer__list" aria-labelledby="footer-partners">
+          <li><a href="/partners/">Partner bench</a></li><li><a href="/partners/blue-finch/">Blue Finch</a></li><li><a href="/partners/go-ai/">Go.AI</a></li><li><a href="/partners/clearsquare/">ClearSquare</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__col">
+        <h2 class="site-footer__title" id="footer-company">Company</h2>
+        <ul class="site-footer__list" aria-labelledby="footer-company">
+          <li><a href="/work/">Work</a></li><li><a href="/replace/">Replace SaaS</a></li><li><a href="/training/">Training &amp; hackathons</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/about/">About</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="container">
+    <div class="site-footer__base">
+    <p class="site-footer__legal">© 2026 Will West · Phoenix, Arizona</p>
+    <ul class="site-footer__social" aria-label="Elsewhere">
+      <li><a href="https://www.linkedin.com/in/westwill" rel="me noopener">LinkedIn</a></li><li><a href="https://github.com/Willwwest" rel="me noopener">GitHub</a></li><li><a href="https://www.youtube.com/watch?v=7HvOlSnfubQ" rel="me noopener">Keynote video</a></li><li><a href="https://open.spotify.com/episode/3UsIQgwNsOesVHUtFTl23L" rel="me noopener">Podcast</a></li>
+    </ul>
+    </div>
+  </div>
+</footer>
+<nav class="bottom-bar" aria-label="Quick actions">
+  <a class="btn btn--primary bottom-bar__btn" href="/book/">Book a call</a>
+  <a class="btn btn--ghost bottom-bar__btn" href="/pricing/">Pricing</a>
+</nav>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "willwest-qa",
+  "private": true,
+  "type": "module",
+  "description": "Visual, layout, accessibility and security checks for willwest.dev (playwright-core + installed Google Chrome, optional WebKit).",
+  "scripts": {
+    "qa": "node run.mjs",
+    "qa:quick": "node run.mjs --quick",
+    "qa:touch": "node run.mjs --viewports touch",
+    "selftest": "node selftest.mjs --webkit",
+    "serve": "node serve.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.1",
+    "playwright-core-webkit": "npm:playwright-core@1.58.2"
+  }
+}

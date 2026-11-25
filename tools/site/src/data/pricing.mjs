@@ -1,0 +1,156 @@
+// Every price on the site comes from this file (REDESIGN.md section 2).
+//
+// status:
+//   'published' — the three legacy offers, exact numbers from legacy-source:pricing/index.html.
+//   'proposed'  — new rows from the plan doc, not yet confirmed by Will. They render normally;
+//                 keep the flag so they are easy to find and confirm.
+//   'referral'  — partner offerings. No partner rates exist, so these are quote-only.
+//
+// price.unit: 'one-time' | 'month' | 'quote'. Quote rows carry min/max null.
+// priceLabel uses an en dash and no spaces: '$15,000–$30,000', '$300–$900/mo'.
+
+const usd = (n) => '$' + n.toLocaleString('en-US');
+
+function row(key, service, offer, min, max, unit, timeline, blurb, includes, status) {
+  const priceLabel =
+    unit === 'quote' ? 'Quoted on request' : `${usd(min)}–${usd(max)}${unit === 'month' ? '/mo' : ''}`;
+  return { key, service, offer, price: { min, max, unit }, priceLabel, timeline, blurb, includes, status };
+}
+
+export const pricing = [
+  // Websites (proposed)
+  row('launch-site', 'websites', 'Launch site', 4000, 8000, 'one-time', '2–3 weeks',
+    'A custom site, written and built to turn visitors into booked calls.',
+    ['Custom design and copy', 'Tested at 11 screen sizes, phone to desktop', 'Search basics: titles, sitemap, speed', 'Launch on your domain'],
+    'proposed'),
+  row('managed-site', 'websites', 'Managed site', 300, 900, 'month', 'Billed monthly',
+    'We host it, update it and watch it, for one monthly fee.',
+    ['Hosting and security updates', 'Content edits on request', 'Uptime monitoring', 'One point of contact'],
+    'proposed'),
+
+  // Forward deployed engineering (published, legacy-source:pricing/index.html)
+  row('idea-sprint', 'forward-deployed-engineering', 'Idea Sprint', 2000, 3000, 'one-time', '1 week',
+    'A week to test whether the idea holds up on your real data.',
+    ['A working prototype on your real data', 'The risks, in writing', 'A fixed quote for the build'],
+    'published'),
+  row('mvp-build', 'forward-deployed-engineering', 'MVP build', 15000, 30000, 'one-time', '2–4 weeks',
+    'A production first version, built where your data already lives.',
+    ['Built inside your environment', 'Through your security review', 'Handed to the team that will run it'],
+    'published'),
+  row('product-partner', 'forward-deployed-engineering', 'Product Partner', 6000, 10000, 'month', 'Billed monthly',
+    'Ongoing building and enablement after launch, billed monthly.',
+    ['Ongoing building after launch', 'Enablement for your team', 'Billed monthly'],
+    'published'),
+
+  // Agentic workflows (proposed)
+  row('workflow-audit', 'agentic-workflows', 'Workflow audit + 1 agent', 5000, 12000, 'one-time', '2–3 weeks',
+    "Map one team's repeat work, then put the best target on an agent.",
+    ["A map of one team's repeat work", 'Ranked automation targets', 'One agent in production', 'Human checkpoints on judgment calls'],
+    'proposed'),
+
+  // SaaS replacement (proposed)
+  row('saas-replacement-app', 'saas-replacement', 'Custom SaaS replacement app', 10000, 40000, 'one-time', '3–6 weeks',
+    'One custom app that does the job you rent a tool for today.',
+    ['Audit of the tool you replace', 'Custom app on your data', 'Data migrated from the old tool', 'Code and data you own'],
+    'proposed'),
+
+  // AI training (proposed). Capacity: up to 200 people per session.
+  row('training-team', 'ai-training', 'Team training, up to 25', 3500, 6000, 'one-time', 'Half or full day',
+    'Hands-on training for one team, built on the tools it uses.',
+    ['Up to 25 people', 'Hands-on, on your tools', 'A prompt and workflow playbook'],
+    'proposed'),
+  row('training-department', 'ai-training', 'Department training, up to 75', 7500, 12000, 'one-time', 'Full day',
+    'A full day of hands-on training for a whole department.',
+    ['Up to 75 people', 'Exercises built on your workflows', 'A prompt and workflow playbook', 'A shortlist of ideas worth building'],
+    'proposed'),
+  row('training-all-hands', 'ai-training', 'All-hands training, up to 200', 12000, 25000, 'one-time', 'Full day',
+    'One day that gets the whole company working with AI.',
+    ['Up to 200 people', 'Keynote plus hands-on labs', 'A prompt and workflow playbook', 'A shortlist of ideas worth building'],
+    'proposed'),
+
+  // Hackathons (proposed)
+  row('hackathon', 'hackathons', 'Hosted hackathon', 15000, 40000, 'one-time', '1–2 days plus prep',
+    'Your teams build working prototypes on real data. We run the event.',
+    ['Prep with your leads', 'We run the room, the judging and the demos', 'Working prototypes your teams keep', 'A ranked shortlist to fund next'],
+    'proposed'),
+
+  // Consulting (proposed)
+  row('strategy-sprint', 'consulting', 'AI strategy sprint', 5000, 10000, 'one-time', '2 weeks',
+    'Two weeks to find where AI pays back in your business.',
+    ['Interviews with leaders and the people doing the work', 'Ranked AI opportunities with costs', 'A written 90-day plan', 'Fixed quotes for the first builds'],
+    'proposed'),
+
+  // Partners (referral, quote only). Only the sentences allowed by REDESIGN.md section 1.
+  row('blue-finch', 'partners', 'Card processing through Blue Finch', null, null, 'quote', 'On request',
+    'Credit card transaction processing we offer through Blue Finch.',
+    ['Credit card transaction processing', 'Offered through Blue Finch'],
+    'referral'),
+  row('go-ai', 'partners', 'Private inference through Go.AI', null, null, 'quote', 'On request',
+    'We sell local / private model inference through Go.AI.',
+    ['Local / private model inference', 'Sold through Go.AI'],
+    'referral'),
+  row('clearsquare', 'partners', 'BI and team builds with ClearSquare', null, null, 'quote', 'On request',
+    'Our partner for BI work and heavier builds that need a team on a shorter timeline.',
+    ['BI work', 'Heavier builds that need a team on a shorter timeline'],
+    'referral'),
+];
+
+// Risk reversal, shown near every price (REDESIGN.md section 6). All from legacy-source:pricing/index.html.
+export const guarantees = [
+  {
+    title: 'Day-1 refundable checkpoint',
+    body: 'After day one you see working software on your own data. If it is not the direction you want, stop and the first payment is refunded.',
+  },
+  {
+    title: 'Fixed quote within 24 hours',
+    body: 'Send a line about the project and get a written, fixed quote within 24 hours. Every message is read by the person who builds.',
+  },
+  {
+    title: 'Price fixed before work starts',
+    body: 'Scope and price are agreed in writing before either side commits. No hourly meter.',
+  },
+];
+
+// Bundles group existing rows. No bundle discount is offered or implied.
+export const bundles = [
+  {
+    key: 'launch-pack',
+    name: 'Launch Pack',
+    includes: ['launch-site', 'managed-site', 'workflow-audit'],
+    pitch: 'A new site, kept running, plus your first agent. One plan, one point of contact.',
+  },
+  {
+    key: 'ai-ready-team',
+    name: 'AI-Ready Team',
+    includes: ['training-department', 'hackathon', 'mvp-build'],
+    pitch: 'Train the team, run the hackathon, then ship the winning idea as an MVP.',
+  },
+];
+
+// Legacy MVP estimator factors (legacy-source:pricing/index.html, `var P`). Each answer maps to a
+// fixed add-on, so the range shown is the range the written quote lands in. The base and cap are
+// the published MVP build range; change prices here and nowhere else.
+const mvp = pricing.find((p) => p.key === 'mvp-build');
+export const estimator = {
+  pricingKey: 'mvp-build',
+  base: mvp.price.min,
+  cap: mvp.price.max,
+  spread: 2500,
+  systems: { one: 0, few: 4000, many: 8000 },
+  security: { light: 0, standard: 2500, regulated: 6000 },
+  users: { team: 0, company: 2000, customers: 5000 },
+  // Weeks from the add-on total: <= 3,000 → 2 weeks, <= 8,000 → 3 weeks, otherwise 4.
+  weeks: [
+    { maxAdd: 3000, weeks: 2 },
+    { maxAdd: 8000, weeks: 3 },
+    { maxAdd: Infinity, weeks: 4 },
+  ],
+  sprintKey: 'idea-sprint',
+  partnerKey: 'product-partner',
+};
+
+export function priceFor(key) {
+  const p = pricing.find((r) => r.key === key);
+  if (!p) throw new Error(`pricing: unknown key "${key}"`);
+  return p;
+}

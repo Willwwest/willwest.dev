@@ -1,0 +1,101 @@
+/* ==========================================================================
+   40-utilities.css: single-purpose helpers (design-system builder)
+   Loaded last on purpose so a utility beats a component default.
+   Breakpoints: 640 sm / 768 md / 1024 lg / 1280 xl (see 00-tokens.css).
+   ========================================================================== */
+
+/* Screen-reader only. -focusable shows itself again when focused. */
+.visually-hidden,
+.visually-hidden-focusable:not(:focus, :focus-within) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Containers: max content width 1200px plus the fluid gutter. */
+.container {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+}
+
+.container--narrow { max-width: calc(var(--max-narrow) + 2 * var(--gutter)); }
+.container--wide { max-width: calc(var(--max-wide) + 2 * var(--gutter)); }
+
+/* Stack: vertical rhythm between siblings (block flow, so buttons keep their
+   natural width). Cluster: a wrapping row. Gaps are set per modifier rather
+   than through an inherited custom property, so nested stacks never pick up
+   an outer stack's gap. */
+.stack > * + * { margin-block-start: var(--space-4); }
+.stack--xs > * + * { margin-block-start: var(--space-2); }
+.stack--sm > * + * { margin-block-start: var(--space-3); }
+.stack--lg > * + * { margin-block-start: var(--space-8); }
+.stack--xl > * + * { margin-block-start: var(--space-12); }
+.stack--2xl > * + * { margin-block-start: var(--space-16); }
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cluster--xs { gap: var(--space-2); }
+.cluster--lg { gap: var(--space-6); }
+.cluster--center { justify-content: center; }
+.cluster--end { justify-content: flex-end; }
+.cluster--between { justify-content: space-between; }
+.cluster--start { align-items: flex-start; }
+
+/* Buttons in a cluster go full width on the smallest phones. */
+@media (max-width: 479.98px) {
+  .cluster--stack-xs > .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Text */
+.text-start { text-align: start; }
+.text-center { text-align: center; }
+.text-end { text-align: end; }
+.text-balance { text-wrap: balance; }
+.text-pretty { text-wrap: pretty; }
+.nowrap { white-space: nowrap; }
+.measure { max-width: var(--measure); }
+.tabular { font-variant-numeric: tabular-nums; }
+.uppercase { text-transform: uppercase; letter-spacing: var(--tracking-label); }
+
+.text-ink-1 { color: var(--ink-1); }
+.text-ink-2 { color: var(--ink-2); }
+.text-ink-3 { color: var(--ink-3); }
+.text-accent { color: var(--accent); }
+.text-teal { color: var(--teal); }
+.text-amber { color: var(--amber); }
+
+/* Spacing escapes */
+.mt-0 { margin-top: 0 !important; }
+.mt-auto { margin-top: auto; }
+.mx-auto { margin-inline: auto; }
+.w-full { width: 100%; }
+
+/* Show / hide at breakpoints. "below-md" hides under 768px; "md-up" hides at
+   768px and wider. */
+@media (max-width: 639.98px) { .hide-below-sm { display: none !important; } }
+@media (max-width: 767.98px) { .hide-below-md { display: none !important; } }
+@media (max-width: 1023.98px) { .hide-below-lg { display: none !important; } }
+@media (max-width: 1279.98px) { .hide-below-xl { display: none !important; } }
+@media (min-width: 640px) { .hide-sm-up { display: none !important; } }
+@media (min-width: 768px) { .hide-md-up { display: none !important; } }
+@media (min-width: 1024px) { .hide-lg-up { display: none !important; } }
+@media (min-width: 1280px) { .hide-xl-up { display: none !important; } }
+
+/* Motion-aware visibility: e.g. a still image that stands in for an animation. */
+@media (prefers-reduced-motion: reduce) { .hide-reduced-motion { display: none !important; } }
+@media (prefers-reduced-motion: no-preference) { .show-reduced-motion { display: none !important; } }

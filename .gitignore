@@ -1,0 +1,16 @@
+# Dependencies: each tool folder installs its own (tools/fx, tools/qa)
+node_modules/
+
+# Python bytecode from .github/scripts (check_search.py imports page_policy.py)
+__pycache__/
+*.pyc
+
+# QA run output: screenshots, report.json, summary.md
+tools/qa/out/
+
+# Local-only data stubs used while a data module is being written
+tools/site/src/data/_stub/
+
+# OS and editor litter
+.DS_Store
+*.swp
