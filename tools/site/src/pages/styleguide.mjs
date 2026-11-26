@@ -1,21 +1,40 @@
-// /styleguide/: internal QA page (noindex, kept out of the sitemap). Shows every token with its
-// measured contrast, the type scale, and every design-system component in every state, so one
-// screenshot per viewport covers the system. Colours and ratios are read from 00-tokens.css at
-// build time through scripts/contrast.mjs, so this page can never disagree with the CSS.
+// /styleguide/: the internal specimen of the Field Notes system (ART-DIRECTION.md 13.14; noindex,
+// kept out of the sitemap). One page shows every token with its 4.2 contrast, every 5.4 type style
+// with its rendered sizes at 390 / 820 / 1440, the openers A to F and S, every section 8 component
+// in its rest, hover, focus and disabled states, the seven icons and the live node, the static
+// figures, and the AI-tell checklist of section 3 with do and don't thumbnails.
 //
-// State classes (.is-hover, .is-focus, .is-checked) exist only for this page.
+// Colours, sizes and ratios are read at build time from 00-tokens.css (through scripts/contrast.mjs)
+// and the checklist from ART-DIRECTION.md, so this page cannot disagree with what ships. Parts owned
+// by other workstreams (sections.mjs, src/figs) are called through safe(), so a helper that is
+// mid-rewrite shows a note here instead of breaking the build.
+//
+// State classes (.is-hover, .is-focus) exist only for this page. The "don't" thumbnails sit inside
+// [data-tells-ignore], the one escape hatch tells.mjs allows (section 3.3), and so do the two
+// checklist tables, which quote the banned patterns.
 
-import { html } from '../lib/html.mjs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { html, raw } from '../lib/html.mjs';
 import {
   button,
   linkArrow,
-  serviceCard,
-  chip,
+  sectionHead,
+  meta,
+  icon,
+  ICON_NAMES,
+  liveNode,
   stat,
-  sectionHeader,
+  chip,
+  chips,
   tabs,
   faq,
   priceTable,
+  priceText,
+  notes,
+  steps,
+  ruler,
   field,
   selectField,
   textareaField,
@@ -23,397 +42,532 @@ import {
   radioCards,
   logoStrip,
 } from '../components/ui.mjs';
-import { readTokens, resolveColor, ratio, toHex } from '../../scripts/contrast.mjs';
+import * as sections from '../components/sections.mjs';
+import { readTokens, check, label as pairLabel } from '../../scripts/contrast.mjs';
+import { scopeFigure } from '../figs/scope.mjs';
+import { seatsFigure } from '../figs/seats.mjs';
+import { bricksFigure } from '../figs/bricks.mjs';
+import { lostMap } from '../figs/lostmap.mjs';
+import { serviceFigure } from '../figs/service-figs.mjs';
 
-const SURFACES = ['bg-0', 'bg-1', 'bg-2', 'bg-3'];
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SPEC = path.resolve(HERE, '../../art-direction/ART-DIRECTION.md');
 
-// [token, role, checks]. A check is [fg, bg, min]; '$' stands for the swatch's own token.
-const COLOR_GROUPS = [
-  {
-    title: 'Surfaces',
-    note: 'Each surface with the three inks on it.',
-    tokens: [
-      ['bg-0', 'page'],
-      ['bg-1', 'base sections, field fill'],
-      ['bg-2', 'cards'],
-      ['bg-3', 'raised, hover, selected'],
-      ['bg-4', 'hover on a raised control'],
-    ],
-    checks: (t) => ['ink-1', 'ink-2', 'ink-3'].map((ink) => [ink, t, 4.5]),
-  },
-  {
-    title: 'Ink',
-    note: 'Text colours on every surface. Body text needs 4.5:1.',
-    tokens: [
-      ['ink-1', 'headings, strong text'],
-      ['ink-2', 'body'],
-      ['ink-3', 'meta, notes, placeholders'],
-    ],
-    checks: (t) => SURFACES.map((s) => [t, s, 4.5]),
-  },
-  {
-    title: 'Signal',
-    note: 'Teal is live data, links and focus. Amber is action.',
-    tokens: [
-      ['teal', 'live, links, focus ring'],
-      ['amber', 'primary CTA fill'],
-      ['amber-hi', 'primary CTA hover'],
-      ['on-amber', 'text on amber'],
-    ],
-    checks: (t) =>
-      t === 'on-amber'
-        ? [['$', 'amber', 4.5], ['$', 'amber-hi', 4.5]]
-        : t === 'amber-hi'
-          ? [['on-amber', '$', 4.5]]
-          : SURFACES.map((s) => [t, s, 4.5]),
-  },
-  {
-    title: 'Service colours',
-    note: 'Node, chip, card glow and scene colour for each service. Checked as small text.',
-    tokens: [
-      ['sky', 'Websites'],
-      ['teal', 'Forward deployed engineering'],
-      ['violet', 'Agentic workflows'],
-      ['coral', 'SaaS replacement; also errors'],
-      ['lime', 'AI training'],
-      ['amber', 'Hackathons'],
-      ['orchid', 'Consulting'],
-    ],
-    checks: (t) => SURFACES.map((s) => [t, s, 4.5]),
-  },
-  {
-    title: 'Lines',
-    note: 'Field borders must reach 3:1 (WCAG 1.4.11). The others are decorative.',
-    tokens: [
-      ['line', 'hairlines, card borders'],
-      ['line-2', 'stronger dividers, ghost buttons'],
-      ['line-field', 'input, select boundary'],
-    ],
-    checks: (t) => (t === 'line-field' ? SURFACES.map((s) => [t, s, 3]) : []),
-  },
-];
+// --- helpers -----------------------------------------------------------------------------------
 
-const TYPE = [
-  ['display', '--text-display', '38–80px', 'Your business, running itself.'],
-  ['h1', '--text-3xl', '34–56px', 'An engineer inside your walls.'],
-  ['h2', '--text-2xl', '28–40px', 'Stop renting your software.'],
-  ['h3', '--text-xl', '20–24px', 'Ideas in. Prototypes out.'],
-  ['lede', '--text-lg', '18–21px', 'Agents, apps and training that cut cost in weeks, not quarters.'],
-  ['', '--text-base', '16–18px', 'Body copy in Inter. Hands-on training for teams of 10 to 200, built on the tools they already use.'],
-  ['muted', '--text-base, --ink-3', '16–18px', 'Meta text: a written, fixed quote within 24 hours.'],
-  ['eyebrow', '--text-xs', '12–13px', 'Forward deployed engineering'],
-  ['eyebrow eyebrow--live', '--text-xs', '12–13px', '7 services online'],
-  ['mono', '--font-mono', '0.9em', 'quotes@willwest.dev · $15,000–$30,000'],
-];
-
-const SPACE = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32];
-
-function swatch(tokens, [name, role], checks) {
-  const value = tokens[name];
-  const fill = toHex(resolveColor(name, tokens, resolveColor('bg-0', tokens)));
-  const results = checks.map(([fg, bg, min]) => {
-    const f = fg === '$' ? name : fg;
-    const b = bg === '$' ? name : bg;
-    const r = ratio(f, b, tokens);
-    const on = f === name ? `on ${b}` : `${f} on it`;
-    return { on, r, min, pass: r >= min };
-  });
-  return html`<div class="swatch">
-  <svg class="swatch__chip" viewBox="0 0 160 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect width="160" height="72" fill="${fill}"/></svg>
-  <p class="swatch__name">--${name}</p>
-  <p class="muted">${role}<br><span class="mono">${value}</span></p>
-  ${results.length
-    ? html`<ul class="swatch__ratios" role="list">${results.map((x) => html`<li>${x.on} <span class="${x.pass ? 'swatch__pass' : 'swatch__fail'}">${x.r.toFixed(2)}:1 ${x.pass ? (x.min === 3 ? 'UI pass' : 'AA pass') : 'FAIL'}</span></li>`)}</ul>`
-    : html`<p class="swatch__ratios">decorative, no minimum</p>`}
-</div>`;
+// Call a helper another workstream owns. A throw, or a WS5 stub (data-stub), becomes a mono note.
+function safe(name, fn) {
+  try {
+    const out = fn();
+    if (!out) return html`<p class="meta sg-figure-missing">${name}: renders nothing yet.</p>`;
+    if (/data-stub=/.test(String(out))) return html`<p class="meta sg-figure-missing">${name}: still a stub in src/figs.</p>`;
+    return out;
+  } catch (error) {
+    return html`<p class="meta sg-figure-missing">${name}: not rendered (${String(error.message || error).slice(0, 120)}).</p>`;
+  }
 }
 
-function block(id, title, lede, body, { band = false } = {}) {
-  return html`<section class="${band ? 'section section--tight section--band' : 'section section--tight'}" aria-labelledby="sg-${id}">
+function block(id, title, note, body, { ground = null, lede = null } = {}) {
+  return html`<section class="${['section', 'sg-block', ground && `section--${ground}`].filter(Boolean).join(' ')}" id="sg-${id}" aria-labelledby="sg-${id}-title">
   <div class="container">
-    ${sectionHeader({ eyebrow: 'Style guide', title, lede, id: `sg-${id}` })}
-    <div class="stack stack--xl">${body}</div>
+    ${sectionHead({ type: 'titled', title, note, lede, id: `sg-${id}-title` })}
+    ${body}
   </div>
 </section>`;
 }
 
 function sub(title, body, note = null) {
-  return html`<div class="stack">
-  <h3 class="h3">${title}</h3>
-  ${note ? html`<p class="muted">${note}</p>` : null}
+  return html`<div class="sg-sub">
+  <div class="sg-sub__head"><h3 class="sg-sub__title">${title}</h3>${note ? meta(note) : null}</div>
   ${body}
 </div>`;
 }
 
+// Rendered px of a size token at a viewport width: clamp(a rem, b rem + c vw, d rem) or n rem.
+function pxAt(value, w) {
+  const v = String(value || '').trim();
+  const m = /^clamp\(\s*([\d.]+)rem\s*,\s*([\d.]+)rem\s*\+\s*([\d.]+)vw\s*,\s*([\d.]+)rem\s*\)$/.exec(v);
+  if (m) return Math.min(+m[4] * 16, Math.max(+m[1] * 16, +m[2] * 16 + (+m[3] * w) / 100));
+  const r = /^([\d.]+)rem$/.exec(v);
+  return r ? +r[1] * 16 : null;
+}
+
+function sizes(tokens, token, extra = null) {
+  if (!token) return extra;
+  const at = [390, 820, 1440].map((w) => pxAt(tokens[token.replace(/^--/, '')], w));
+  if (at.some((x) => x === null)) return extra;
+  return `${at.map((x) => Math.round(x)).join(' / ')}px`;
+}
+
+// Inline markdown from the spec: `code` and **bold**; [lint] becomes a mono tag.
+function inline(text) {
+  const out = [];
+  const re = /`([^`]+)`|\*\*\[lint\]\*\*|\*\*([^*]+)\*\*/g;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m[1] !== undefined) out.push(html`<code>${m[1]}</code>`);
+    else if (m[2] !== undefined) out.push(html`<strong>${m[2]}</strong>`);
+    else out.push(html`<span class="sg-lint">lint</span>`);
+    last = m.index + m[0].length;
+  }
+  out.push(text.slice(last));
+  return out;
+}
+
+// The section 3 tables, read from the spec so the checklist here is always the binding one.
+function checklist(prefix) {
+  let md = '';
+  try { md = readFileSync(SPEC, 'utf8'); } catch { return []; }
+  const rows = [];
+  for (const line of md.split('\n')) {
+    const m = new RegExp(`^\\|\\s*(${prefix}\\d+)\\s*\\|(.*)\\|\\s*$`).exec(line);
+    if (!m) continue;
+    const cells = m[2].split(' | ').map((c) => c.trim());
+    if (cells.length >= 2) rows.push({ no: m[1], pattern: cells[0], test: cells.slice(1).join(' | ') });
+  }
+  return rows;
+}
+
+// --- tokens --------------------------------------------------------------------------------------
+
+const COLOURS = [
+  {
+    title: 'Paper',
+    note: 'Opaque grounds. The only alpha on the site is hairlines and graph paper.',
+    tokens: [
+      ['bg-0', 'paper: the page ground'],
+      ['bg-1', 'paper-2: footer, inset bands'],
+      ['bg-2', 'plate: figure plates, printout'],
+      ['bg-3', 'tint: hovered row, pressed filter'],
+      ['bg-4', 'tint-2: hover on a tinted control, ink text only'],
+      ['night', 'the one dark band per page'],
+    ],
+  },
+  {
+    title: 'Ink',
+    note: 'Cool near-black. Body copy is --ink-2; captions and meta --ink-3.',
+    tokens: [
+      ['ink-1', 'headings, strong, rules, focus ring'],
+      ['ink-2', 'body copy, decks'],
+      ['ink-3', 'captions, meta, mono labels'],
+      ['on-night-1', 'headings on night'],
+      ['on-night-2', 'body on night'],
+      ['on-night-3', 'captions, table heads and form underlines on night'],
+    ],
+  },
+  {
+    title: 'Lines',
+    note: '--line is decorative. --line-field is the boundary of every control and clears 3:1.',
+    tokens: [
+      ['line', 'hairlines: row dividers, column rules'],
+      ['line-2', 'rules: section rules, table heads, masthead edge'],
+      ['line-field', 'input underline, outline button border'],
+      ['line-night', 'hairlines on night'],
+      ['plate-edge', 'the 1px frame of a figure plate'],
+      ['grid-major', 'graph paper every 80px, plates only', 'grid'],
+    ],
+  },
+  {
+    title: 'Signal',
+    note: 'The only colour. Live, or do this next: at most three red marks per screen.',
+    tokens: [
+      ['signal', 'primary fill, live mark, link underline, red text'],
+      ['signal-hi', 'primary hover'],
+      ['on-signal', 'text on a red fill'],
+      ['signal-night', 'red on the night band'],
+      ['signal-night-hi', 'its hover'],
+      ['on-signal-night', 'text on --signal-night'],
+    ],
+  },
+];
+
+function swatch(tokens, [name, role, chipKind]) {
+  const chipClass = chipKind === 'grid' ? 'sg-swatch__chip plate sg-chip--grid' : `sg-swatch__chip sg-chip--${name}`;
+  return html`<li class="sg-swatch">
+  <div class="${chipClass}"></div>
+  <p class="sg-swatch__name">--${name}</p>
+  <p class="sg-swatch__value">${tokens[name]}</p>
+  <p class="sg-swatch__role">${role}</p>
+</li>`;
+}
+
+const GROUP_LABEL = { paper: 'Paper', signal: 'Signal', night: 'Night' };
+
+function pairsTable() {
+  const rows = check();
+  return html`<div class="sg-scroll">
+<table class="sg-pairs">
+  <caption class="visually-hidden">Contrast of every colour pair the CSS may use</caption>
+  <thead><tr><th scope="col">Text or mark</th><th scope="col">On</th><th scope="col">Ratio</th><th scope="col">Needs</th><th scope="col">Where</th></tr></thead>
+  <tbody>
+    ${rows.map((r) => html`<tr>
+      <td>${pairLabel(r.fg)}</td>
+      <td>${typeof r.bg === 'string' ? r.bg : 'plate graph paper'}</td>
+      <td>${r.ratio.toFixed(2)}</td>
+      <td class="sg-pass">${r.min}:1 ${r.pass ? 'pass' : 'FAIL'} · ${GROUP_LABEL[r.group] || r.group}</td>
+      <td>${r.use}</td>
+    </tr>`)}
+  </tbody>
+</table>
+</div>`;
+}
+
+// --- type ---------------------------------------------------------------------------------------
+
+const HOME_DECK = 'Agents and custom apps, built inside your systems and through your security review, then handed to the team that will run them. Most scopes reach production in one to four weeks.';
+
+const TYPE = [
+  { name: 'Home H1', cls: '.display', token: '--text-hero', spec: 'Newsreader 400 · 1.04 · −0.03em · max 16ch', sample: () => html`<p class="display">I build AI where your data already lives.</p>` },
+  { name: 'Service H1', cls: '.h1', token: '--text-display', spec: 'Newsreader 400 · 1.04 · −0.03em · max 15ch', sample: () => html`<p class="h1">I build your website and keep it running.</p>` },
+  { name: 'h2', cls: '.h2', token: '--text-3xl', spec: 'Newsreader 400 · 1.06 · −0.022em · max 18ch', sample: () => html`<p class="h2">Every service starts with a published price.</p>` },
+  { name: 'Poster numeral', cls: '.poster', token: '--text-poster', spec: 'Newsreader 300 tabular · 0.8 · −0.04em · one per page', sample: () => html`<p class="poster">67</p>` },
+  { name: 'Ledger figure', cls: '.stat__value', token: '--text-stat', spec: 'Newsreader 300 tabular · 0.95 · unit at 0.4em, roman', sample: () => html`<p><span class="stat__value">25</span><span class="stat__unit">fixes</span></p>` },
+  { name: 'Story headline, nameplate', cls: '.headline', token: '--text-2xl', spec: 'Newsreader 400 · 1.1 · −0.015em', sample: () => html`<p class="headline">Five agents, built live inside a CEO keynote</p>` },
+  { name: 'h3, FAQ question', cls: '.h3', token: '--text-xl', spec: 'Newsreader 400 · 1.15 · −0.01em', sample: () => html`<p class="h3">What does a website cost?</p>` },
+  { name: 'Index name', cls: '.idx__name', token: null, px: '22 / 23 / 24px', spec: 'Newsreader 400 · 1.15 · −0.01em (55-sections.css)', sample: () => html`<p class="sg-t-index">Website build &amp; management</p>` },
+  { name: 'Deck, lede', cls: '.lede', token: '--text-deck', spec: 'Newsreader 400 · 1.4 · --ink-2 · max 36ch', sample: () => html`<p class="lede">${HOME_DECK}</p>` },
+  { name: 'Price', cls: '.price', token: '--text-price', spec: 'Newsreader 500 tabular · nowrap · /mo in mono 12', sample: () => html`<p class="sg-row">${priceText('$4,000–$8,000')}${priceText('$300–$900/mo')}</p>` },
+  { name: 'Large price', cls: '.price--lg', token: '--text-price-lg', spec: 'Newsreader 400 tabular · 1.05 · the cost block only', sample: () => html`<p>${priceText('$15,000–$30,000', { lg: true })}</p>` },
+  { name: 'Body', cls: 'body', token: '--text-base', spec: 'Libre Franklin 400 · 1.6 · --ink-2 · max 62ch', sample: () => html`<p class="measure">Discovery, executive rooms and carrying a number are where I started, and why I'm useful in the room before anyone opens an editor. <strong>Emphasis in body is Franklin 600.</strong> An inline link reads <a href="#sg-type">like this</a>.</p>` },
+  { name: 'Long-form body', cls: '.prose', token: '--text-lg', spec: 'Libre Franklin 400 · 1.65 · 62ch', sample: () => html`<div class="prose"><p>Two mortgage dataflows ran without an error and still produced wrong numbers. Eleven branches of one rule tested the same value, and a filter written as "Prinicial residence" dropped every matching record.</p></div>` },
+  { name: 'Small body, list rows', cls: '.small', token: '--text-sm', spec: 'Libre Franklin 400 · 1.5', sample: () => html`<p class="small">Tested on phone, tablet and desktop</p>` },
+  { name: 'Nav, buttons, text links', cls: '.btn, .link-arrow', token: null, px: '15–16px', spec: 'Libre Franklin 500 · 1.2 · +0.005em on buttons', sample: () => html`<p class="sg-t-nav">Services · Work · Replace SaaS · Partners · Pricing</p>` },
+  { name: 'Mono meta, captions', cls: '.meta', token: '--text-mono', spec: 'IBM Plex Mono 400 · 1.5 · --ink-3 · never uppercase or tracked', sample: () => html`<p class="meta"><b class="sg-swatch__name">Phoenix, Arizona</b> · Usually replies same day</p>` },
+  { name: 'Units, times, lead times', cls: '.unit', token: '--text-xs', spec: 'IBM Plex Mono 400 · 1.4', sample: () => html`<p class="unit">2–3 weeks · ½–1 day · 39 min</p>` },
+  { name: 'Drawing annotations', cls: '.annot', token: '--text-drawing', spec: 'IBM Plex Mono 400 · 1.3 · never below 11px on screen', sample: () => html`<p class="annot">6 weeks · 4 weeks · 2 weeks · 1 week · 1 day</p>` },
+  { name: 'Wordmark', cls: '.site-header wordmark', token: null, px: '22 / 24 / 24px', spec: 'Newsreader 500 · 1 · −0.02em · no mark (20-layout.css)', sample: () => html`<p class="sg-t-wordmark">Will West</p>` },
+  { name: 'Italic', cls: 'em in titles of works', token: null, px: '22px and up', spec: 'Newsreader italic 400 · titles of works, the salutation, the signature, the credits label only', sample: () => html`<p class="sg-letter__to">To whoever owns the problem,</p><p class="sg-letter__to"><i>From Dashboards to Digital Operators</i></p>` },
+];
+
+// --- page ---------------------------------------------------------------------------------------
+
 export default {
   path: '/styleguide/',
   title: 'Style guide',
-  description: 'Internal QA page for the Control Room design system: tokens, type and every component state.',
+  description: 'Internal specimen of the Field Notes design system: tokens, type, openers, every component state, icons, figures and the AI-tell checklist.',
   noindex: true,
   render(ctx) {
     const data = ctx.data || {};
+    const tokens = readTokens();
     const services = data.services || [];
     const pricing = data.pricing || [];
-    const tokens = readTokens();
-    const priceOf = typeof data.fromPrice === 'function' ? data.fromPrice : () => null;
-    const rowsFor = (slug) => pricing.filter((p) => p.service === slug);
-    const categoryLabels = data.workCategoryLabels || {};
-    const categories = (data.workCategories || []).map((key) => ({ key, label: categoryLabels[key] || key }));
+    const byKey = (k) => pricing.find((p) => p.key === k);
+    const entryRows = services.map((s) => byKey(s.pricingKeys[0])).filter(Boolean);
+    const short = Object.fromEntries(services.map((s) => [s.slug, s.short || s.name]));
+    const rowsFor = (slug) => (typeof data.pricingForService === 'function' ? data.pricingForService(slug) : pricing.filter((p) => p.service === slug));
+    const callLabel = typeof data.callLabel === 'function' ? data.callLabel : (n = 'a call') => `Set up ${n}`;
+    const guarantees = typeof data.guaranteesFor === 'function' ? data.guaranteesFor : () => data.guarantees || [];
+    const allGuarantees = data.guarantees || [];
 
     const contents = [
       ['colour', 'Colour'],
       ['type', 'Type'],
-      ['space', 'Space, radius, depth'],
-      ['actions', 'Actions'],
-      ['surfaces', 'Cards, chips, stats'],
-      ['logos', 'Logo strip'],
-      ['pricing', 'Price table and tabs'],
-      ['faq', 'FAQ'],
+      ['space', 'Space and rules'],
+      ['openers', 'Openers'],
+      ['actions', 'Buttons and links'],
+      ['icons', 'Icons'],
+      ['tables', 'Tables and notes'],
+      ['credits', 'Credits'],
+      ['sheets', 'Steps, ruler, captions'],
+      ['disclosure', 'FAQ, tabs, filters'],
       ['forms', 'Forms'],
+      ['night', 'Night band'],
+      ['sections', 'Shared sections'],
+      ['figures', 'Figures'],
+      ['tells', 'AI-tell checklist'],
     ];
 
     const intro = html`<section class="section section--tight" aria-labelledby="sg-title">
-  <div class="container stack">
-    <p class="eyebrow eyebrow--live">Internal QA · not indexed</p>
+  <div class="container sg-intro">
+    ${meta('Internal · not indexed · Art Direction v2, Field Notes')}
     <h1 class="h1" id="sg-title">Style guide</h1>
-    <p class="lede">Every token, type size and component state of the Control Room system. Contrast ratios are measured from the shipped tokens at build time.</p>
+    <p class="lede">Every token, type style, component and figure of the Field Notes system, with each state shown at once. Colours, sizes and ratios are read from the token file when the site builds.</p>
     <nav aria-label="Style guide sections">
-      <ul class="cluster cluster--xs" role="list">
-        ${contents.map(([id, label]) => html`<li>${chip({ label }, { as: 'a', href: `#sg-${id}` })}</li>`)}
-      </ul>
+      <ul class="sg-contents" role="list">${contents.map(([id, label]) => html`<li><a href="#sg-${id}">${label}</a></li>`)}</ul>
     </nav>
   </div>
 </section>`;
 
-    const colour = block(
-      'colour',
-      'Colour',
-      'Dark only. Deep navy base, electric teal for live data, warm amber for action.',
-      COLOR_GROUPS.map((g) =>
-        sub(g.title, html`<div class="grid grid--4">${g.tokens.map((t) => swatch(tokens, t, g.checks(t[0])))}</div>`, g.note),
-      ),
-    );
+    // Colour (section 4) ----------------------------------------------------------------------
+    const colour = block('colour', 'Colour', 'Section 4 · read from 00-tokens.css', [
+      ...COLOURS.map((g) => sub(g.title, html`<ul class="sg-swatches" role="list">${g.tokens.map((t) => swatch(tokens, t))}</ul>`, g.note)),
+      sub('Contrast of every pair the CSS may use', pairsTable(), 'Section 4.2 · computed by scripts/contrast.mjs at build time'),
+    ]);
 
-    const type = block(
-      'type',
-      'Type',
-      'Space Grotesk for display and labels, Inter for body. Fluid from a 360px to a 1280px viewport.',
-      [
-        html`<div class="stack stack--lg">${TYPE.map(([cls, token, range, sample]) => html`<div class="stack stack--xs">
-  <p class="${cls || null}">${sample}</p>
-  <p class="muted mono">${cls ? `.${cls.split(' ').join(' .')}` : 'body'} · ${token} · ${range}</p>
-</div>`)}</div>`,
-        sub(
-          'Long words on small screens',
-          html`<p class="h2">Supercalifragilisticexpialidocious-operationalization-pipeline</p>`,
-          'Headings wrap anywhere rather than push the page sideways at 320px.',
-        ),
-        sub(
-          'Links and prose',
-          html`<div class="prose">
-  <p>Inline links look like <a href="#sg-type">this teal link</a>, underlined so colour is not the only cue. <strong>Strong text</strong> lifts to ink-1.</p>
-  <ul><li>Lists in long-form copy get teal markers.</li><li>Spacing comes from .prose, not element margins.</li></ul>
-  <blockquote>We build where your data lives.</blockquote>
-</div>`,
-        ),
-      ],
-    );
+    // Type (section 5.4) ----------------------------------------------------------------------
+    const type = block('type', 'Type', 'Section 5.4 · sizes at 390 / 820 / 1440', html`<ol class="sg-specimens" role="list">
+  ${TYPE.map((t) => html`<li class="sg-specimen">
+    <div class="sg-specimen__spec">
+      <p class="meta sg-specimen__name">${t.name}</p>
+      <p class="unit">${t.cls}${t.token ? ` · ${t.token}` : ''}</p>
+      <p class="unit">${sizes(tokens, t.token, t.px)}</p>
+      <p class="unit">${t.spec}</p>
+    </div>
+    <div>${t.sample()}</div>
+  </li>`)}
+</ol>`);
 
-    const space = block(
-      'space',
-      'Space, radius, depth',
-      'A 4px grid. Radii 12, 18 and 28. Teal glows mean live; amber glows mean act.',
-      [
-        sub(
-          'Spacing scale',
-          html`<ul class="stack stack--xs" role="list">${SPACE.map((n) => html`<li class="cluster">
-  <svg width="${n * 4}" height="12" viewBox="0 0 ${n * 4} 12" aria-hidden="true" focusable="false"><rect width="${n * 4}" height="12" rx="2" fill="${toHex(resolveColor('teal', tokens))}"/></svg>
-  <span class="mono muted">--space-${n} · ${n * 4}px</span>
-</li>`)}</ul>`,
-        ),
-        sub(
-          'Radius',
-          html`<div class="grid grid--3">${['radius-1', 'radius-2', 'radius-3'].map((r) => html`<div class="sg-demo" data-demo="${r}"><span class="mono">--${r} · ${tokens[r]}</span></div>`)}</div>`,
-        ),
-        sub(
-          'Shadows and glows',
-          html`<div class="grid grid--3" data-service="saas-replacement">${['shadow-1', 'shadow-2', 'shadow-3', 'glow-teal', 'glow-amber', 'glow-accent'].map((s) => html`<div class="sg-demo" data-demo="${s}"><span class="mono">--${s}</span></div>`)}</div>`,
-          '--glow-accent reads the nearest --accent; shown here in the SaaS replacement coral.',
-        ),
-      ],
-      { band: true },
-    );
+    // Space, rules, radius (section 6) ----------------------------------------------------------
+    const SPACE = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32];
+    const space = block('space', 'Space and rules', 'Section 6 · a 4px grid', [
+      sub('Spacing scale', html`<ul class="sg-space" role="list">${SPACE.map((n) => html`<li><span class="unit">--space-${n} · ${tokens[`space-${n}`]}</span><svg width="${n * 4}" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="${n * 4}" height="10"/></svg></li>`)}</ul>`, `Section padding ${tokens['section-y']}; tight ${tokens['section-y-tight']}`),
+      sub('Rules', html`<ul class="sg-rules" role="list">
+  <li><span class="unit">Hairline · 1px --line · row dividers, column rules</span><div class="sg-rule--hair"></div></li>
+  <li><span class="unit">Rule · 1px --line-2 · openers, table heads, the masthead edge</span><div class="sg-rule--rule"></div></li>
+  <li><span class="unit">Heavy rule · 2px --line-2 · the top of an index, a ledger, a rate card, the FAQ</span><div class="sg-rule--heavy"></div></li>
+  <li><span class="unit">Double rule · 1px, 3px gap, 1px · the closing letter only</span><div class="sg-rule--double"></div></li>
+</ul>`),
+      sub('Radius and depth', html`<div class="sg-radius">
+  <div class="sg-radius__box sg-radius__box--control"><span class="unit">2px · controls</span></div>
+  <div class="sg-radius__box"><span class="unit">0 · everything else</span></div>
+</div>`, 'No shadows anywhere. Depth comes from rules, grounds and photographs.'),
+    ]);
 
-    const btnRow = (variant, label) => html`<div class="cluster">
-  ${button({ label, variant, href: '#sg-actions' })}
-  ${button({ label: 'Hover', variant, className: 'is-hover' })}
-  ${button({ label: 'Focus', variant, className: 'is-focus' })}
-  ${button({ label: 'Disabled', variant, attrs: { disabled: true } })}
+    // Openers (7.3) ------------------------------------------------------------------------------
+    const openers = block('openers', 'Openers', 'Section 7.3 · never the same twice in a row', [
+      sub('A · Running head', sectionHead({ type: 'running', label: 'Services', note: 'Prices fixed in writing before work starts', title: 'Every service starts with a published price.', lede: 'Send a line about your project and a written, fixed quote comes back within 24 hours. I read every message myself.', level: 4 }), 'sectionHead({ type: \'running\' }) · at most three per page'),
+      sub('B · Headline on the rule', sectionHead({ type: 'titled', title: 'Recent work', note: 'Built at Domo and through independent consulting.', level: 4 }), 'sectionHead({ type: \'titled\' }) · the h2 is a label'),
+      sub('C · Poster', html`<div class="sg-opener sg-poster">
+  <p class="poster">67</p>
+  <div><p class="h2">I came to engineering through sales.</p><p class="small muted">The numeral sits on a 1px rule; the h2 beside it. One per page at most.</p></div>
+</div>`, 'Page composition, not a helper'),
+      sub('D · Band', html`<div class="section--band sg-band-spec"><p class="h2">Training and hackathons</p><p class="lede">The ground changes; no rule. The h2 sits right under the band's top padding.</p></div>`, 'Inset band or the night band (see Night band below)'),
+      sub('E · Letter', html`<div class="sg-letter"><p class="sg-letter__to">To whoever owns the problem,</p><p class="h2">If this is the shape of the problem you have, I'd like to hear about it.</p></div>`, 'The closing letter only (ctaBand, 8.14)'),
+      sub('F · Credits', sectionHead({ type: 'credits', label: "Who I've built for", note: data.logosNote || 'Built at Domo and through independent consulting.', level: 4 }), 'sectionHead({ type: \'credits\' })'),
+      sub('S · Sidebar head', html`<div class="sg-sidebar">
+  <div><p class="h2">What it costs</p><p class="lede">Published ranges. Your scope gets one fixed price, in writing, before work starts.</p></div>
+  <div class="sg-sidebar__body">${priceTable(rowsFor('websites'), { caption: 'Websites prices' })}</div>
+</div>`, 'Label h2 in cols 1 to 4; a 2px rule above the right column only'),
+    ]);
+
+    // Buttons and links (8.2) ------------------------------------------------------------------
+    const states = (variant, label) => html`<div class="sg-row">
+  ${button({ label, variant, href: '#sg-actions', icon: variant === 'outline' ? null : undefined })}
+  ${button({ label: 'Hover', variant, className: 'is-hover', icon: variant === 'outline' ? null : undefined })}
+  ${button({ label: 'Focus', variant, className: 'is-focus', icon: variant === 'outline' ? null : undefined })}
+  ${button({ label: 'Disabled', variant, attrs: { disabled: true }, icon: variant === 'outline' ? null : undefined })}
 </div>`;
-
-    const actions = block('actions', 'Actions', 'Buttons are at least 44px tall at every size. One amber CTA per block.', [
-      sub('Primary (amber)', btnRow('primary', 'Book a call')),
-      sub('Default', btnRow('default', 'See the work')),
-      sub('Ghost', btnRow('ghost', 'See what it costs')),
-      sub(
-        'Sizes and icons',
-        html`<div class="cluster">
-  ${button({ label: 'Small', variant: 'primary', size: 'sm' })}
-  ${button({ label: 'Medium', variant: 'primary' })}
-  ${button({ label: 'Large', variant: 'primary', size: 'lg', icon: 'arrow' })}
-  ${button({ label: 'Price my build', variant: 'ghost', icon: 'arrow' })}
-  ${button({ label: 'Watch the keynote', size: 'sm', icon: 'external' })}
-</div>`,
-      ),
-      sub('Block (full width)', button({ label: 'Book a 20-min call', variant: 'primary', block: true, href: '#sg-actions' })),
-      sub(
-        'Arrow links',
-        html`<div class="cluster cluster--lg">
-  ${linkArrow({ label: 'See all services', href: '#sg-actions' })}
+    const actions = block('actions', 'Buttons and links', 'Section 8.2 · one primary per block', [
+      sub('Primary', states('primary', callLabel('a 20-minute call')), '--signal fill, 52px, the arrow nudges 3px on hover'),
+      sub('Outline', states('outline', 'Pricing'), 'Bottom bar "Pricing" and the estimator\'s second step only'),
+      sub('Sizes', html`<div class="sg-row">
+  ${button({ label: callLabel(), variant: 'primary', size: 'sm', href: '#sg-actions' })}
+  ${button({ label: 'Start your site', variant: 'primary', href: '#sg-actions' })}
+  ${button({ label: callLabel('a 20-minute call'), variant: 'primary', size: 'lg', href: '#sg-actions' })}
+</div>`, 'sm 44px (masthead) · md 52px · lg 60px (letter)'),
+      sub('Block', html`<div class="sg-narrow">${button({ label: callLabel('a 20-minute call'), variant: 'primary', block: true, href: '#sg-actions' })}</div>`, 'Full width: the bottom bar and the phone hero'),
+      sub('Text links', html`<div class="sg-row">
+  ${linkArrow({ label: 'See prices', href: '#sg-actions' })}
   ${linkArrow({ label: 'Hover', href: '#sg-actions', className: 'is-hover' })}
   ${linkArrow({ label: 'Focus', href: '#sg-actions', className: 'is-focus' })}
-</div>`,
-      ),
+  ${linkArrow({ label: 'Watch the keynote', href: 'https://www.youtube.com/' })}
+  ${linkArrow({ label: 'Read the audit', href: '#sg-actions', quiet: true })}
+</div>`, 'Internal arrow · external arrow-out with rel="noopener" · quiet keeps a hairline until hover'),
+      sub('On an inset band', html`<div class="section--band sg-ground">
+  <div class="sg-row">${button({ label: callLabel('a 20-minute call'), variant: 'primary', href: '#sg-actions' })}${linkArrow({ label: 'See all prices', href: '#sg-actions' })}</div>
+  <p class="small">Red stays a mark on --bg-1: fills and underlines, never text.</p>
+</div>`),
     ]);
 
-    const surfaces = block('surfaces', 'Cards, chips, stats', 'Service colour arrives through data-service on the element.', [
-      sub(
-        'Service cards',
-        html`<div class="grid grid--3">${services.map((s) => serviceCard(s, { level: 4, priceLabel: priceOf(s.slug) }))}</div>`,
-        'The whole card is one link. Hover lifts it and widens the accent line; focus rings the card.',
-      ),
-      services.length
-        ? sub(
-            'Card states',
-            html`<div class="grid grid--3">
-  ${serviceCard(services[2] || services[0], { level: 4, className: 'is-hover' })}
-  ${serviceCard(services[3] || services[0], { level: 4, className: 'is-focus' })}
-  <article class="card"><p class="eyebrow">Plain card</p><h4 class="h3 card__title">No link, no lift.</h4><p class="card__text">A static surface for content that is not a destination.</p><p class="card__meta">Meta line in ink-3.</p></article>
-</div>`,
-            'Left: hover. Middle: keyboard focus. Right: a plain .card.',
-          )
-        : null,
-      sub('Chips', html`<div class="cluster">${services.map((s) => chip(s))}</div>`),
-      categories.length
-        ? sub(
-            'Filter chips',
-            html`<div class="cluster">
-  ${categories.map((c, i) => chip({ label: c.label }, { as: 'button', pressed: i === 0 }))}
-  ${chip({ label: 'Hover' }, { as: 'button', pressed: false, className: 'is-hover' })}
-  ${chip({ label: 'Focus' }, { as: 'button', pressed: false, className: 'is-focus' })}
-</div>`,
-            'Buttons with aria-pressed. The first is selected.',
-          )
-        : null,
-      sub(
-        'Stats',
-        html`<div class="grid grid--4">${(data.stats || []).map((s) => stat(s))}</div>`,
-      ),
+    // Icons (section 10) ----------------------------------------------------------------------
+    const ICON_USE = {
+      arrow: 'internal links, buttons',
+      'arrow-out': 'external links',
+      plus: 'FAQ, closed',
+      minus: 'FAQ, open',
+      menu: 'nav toggle, two hairlines',
+      close: 'menu open state',
+      chevron: 'select fields',
+    };
+    const icons = block('icons', 'Icons', 'Section 10 · seven glyphs and one mark, no icon set', html`<ul class="sg-icons" role="list">
+  ${ICON_NAMES.map((n) => html`<li class="sg-icon">${icon(n)}<span class="sg-icon__at">${icon(n)}<span class="meta">${n}</span></span><span class="unit">${ICON_USE[n]}</span></li>`)}
+  <li class="sg-icon">${liveNode()}<span class="sg-icon__at">${liveNode({ className: 'sg-live-sm' })}<span class="meta">live node</span></span><span class="unit">favicon, the scope's hot node</span></li>
+</ul>`);
+
+    // Tables and notes (8.7) --------------------------------------------------------------------
+    const tables = block('tables', 'Tables and notes', 'Section 8.7 · one head style for every table', [
+      sub('Rate card, entry offers', html`<div class="sg-sidebar">
+  <div>${notes(guarantees(null).length ? allGuarantees : [])}</div>
+  ${priceTable(entryRows, { caption: 'Starting offers, with time and price', columns: ['service', 'offer', 'time', 'price'], labels: { offer: 'Starting offer' }, serviceNames: short, markBuilds: true })}
+</div>`, 'priceTable({ columns: [service, offer, time, price], markBuilds }) beside notes(guarantees)'),
+      sub('Full rate rows for one service', priceTable(rowsFor('forward-deployed-engineering'), { caption: 'Forward deployed engineering prices', markBuilds: true }), 'priceTable(rows): offer, what it is, time, price · stacked below 48em'),
+      sub('Included lists', priceTable(rowsFor('ai-training'), { caption: 'AI training prices', columns: ['offer', 'includes', 'time', 'price'] }), 'columns: [offer, includes, time, price]'),
     ]);
 
-    const logos = block(
-      'logos',
-      'Logo strip',
-      'Grayscale at rest, brand colour on hover. Dark-ink marks carry the legacy keyline.',
-      [
-        sub('Wrapped grid', logoStrip(data.logos || [], { label: 'Built for', note: data.logosNote })),
-        sub(
-          'Marquee',
-          logoStrip(data.logos || [], { marquee: true }),
-          'Scrolls only when motion is allowed; pauses on hover, focus or the Pause toggle. Reduced motion gets the grid.',
-        ),
-      ],
-      { band: true },
-    );
+    // Credits (8.11) ---------------------------------------------------------------------------
+    const credits = block('credits', 'Credits', 'Section 8.11 · grouped by industry, sized optically', logoStrip(data.logos || [], { industries: data.industries, label: "Who I've built for", note: data.logosNote, level: 3, id: 'sg-credits-head' }));
 
-    const tabItems = [
-      ...services.map((s) => ({ id: s.slug, label: s.short || s.name, service: s.slug, panel: priceTable(rowsFor(s.slug), { caption: `${s.name} prices` }) })),
-      { id: 'partners', label: 'Partners', panel: priceTable(rowsFor('partners'), { caption: 'Partner offerings' }) },
-    ].filter((t) => t.id === 'partners' || rowsFor(t.id).length);
-
-    const pricingBlock = block(
-      'pricing',
-      'Price table and tabs',
-      'The table turns into stacked cards below 640px. Tabs scroll inside their own rail.',
-      [
-        sub(
-          'Price table',
-          priceTable(rowsFor('forward-deployed-engineering'), { caption: 'Forward deployed engineering prices' }),
-        ),
-        tabItems.length ? sub('Tabs', tabs({ id: 'sg-tabs', label: 'Prices by service', items: tabItems, panelLevel: 4 })) : null,
-        sub(
-          'Tab states',
-          tabs({
-            id: 'sg-tabstates',
-            label: 'Tab states',
-            panelLevel: 4,
-            items: [
-              { id: 'selected', label: 'Selected', panel: html`<p class="muted">Selected tab: raised fill and an accent bar.</p>` },
-              { id: 'hover', label: 'Hover', className: 'is-hover', panel: html`<p class="muted">Hover.</p>` },
-              { id: 'focus', label: 'Focus', className: 'is-focus', panel: html`<p class="muted">Focus.</p>` },
-              { id: 'rest', label: 'Rest', panel: html`<p class="muted">Rest.</p>` },
-            ],
-          }),
-        ),
-      ],
-    );
-
-    const firstFaq = (services[0] && services[0].faq) || [];
-    const faqBlock = block('faq', 'FAQ', 'Native details and summary. The plus turns into a cross as the answer opens.', [
-      sub('Questions', faq(firstFaq, { open: [0] })),
-      sub(
-        'Focus state',
-        html`<div class="faq"><details class="faq__item"><summary class="faq__q is-focus"><span>Focused question</span></summary><div class="faq__a"><p>Answer.</p></div></details></div>`,
-      ),
+    // Steps, ruler, captions (8.15 to 8.17) ----------------------------------------------------
+    const web = services.find((s) => s.slug === 'websites') || services[0] || {};
+    const photos = data.photos || [];
+    const sheets = block('sheets', 'Steps, ruler, captions', 'Sections 8.15 to 8.17', [
+      sub('Steps', steps(web.steps || []), 'steps(items): a numbered instruction sheet, never a tracker'),
+      sub('Ruler', ruler(data.process || [], { label: 'How fast a build moves', caption: 'Drawn to a log scale, minutes to weeks.' }), 'ruler(marks): log scale, ticks every 2.5%; vertical below 48em'),
+      sub('Captions', safe('photoBand', () => sections.photoBand(photos.filter((p) => p.key === 'workshop' || p.key === 'logisteed'))), 'figcaption: mono 13, the place in ink · photo pair from sections.mjs'),
     ]);
 
-    const serviceOptions = services.map((s) => ({ value: s.slug, label: s.name }));
-    const forms = block(
-      'forms',
-      'Forms',
-      'Visible labels, 16px text so phones never zoom, and field borders at 3:1.',
-      [
-        html`<div class="grid grid--2">
-  ${field({ id: 'sg-name', label: 'Your name', autocomplete: 'name', required: true })}
-  ${field({ id: 'sg-email', label: 'Work email', type: 'email', autocomplete: 'email', inputmode: 'email', required: true, note: 'We reply from quotes@willwest.dev within 24 hours.' })}
-  ${field({ id: 'sg-company', label: 'Company', optional: true, placeholder: 'Placeholder text in ink-3' })}
-  ${field({ id: 'sg-hover', label: 'Hover state', value: 'Hovered field', attrs: { class: 'is-hover' } })}
-  ${field({ id: 'sg-focus', label: 'Focus state', value: 'Focused field', attrs: { class: 'is-focus' } })}
-  ${field({ id: 'sg-error', label: 'Phone', type: 'tel', value: '555', error: 'Enter a full phone number, or leave it blank.' })}
+    // FAQ, tabs, filters (8.18 to 8.20) ------------------------------------------------------
+    const tabItems = services
+      .filter((s) => rowsFor(s.slug).length)
+      .map((s) => ({ id: s.slug, label: s.short || s.name, panel: priceTable(rowsFor(s.slug), { caption: `${s.name} prices`, markBuilds: true }) }));
+    const categoryLabels = data.workCategoryLabels || {};
+    const active = typeof data.activeWorkCategories === 'function' ? data.activeWorkCategories() : data.workCategories || [];
+    const count = (c) => (data.work || []).filter((w) => (w.categories || []).includes(c)).length;
+    const disclosure = block('disclosure', 'FAQ, tabs, filters', 'Sections 8.18 to 8.20', [
+      sub('FAQ', faq((web.faq || []).slice(0, 3), { open: [0] }), 'Native details · plus, then a red minus when open'),
+      sub('FAQ states', html`<div class="faq"><details class="faq__item"><summary class="faq__q is-hover"><span class="faq__q-text">Hover</span>${icon('plus')}${icon('minus')}</summary><div class="faq__a"><p>Answer.</p></div></details><details class="faq__item"><summary class="faq__q is-focus"><span class="faq__q-text">Keyboard focus</span>${icon('plus')}${icon('minus')}</summary><div class="faq__a"><p>Answer.</p></div></details></div>`),
+      tabItems.length ? sub('Tabs', tabs({ id: 'sg-tabs', label: 'Prices by service', items: tabItems, panelLevel: 4 }), 'Serif labels over a 1px rule; the rail scrolls on phones') : null,
+      sub('Tab states', tabs({
+        id: 'sg-tabstates',
+        label: 'Tab states',
+        panelLevel: 4,
+        items: [
+          { id: 'selected', label: 'Selected', panel: html`<p class="small">The selected tab: ink, with a 2px underline on the rule.</p>` },
+          { id: 'hover', label: 'Hover', className: 'is-hover', panel: html`<p class="small">Hover.</p>` },
+          { id: 'focus', label: 'Focus', className: 'is-focus', panel: html`<p class="small">Focus.</p>` },
+          { id: 'rest', label: 'Rest', panel: html`<p class="small">Rest.</p>` },
+        ],
+      })),
+      sub('Filters', chips([
+        chip({ label: 'All', count: (data.work || []).length }, { as: 'button', pressed: true }),
+        ...active.map((c) => chip({ label: categoryLabels[c] || c, count: count(c) }, { as: 'button', pressed: false })),
+        chip({ label: 'Hover' }, { as: 'button', pressed: false, className: 'is-hover' }),
+        chip({ label: 'Focus' }, { as: 'button', pressed: false, className: 'is-focus' }),
+      ], { label: 'Filter work' }), 'chips([chip(...)]) · aria-pressed · counts as superscripts'),
+    ]);
+
+    // Forms (8.21) -------------------------------------------------------------------------------
+    const topics = services.map((s) => ({ value: s.slug, label: s.name }));
+    const forms = block('forms', 'Forms', 'Section 8.21 · an underline, a mono label, no box', [
+      sub('Fields', html`<div class="sg-form">
+  ${field({ id: 'sg-name', label: 'Name', autocomplete: 'name', required: true })}
+  ${field({ id: 'sg-email', label: 'Email', type: 'email', autocomplete: 'email', inputmode: 'email', required: true, note: 'A written, fixed quote comes back within 24 hours.' })}
+  ${field({ id: 'sg-company', label: 'Company', optional: true, placeholder: 'Placeholder in --ink-3' })}
+  ${selectField({ id: 'sg-topic', label: 'Topic', placeholder: 'Choose a service', options: topics })}
+  ${field({ id: 'sg-hover', label: 'Hover', value: 'Third Strand Coffee Co.', attrs: { class: 'is-hover' } })}
+  ${field({ id: 'sg-focus', label: 'Focus', value: 'Glendale, Arizona', attrs: { class: 'is-focus' } })}
+  ${field({ id: 'sg-error', label: 'Email', type: 'email', value: 'will.willwest.dev', error: 'Add the @ between the name and the domain.' })}
   ${field({ id: 'sg-disabled', label: 'Disabled', value: 'Not editable', disabled: true })}
-  ${selectField({ id: 'sg-select-error', label: 'Team size', options: [{ value: '25', label: 'Up to 25' }, { value: '75', label: 'Up to 75' }, { value: '200', label: 'Up to 200' }], error: 'Pick a team size.' })}
-  ${selectField({ id: 'sg-service', label: 'Service', placeholder: 'Choose a service', options: serviceOptions, required: true, className: 'field--wide' })}
-  ${rangeField({ id: 'sg-range', label: 'Seats you pay for', min: 0, max: 500, step: 5, value: 120, valueText: '120 seats', scale: ['0', '500'], note: 'Drag, or use the arrow keys.', className: 'field--wide' })}
-</div>`,
-        textareaField({ id: 'sg-message', label: 'What should we build?', rows: 4, note: 'A line or two is enough.' }),
-        radioCards({
-          id: 'sg-size',
-          legend: 'How many people?',
-          columns: 3,
-          required: true,
-          options: [
-            { value: '25', title: 'Up to 25', text: 'One team', meta: 'Half day', checked: true },
-            { value: '75', title: 'Up to 75', text: 'A department', meta: 'Full day', className: 'is-hover' },
-            { value: '200', title: 'Up to 200', text: 'The whole company', meta: 'Full day', className: 'is-focus' },
-          ],
-          note: 'Checked, hover and focus states, left to right.',
-        }),
-        radioCards({
-          id: 'sg-addons',
-          legend: 'Add-ons',
-          type: 'checkbox',
-          columns: 2,
-          options: [
-            { value: 'managed', title: 'Managed site', text: 'Hosting, updates and monitoring', checked: true },
-            { value: 'disabled', title: 'Unavailable option', text: 'Disabled state', disabled: true },
-          ],
-          error: 'Example group error.',
-        }),
-        html`<div class="stack stack--xs"><p class="form-note">.form-note: helper text under a field.</p><p class="form-error">.form-error: what went wrong and how to fix it.</p></div>`,
-      ],
-      { band: true },
-    );
+  <div class="sg-form__wide">${textareaField({ id: 'sg-build', label: 'What are you trying to build?', rows: 4, required: true })}</div>
+  <div class="sg-form__wide">${rangeField({ id: 'sg-seats', label: 'Seats you pay for', min: 0, max: 500, step: 5, value: 120, valueText: '120 seats', scale: ['0', '500'] })}</div>
+</div>`, 'required is a word, not an asterisk; the error starts with "Fix:"'),
+      sub('Option rows', html`<div class="sg-form">
+  <div class="sg-form__wide">${radioCards({
+    id: 'sg-security',
+    legend: 'Security review',
+    columns: 3,
+    required: true,
+    options: [
+      { value: 'light', title: 'Light', meta: '+$0', checked: true },
+      { value: 'standard', title: 'Standard', meta: '+$2,500', className: 'is-hover' },
+      { value: 'regulated', title: 'Regulated', text: 'Banking, insurance, health or education', meta: '+$6,000', className: 'is-focus' },
+    ],
+    note: 'Checked, hover and focus, left to right.',
+  })}</div>
+  <div class="sg-form__wide">${radioCards({
+    id: 'sg-addons',
+    legend: 'Add after launch',
+    type: 'checkbox',
+    columns: 2,
+    options: [
+      { value: 'managed', title: 'Managed site', text: 'Hosting and security updates, edits on request', meta: priceText(byKey('managed-site') ? byKey('managed-site').priceLabel : '') , checked: true },
+      { value: 'none', title: 'Unavailable option', text: 'Disabled', disabled: true },
+    ],
+    error: 'Pick at least one, or skip this step.',
+  })}</div>
+</div>`, 'Ruled rows, not cards: an 18px ring; selected is a red disc in a ring of the ground'),
+      sub('On an inset band', html`<div class="section--band sg-ground sg-form">
+  ${field({ id: 'sg-band-email', label: 'Email', type: 'email', value: 'will.willwest.dev', error: 'Add the @ between the name and the domain.' })}
+  ${selectField({ id: 'sg-band-users', label: 'Who will use it?', options: [{ value: 'team', label: 'One team' }, { value: 'company', label: 'The whole company' }, { value: 'customers', label: 'Your customers' }] })}
+</div>`, 'No red text on --bg-1: the error is ink and a 2px red rule carries the mark'),
+    ]);
 
-    return html`${intro}${colour}${type}${space}${actions}${surfaces}${logos}${pricingBlock}${faqBlock}${forms}`;
+    // The one night band (opener D, 8.1 .section--night) --------------------------------------
+    const night = html`<section class="section section--night sg-block" id="sg-night" aria-labelledby="sg-night-title">
+  <div class="container">
+    <div class="sg-sub">
+      ${meta('Opener D · .section--night · one per page, never by the footer')}
+      <h2 class="h2" id="sg-night-title">The build-versus-buy line moved.</h2>
+      <p class="lede">Components re-read the tokens on night: ink becomes --on-night-*, red becomes --signal-night and focus turns light.</p>
+    </div>
+    ${sub('Buttons and links', html`<div class="sg-row">
+  ${button({ label: 'Run your numbers', variant: 'night', href: '#sg-night' })}
+  ${button({ label: 'Hover', variant: 'night', className: 'is-hover' })}
+  ${button({ label: 'Focus', variant: 'night', className: 'is-focus' })}
+  ${button({ label: 'Pricing', href: '#sg-night' })}
+  ${linkArrow({ label: 'Run your numbers', href: '#sg-night' })}
+</div>`)}
+    ${sub('Form on night', html`<div class="sg-form">
+  ${field({ id: 'sg-night-tools', label: 'Tools you pay for', type: 'number', value: '6', inputmode: 'numeric' })}
+  ${field({ id: 'sg-night-focus', label: 'Focus', value: '40', attrs: { class: 'is-focus' } })}
+  ${field({ id: 'sg-night-error', label: 'Monthly cost per seat', value: 'forty', error: 'Enter a number of dollars.' })}
+  ${rangeField({ id: 'sg-night-seats', label: 'Seats you pay for', min: 0, max: 500, step: 5, value: 80, valueText: '80 seats', scale: ['0', '500'] })}
+</div>`, 'Underline --on-night-3 (6.61:1); focus --on-night-1')}
+    ${sub('Figure on night', safe('bricksFigure', () => bricksFigure({ surface: 'night' })))}
+  </div>
+</section>`;
+
+    // Shared sections (sections.mjs, WS3) -----------------------------------------------------
+    const nameplates = (data.partners || []).map((p) => html`<li>${safe('partnerCard', () => sections.partnerCard(p, { cta: 'page' }))}</li>`);
+    const firstWork = (data.work || [])[0];
+    const sectionsBlock = block('sections', 'Shared sections', 'sections.mjs (WS3) · 8.4, 8.6, 8.8, 8.12, 8.13, 8.22', [
+      sub('Contents index', safe('serviceIndex', () => sections.serviceIndex(ctx, { variant: 'home' })), '8.4 · .idx--home'),
+      sub('Contents index, sheet', safe('serviceIndex', () => sections.serviceIndex(ctx, { variant: 'sheet', slugs: ['websites', 'consulting'] })), '.idx--sheet'),
+      sub('Contents index, compact', safe('relatedServices', () => sections.relatedServices(['agentic-workflows', 'saas-replacement'])), '.idx--compact'),
+      sub('Sign-off', safe('signoff', () => sections.signoff(ctx)), '8.6'),
+      sub('Offer columns', safe('priceCards', () => sections.priceCards(rowsFor('forward-deployed-engineering').slice(0, 2))), '8.8'),
+      sub('Ledger', safe('proofBand', () => sections.proofBand((data.stats || []).slice(0, 5))), '8.12 · stat({ as: \'row\' }) rows'),
+      sub('Printout', safe('printout', () => (data.printout && data.printout.rows
+        ? sections.printout(data.printout.rows, { prompt: data.printout.prompt, title: 'Fix log, as shown on stage', tally: '25 fixes · 5 ETLs · 0 errors' })
+        : null)), '8.13'),
+      firstWork ? sub('Story', safe('workCard', () => sections.workCard(firstWork, { variant: 'plain' })), '8.22 workCard') : null,
+      nameplates.length ? sub('Nameplates', html`<ul class="nameplates" role="list">${nameplates}</ul>`, '8.22 partnerCard') : null,
+    ]);
+
+    // Figures (8.5, section 12, 13.4) ----------------------------------------------------------
+    const consulting = services.find((s) => s.slug === 'consulting');
+    const figures = block('figures', 'Figures', 'Section 12 · each drawing on a .plate', [
+      sub('Service scope, wide', html`<div class="sg-scroll" data-qa-ignore="overflow"><div class="sg-wide">${safe('scopeFigure', () => scopeFigure(ctx))}</div></div>`, 'Container 700px and up · scrolls sideways inside its frame on phones'),
+      sub('Service scope, narrow', html`<div class="sg-narrow">${safe('scopeFigure', () => scopeFigure(ctx))}</div>`, 'Container under 700px · numbered legend under the plate'),
+      sub('200 seats', safe('seatsFigure', () => seatsFigure(ctx)), '12.3'),
+      sub('Bricks on paper', safe('bricksFigure', () => bricksFigure({ surface: 'paper' })), '12.2 · /replace/ hero'),
+      sub('Lost map', safe('lostMap', () => lostMap(ctx)), '12.4 · 404'),
+      consulting ? sub('A service figure', safe('serviceFigure', () => serviceFigure(ctx, consulting)), '13.4 · consulting, two weeks') : null,
+    ]);
+
+    // The AI-tell checklist (section 3) -------------------------------------------------------
+    const vRows = checklist('V');
+    const cRows = checklist('C');
+    const checkTable = (rows, cap) => html`<table class="sg-checks">
+  <caption class="visually-hidden">${cap}</caption>
+  <thead><tr><th scope="col">No.</th><th scope="col">Banned pattern</th><th scope="col">Fails if</th></tr></thead>
+  <tbody>${rows.map((r) => html`<tr><th scope="row">${r.no}</th><td>${inline(r.pattern)}</td><td>${inline(r.test)}</td></tr>`)}</tbody>
+</table>`;
+    const thumb = (kind, body) => html`<div class="${`sg-thumb sg-thumb--${kind}`}"${kind === 'dont' ? raw(' data-tells-ignore') : null}><p class="sg-thumb__tag">${kind === 'do' ? 'Do' : "Don't"}</p><div class="sg-thumb__body">${body}</div></div>`;
+    const tell = (no, title, doBody, dontBody) => html`<li class="sg-tell"><p class="meta"><b class="sg-swatch__name">${no}</b> · ${title}</p><div class="sg-tell__pair">${thumb('do', doBody)}${thumb('dont', dontBody)}</div></li>`;
+    const miniRows = html`<ol class="sg-mini-rows" role="list"><li><span class="unit">01</span><span>Websites</span><span class="unit">from $4,000</span></li><li><span class="unit">02</span><span>Engineering</span><span class="unit">from $2,000</span></li><li><span class="unit">03</span><span>Agents</span><span class="unit">from $5,000</span></li></ol>`;
+    const tellsBlock = block('tells', 'AI-tell checklist', 'Section 3 · every gate, at 1440, 820 and 390', [
+      sub('Visual tells', html`<div data-tells-ignore>${checkTable(vRows, 'Visual tells')}</div>`, 'Items marked lint are checked by scripts/tells.mjs'),
+      sub('Copy tells', html`<div data-tells-ignore>${checkTable(cRows, 'Copy tells')}</div>`, 'COPY-V2 A4 to A7 hold the full rules'),
+      sub('Do and don\'t', html`<ul class="sg-tells" role="list">
+  ${tell('V3', 'Rounded cards with translucent borders', miniRows, html`<div class="sg-bad-card"><p class="sg-mini-h">Agentic workflows</p><p>Agents take the repeat tasks.</p><p>Learn more</p></div>`)}
+  ${tell('V5', 'Red overuse', html`<p class="sg-mini-h">The ranges are public.</p><p>Your scope gets one fixed price, in writing.</p><span class="sg-mini-btn">${callLabel()} ${icon('arrow')}</span>`, html`<p class="sg-bad-red">The ranges are public.</p><div class="sg-bad-redrule"></div><p class="sg-bad-red">Fixed price.</p><span class="sg-mini-btn">${callLabel()}</span>`)}
+  ${tell('V6', 'Eyebrows', html`<div class="sg-rule--rule"></div><p class="sg-mini-cap">Services</p><p class="sg-mini-h">Every service starts with a published price.</p>`, html`<p class="sg-bad-eyebrow">Forward deployed engineering</p><p class="sg-mini-h">An engineer inside your walls.</p>`)}
+  ${tell('V8', 'Grid of identical cards', miniRows, html`<div class="sg-bad-cards"><div class="sg-bad-card">Websites<br>Learn more</div><div class="sg-bad-card">Agents<br>Learn more</div><div class="sg-bad-card">Training<br>Learn more</div></div>`)}
+  ${tell('V17', 'Editorial affectations', html`<div class="sg-mini-photo"></div><p class="sg-mini-cap"><b>Domopalooza 2026.</b> Five agents built live and unrehearsed.</p>`, html`<p class="sg-bad-quote">The busywork can run itself now.</p><p class="sg-bad-drop">Discovery, executive rooms and carrying a number are where I started.</p><p class="sg-mini-cap">Fig. 2 · 33.45° N 112.07° W</p>`)}
+  ${tell('V22', 'Generic step tracker', html`<ol class="sg-mini-steps" role="list"><li><span class="sg-mini-num">1</span><span><b>Scope.</b> Send a line about the business.</span></li><li><span class="sg-mini-num">2</span><span><b>Draft.</b> You review real pages.</span></li><li><span class="sg-mini-num">3</span><span><b>Launch.</b> On your domain.</span></li></ol>`, html`<ol class="sg-bad-tracker"><li><span>1</span>Discover</li><li><span>2</span>Design</li><li><span>3</span>Build</li><li><span>4</span>Launch</li></ol>`)}
+</ul>`, 'Miniatures; the don\'ts are drawn on purpose and skipped by the lint'),
+    ]);
+
+    const letter = safe('ctaBand', () => sections.ctaBand({
+      salutation: 'To whoever owns the problem,',
+      title: "If this is the shape of the problem you have, I'd like to hear about it.",
+      lede: 'A short call about what you are trying to build and what has blocked it so far. If it fits, I scope it in writing before either of us commits.',
+      primary: { label: callLabel('a 20-minute call'), href: typeof data.bookHref === 'function' ? data.bookHref() : '/book/' },
+      id: 'sg-letter-title',
+    }));
+
+    return html`${intro}${colour}${type}${space}${openers}${actions}${icons}${tables}${credits}${sheets}${disclosure}${forms}${night}${sectionsBlock}${figures}${tellsBlock}${letter}`;
   },
 };

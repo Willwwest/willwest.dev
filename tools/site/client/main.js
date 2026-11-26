@@ -11,7 +11,7 @@ import './nav.js';
 import './tabs.js';
 import './range.js';
 import './fxguard.js';
-import './home-reveal.js';
+import './folio.js';
 
 // html.js tells CSS the client bundle is running (the menu toggle only shows when it works).
 // Imports are hoisted, so this runs after the feature modules; none of them depend on it.

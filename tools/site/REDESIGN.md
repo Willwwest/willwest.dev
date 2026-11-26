@@ -4,6 +4,15 @@ Every builder reads this first. It is the contract between workstreams. If you n
 contract (a class name, a file path, a data shape), change it here in the same edit and say so in
 your report.
 
+**Art direction v2 (from Week 3).** After Will's Week 2 verdict ("This looks very AI created so far"),
+the design was redone as "Field Notes": light paper, cool ink, one signal red, Will's own first-person
+voice, and the Control Room graph redrawn as a service scope whose geometry comes from `pricing.mjs`.
+`tools/site/art-direction/ART-DIRECTION.md` (design, components, scenes, pages, migration plan) and
+`tools/site/art-direction/COPY-V2.md` (every word, voice rules, fact flags) **supersede section 3 and
+section 5 of this file, and the parts of sections 6 (CTA wording), 7 and 8 that conflict with them**;
+everything else here (facts policy, architecture, generator and CSP contracts, quality bar) still
+holds. Read those two files before building anything visual.
+
 - Branch: `redesign/control-room`. Never commit to `main`, never push, never merge.
 - Rollback: tag `pre-redesign-2026-11-25` = what is live on main. Tag `legacy-source` = main plus the
   unpublished pricing estimator. Read old content with `git show legacy-source:<path>`.

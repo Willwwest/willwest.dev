@@ -1,7 +1,9 @@
 /* ==========================================================================
-   40-utilities.css: single-purpose helpers (design-system builder)
-   Loaded last on purpose so a utility beats a component default.
-   Breakpoints: 640 sm / 768 md / 1024 lg / 1280 xl (see 00-tokens.css).
+   40-utilities.css: single-purpose helpers (WS1)
+   Loaded after the components so a utility beats a component default.
+   Breakpoints in em (00-tokens.css): 40em sm, 48em md, 64em lg, 80em xl.
+   There are no grid-span utilities: pages place children in their own
+   stylesheet (ART-DIRECTION.md 7.1).
    ========================================================================== */
 
 /* Screen-reader only. -focusable shows itself again when focused. */
@@ -18,7 +20,7 @@
   border: 0 !important;
 }
 
-/* Containers: max content width 1200px plus the fluid gutter. */
+/* Containers (7.1): content 1312px plus the fluid gutter; narrow 880px, wide 1440px. */
 .container {
   width: 100%;
   max-width: calc(var(--max) + 2 * var(--gutter));
@@ -55,7 +57,7 @@
 .cluster--start { align-items: flex-start; }
 
 /* Buttons in a cluster go full width on the smallest phones. */
-@media (max-width: 479.98px) {
+@media (max-width: 29.99em) {
   .cluster--stack-xs > .btn {
     flex: 1 1 100%;
   }
@@ -70,14 +72,11 @@
 .nowrap { white-space: nowrap; }
 .measure { max-width: var(--measure); }
 .tabular { font-variant-numeric: tabular-nums; }
-.uppercase { text-transform: uppercase; letter-spacing: var(--tracking-label); }
 
 .text-ink-1 { color: var(--ink-1); }
 .text-ink-2 { color: var(--ink-2); }
 .text-ink-3 { color: var(--ink-3); }
 .text-accent { color: var(--accent); }
-.text-teal { color: var(--teal); }
-.text-amber { color: var(--amber); }
 
 /* Spacing escapes */
 .mt-0 { margin-top: 0 !important; }
@@ -85,16 +84,15 @@
 .mx-auto { margin-inline: auto; }
 .w-full { width: 100%; }
 
-/* Show / hide at breakpoints. "below-md" hides under 768px; "md-up" hides at
-   768px and wider. */
-@media (max-width: 639.98px) { .hide-below-sm { display: none !important; } }
-@media (max-width: 767.98px) { .hide-below-md { display: none !important; } }
-@media (max-width: 1023.98px) { .hide-below-lg { display: none !important; } }
-@media (max-width: 1279.98px) { .hide-below-xl { display: none !important; } }
-@media (min-width: 640px) { .hide-sm-up { display: none !important; } }
-@media (min-width: 768px) { .hide-md-up { display: none !important; } }
-@media (min-width: 1024px) { .hide-lg-up { display: none !important; } }
-@media (min-width: 1280px) { .hide-xl-up { display: none !important; } }
+/* Show / hide at breakpoints. "below-md" hides under 48em; "md-up" hides at 48em and wider. */
+@media (max-width: 39.99em) { .hide-below-sm { display: none !important; } }
+@media (max-width: 47.99em) { .hide-below-md { display: none !important; } }
+@media (max-width: 63.99em) { .hide-below-lg { display: none !important; } }
+@media (max-width: 79.99em) { .hide-below-xl { display: none !important; } }
+@media (min-width: 40em) { .hide-sm-up { display: none !important; } }
+@media (min-width: 48em) { .hide-md-up { display: none !important; } }
+@media (min-width: 64em) { .hide-lg-up { display: none !important; } }
+@media (min-width: 80em) { .hide-xl-up { display: none !important; } }
 
 /* Motion-aware visibility: e.g. a still image that stands in for an animation. */
 @media (prefers-reduced-motion: reduce) { .hide-reduced-motion { display: none !important; } }

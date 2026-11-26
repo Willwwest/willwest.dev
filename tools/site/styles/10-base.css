@@ -1,72 +1,29 @@
 /* ==========================================================================
-   10-base.css: fonts, reset, element defaults (design-system builder)
+   10-base.css: fonts, reset, element defaults (WS1, ART-DIRECTION.md 5 and 6)
    Element rules sit inside :where() so any class wins without a fight.
+   Paper, ink and one red: the page ground is --bg-0, flat. No glows, no grid
+   behind the page (graph paper lives on .plate only, 8.5).
    ========================================================================== */
 
-/* Fonts: self-hosted variable woff2, latin subset (see assets/fonts/LICENSE.md).
-   The weight ranges are the axes actually present in the files. */
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('/assets/fonts/inter-latin-var.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* Fonts (5.1 to 5.3): Newsreader (opsz pinned at 48), Libre Franklin and IBM Plex Mono, self-hosted
+   latin subsets (assets/fonts/LICENSES.md). Preloaded: the Newsreader roman and Franklin files
+   (layout.mjs FONT_PRELOADS). The subsets have no arrows or chevrons: draw them with icon(). */
+@font-face { font-family: 'Newsreader'; src: url('/assets/fonts/newsreader-opsz48-latin-wght.woff2') format('woff2');
+  font-weight: 300 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url('/assets/fonts/newsreader-opsz48-latin-italic-400.woff2') format('woff2');
+  font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Libre Franklin'; src: url('/assets/fonts/libre-franklin-latin-wght.woff2') format('woff2');
+  font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('/assets/fonts/ibm-plex-mono-latin-400.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap; }
 
-@font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url('/assets/fonts/space-grotesk-latin-var.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* Metric-matched local fallbacks, so the swap to the web font barely moves text
-   (keeps CLS near zero on slow connections). size-adjust is the measured width
-   ratio of the web font to Arial at that weight (Chrome canvas, mixed copy and
-   figures); ascent/descent are the files' hhea metrics divided by it. Bold
-   weights map to Arial Bold, which is why each family has two faces. */
-@font-face {
-  font-family: 'Inter Fallback';
-  font-weight: 100 549;
-  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Helvetica');
-  size-adjust: 106.8%;
-  ascent-override: 90.7%;
-  descent-override: 22.6%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Inter Fallback';
-  font-weight: 550 900;
-  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold');
-  size-adjust: 102.75%;
-  ascent-override: 94.3%;
-  descent-override: 23.5%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Space Grotesk Fallback';
-  font-weight: 300 549;
-  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Helvetica');
-  size-adjust: 109.3%;
-  ascent-override: 90%;
-  descent-override: 26.7%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Space Grotesk Fallback';
-  font-weight: 550 700;
-  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold');
-  size-adjust: 102.9%;
-  ascent-override: 95.6%;
-  descent-override: 28.4%;
-  line-gap-override: 0%;
-}
+/* Metric-matched local fallbacks (5.3), so the swap does not reflow the hero. */
+@font-face { font-family: 'Newsreader Fallback'; src: local('Georgia');
+  size-adjust: 97.4%; ascent-override: 75.5%; descent-override: 27.2%; line-gap-override: 0%; }
+@font-face { font-family: 'Libre Franklin Fallback'; src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 104.9%; ascent-override: 92.1%; descent-override: 23.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Plex Mono Fallback'; src: local('Courier New'), local('CourierNewPSMT');
+  size-adjust: 100%; ascent-override: 102.5%; descent-override: 27.5%; line-gap-override: 0%; }
 
 /* Reset ------------------------------------------------------------------ */
 *,
@@ -79,10 +36,9 @@
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   tab-size: 2;
-  accent-color: var(--teal);
+  accent-color: var(--ink-1);
   scroll-padding-top: calc(var(--header-h) + var(--space-4));
-  scrollbar-color: var(--bg-3) var(--bg-0);
-  hanging-punctuation: first last;
+  scrollbar-color: var(--ink-3) var(--bg-1);
 }
 
 :where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ol, ul, pre, fieldset, legend) {
@@ -109,51 +65,37 @@
   line-height: var(--leading-body);
   color: var(--ink-2);
   background-color: var(--bg-0);
-  /* Subtle navy depth: two soft glows at the top, painted once. The grid lives
-     on body::before so it can fade out without repainting on scroll. */
-  background-image:
-    radial-gradient(120% 70% at 50% -12%, rgba(46, 104, 197, .16), transparent 62%),
-    radial-gradient(60% 40% at 100% 0%, rgba(139, 124, 255, .07), transparent 70%);
-  background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-optical-sizing: auto;
+  font-kerning: normal;
   overflow-wrap: break-word;
 }
 
-/* Blueprint grid: 48px keylines that fade out below the first screen.
-   Fixed and composited, so scrolling never repaints it. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-below);
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(148, 163, 255, .045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 255, .045) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 0%, transparent 75%);
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 0%, transparent 75%);
-}
-
-/* Typography defaults ---------------------------------------------------- */
-:where(h1, h2, h3, h4, h5, h6) {
+/* Typography defaults (5.4) ----------------------------------------------- */
+/* Headings: Newsreader 400, sentence case, balanced. break-word (not anywhere) so a heading in a
+   flex row never collapses to one letter per line; long tokens still wrap. */
+:where(h1, h2, h3) {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 400;
   line-height: var(--leading-heading);
-  letter-spacing: var(--tracking-display);
+  letter-spacing: var(--tracking-heading);
   color: var(--ink-1);
   text-wrap: balance;
-  /* Long words (URLs, "operationalization") wrap instead of pushing the page wide. */
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-:where(h1) { font-size: var(--text-3xl); }
-:where(h2) { font-size: var(--text-2xl); }
-:where(h3) { font-size: var(--text-xl); line-height: 1.25; }
-:where(h4, h5, h6) { font-size: var(--text-base); line-height: var(--leading-snug); }
+:where(h1) { font-size: var(--text-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+:where(h2) { font-size: var(--text-3xl); }
+:where(h3) { font-size: var(--text-xl); line-height: 1.15; letter-spacing: -0.01em; }
+
+/* Below the opsz-48 cut's 19px floor (5.4) small headings are Franklin. */
+:where(h4, h5, h6) {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  color: var(--ink-1);
+}
 
 :where(p, li, dd, figcaption, blockquote) {
   text-wrap: pretty;
@@ -165,6 +107,10 @@ body::before {
 }
 
 :where(small) { font-size: var(--text-sm); }
+
+:where(sub, sup) {
+  line-height: 0;
+}
 
 :where(code, kbd, samp, pre) {
   font-family: var(--font-mono);
@@ -178,27 +124,46 @@ body::before {
 }
 
 :where(hr) {
-  height: 1px;
+  height: 0;
   margin: var(--space-8) 0;
   border: 0;
-  background: var(--line);
+  border-top: 1px solid var(--line);
 }
 
-/* Links ------------------------------------------------------------------ */
+/* Captions (8.17): mono 13/1.55 --ink-3, max 62ch, 10px under the image. The first phrase (place and
+   date) is set in <b> and reads --ink-1 at the same weight. caption() in ui.mjs writes it. */
+:where(figcaption) {
+  max-width: 62ch;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+:where(figcaption) :where(b, strong) {
+  font-weight: 400;
+  color: var(--ink-1);
+}
+
+/* Links (8.2): ink text, a 1px red underline at 4px offset; visited unchanged. */
 :where(a) {
   color: var(--link);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
-  text-underline-offset: .22em;
-  transition: color var(--dur-1) var(--ease-out), text-decoration-color var(--dur-1) var(--ease-out);
+  text-decoration-color: var(--link-underline);
+  text-underline-offset: 4px;
+  transition: text-decoration-thickness var(--dur-2) var(--ease-out), color var(--dur-1) var(--ease-out);
 }
 
-:where(a:hover) {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  :where(a:hover) {
+    text-decoration-thickness: 2px;
+  }
 }
 
-/* Focus: one teal ring everywhere, keyboard only. ------------------------ */
+/* Focus is ink, never red (4.3): one 2px ring, keyboard only. On night it is --on-night-1
+   (.section--night redefines --focus). */
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
@@ -209,8 +174,8 @@ body::before {
 }
 
 ::selection {
-  background: rgba(46, 230, 197, .32);
-  color: var(--ink-1);
+  background: var(--ink-1);
+  color: var(--bg-0);
 }
 
 /* Media ------------------------------------------------------------------ */
@@ -224,8 +189,7 @@ body::before {
 }
 
 :where(img) {
-  font-style: italic;            /* alt text reads as alt text if the image fails */
-  color: var(--ink-3);
+  color: var(--ink-3);           /* alt text, if the image fails */
 }
 
 /* Forms inherit type; components style the rest. ------------------------- */
@@ -257,30 +221,33 @@ body::before {
   border-spacing: 0;
 }
 
+:where(th) {
+  font-weight: inherit;
+  text-align: start;
+}
+
 :where([hidden]):not([hidden="until-found"]) {
   display: none !important;
 }
 
-/* Scrollbars ------------------------------------------------------------- */
+/* Scrollbars (engines without scrollbar-color): square, quiet. ------------ */
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: var(--bg-0); }
+  ::-webkit-scrollbar-track { background: var(--bg-1); }
   ::-webkit-scrollbar-thumb {
-    background: var(--bg-3);
-    border: 2px solid var(--bg-0);
-    border-radius: var(--radius-pill);
+    background: var(--ink-3);
+    border: 2px solid var(--bg-1);
+    border-radius: 0;
   }
-  ::-webkit-scrollbar-thumb:hover { background: var(--line-field); }
 }
 
-/* Motion ----------------------------------------------------------------- */
+/* Motion (11): still by default. ---------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   :where(html) { scroll-behavior: smooth; }
 }
 
-/* Reduced motion: strip every non-essential transition and animation. State
-   still changes instantly; only the movement goes. Scenes have their own
-   still-frame path in tools/fx. */
+/* Reduced motion: strip every transition and animation. State still changes instantly; only the
+   movement goes. Scenes have their own still-frame path in tools/fx. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

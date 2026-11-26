@@ -1,9 +1,12 @@
-// Page shell pieces: skip link, header (desktop nav, Book a call, menu toggle, optional Ops
-// Health meter), mobile menu, bottom bar and footer. Pure functions of ctx; layout.mjs puts
-// them together. Class names are the REDESIGN.md §5 shell contract; styles in styles/20-layout.css,
-// behaviour in client/nav.js.
+// Page shell (ART-DIRECTION.md 8.9, 8.10; copy COPY-V2 B1, C0): skip link, the header (folio
+// strip + masthead with the wordmark, nav, call button and menu toggle), the mobile menu, the
+// phone bottom bar and the footer. Pure functions of ctx; layout.mjs puts them together.
+// Styles: styles/20-layout.css. Behaviour: client/nav.js (menu, bar, stuck header) and
+// client/folio.js (the Phoenix time). Class names are the REDESIGN.md §5 shell contract.
 
 import { html, attrs } from '../lib/html.mjs';
+import { button, icon } from './ui.mjs';
+import { callLabel } from '../data/site.mjs';
 
 const DEFAULT_NAV = [
   { label: 'Services', href: '/services/' },
@@ -17,11 +20,11 @@ const DEFAULT_NAV = [
 const SECTION_ALIASES = { '/consulting/': '/services/', '/training/': '/services/' };
 
 const navItems = (ctx) => (ctx.site.nav && ctx.site.nav.length ? ctx.site.nav : DEFAULT_NAV);
+const menuItems = (ctx) => [...navItems(ctx), ...(ctx.site.menuExtra || [{ label: 'About', href: '/about/' }])];
 const services = (ctx) => ctx.data.services || [];
-const partners = (ctx) => ctx.data.partners || [];
-const partnerHref = (p) => `/partners/${p.slug}/`;
-// The service a page is about (its own URL), so every Book link on it carries the topic the
-// hero and the closing band already pass (?topic=websites); null elsewhere.
+const replyNote = (ctx) => ctx.site.replyNote || 'Usually replies same day';
+// The service a page is about (its own URL), so every call link on it carries the topic the
+// hero and the closing letter already pass (?topic=websites); null elsewhere.
 const pageService = (ctx) => services(ctx).find((s) => s.url === ctx.page.path) || null;
 const pageBook = (ctx) => ctx.bookHref(pageService(ctx)?.slug);
 
@@ -39,138 +42,163 @@ export function currentFor(href, ctx) {
 const navLink = (item, ctx, cls) =>
   html`<a ${attrs({ class: cls, href: item.href, 'aria-current': currentFor(item.href, ctx) })}>${item.label}</a>`;
 
-// Three linked nodes: the Control Room mark. Presentation attributes only (no style="").
-export const mark = html`<svg class="wordmark__mark" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false"><path d="M7 20 14 8l7 12H7Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/><circle cx="14" cy="8" r="3.2" fill="#2EE6C5"/><circle cx="7" cy="20" r="3.2" fill="#8B7CFF"/><circle cx="21" cy="20" r="3.2" fill="#FFB547"/></svg>`;
-
+// The wordmark: "Will West" set in Newsreader 500, no logo mark (5.4, 8.10).
 export function wordmark(ctx, cls = 'wordmark') {
   const name = ctx.site.name || 'Will West';
-  return html`<a ${attrs({ class: cls, href: '/', 'aria-current': ctx.page.path === '/' ? 'page' : false })}>${mark}<span class="wordmark__name">${name}</span></a>`;
+  return html`<a ${attrs({ class: cls, href: '/', 'aria-current': ctx.page.path === '/' ? 'page' : false })}>${name}</a>`;
 }
 
 export function skipLink() {
   return html`<a class="skip-link" href="#main">Skip to content</a>`;
 }
 
-// Home only. Decorative (aria-hidden): a thin bar along the header's bottom edge that nav.js
-// fills from 42% to 98% with scroll progress, plus a small readout on wide screens.
-export function opsMeter() {
-  return html`<div class="ops-meter" data-ops-meter aria-hidden="true">
-      <span class="ops-meter__label">Ops health</span>
-      <span class="ops-meter__value" data-ops-value>42%</span>
-      <span class="ops-meter__track"><span class="ops-meter__fill"></span></span>
-    </div>`;
+// "Phoenix, Arizona · 9:41 am MST": the time is written by client/folio.js into every
+// [data-phoenix-time] on load and when the tab comes back into view, never on a timer. Its
+// wrapper [data-phoenix-clock] stays hidden until then, so without JS the line reads
+// "Phoenix, Arizona · MST". The time zone travels as data-tz, so the script holds no facts.
+export function phoenixClock(ctx, { cls = 'clock' } = {}) {
+  const clock = ctx.site.clock || { timeZone: 'America/Phoenix', zone: 'MST' };
+  return html`<span class="${cls}">${ctx.site.location || 'Phoenix, Arizona'} · <span class="clock__when"><span class="clock__time" data-phoenix-clock hidden><span ${attrs({ class: 'clock__value', 'data-phoenix-time': '', 'data-tz': clock.timeZone })}></span> </span>${clock.zone}</span></span>`;
+}
+
+// Folio strip (8.9): from 48em, above the masthead, scrolls away with the page. The email is a
+// mailto link for mouse and keyboard; on touch screens (pointer: coarse) the same address is
+// shown as text, because a 28px strip cannot hold a 44px target. The menu and the footer carry
+// it as a full-size link.
+export function folio(ctx) {
+  const email = ctx.site.email;
+  return html`<div class="folio">
+    <div class="container folio__inner">
+      <p class="folio__text">${phoenixClock(ctx, { cls: 'folio__where' })}<span class="folio__reply"> · ${replyNote(ctx)}</span></p>
+      ${email
+        ? html`<p class="folio__contact"><a class="folio__mail" href="mailto:${email}">${email}</a><span class="folio__mail-text">${email}</span></p>`
+        : null}
+    </div>
+  </div>`;
 }
 
 // The no-JS stand-in for the menu toggle (.nav-jump, shown below 64em until html.js) jumps to
-// the footer's navigation, which lists every page the header and the menu do.
+// the footer's navigation.
 const FOOTER_NAV_ID = 'footer-nav';
 
-export function header(ctx, { withOpsMeter = false } = {}) {
+// The toggle reads "Menu" with two hairlines, and "Close" with the close glyph while open (CSS
+// swaps the two on aria-expanded). Only the visible word is in the accessible name.
+const toggleFace = html`<span class="nav-toggle__face nav-toggle__face--closed"><span class="nav-toggle__label">Menu</span>${icon('menu', { className: 'nav-toggle__icon' })}</span><span class="nav-toggle__face nav-toggle__face--open"><span class="nav-toggle__label">Close</span>${icon('close', { className: 'nav-toggle__icon nav-toggle__icon--close' })}</span>`;
+
+export function header(ctx) {
   const book = pageBook(ctx);
+  const note = ctx.site.mastNote;
   return html`<header class="site-header" data-site-header>
+  ${folio(ctx)}
   <div class="container site-header__inner">
-    ${wordmark(ctx)}
+    <div class="site-header__brand">
+      ${wordmark(ctx)}
+      ${note ? html`<span class="site-header__note">${note}</span>` : null}
+    </div>
     <nav class="site-nav" aria-label="Main">
       <ul class="site-nav__list">
         ${navItems(ctx).map((item) => html`<li>${navLink(item, ctx, 'site-nav__link')}</li>`)}
       </ul>
     </nav>
-    ${withOpsMeter ? opsMeter() : ''}
-    <a ${attrs({ class: 'btn btn--primary btn--sm site-header__cta', href: book, 'aria-current': currentFor(book, ctx) })}>Book a call</a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">
-      <span class="nav-toggle__bars" aria-hidden="true"></span>
-    </button>
-    <a class="nav-jump" href="#${FOOTER_NAV_ID}" aria-label="Menu">
-      <span class="nav-toggle__bars" aria-hidden="true"></span>
-    </a>
+    ${button({ label: callLabel(), href: book, variant: 'primary', size: 'sm', icon: null, className: 'site-header__cta', attrs: { 'aria-current': currentFor(book, ctx) } })}
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">${toggleFace}</button>
+    <a class="nav-jump" href="#${FOOTER_NAV_ID}"><span class="nav-toggle__face"><span class="nav-toggle__label">Menu</span>${icon('menu', { className: 'nav-toggle__icon' })}</span></a>
   </div>
 </header>`;
 }
 
+// Mobile menu (8.10): a full-screen paper sheet under the masthead titled "Contents": the nav
+// items and About as ruled serif rows, then the call button, the email and the folio line.
 export function mobileMenu(ctx) {
   const book = pageBook(ctx);
   const email = ctx.site.email;
   return html`<div class="mobile-menu" id="mobile-menu" hidden>
-  <nav class="container mobile-menu__inner" aria-label="Menu">
+  <nav class="container mobile-menu__inner" aria-labelledby="mobile-menu-title">
+    <p class="mobile-menu__title" id="mobile-menu-title">Contents</p>
     <ul class="mobile-menu__list">
-      ${navItems(ctx).map((item) => html`<li>${navLink(item, ctx, 'mobile-menu__link')}</li>`)}
+      ${menuItems(ctx).map((item) => html`<li>${navLink(item, ctx, 'mobile-menu__link')}</li>`)}
     </ul>
-    ${services(ctx).length
-      ? html`<p class="mobile-menu__label">Services</p>
-    <ul class="mobile-menu__services">
-      ${services(ctx).map((s) => html`<li><a ${attrs({ class: 'mobile-menu__service', href: s.url, 'data-color': s.color, 'aria-current': currentFor(s.url, ctx) === 'page' ? 'page' : false })}><span class="mobile-menu__dot" aria-hidden="true"></span>${s.short || s.name}</a></li>`)}
-    </ul>`
-      : ''}
-    <div class="mobile-menu__actions">
-      <a class="btn btn--primary" href="${book}">Book a call</a>
-      ${email ? html`<a class="mobile-menu__email" href="mailto:${email}">${email}</a>` : ''}
+    <div class="mobile-menu__foot">
+      ${button({ label: callLabel(), href: book, variant: 'primary', block: true, className: 'mobile-menu__cta' })}
+      ${email ? html`<a class="mobile-menu__email" href="mailto:${email}">${email}</a>` : null}
+      <p class="mobile-menu__note">${replyNote(ctx)}<br>${phoenixClock(ctx, { cls: 'mobile-menu__where' })}</p>
     </div>
   </nav>
 </div>`;
 }
 
-// Fixed under 768px. Hidden while the menu is open or a text field has focus (nav.js). On a
-// service page the prices are on the page itself (#cost), so the secondary stays on it.
+// Phone bottom bar (8.10, below 48em): the call button and the price link. Hidden while the menu
+// is open, while a text field has focus and while an in-page [data-bottom-bar-yield] action is
+// on screen (nav.js). On a service page the prices are on the page itself (#cost).
 export function bottomBar(ctx) {
   const service = pageService(ctx);
-  const pricing = service ? { href: '#cost', label: 'See pricing' } : { href: '/pricing/', label: 'Pricing' };
+  const prices = service ? { href: '#cost', label: 'See prices' } : { href: '/pricing/', label: 'Pricing' };
   return html`<nav class="bottom-bar" aria-label="Quick actions">
-  <a class="btn btn--primary bottom-bar__btn" href="${pageBook(ctx)}">Book a call</a>
-  <a ${attrs({ class: 'btn btn--ghost bottom-bar__btn', href: pricing.href, 'aria-current': service ? false : currentFor(pricing.href, ctx) })}>${pricing.label}</a>
+  ${button({ label: callLabel(), href: pageBook(ctx), variant: 'primary', block: true, className: 'bottom-bar__btn bottom-bar__btn--call' })}
+  ${button({ label: prices.label, href: prices.href, variant: 'outline', block: true, className: 'bottom-bar__btn', attrs: { 'aria-current': service ? false : currentFor(prices.href, ctx) } })}
 </nav>`;
 }
 
 // site.social.youtube and .spotify are the keynote video and the podcast episode, not a channel
-// or a show of Will's (src/data/site.mjs), so they are labelled by what they are.
+// or a show of Will's (src/data/site.mjs), so they are labelled by what they are. Only the two
+// profiles are rel="me".
 const SOCIAL = [
-  ['linkedin', 'LinkedIn'],
-  ['github', 'GitHub'],
-  ['youtube', 'Keynote video'],
-  ['spotify', 'Podcast'],
+  ['linkedin', 'LinkedIn', 'me noopener'],
+  ['github', 'GitHub', 'me noopener'],
+  ['youtube', 'Keynote video', 'noopener'],
+  ['spotify', 'Podcast episode', 'noopener'],
 ];
 
+// The tagline is two sentences (a role, then where Will works); each starts its own line.
+const sentences = (text) => String(text).split(/(?<=\.)\s+(?=[A-Z])/);
+
+const COMPANY = [
+  { label: 'Work', href: '/work/' },
+  { label: 'Replace SaaS', href: '/replace/' },
+  { label: 'Partners', href: '/partners/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Pricing', href: '/pricing/' },
+];
+
+// Footer (8.10): wordmark and tagline; Services (numbered 01 to 07, rule 6), Company and Start
+// columns; the base row with the legal line and the social links. No colophon.
 export function footer(ctx) {
   const site = ctx.site;
-  const book = pageBook(ctx);
   const year = new Date().getFullYear();
-  const company = [
-    { label: 'Work', href: '/work/' },
-    { label: 'Replace SaaS', href: '/replace/' },
-    { label: 'Training & hackathons', href: '/training/' },
-    { label: 'Pricing', href: '/pricing/' },
-    { label: 'About', href: '/about/' },
-  ];
-  const column = (title, id, links) => html`<div class="site-footer__col">
+  const current = (href) => (currentFor(href, ctx) === 'page' ? 'page' : false);
+  const link = (l) => html`<li><a ${attrs({ class: 'site-footer__link', href: l.href, 'aria-current': current(l.href), 'data-bottom-bar-yield': l.yield || false })}>${l.no ? html`<span class="site-footer__no">${l.no}</span>` : null}<span class="site-footer__label">${l.label}</span></a></li>`;
+  const column = (title, id, items, cls = null) => html`<div ${attrs({ class: cls ? `site-footer__col ${cls}` : 'site-footer__col' })}>
         <h2 class="site-footer__title" id="${id}">${title}</h2>
         <ul class="site-footer__list" aria-labelledby="${id}">
-          ${links.map((l) => html`<li><a ${attrs({ href: l.href, 'aria-current': currentFor(l.href, ctx) === 'page' ? 'page' : false })}>${l.label}</a></li>`)}
+          ${items}
         </ul>
       </div>`;
+  const serviceLinks = services(ctx).map((s) => link({ label: s.name, href: s.url, no: s.no }));
+  const start = [
+    // The footer's own call link: while it is on screen the phone bar steps aside (one call action at a time).
+    link({ label: callLabel(), href: ctx.bookHref(), yield: true }),
+    site.email ? link({ label: site.email, href: `mailto:${site.email}` }) : null,
+    html`<li class="site-footer__reply">${replyNote(ctx)}</li>`,
+  ];
   const social = SOCIAL.filter(([key]) => site.social && site.social[key]);
   return html`<footer class="site-footer">
   <div class="container site-footer__inner">
     <div class="site-footer__brand">
       ${wordmark(ctx, 'wordmark site-footer__wordmark')}
-      ${site.footerTagline ? html`<p class="site-footer__tagline">${site.footerTagline}</p>` : ''}
-      <div class="site-footer__contact">
-        <a class="btn btn--primary btn--sm" href="${book}" data-bottom-bar-yield>Book a call</a>
-        ${site.email ? html`<a class="site-footer__email" href="mailto:${site.email}">${site.email}</a>` : ''}
-      </div>
+      ${site.footerTagline ? html`<p class="site-footer__tagline">${sentences(site.footerTagline).map((t) => html`<span>${t}</span> `)}</p>` : null}
     </div>
     <nav class="site-footer__nav" id="${FOOTER_NAV_ID}" aria-label="Footer">
-      ${column('Services', 'footer-services', [{ label: 'All services', href: '/services/' }, ...services(ctx).map((s) => ({ label: s.name, href: s.url }))])}
-      ${column('Partners', 'footer-partners', [{ label: 'Partner bench', href: '/partners/' }, ...partners(ctx).map((p) => ({ label: p.name, href: partnerHref(p) }))])}
-      ${column('Company', 'footer-company', company)}
+      ${column('Services', 'footer-services', serviceLinks, 'site-footer__col--services')}
+      ${column('Company', 'footer-company', COMPANY.map(link))}
+      ${column('Start', 'footer-start', start)}
     </nav>
-  </div>
-  <div class="container">
     <div class="site-footer__base">
-    <p class="site-footer__legal">© ${year} ${site.name || 'Will West'}${site.location ? html` · ${site.location}` : ''}</p>
-    ${social.length
-      ? html`<ul class="site-footer__social" aria-label="Elsewhere">
-      ${social.map(([key, label]) => html`<li><a href="${site.social[key]}" rel="me noopener">${label}</a></li>`)}
-    </ul>`
-      : ''}
+      <p class="site-footer__legal">© ${year} ${site.name || 'Will West'}${site.location ? html` · ${site.location}` : null}</p>
+      ${social.length
+        ? html`<ul class="site-footer__social" aria-label="Elsewhere">
+        ${social.map(([key, label, rel]) => html`<li><a class="site-footer__ext" href="${site.social[key]}" rel="${rel}"><span>${label}</span>${icon('arrow-out')}</a></li>`)}
+      </ul>`
+        : null}
     </div>
   </div>
 </footer>`;

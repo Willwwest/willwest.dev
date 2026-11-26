@@ -1,5 +1,5 @@
 // One import for every page module:  import { site, services, pricing, ... } from '../data/index.mjs';
-export { site, bookHref } from './site.mjs';
+export { site, bookHref, callLabel } from './site.mjs';
 export { services, serviceBySlug, saasPlaybooks, keepSaasWhen } from './services.mjs';
 export { pricing, guarantees, guaranteesFor, BUILD_SERVICES, bundles, estimator, priceFor } from './pricing.mjs';
 export { workCategories, workCategoryLabels, work, workBySlug, workNote } from './work.mjs';

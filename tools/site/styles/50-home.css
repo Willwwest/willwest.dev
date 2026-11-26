@@ -1,1235 +1,924 @@
 /* ==========================================================================
-   50-home.css: home page (platform builder; Week 2 sections append below)
-   Hero: copy column + "control panel". Without WebGL the panel holds a tidy
-   grid of service-coloured chips (.hero-nodes); with the controlroom scene
-   live, styles/60-fx.css (fx builder) takes over label positioning. Nothing
-   here styles live/.is-live states.
-   The <h1> is the LCP element; nothing above it waits on JS or images.
-   Loads after 30-components and 40-utilities (styles concatenate in filename
-   order). Rules that adjust a design-system class (.display, .lede, .btn,
-   .eyebrow) still use two classes, so they never depend on that order.
+   50-home.css: the home page (WS3; ART-DIRECTION.md 13.1, visual target for
+   the cover: art-direction/reference/v2/hero-sketch.html).
+
+   Compositions, top to bottom: front (cover) · credits · sidebar (services)
+   · poster (record) · newspaper (work) · band (night, Replace SaaS) · spread
+   (training) · nameplates (partners, inset band) · sidebar (prices) ·
+   letter (55-sections.css). Shared parts (index, sign-off, ledger, printout,
+   stories, nameplates, photo pair, letter) live in 55-sections.css; the
+   scope's drawing and labels in 60-fx.css (WS5).
+
+   Still page: no reveal, no scroll effects (rule 9). Mobile-first; the hero
+   keeps the tablet arrangement until 80em so the scope stays wide (14.3).
    ========================================================================== */
 
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding-top: clamp(var(--space-10), 1.75rem + 3vw, var(--space-16));
-  padding-bottom: clamp(var(--space-12), 2.25rem + 4vw, var(--space-20));
+/* --------------------------------------------------------------------------
+   Opener A's bar on its own (home.mjs runningBar): the h2 sits in a column
+   under it, 40px below (56px from 48em).
+   -------------------------------------------------------------------------- */
+.home-bar {
+  margin-block-end: 40px;
 }
 
-/* Soft teal/violet light behind the panel side. Decorative, CSS only. The box
-   is exactly the hero's height and closest-side ellipses reach transparent at
-   its edges, so the hero's overflow clip never shows a seam. */
-.hero::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: -10%;
-  bottom: 0;
-  z-index: -1;
-  width: min(1000px, 110vw);
-  background:
-    radial-gradient(closest-side at 55% 45%, rgba(46, 230, 197, .09), transparent),
-    radial-gradient(closest-side at 70% 62%, rgba(139, 124, 255, .09), transparent);
-  pointer-events: none;
+@media (min-width: 48em) {
+  .home-bar { margin-block-end: 56px; }
 }
 
-.hero__inner {
+/* --------------------------------------------------------------------------
+   1. Cover (front). Phones: dateline, H1, deck, button, "See prices",
+   sign-off, portrait 3:2 full-bleed, proof line, scope (narrow), caption.
+   48-80em: H1 full width; offer cols 1-7 beside the 4:5 portrait (bleeds
+   right); proof; scope full width. 80em+: H1 + proof cols 1-8, offer rail
+   cols 9-12; then portrait cols 1-4 (bleeds left) and scope cols 5-12.
+   -------------------------------------------------------------------------- */
+.cover {
+  padding-block: clamp(28px, 4vw, 48px) clamp(56px, 6vw, 88px);
+}
+
+.cover__grid {
   display: grid;
-  gap: clamp(var(--space-10), 1.5rem + 3vw, var(--space-16));
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px var(--grid-gap);
 }
 
-.hero__copy {
+.cover__grid > * {
   min-width: 0;
 }
 
-.hero .hero__eyebrow {
-  margin-bottom: var(--space-4);
+.cover__dateline {
+  font-size: var(--text-xs);
 }
 
-.hero .hero__title {
-  max-width: 11ch;
-  font-size: var(--text-display);
+.cover__long {
+  display: none;
+}
+
+/* The H1 is the page's display line and its LCP text: set in full here so it never waits on
+   another stylesheet's order. 45 / 66 / 96 (5.4). */
+.cover__title {
+  max-width: 16ch;
+  margin-top: -4px;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 400;
   line-height: var(--leading-display);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--tracking-display);
+  color: var(--ink-1);
   text-wrap: balance;
 }
 
-.hero .hero__lede {
-  max-width: 34rem;
-  margin-top: var(--space-5);
-}
-
-.hero__ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-8);
-}
-
-.hero .hero__cta {
-  min-height: 48px;
-}
-
-/* Phones: full-width, stacked CTAs (big, easy thumbs). */
-@media (max-width: 479.98px) {
-  .hero .hero__cta {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-}
-
-/* The two legacy headline claims under the CTAs: proof in the first screen.
-   Text only, so the <h1> stays the LCP element. */
-.hero .hero__proof {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) 0;
-  margin-top: var(--space-5);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-3);
-}
-
-.hero__proof-item {
-  min-width: 0;
-}
-
-.hero__proof-sep {
-  padding-inline: var(--space-2);
-}
-
-/* Phones: one claim per line, no separator left hanging at a line end. */
-@media (max-width: 479.98px) {
-  .hero .hero__proof {
-    flex-direction: column;
-  }
-
-  .hero__proof-sep {
-    display: none;
-  }
-}
-
-.hero .hero__proof-v {
-  font-weight: 600;
-  color: var(--ink-1);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The control panel ------------------------------------------------------- */
-.hero__panel {
-  position: relative;
-  isolation: isolate;
+.cover__offer {
   display: grid;
-  align-content: center;
-  gap: var(--space-4);
-  min-width: 0;
-  padding: clamp(var(--space-4), 0.75rem + 1.5vw, var(--space-8));
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-3);
-  background:
-    linear-gradient(rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 32px 32px,
-    radial-gradient(120% 90% at 50% 0%, rgba(46, 230, 197, .07), transparent 60%),
-    linear-gradient(180deg, rgba(18, 26, 51, .92), rgba(11, 16, 32, .92));
-  box-shadow: var(--shadow-2), var(--inset-hi);
-}
-
-/* Scene canvas host: fills the panel, behind the labels. */
-.hero-fx {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-/* Panel caption: .eyebrow.eyebrow--live from the design system (pulsing teal
-   dot), toned down to meta ink inside the panel. */
-.hero .hero__panel-label {
-  justify-self: start;
-  color: var(--ink-3);
-}
-
-/* Service chips (static mode). Two columns everywhere; an odd last chip spans
-   the row so the grid always closes square. */
-.hero-nodes {
-  position: relative;
-  z-index: var(--z-raised);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.hero-node {
-  --node: var(--accent);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-  min-height: 52px;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--node) 30%, transparent);
-  border-radius: var(--radius-1);
-  background: color-mix(in srgb, var(--node) 9%, var(--bg-2));
-  color: var(--ink-1);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 1.2;
-  text-decoration: none;
-  transition:
-    border-color var(--dur-2) var(--ease-out),
-    background-color var(--dur-2) var(--ease-out),
-    box-shadow var(--dur-2) var(--ease-out);
-}
-
-.hero-node:hover,
-.hero-node:focus-visible {
-  border-color: var(--node);
-  background: color-mix(in srgb, var(--node) 16%, var(--bg-2));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--node) 40%, transparent), 0 10px 28px -14px var(--node);
-  color: var(--ink-1);
-}
-
-.hero-node:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-.hero-node__dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--node);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--node) 18%, transparent), 0 0 12px var(--node);
-}
-
-.hero-node__label {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* Tablet portrait: chips get a little more room. */
-@media (min-width: 640px) {
-  .hero-nodes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .hero-node:last-child:nth-child(odd) { grid-column: auto; }
-  .hero-node:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
-}
-
-/* Laptop and up: two columns, copy left, panel right. */
-@media (min-width: 1024px) {
-  .hero__inner {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  }
-
-  .hero__panel {
-    min-height: 460px;
-  }
-
-  .hero-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero-node:last-child:nth-child(3n + 1) { grid-column: auto; }
-  .hero-node:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-
-@media (min-width: 1280px) {
-  .hero__panel { min-height: 500px; }
-}
-
-/* ==========================================================================
-   Week 2: the sections below the hero (home builder). Markup: src/pages/home.mjs.
-   Shared blocks (work, partner, price cards, proof band, photo band, CTA band)
-   are styled in 55-sections.css. Rhythm: plain sections on --bg-0 alternate
-   with .section--band ones on --bg-1; accents stay inside cards and eyebrows.
-   ========================================================================== */
-
-/* Section head: header left, "See all" link right from 1024px. Eyebrows are
-   quiet labels (meta ink): teal is kept for what is live, links and focus. */
-.home-head .eyebrow {
-  color: var(--ink-3);
-}
-
-.home-head {
-  display: grid;
-  gap: var(--space-4);
-  margin-bottom: clamp(32px, 5vw, 56px);
-}
-
-.home-head .home-head__text {
-  margin-bottom: 0;
-}
-
-.home-head__link {
-  display: flex;
-}
-
-.home-head__link .link-arrow {
-  margin-block: calc(var(--space-2) * -1);
-}
-
-@media (min-width: 1024px) {
-  .home-head {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    column-gap: var(--space-12);
-  }
-
-  .home-head__link .link-arrow {
-    margin-block: 0;
-  }
-}
-
-/* 1. Logo strip ----------------------------------------------------------- */
-.home-logos {
-  position: relative;
-  padding-block: var(--space-8);
-  border-block: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(11, 16, 32, .6), rgba(11, 16, 32, .2));
-}
-
-.home-logos .logo-strip {
-  gap: var(--space-3);
-}
-
-/* 2. Service router --------------------------------------------------------
-   Phones: one column of compact cards. 640px: two columns. 1024px: three.
-   The featured card (forward deployed engineering) always spans the full row,
-   so every layout closes square: 1 + 6 cards = 1 + 3×2 = 1 + 2×3. */
-.router {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-}
-
-.router__item {
-  display: flex;
-  min-width: 0;
-}
-
-.router__item--featured {
-  grid-column: 1 / -1;
-}
-
-.router-card.card {
-  flex: 1;
-  gap: var(--space-4);
-  padding: var(--space-5);
-}
-
-.router-card__main {
-  display: grid;
+  gap: 24px;
   align-content: start;
-  gap: var(--space-2);
-  min-width: 0;
 }
 
-.router-card .router-card__name {
-  margin-bottom: 0;
+.cover__deck {
+  max-width: 36ch;
 }
 
-.router-card .router-card__title {
-  font-size: var(--text-lg);
-  line-height: 1.25;
-}
-
-/* Phones: name, outcome and price only; the subline returns from 640px. The
-   featured card always shows it. */
-.router-card__text {
-  display: none;
-  font-size: var(--text-sm);
-}
-
-.router-card--featured .router-card__text {
-  display: block;
-}
-
-.router-card__foot {
+.cover__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-top: var(--space-3);
+  gap: 12px 28px;
+}
+
+.cover__signoff {
+  margin-top: 4px;
+}
+
+.cover__photo {
+  margin: 8px calc(-1 * var(--gutter)) 0;
+}
+
+.cover__img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.cover__caption {
+  padding-inline: var(--gutter);
+}
+
+.cover__proof {
+  max-width: 56ch;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 
-.router-card__price {
-  font-family: var(--font-display);
+.cover__proof-line {
   font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  color: var(--ink-1);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The round "go" control: the card's one link, stretched over the card by
-   .card__link::before (design system). */
-.router-card .router-card__link {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: var(--tap);
-  height: var(--tap);
-  margin-left: auto;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg-2));
-  color: var(--accent);
-  transition:
-    background-color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
-    color var(--dur-2) var(--ease-out);
-}
-
-.router-card__go {
-  width: 18px;
-  height: 18px;
-  transition: transform var(--dur-2) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .router-card:hover .router-card__link {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--bg-0);
-  }
-
-  .router-card:hover .router-card__go {
-    transform: translateX(2px);
-  }
-}
-
-.router-card:focus-within .router-card__link {
-  border-color: var(--accent);
-}
-
-.router-card__process {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.router-card__process li {
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-3);
-}
-
-.router-card__process-v {
-  min-width: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--accent);
-  overflow-wrap: anywhere;
-}
-
-.router-card__process-l {
-  min-width: 0;
-}
-
-/* Phones: the values form one column (subgrid), so the labels line up whatever a value's
-   width; a long value wraps instead of pushing the card wider. */
-@media (max-width: 639.98px) {
-  .router-card__process {
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-    column-gap: var(--space-3);
-  }
-
-  .router-card__process li {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-  }
-}
-
-.router-card__process-l {
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-
-/* The featured card: more air, a lit corner, a bigger headline. */
-.router-card--featured.card {
-  padding: var(--card-pad);
-  background:
-    radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 60%),
-    linear-gradient(180deg, rgba(148, 163, 255, .05), rgba(148, 163, 255, 0) 45%),
-    var(--bg-2);
-}
-
-.router-card--featured .router-card__main {
-  gap: var(--space-3);
-}
-
-.router-card--featured .router-card__title {
-  font-size: var(--text-2xl);
-  line-height: var(--leading-heading);
-}
-
-.router-card--featured .router-card__text {
-  max-width: 32rem;
-  font-size: var(--text-base);
-}
-
-/* Phones: each regular card is one compact row, the go control beside the
-   name, outcome and price (no divider line). */
-@media (max-width: 639.98px) {
-  .router-card:not(.router-card--featured).card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'main go' 'price go';
-    align-items: center;
-    gap: var(--space-2) var(--space-4);
-    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
-  }
-
-  .router-card:not(.router-card--featured) .router-card__main { grid-area: main; }
-  .router-card:not(.router-card--featured) .router-card__foot { display: contents; }
-  .router-card:not(.router-card--featured) .router-card__price { grid-area: price; font-size: var(--text-sm); color: var(--ink-2); }
-  .router-card:not(.router-card--featured) .router-card__link { grid-area: go; }
-}
-
-@media (min-width: 640px) {
-  .router {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--grid-gap);
-  }
-
-  .router-card.card {
-    padding: var(--card-pad);
-  }
-
-  .router-card__text {
-    display: block;
-  }
-
-  .router-card__process {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-4);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--line);
-  }
-
-  .router-card__process li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-  }
-}
-
-@media (min-width: 1024px) {
-  .router {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  /* Featured: copy left, the three "how fast" readouts right. */
-  .router-card--featured.card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-areas: 'main proc' 'foot proc';
-    grid-template-rows: 1fr auto;
-    column-gap: clamp(var(--space-10), 4vw, var(--space-16));
-  }
-
-  .router-card--featured .router-card__main { grid-area: main; }
-  .router-card--featured .router-card__foot { grid-area: foot; }
-
-  .router-card--featured .router-card__process {
-    grid-area: proc;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    gap: 0;
-    padding: 0 0 0 clamp(var(--space-8), 3vw, var(--space-12));
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
-
-  .router-card--featured .router-card__process li {
-    grid-template-columns: minmax(8rem, auto) minmax(0, 1fr);
-    gap: var(--space-4);
-    padding-block: var(--space-4);
-  }
-
-  .router-card--featured .router-card__process li + li {
-    border-top: 1px solid var(--line);
-  }
-
-  .router-card--featured .router-card__process-v {
-    font-size: var(--text-xl);
-  }
-}
-
-/* 3. Proof numbers --------------------------------------------------------- */
-.home-proof .proof-band .stat__value {
-  font-size: clamp(2.5rem, 1.85rem + 2.9vw, 4.25rem);
-}
-
-/* 4. Featured work --------------------------------------------------------- */
-.home-work__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--grid-gap);
-}
-
-.home-work__item {
-  display: flex;
-  min-width: 0;
-}
-
-.home-work__item > .work-card {
-  flex: 1;
-}
-
-/* Tablets: the lead piece runs full width, photo beside the text. */
-@media (min-width: 640px) and (max-width: 1023.98px) {
-  .home-work__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home-work__item:first-child {
-    grid-column: 1 / -1;
-  }
-
-  .home-work__item:first-child .work-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  }
-
-  .home-work__item:first-child .work-card__media {
-    aspect-ratio: auto;
-    min-height: 100%;
-    border-radius: calc(var(--radius-2) - 1px) 0 0 calc(var(--radius-2) - 1px);
-    border-bottom: 0;
-    border-right: 1px solid var(--line);
-  }
-
-  .home-work__item:first-child .work-card__media picture {
-    position: absolute;
-    inset: 0;
-  }
-}
-
-@media (min-width: 1024px) {
-  .home-work__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* 5. Replace SaaS teaser --------------------------------------------------- */
-.home-saas {
-  overflow: hidden;
-}
-
-/* A faint coral wash behind the visual side only. */
-.home-saas::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(50% 60% at 78% 50%, rgba(255, 107, 107, .07), transparent 70%);
-  pointer-events: none;
-}
-
-.saas-teaser {
-  display: grid;
-  gap: clamp(var(--space-10), 1.5rem + 3vw, var(--space-16));
-  align-items: center;
-}
-
-.saas-teaser__copy {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.saas-teaser .saas-teaser__title {
-  max-width: 12ch;
-  letter-spacing: -0.03em;
-}
-
-.saas-teaser__cta {
-  margin-top: var(--space-4);
-}
-
-.saas-teaser__visual {
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-}
-
-@media (min-width: 1024px) {
-  .saas-teaser {
-    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-  }
-}
-
-/* The CSS bricks: rented tools above, one owned block below. */
-.bricks {
-  display: grid;
-  gap: var(--space-4);
-  padding: clamp(var(--space-5), 0.75rem + 2.5vw, var(--space-10));
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-3);
-  background:
-    linear-gradient(rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 28px 28px,
-    radial-gradient(90% 60% at 50% 100%, rgba(255, 107, 107, .12), transparent 70%),
-    linear-gradient(180deg, rgba(18, 26, 51, .95), rgba(11, 16, 32, .95));
-  box-shadow: var(--shadow-2), var(--inset-hi);
-}
-
-.bricks__label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
-.bricks__label-meta {
-  color: var(--ink-3);
+.cover__num {
+  font-family: var(--font-display);
+  font-size: 1.25em;
   font-weight: 500;
-}
-
-.bricks__stack {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-@media (min-width: 480px) {
-  .bricks__stack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-.brick {
-  --r: 0deg;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  min-height: 56px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-1);
-  background: linear-gradient(180deg, var(--bg-3), var(--bg-2));
-  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .7), var(--inset-hi);
-  transform: rotate(var(--r));
-  transition: transform var(--dur-4) var(--ease-out), opacity var(--dur-4) var(--ease-out);
-}
-
-.brick[data-brick="1"] { --r: -.6deg; }
-.brick[data-brick="2"] { --r: .5deg; }
-.brick[data-brick="3"] { --r: -.4deg; }
-.brick[data-brick="4"] { --r: .6deg; }
-.brick[data-brick="5"] { --r: -.5deg; }
-.brick[data-brick="6"] { --r: .4deg; }
-
-.brick__name {
-  min-width: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: var(--ink-1);
 }
 
-.brick__tag {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: .75rem;
-  color: var(--ink-3);
+.cover__proof-note {
+  margin-top: 6px;
 }
 
-/* Funnel from the bricks into the block. */
-.bricks__merge {
-  position: relative;
-  height: 44px;
+.cover__scope {
+  margin-top: 8px;
 }
 
-.bricks__merge::before {
-  content: '';
-  position: absolute;
-  inset: 0 12%;
-  clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%);
-  background: linear-gradient(180deg, rgba(255, 107, 107, .16), rgba(255, 107, 107, .04));
+@media (max-width: 47.99em) {
+  .cover__cta {
+    display: flex;
+    width: 100%;
+  }
 }
 
-.bricks__merge::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 2px;
-  margin-left: -1px;
-  background: linear-gradient(180deg, transparent, var(--coral));
-  opacity: .7;
+@media (min-width: 40em) {
+  .cover__dateline { font-size: var(--text-mono); }
+  .cover__long { display: inline; }
 }
 
-.bricks__pulse {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 1;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
-  border-radius: 50%;
-  background: var(--coral);
-  box-shadow: 0 0 12px var(--coral);
-  opacity: 0;
+@media (min-width: 48em) {
+  .cover__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: 28px;
+  }
+
+  .cover__dateline,
+  .cover__title,
+  .cover__proof,
+  .cover__scope {
+    grid-column: 1 / -1;
+  }
+
+  .cover__offer {
+    grid-column: 1 / 8;
+    grid-row: 3;
+    padding-top: 8px;
+  }
+
+  .cover__photo {
+    grid-column: 8 / -1;
+    grid-row: 3;
+    margin: 0 calc(-1 * var(--gutter)) 0 0;
+  }
+
+  .cover__img {
+    aspect-ratio: 4 / 5;
+    object-position: 46% 0;
+  }
+
+  .cover__caption {
+    padding-inline: 0 var(--gutter);
+  }
+
+  .cover__proof {
+    margin-top: 12px;
+  }
+
+  .cover__scope {
+    margin-top: 0;
+  }
 }
 
-.bricks__block {
+@media (min-width: 80em) {
+  .cover__grid {
+    row-gap: 24px;
+  }
+
+  .cover__title {
+    font-size: min(var(--text-hero), 6.75vw);
+  }
+
+  .cover__dateline { grid-column: 1 / 9; grid-row: 1; }
+  .cover__title { grid-column: 1 / 9; grid-row: 2; }
+
+  .cover__proof {
+    grid-column: 1 / 8;
+    grid-row: 3;
+    align-self: end;
+    margin-top: 12px;
+  }
+
+  .cover__offer {
+    grid-column: 9 / -1;
+    grid-row: 1 / 4;
+    align-self: end;
+    padding-top: 0;
+  }
+
+  .cover__photo {
+    grid-column: 1 / 5;
+    grid-row: 4;
+    margin: 40px 0 0 calc(-1 * var(--gutter));
+  }
+
+  .cover__caption {
+    padding-inline: var(--gutter) 0;
+  }
+
+  .cover__scope {
+    grid-column: 5 / -1;
+    grid-row: 4;
+    margin-top: 40px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Credits: opener F and the industry columns (8.11, WS1). Right after the
+   cover; the services section's top padding gives the space below.
+   -------------------------------------------------------------------------- */
+.home-credits {
+  padding-block: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar compositions (services, prices; 7.4): the bar across the top,
+   the heading block in cols 1-4, the content in cols 5-12. Two columns from
+   56em (the right column must be 420px or more, 14.2); the services heading
+   is sticky from 64em.
+   -------------------------------------------------------------------------- */
+.home-side {
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-5) var(--space-6);
-  border: 1px solid color-mix(in srgb, var(--coral) 55%, transparent);
-  border-radius: var(--radius-2);
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgba(255, 107, 107, .2), transparent 60%),
-    var(--bg-2);
-  box-shadow: 0 0 0 1px rgba(255, 107, 107, .12), 0 18px 48px -18px rgba(255, 107, 107, .5);
-  transition: transform var(--dur-4) var(--ease-out), opacity var(--dur-4) var(--ease-out);
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.bricks__block-name {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--ink-1);
+.home-side > * {
+  min-width: 0;
 }
 
-.bricks__block-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
-  font-size: var(--text-sm);
+.home-side__head > * + * {
+  margin-top: 24px;
+}
+
+.home-side__title {
+  max-width: 14ch;
+}
+
+.home-side__link {
+  margin-top: 16px;
+}
+
+.home-side__main {
+  margin-top: 40px;
+}
+
+.home-side__foot {
+  margin-top: 40px;
+}
+
+@media (min-width: 56em) {
+  .home-side {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--grid-gap);
+  }
+
+  .home-bar { grid-column: 1 / -1; }
+
+  .home-side__head {
+    grid-column: 1 / 5;
+    grid-row: 2;
+    padding-right: 8px;
+  }
+
+  .home-side__main {
+    grid-column: 5 / -1;
+    grid-row: 2 / span 2;
+    margin-top: 6px;
+  }
+
+  .home-side__foot {
+    grid-column: 1 / 5;
+    grid-row: 3;
+    align-self: start;
+  }
+}
+
+@media (min-width: 64em) {
+  .home-services .home-side__head {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    align-self: start;
+  }
+}
+
+/* The services lede is a sentence about the index beside it: a little smaller than a deck. */
+.home-side__lede {
+  max-width: 30ch;
+}
+
+/* --------------------------------------------------------------------------
+   4. The record (poster): the numeral stands on a 1px rule, its label and
+   source under it; the h2 and Will's background beside it; then the ledger
+   with the ruler as its last row.
+   -------------------------------------------------------------------------- */
+.record {
+  display: grid;
+  gap: 40px var(--grid-gap);
+}
+
+.record > * {
+  min-width: 0;
+}
+
+.record__figure {
+  margin: 0;
+}
+
+.record__numeral {
+  padding-bottom: .06em;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.record__label {
+  display: block;
+  max-width: 28ch;
+  margin-top: 20px;
+  font-size: var(--text-base);
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
-.bricks__block-meta li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.record__source {
+  max-width: 34ch;
+  margin-top: 10px;
 }
 
-/* A drawn check (two borders), coral like the block. */
-.bricks__tick {
-  flex: none;
-  width: 9px;
-  height: 5px;
-  margin-top: -3px;
-  border-left: 2px solid var(--coral);
-  border-bottom: 2px solid var(--coral);
-  transform: rotate(-45deg);
+.record__body {
+  max-width: 58ch;
+  margin-top: 24px;
+  color: var(--ink-2);
 }
 
-/* 6. Training & hackathons -------------------------------------------------
-   Phones/tablets: copy, facts, photos, CTA in one column. From 1024px the
-   copy, facts and CTA sit left and the photos form a 2×2 wall on the right. */
-.home-training__layout {
+.record__link {
+  margin-top: 16px;
+}
+
+.home-record__ledger {
+  margin-top: 56px;
+}
+
+@media (min-width: 64em) {
+  .record {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .record__poster { grid-column: 1 / 6; }
+
+  .record__text {
+    grid-column: 6 / -1;
+    padding-left: 8px;
+  }
+
+  .home-record__ledger {
+    margin-top: 72px;
+  }
+}
+
+/* The ruler row of the ledger: one cell across the table. */
+.ledger__row--ruler > .ledger__ruler {
+  padding-top: 24px;
+  padding-bottom: 28px;
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   The ruler (8.16), home-scoped until ui.mjs ruler() lands: a 1px ink rule,
+   minor ticks every 2.5%, each mark a 3px bar at its log-scaled range.
+   -------------------------------------------------------------------------- */
+.hruler {
+  margin: 0;
+}
+
+.hruler__label {
+  color: var(--ink-1);
+}
+
+.hruler__drawing {
+  margin-top: 14px;
+}
+
+.hruler__svg {
+  display: block;
+  overflow: visible;
+}
+
+.hruler__svg--wide {
+  display: none;
+}
+
+.hruler__frame {
+  transform: translateY(14px);
+}
+
+.hruler__base,
+.hruler__tick,
+.hruler__stem {
+  stroke: var(--ink-1);
+  stroke-width: 1;
+  fill: none;
+}
+
+.hruler__tick {
+  opacity: .5;
+}
+
+.hruler__range {
+  stroke: var(--ink-1);
+  stroke-width: 3;
+}
+
+.hruler__value {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  fill: var(--ink-1);
+}
+
+.hruler__text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--ink-3);
+}
+
+.hruler__caption {
+  margin-top: 12px;
+}
+
+@media (min-width: 48em) {
+  .hruler__svg--wide { display: block; }
+  .hruler__svg--tall { display: none; }
+  .hruler__value { font-size: 24px; }
+}
+
+/* --------------------------------------------------------------------------
+   5. Recent work (newspaper): lead story cols 1-8, side story cols 9-12
+   behind a hairline, then row 2 on a heavier rule: Third Strand cols 1-7
+   (capture left of its text) and the podcast cols 8-12.
+   48-64em: lead full width, the side story two-up with its printout, row 2
+   two-up. Phones: stacked, photos full-bleed.
+   -------------------------------------------------------------------------- */
+.paper {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'copy' 'photos' 'cta';
-  row-gap: clamp(var(--space-8), 1.5rem + 2vw, var(--space-12));
+  gap: 56px var(--grid-gap);
 }
 
-.home-training__copy {
-  grid-area: copy;
-  display: grid;
-  align-content: start;
-  gap: var(--space-8);
+.paper > * {
   min-width: 0;
 }
 
-.home-training__copy .home-head {
-  margin-bottom: 0;
+.paper__lead .story__media {
+  margin-inline: calc(-1 * var(--gutter));
 }
 
-.home-training__photos {
-  grid-area: photos;
-  min-width: 0;
+.paper__lead .story__caption {
+  padding-inline: var(--gutter);
 }
 
-.home-training__cta {
-  grid-area: cta;
-  display: flex;
-  align-items: flex-start;
+.paper__side .story__title,
+.paper__shop .story__title,
+.paper__pod .story__title {
+  font-size: clamp(1.625rem, 1.5208rem + .463vw, 2rem);
 }
 
-.home-training__facts {
-  display: grid;
-  gap: var(--space-4);
+.paper__printout {
+  margin-top: 24px;
 }
 
-.home-training__fact {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  min-width: 0;
-  gap: var(--space-1);
-  padding-top: var(--space-3);
+.paper__shop,
+.paper__pod {
+  padding-top: 24px;
   border-top: 1px solid var(--line-2);
 }
 
-.home-training__fact::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 24px;
-  height: 2px;
-  background: var(--accent);
+.paper__shop .story__media--capture {
+  max-width: 480px;
 }
 
-.home-training__fact-v,
-.home-training__fact-l {
+/* The podcast tape: a 1px mono rule from 00:00 to the episode's length. */
+.tape {
+  max-width: 420px;
+  margin-top: 20px;
+}
+
+.tape__svg {
+  display: block;
+  overflow: visible;
+}
+
+.tape__base,
+.tape__tick {
+  stroke: var(--ink-1);
+  stroke-width: 1;
+}
+
+.tape__tick {
+  opacity: .6;
+}
+
+.tape__time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--ink-3);
+}
+
+@media (min-width: 48em) {
+  .paper {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .paper__lead {
+    grid-column: 1 / -1;
+  }
+
+  .paper__lead .story__media {
+    margin-inline: 0;
+  }
+
+  .paper__lead .story__caption {
+    padding-inline: 0;
+  }
+
+  .paper__side {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .paper__side .story__body {
+    display: contents;
+  }
+
+  .paper__side .story__body > * {
+    grid-column: 1 / 6;
+  }
+
+  .paper__side .story__body > .paper__printout {
+    grid-column: 7 / -1;
+    grid-row: 1 / span 6;
+    margin-top: 0;
+  }
+
+  .paper__shop { grid-column: 1 / 7; }
+  .paper__pod { grid-column: 7 / -1; }
+}
+
+@media (min-width: 64em) {
+  .paper {
+    row-gap: 64px;
+  }
+
+  .paper__lead {
+    grid-column: 1 / 9;
+    grid-row: 1;
+  }
+
+  .paper__lead .story__title {
+    max-width: 20ch;
+  }
+
+  .paper__side {
+    position: relative;
+    grid-column: 9 / -1;
+    grid-row: 1;
+    display: block;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .paper__side::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--grid-gap) / -2);
+    border-left: 1px solid var(--line);
+  }
+
+  .paper__side .story__body {
+    display: block;
+  }
+
+  .paper__side .story__body > .paper__printout {
+    margin-top: 24px;
+  }
+
+  .paper__shop {
+    grid-column: 1 / 8;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    column-gap: var(--grid-gap);
+    align-items: start;
+  }
+
+  .paper__shop .story__media {
+    margin: 0;
+  }
+
+  .paper__pod {
+    grid-column: 8 / -1;
+    grid-row: 2;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Replace SaaS (night band, opener D): text cols 1-5, the bricks plate
+   cols 7-12, the mono note top right, "Keep the SaaS when" full width.
+   The night tokens come from .section--night (30-components.css).
+   -------------------------------------------------------------------------- */
+.home-saas__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px var(--grid-gap);
+}
+
+.home-saas__grid > * {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
-.home-training__fact-v {
+.home-saas__title {
+  max-width: 14ch;
+}
+
+.home-saas__lede {
+  margin-top: 24px;
+}
+
+.home-saas__price {
+  max-width: 40ch;
+  margin-top: 20px;
+  font-size: var(--text-base);
+  color: var(--ink-2);
+}
+
+.home-saas__cta {
+  margin-top: 32px;
+}
+
+.home-saas__figure .bricks {
+  margin: 0;
+}
+
+.home-saas__keep {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.home-saas__keep-title {
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.15;
-  letter-spacing: -0.02em;
   color: var(--ink-1);
 }
 
-.home-training__fact-l {
+.home-saas__keep-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--grid-gap);
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-saas__keep-list li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
   font-size: var(--text-sm);
-  color: var(--ink-3);
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
-@media (min-width: 640px) {
-  .home-training__facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--grid-gap);
-  }
-}
-
-@media (min-width: 1024px) {
-  /* The copy starts level with the top of the photo wall (eyebrow on the photos' top edge);
-     the CTA follows the copy and the last 1fr row takes up any height the photos add. */
-  .home-training__layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas: 'copy photos' 'cta photos' '. photos';
-    column-gap: clamp(var(--space-12), 5vw, var(--space-20));
-    row-gap: 0;
-  }
-
-  .home-training__cta {
-    margin-top: var(--space-10);
-  }
-
-  .home-training__copy {
-    gap: var(--space-10);
-  }
-
-  .home-training__facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-  }
-
-  .home-training .photo-band[data-count] {
+@media (min-width: 48em) {
+  .home-saas__keep-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 479.98px) {
-  .home-training__cta .btn {
-    flex: 1 1 100%;
+@media (min-width: 64em) {
+  .home-saas__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: 48px;
+  }
+
+  .home-saas__note {
+    grid-column: 7 / -1;
+    grid-row: 1;
+    text-align: right;
+  }
+
+  .home-saas__text {
+    grid-column: 1 / 6;
+    grid-row: 1 / 3;
+  }
+
+  .home-saas__figure {
+    grid-column: 7 / -1;
+    grid-row: 2;
+    align-self: center;
+  }
+
+  .home-saas__keep {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 }
 
-/* 7. Partner bench --------------------------------------------------------- */
-.home-partners__grid {
+/* --------------------------------------------------------------------------
+   7. Training and hackathons (spread): h2 + deck cols 1-6, the seats plate
+   and its tier rows cols 7-12; then the photo pair cols 1-8 and Will's line
+   cols 9-12.
+   -------------------------------------------------------------------------- */
+.home-train__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--grid-gap);
+  column-gap: var(--grid-gap);
 }
 
-.home-partners__item {
-  display: flex;
+.home-train__grid > * {
   min-width: 0;
 }
 
-.home-partners__item > .partner-card {
-  flex: 1;
+.home-train__title {
+  max-width: 16ch;
 }
 
-/* 480–1023px: one card per row, the name beside the copy (.partner-rows, 55-sections.css). */
-
-@media (min-width: 1024px) {
-  .home-partners__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.home-train__deck {
+  margin-top: 24px;
 }
 
-/* 8. Pricing preview -------------------------------------------------------
-   A price board: one row per service (its entry offer), each a link to that
-   service's #cost. Phones: service + price on top, offer + timeline under it.
-   768px: four columns. */
-.price-board {
+.home-train__figure {
+  margin-top: 40px;
+}
+
+.home-train__figure .seats {
+  margin: 0;
+}
+
+.home-train__photos {
+  margin-top: 56px;
+}
+
+.home-train__aside {
+  margin-top: 40px;
+}
+
+/* Will's own line, set as a plain sentence: no quotation marks, no italic. */
+.home-train__line {
+  max-width: 20ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.3889rem + .4938vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+
+.home-train__link {
+  margin-top: 16px;
+}
+
+/* Tier rows, while the seats figure is the Phase 0 stub (home.mjs tierRows). */
+.tiers {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--line-2);
+}
+
+.tiers__item {
+  border-bottom: 1px solid var(--line);
+}
+
+.tiers__row {
   display: grid;
-  gap: var(--space-2);
-}
-
-.price-board__item {
-  display: flex;
-  min-width: 0;
-}
-
-.price-board__row {
-  position: relative;
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr) fit-content(50%);
-  grid-template-areas: 'service price' 'offer time';
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  column-gap: 14px;
   align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  min-width: 0;
-  min-height: var(--tap);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--accent);
-  border-radius: var(--radius-1);
-  background: var(--bg-2);
+  min-height: 52px;
+  padding: 14px 0;
   color: var(--ink-1);
   text-decoration: none;
-  transition: border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
 }
 
-.price-board__row:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+.tiers__swatch {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ink-1);
+  border-radius: var(--radius-pill);
+}
+
+.tiers__row[data-tier="team"] .tiers__swatch {
+  border-color: var(--signal);
+  background: var(--signal);
+}
+
+.tiers__row[data-tier="department"] .tiers__swatch {
+  background: var(--ink-1);
+}
+
+.tiers__name {
+  font-weight: 500;
+}
+
+.tiers__size {
+  grid-column: 2;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.tiers__price {
+  grid-column: 3;
+  grid-row: 1;
+  font-family: var(--font-display);
+  font-size: var(--text-price);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 @media (hover: hover) {
-  .price-board__row:hover {
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-    border-left-color: var(--accent);
-    background: var(--bg-3);
+  .tiers__row:hover { background-color: var(--bg-3); }
+  .tiers__row:hover .tiers__name { text-decoration: underline 1.5px var(--signal); text-underline-offset: 4px; }
+}
+
+@media (min-width: 40em) {
+  .tiers__row {
+    grid-template-columns: 12px minmax(0, 1fr) auto auto;
+  }
+
+  .tiers__size {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .tiers__price {
+    grid-column: 4;
+    min-width: 7.5em;
+    text-align: end;
   }
 }
 
-.price-board__service {
-  grid-area: service;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.price-board__dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-
-.price-board__offer {
-  grid-area: offer;
-  min-width: 0;
-  font-size: var(--text-sm);
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
-}
-
-.price-board__price {
-  grid-area: price;
-  justify-self: end;
-  min-width: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
-
-.price-board__time {
-  grid-area: time;
-  justify-self: end;
-  min-width: 0;
-  font-size: var(--text-sm);
-  color: var(--ink-3);
-  text-align: end;
-}
-
-@media (min-width: 768px) {
-  .price-board__row {
-    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) minmax(0, auto) minmax(0, 9.5rem);
-    grid-template-areas: 'service offer price time';
-    align-items: center;
-    column-gap: var(--space-6);
+@media (min-width: 64em) {
+  .home-train__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
-  .price-board__price {
-    font-size: var(--text-lg);
+  .home-train__grid > .home-bar { grid-column: 1 / -1; }
+
+  .home-train__head {
+    grid-column: 1 / 7;
+    grid-row: 2;
+  }
+
+  .home-train__figure {
+    grid-column: 7 / -1;
+    grid-row: 2;
+    margin-top: 8px;
+  }
+
+  .home-train__photos {
+    grid-column: 1 / 9;
+    grid-row: 3;
+    margin-top: 72px;
+  }
+
+  .home-train__aside {
+    grid-column: 9 / -1;
+    grid-row: 3;
+    align-self: end;
+    margin-top: 0;
+    padding-bottom: 72px;
   }
 }
 
-@media (min-width: 1024px) {
-  .price-board__row {
-    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) minmax(0, 12rem) minmax(0, 11rem);
-    padding-inline: var(--space-6);
-  }
-
-  .price-board__price {
-    justify-self: start;
-    text-align: start;
-  }
+/* --------------------------------------------------------------------------
+   8. Partners (nameplates on an inset band). 9. Prices (sidebar).
+   -------------------------------------------------------------------------- */
+.home-partners__list {
+  margin-top: 8px;
 }
 
-.home-pricing__promises {
-  display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-8);
+.home-prices__all {
+  margin-top: 12px;
 }
 
-.home-promise {
-  display: flex;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-2);
-  background: rgba(18, 26, 51, .55);
-}
-
-.home-promise__icon {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  color: var(--teal);
-}
-
-.home-promise__text {
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.home-promise__title {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--ink-1);
-}
-
-.home-promise__body {
-  font-size: var(--text-sm);
-  color: var(--ink-2);
-}
-
-@media (min-width: 768px) {
-  .home-pricing__promises {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--grid-gap);
-  }
-}
-
-/* Reveal on scroll ---------------------------------------------------------
-   client/home-reveal.js adds html.reveal-ready only when motion is allowed and
-   IntersectionObserver exists, after marking whatever is already on screen.
-   Without it (no JS, reduced motion, old browser) nothing below applies and
-   every block is visible. Opacity and transform only: no layout shift. */
-@media (prefers-reduced-motion: no-preference) {
-  html.reveal-ready [data-reveal]:not([data-reveal^="stagger"]),
-  html.reveal-ready [data-reveal="stagger"] > *,
-  html.reveal-ready [data-reveal="stagger-list"] > * > * {
-    transition:
-      opacity 700ms var(--ease-out),
-      transform 700ms var(--ease-out);
-  }
-
-  html.reveal-ready [data-reveal]:not([data-reveal^="stagger"]):not(.is-revealed),
-  html.reveal-ready [data-reveal="stagger"]:not(.is-revealed) > *,
-  html.reveal-ready [data-reveal="stagger-list"]:not(.is-revealed) > * > * {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-
-  html.reveal-ready [data-reveal="stagger"] > :nth-child(2),
-  html.reveal-ready [data-reveal="stagger-list"] > * > :nth-child(2) { transition-delay: 70ms; }
-  html.reveal-ready [data-reveal="stagger"] > :nth-child(3),
-  html.reveal-ready [data-reveal="stagger-list"] > * > :nth-child(3) { transition-delay: 140ms; }
-  html.reveal-ready [data-reveal="stagger"] > :nth-child(4),
-  html.reveal-ready [data-reveal="stagger-list"] > * > :nth-child(4) { transition-delay: 210ms; }
-  html.reveal-ready [data-reveal="stagger"] > :nth-child(5) { transition-delay: 280ms; }
-  html.reveal-ready [data-reveal="stagger"] > :nth-child(6) { transition-delay: 350ms; }
-  html.reveal-ready [data-reveal="stagger"] > :nth-child(n + 7) { transition-delay: 420ms; }
-
-  /* Keyboard focus never lands on something still faded: home-reveal.js adds
-     .is-instant on focus, and transition: none cancels a fade in progress. */
-  html.reveal-ready [data-reveal]:focus-within,
-  html.reveal-ready [data-reveal] > :focus-within,
-  html.reveal-ready [data-reveal] > * > :focus-within {
-    opacity: 1;
-    transform: none;
-  }
-
-  html.reveal-ready [data-reveal].is-instant,
-  html.reveal-ready [data-reveal].is-instant > *,
-  html.reveal-ready [data-reveal].is-instant > * > *,
-  html.reveal-ready .saas-teaser__visual.is-instant :is(.brick, .bricks__block) {
-    transition: none;
-  }
-
-  /* The bricks settle into place once their panel is revealed. */
-  html.reveal-ready .saas-teaser__visual:not(.is-revealed) .brick {
-    opacity: 0;
-    transform: translateY(-14px) rotate(calc(var(--r) * 4));
-  }
-
-  html.reveal-ready .saas-teaser__visual:not(.is-revealed) .bricks__block {
-    opacity: .4;
-    transform: scale(.97);
-  }
-
-  html.reveal-ready .saas-teaser__visual .brick[data-brick="2"] { transition-delay: 60ms; }
-  html.reveal-ready .saas-teaser__visual .brick[data-brick="3"] { transition-delay: 120ms; }
-  html.reveal-ready .saas-teaser__visual .brick[data-brick="4"] { transition-delay: 180ms; }
-  html.reveal-ready .saas-teaser__visual .brick[data-brick="5"] { transition-delay: 240ms; }
-  html.reveal-ready .saas-teaser__visual .brick[data-brick="6"] { transition-delay: 300ms; }
-  html.reveal-ready .saas-teaser__visual .bricks__block { transition-delay: 450ms; }
-
-  /* Three pulses down the funnel after the reveal, then still (under 5 s). */
-  .saas-teaser__visual.is-revealed .bricks__pulse {
-    animation: bricks-pulse 1.4s var(--ease-in-out) 700ms 3 both;
-  }
-}
-
-@keyframes bricks-pulse {
-  0% { opacity: 0; transform: translateY(0); }
-  20% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(36px); }
+.home-prices__cta {
+  margin-top: 32px;
 }

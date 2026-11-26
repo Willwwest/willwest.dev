@@ -1,19 +1,16 @@
-// Training tiers and hackathon hosting. Capacity "up to 200 people per session" is Will's stated
-// capacity (REDESIGN.md section 1). "Hundreds trained across departments and customer teams" is
-// from legacy-source:index.html. Everything else describes what we offer, not past outcomes.
-// Prices live in pricing.mjs (pricingKey).
+// Training tiers and hackathon hosting. Copy: COPY-V2.md E5 (tiers table), E6 (hackathons) and E8
+// (/training/ heading and first line). Capacity "up to 200 people per session" is Will's stated
+// capacity (REDESIGN.md section 1). "Several hundred more people have come through the training"
+// is legacy-source:index.html (F-11: never "I trained hundreds"). Everything else describes what is
+// offered (pricing.mjs includes), not past outcomes. Prices live in pricing.mjs (pricingKey).
 
 export const tiers = [
   {
     key: 'team',
     name: 'Team',
     size: 'Up to 25 people',
-    formats: ['Half day', 'Full day', 'On site or remote'],
-    outcomes: [
-      'Hands-on exercises on your own tools',
-      'A prompt and workflow playbook to keep',
-      'A shortlist of tasks worth automating',
-    ],
+    formats: ['Half or full day', 'On site or remote'],
+    outcomes: ['Hands-on exercises on your own tools', 'A prompt and workflow playbook to keep'],
     pricingKey: 'training-team',
   },
   {
@@ -22,9 +19,9 @@ export const tiers = [
     size: 'Up to 75 people',
     formats: ['Full day', 'On site', 'Tracks by role'],
     outcomes: [
-      'Hands-on exercises built on your workflows',
+      'Exercises built on your workflows',
       'Separate tracks for builders and everyone else',
-      'A ranked shortlist of ideas worth building',
+      'A shortlist of ideas worth building',
     ],
     pricingKey: 'training-department',
   },
@@ -33,38 +30,36 @@ export const tiers = [
     name: 'All-hands',
     size: 'Up to 200 people',
     formats: ['Full day', 'On site', 'Keynote plus labs'],
-    outcomes: [
-      'One shared playbook across the company',
-      'Team leads briefed to keep momentum',
-      'A ranked shortlist of ideas worth building',
-    ],
+    outcomes: ['Keynote plus hands-on labs', 'A prompt and workflow playbook to keep', 'A shortlist of ideas worth building'],
     pricingKey: 'training-all-hands',
   },
 ];
 
+// F-5: who staffs the event is unconfirmed; the voice is "I" and no facilitator count is stated.
 export const hackathon = {
-  headline: 'Ideas in. Prototypes out.',
-  subline: 'We run the room. You keep the builds.',
+  headline: 'Hackathons work better than documentation.',
+  subline: 'Your teams spend one or two days building working prototypes on real data. I run the event, and your teams keep what they build.',
   steps: [
-    { title: 'Frame', body: 'We pick themes with your leaders and set up safe access to real data.' },
-    { title: 'Build', body: 'Mixed teams build for one or two days. We unblock, coach and keep time.' },
-    { title: 'Demo', body: 'Every team demos to the room. Judges score impact and feasibility.' },
-    { title: 'Ship', body: 'The winning idea can become an MVP build with a fixed quote.' },
+    { title: 'Frame', body: 'I pick themes with your leaders and set up safe access to real data.' },
+    { title: 'Build', body: 'Mixed teams build for one or two days. I unblock, coach and keep time.' },
+    { title: 'Demo', body: 'Every team demos to the room, and judges score impact and feasibility.' },
+    { title: 'Fund', body: 'The winning idea can become an MVP build, quoted in writing like any other.' },
   ],
   youGet: [
-    'Prep with your leads: themes, data and teams',
-    'Facilitators in the room for the whole event',
+    'Prep with your leads: themes, data access and team mix',
+    'Facilitation for the whole event',
     'Judging criteria and a demo hour',
     'Working prototypes your teams keep',
-    'A ranked shortlist to fund next',
+    'A ranked shortlist of what to fund next',
   ],
   pricingKey: 'hackathon',
 };
 
-// Extras for the /training/ intro and the home band.
+// /training/ (COPY-V2 E8) and the page stub until Week 4 builds it.
 export const trainingIntro = {
-  headline: '200 people. One day. Fluent.',
-  subline: 'Hands-on training for teams of 10 to 200.',
-  proof: 'Hundreds trained across departments and customer teams.',
+  headline: 'Hands-on AI training for up to 200 people.',
+  subline:
+    'Sessions on the tools your teams already use, half or full day, on site or remote. Hackathons where mixed teams build working prototypes on real data.',
+  proof: 'Several hundred people have come through the training behind the Domo practice, across departments and inside customer organizations.',
   capacity: 200,
 };

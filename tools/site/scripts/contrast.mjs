@@ -117,62 +117,54 @@ export const label = (expr) =>
       ? `mix(${label(expr.mix[0])} ${Math.round(expr.mix[2] * 100)}%, ${label(expr.mix[1])})`
       : `layer(${expr.layer.map(label).join(' / ')})`;
 
-// --- the pairs the CSS actually uses --------------------------------------------------------
+// --- the pairs the CSS actually uses (ART-DIRECTION.md 4.2) --------------------------------
 
 export const SURFACES = ['bg-0', 'bg-1', 'bg-2', 'bg-3'];
-export const SERVICE_COLORS = ['sky', 'teal', 'violet', 'coral', 'lime', 'amber', 'orchid'];
 
-// Brightest point of the body background (10-base.css): both top glows and a grid keyline.
-export const TEXTURE_PEAK = layer(
-  'rgba(148, 163, 255, .045)',
-  'rgba(139, 124, 255, .07)',
-  'rgba(46, 104, 197, .16)',
-  'bg-0',
-);
+// The worst case for a label drawn over graph paper: the 80px major grid line composited over the
+// plate ground (.plate, ART-DIRECTION.md 8.5). The minor grid is lighter, so it never decides.
+export const PLATE_GRID = layer('grid-major', 'bg-2');
 
+// Each pair: fg on bg, the minimum ratio, and where the CSS uses it. `group` lets the style guide
+// show the same list as swatches (paper, signal, night).
 export function pairs() {
   const P = [];
-  const add = (fg, bg, min, use) => P.push({ fg, bg, min, use });
+  const add = (fg, bg, min, use, group = 'paper') => P.push({ fg, bg, min, use, group });
 
-  for (const s of SURFACES) {
-    add('ink-1', s, 4.5, 'headings, strong text, field values');
-    add('ink-2', s, 4.5, 'body copy');
-    add('ink-3', s, 4.5, '.muted, notes, stat labels, placeholders');
-    for (const c of SERVICE_COLORS) add(c, s, 4.5, `.eyebrow / accent text (${c}); teal also links`);
-    add('line-field', s, 3, 'input / select boundary (1.4.11)');
+  // Ink on paper: every surface, plus the plate graph paper.
+  const INK_USE = {
+    'ink-1': 'headings, strong, nav, table text, scope labels, hovered row',
+    'ink-2': 'body, decks, footer tagline, plate and printout body',
+    'ink-3': 'captions, mono meta, footer column heads, drawing annotations',
+  };
+  for (const ink of ['ink-1', 'ink-2', 'ink-3']) {
+    for (const s of SURFACES) add(ink, s, 4.5, INK_USE[ink]);
   }
+  add('ink-1', PLATE_GRID, 4.5, 'labels over graph paper');
+  add('ink-3', PLATE_GRID, 4.5, 'ring labels over graph paper');
+  add('ink-1', 'bg-4', 4.5, 'ink text on a hovered tinted control (--bg-4 is ink text only)');
 
-  add('ink-1', 'bg-4', 4.5, '.btn:hover text');
-  add('ink-2', TEXTURE_PEAK, 4.5, 'body copy on the brightest page glow');
-  add('ink-3', TEXTURE_PEAK, 4.5, 'meta on the brightest page glow');
-  add('teal', TEXTURE_PEAK, 4.5, 'links on the brightest page glow');
-  add('ink-2', layer('rgba(148, 163, 255, .05)', 'bg-2'), 4.5, '.card body at its top gradient');
-  add('ink-3', layer('rgba(148, 163, 255, .05)', 'bg-2'), 4.5, '.card meta at its top gradient');
+  // Signal red: text at 4.5 on bg-0, bg-2, bg-3; marks only (3:1) on bg-1, never red text there.
+  add('signal', 'bg-0', 4.5, 'red text: hot label, "Start here", guarantee numerals, form errors', 'signal');
+  add('signal', 'bg-2', 4.5, 'hot label inside a plate', 'signal');
+  add('signal', 'bg-3', 4.5, 'red number on a hovered row (13px and up)', 'signal');
+  add('signal', 'bg-1', 3, 'red marks on paper-2 (no red text on --bg-1)', 'signal');
+  add('on-signal', 'signal', 4.5, '.btn--primary label', 'signal');
+  add('on-signal', 'signal-hi', 4.5, '.btn--primary:hover label', 'signal');
 
-  add('on-amber', 'amber', 4.5, '.btn--primary label');
-  add('on-amber', 'amber-hi', 4.5, '.btn--primary:hover label');
-  add('amber', 'bg-0', 3, '.btn--primary shape on the page');
-  add('ink-1', layer('rgba(148, 163, 255, .08)', 'bg-0'), 4.5, '.btn--ghost:hover label');
-  add('ink-1', layer('rgba(148, 163, 255, .07)', 'bg-1'), 4.5, '.tab:hover label');
-  add('ink-2', 'bg-1', 4.5, '.tab label at rest');
-  for (const c of SERVICE_COLORS) add(c, 'bg-3', 3, `.tab selected bar (${c}) on --bg-3`);
+  // UI boundaries and focus (WCAG 1.4.11): field underline and outline button on every surface,
+  // the ink focus ring on every surface.
+  for (const s of SURFACES) add('line-field', s, 3, 'input underline, outline button border (1.4.11)');
+  for (const s of SURFACES) add('focus', s, 3, 'focus ring (2px ink, 3px offset)');
 
-  for (const c of SERVICE_COLORS) {
-    add('ink-1', mix(c, 'bg-2', 0.12), 4.5, `.chip[data-service] label (${c})`);
-    add('ink-1', mix(c, 'bg-2', 0.18), 4.5, `.chip selected label (${c})`);
-    add(c, mix(c, 'bg-2', 0.12), 3, `.chip dot (${c})`);
-    add(c, mix(c, 'bg-2', 0.18), 3, `.chip selected ring (${c})`);
-  }
-
-  add('ink-1', mix('teal', 'bg-2', 0.08), 4.5, '.radio-card checked title');
-  add('ink-3', mix('teal', 'bg-2', 0.08), 4.5, '.radio-card checked text');
-  add('teal', mix('teal', 'bg-2', 0.08), 4.5, '.radio-card__meta when checked');
-  add('teal', 'bg-2', 3, '.radio-card checked ring, range thumb ring');
-  add('teal', 'bg-1', 3, 'focus ring / selected indicators on --bg-1');
-  add('bg-0', 'coral', 4.5, '.form-error "!" badge');
-  add('coral', 'bg-1', 4.5, '.form-error text on a field band');
-  add('ink-1', layer('rgba(46, 230, 197, .32)', 'bg-0'), 4.5, '::selection');
-  add('ink-1', layer('rgba(46, 230, 197, .32)', 'bg-2'), 4.5, '::selection in a card');
+  // The one night band per page.
+  add('on-night-1', 'night', 4.5, 'night headings', 'night');
+  add('on-night-2', 'night', 4.5, 'night body', 'night');
+  add('on-night-3', 'night', 4.5, 'night captions, table heads', 'night');
+  add('signal-night', 'night', 4.5, 'red text and outlines on night', 'night');
+  add('on-signal-night', 'signal-night', 4.5, '.btn--night label', 'night');
+  add('on-signal-night', 'signal-night-hi', 4.5, '.btn--night:hover label', 'night');
+  add('on-night-1', 'night', 3, 'focus ring on night', 'night');
   return P;
 }
 

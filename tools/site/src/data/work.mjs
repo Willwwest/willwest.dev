@@ -9,6 +9,16 @@ export const workCategories = ['websites', 'agents', 'apps', 'training', 'hackat
 
 // Show wherever Domo-era work appears: Domo was Will's employer, not a client of this business.
 // Each item's `context` says where it was built.
+//
+// Story fields (Art Direction v2, COPY-V2 C5; rendered by sections.mjs workCard() as a .story):
+//   meta       the mono line over the headline ("Domo · Domopalooza 2026 · 31 March 2026")
+//   headline   the story headline (no full stop); falls back to `title`, which stays the short
+//              label (validate.mjs keeps it to six words)
+//   summary    the story paragraph
+//   links      the story's text links, in order
+//   image      the photo or capture, with its COPY-V2 B3 caption; capture: true for a screen capture
+//   figures    the readout: [{ value, unit }] set large in Newsreader with mono units
+//   titleIsWork the headline is the title of a work (the podcast episode): set in italic
 export const workNote = 'Built at Domo and through independent consulting.';
 
 export const workCategoryLabels = {
@@ -24,18 +34,22 @@ export const work = [
   {
     slug: 'domopalooza-keynote-build',
     title: 'Five agents, built live on stage',
+    headline: 'Five agents, built live inside a CEO keynote',
+    meta: 'Domo · Domopalooza 2026 · 31 March 2026',
     client: 'Domo',
     year: 2026,
     categories: ['agents'],
     summary:
-      "Domo put a live, unrehearsed build inside its CEO keynote at Domopalooza 2026. Will wired five agents to governed enterprise data with Claude Code, on stage with Josh James.",
+      "Domo put a live, unrehearsed build inside its CEO keynote. I wired five agents to governed enterprise data with Claude Code, on stage with Josh James, in front of the company's largest audience of the year.",
     result: '5 agents, built live in the CEO keynote',
     href: 'https://www.youtube.com/watch?v=7HvOlSnfubQ',
     external: true,
+    // The home lead story and /work/ show the same moment wider: proof.mjs photos 'podium-wide'.
     image: {
       src: '/assets/keynote-1000.349839ca.jpg',
       srcAvif: '/assets/keynote-1000.22261efb.avif',
-      alt: 'Will West building live at the Domo podium during the Domopalooza 2026 keynote, Josh James seated on stage',
+      alt: 'Will West building live at the Domo podium during the Domopalooza 2026 keynote, Josh James on stage',
+      caption: 'Domopalooza 2026 · CEO keynote',
       width: 1000,
       height: 562,
     },
@@ -44,25 +58,35 @@ export const work = [
     context: 'Built at Domo · Domopalooza 2026',
     date: '2026-03-31',
     links: [
-      { label: 'Watch on YouTube', href: 'https://www.youtube.com/watch?v=7HvOlSnfubQ', external: true },
+      { label: 'Watch the keynote', href: 'https://www.youtube.com/watch?v=7HvOlSnfubQ', external: true },
       { label: 'Source on GitHub', href: 'https://github.com/Willwwest/domopalooza2026', external: true },
     ],
   },
   {
     slug: 'domo-ai-pipeline-audit',
     title: 'Silent errors, found and fixed live',
+    headline: 'A misspelled filter, found live on stage',
+    meta: 'Domo · Pipeline audit · 31 March 2026',
+    figures: [
+      { value: '25', unit: 'fixes' },
+      { value: '5', unit: 'ETLs' },
+      { value: '0', unit: 'errors' },
+    ],
     client: 'Domo',
     year: 2026,
     categories: ['agents'],
+    // L-audit: "Another rule used Prinicial residence where the data used Principal residence";
+    // "eleven branches of a purchaser_type rule checked the same value".
     summary:
-      'Two mortgage dataflows ran clean and still produced wrong numbers. Claude Code and the Domo API found the silent errors on stage.',
+      'Two mortgage dataflows ran without an error and still produced wrong numbers. Eleven branches of one rule tested the same value, and a filter written as "Prinicial residence" dropped every matching record.',
     result: '25 fixes, 5 ETLs, zero errors',
     href: '/work/domo-ai-pipeline-audit/',
     external: false,
     image: {
       src: '/assets/evidence-532.225fce4e.jpg',
       srcAvif: '/assets/evidence-532.d9ecc35e.avif',
-      alt: 'Live fix log reporting 25 fixes across five ETLs with zero errors',
+      alt: 'On-screen output: 25 fixes applied across all 5 ETLs, zero errors',
+      caption: 'The fix log, as it appeared to the room',
       width: 532,
       height: 492,
     },
@@ -71,7 +95,6 @@ export const work = [
     date: '2026-03-31',
     links: [
       { label: 'Read the audit', href: '/work/domo-ai-pipeline-audit/', external: false },
-      { label: 'Source on GitHub', href: 'https://github.com/Willwwest/domopalooza2026', external: true },
     ],
   },
   {
@@ -98,11 +121,15 @@ export const work = [
   {
     slug: 'governed-agents-podcast',
     title: 'From dashboards to digital operators',
+    headline: 'From Dashboards to Digital Operators',
+    titleIsWork: true,
+    meta: 'Podcast · Governed Data for Agentic AI · 28 July 2026 · 39 min',
+    minutes: 39,
     client: 'Domo',
     year: 2026,
     categories: ['agents', 'apps'],
     summary:
-      'A human-resources agentic app, built live with Domo CMO Mark Boothe. Human-in-the-loop workflows, role-level security and pro-code App Studio builds.',
+      'Building a human-resources agentic app live with Domo CMO Mark Boothe: human-in-the-loop workflows, access rules by role and pro-code App Studio builds.',
     result: '39-minute episode, Governed Data for Agentic AI',
     href: 'https://open.spotify.com/episode/3UsIQgwNsOesVHUtFTl23L',
     external: true,
@@ -111,16 +138,18 @@ export const work = [
     context: 'Domo podcast · Governed Data for Agentic AI',
     date: '2026-07-28',
     fullTitle: 'From Dashboards to Digital Operators: Building Agentic AI Apps on the Domo Platform',
-    links: [{ label: 'Listen on Spotify', href: 'https://open.spotify.com/episode/3UsIQgwNsOesVHUtFTl23L', external: true }],
+    links: [{ label: 'Listen to the episode', href: 'https://open.spotify.com/episode/3UsIQgwNsOesVHUtFTl23L', external: true }],
   },
   {
     slug: 'third-strand-coffee',
     title: 'Third Strand Coffee Co. website',
+    headline: 'Third Strand Coffee Co.',
+    meta: 'Website build · Glendale, Arizona',
     client: 'Third Strand Coffee Co.',
     year: 2026,
     categories: ['websites'],
     summary:
-      'A site for a Glendale, Arizona coffee shop: signature drinks, the full menu board, order-ahead and directions. The holiday theme switches on by date.',
+      'Signature drinks, the full menu board, order-ahead and directions on one page. The holiday theme switches on by date.',
     result: 'Menu, order-ahead and directions on one page',
     // The site itself (/third-strand/preview.html) is a private client preview: its own header
     // says it is not linked from willwest.dev and it is noindex. So the card never links to it.
@@ -134,6 +163,8 @@ export const work = [
       srcAvifSmall: '/assets/third-strand-512.5d99602d.avif',
       srcAvifSmallWidth: 512,
       alt: 'Third Strand Coffee Co. home page: the headline “Poured with heart.” beside an iced latte, with Order ahead and See the menu buttons',
+      caption: 'Third Strand Coffee Co. · Glendale, Arizona', // never "launched" or "live" (F-13)
+      capture: true,
       width: 1024,
       height: 640,
     },
@@ -149,7 +180,7 @@ export const work = [
     categories: ['training'],
     summary:
       "With the Logisteed team in Tokyo. Sitting with a customer's team in Japan beats shipping them a runbook.",
-    result: 'On site in Tokyo, not a runbook',
+    result: 'On site with the Logisteed team in Tokyo',
     href: '/about/',
     external: false,
     image: {

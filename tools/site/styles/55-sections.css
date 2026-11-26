@@ -1,879 +1,866 @@
 /* ==========================================================================
-   55-sections.css: shared page sections (home builder)
-   Markup: src/components/sections.mjs (workCard, partnerCard, ctaBand,
-   proofBand, priceCards, photoBand, relatedServices).
-   Loads after 30-components and 40-utilities, so a single class here beats a
-   design-system default of the same specificity.
-   Mobile-first; breakpoints 640 / 768 / 1024 / 1280.
+   55-sections.css: shared page sections (WS3; ART-DIRECTION.md 8.4, 8.6, 8.8,
+   8.12-8.14, 8.22). Markup: src/components/sections.mjs.
+
+   Field Notes: rules, not boxes. Nothing here has a shadow, a gradient, a
+   radius above 2px (the round headshots excepted) or a colour literal.
+   Loads after 30-components and 40-utilities. Mobile-first; breakpoints are
+   em (00-tokens.css): 40em, 48em, 64em, 80em.
    ========================================================================== */
 
-/* Small check mark used in lists (price cards, CTA promises). */
-.tick {
-  flex: none;
-  width: 1em;
-  height: 1em;
-  margin-top: .2em;
-  color: var(--teal);
-}
-
-/* A non-interactive, compact chip (work categories). */
-.chip.chip--sm {
-  min-height: 26px;
-  padding: 2px 10px 2px 8px;
-  gap: 6px;
-  font-size: var(--text-xs);
-  letter-spacing: .01em;
-}
-
-.chip.chip--sm::before {
-  width: 6px;
-  height: 6px;
-}
-
 /* --------------------------------------------------------------------------
-   Work card: media on top (photo or a typographic readout), then chips,
-   title (the one link, stretched over the card), result, context, cue.
-   No overflow:hidden on the card itself: the focus ring of the stretched
-   link is drawn just outside it.
+   Services contents index (8.4): seven ruled rows, each one link. Numbers
+   01-07 belong to the services (rule 6).
    -------------------------------------------------------------------------- */
-.work-card {
+.idx {
+  margin: 0;
   padding: 0;
-  gap: 0;
+  list-style: none;
+  border-top: 2px solid var(--line-2);
 }
 
-.work-card__media {
-  position: relative;
-  order: -1;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: calc(var(--radius-2) - 1px) calc(var(--radius-2) - 1px) 0 0;
+.idx__item {
   border-bottom: 1px solid var(--line);
-  background: var(--bg-1);
 }
 
-.work-card__media > picture,
-.photo-band__frame > picture {
-  height: 100%;
-}
-
-.work-card__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 40%;
-  transition: transform var(--dur-4) var(--ease-out);
-}
-
-/* The fix log is a 532×492 screenshot: shown whole (contained on the panel colour) rather than
-   cropping away the bottom of its table. */
-.work-card[data-work="domo-ai-pipeline-audit"] .work-card__img { object-fit: contain; object-position: 50% 50%; }
-.work-card[data-work="claude-code-enablement"] .work-card__img { object-position: 75% 30%; }
-
-/* Inner shade so a bright photo never fights the card edge. */
-.work-card__media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 55%, rgba(7, 11, 22, .45));
-  pointer-events: none;
-}
-
-/* No photo: a deliberate data panel, not an empty image box. The result is
-   centred with its leading figure set at stat size ('67' / 'people now run
-   the work'); the panel is only as tall as it needs (min 200px), not 16:10. */
-.work-card--readout .work-card__media {
-  display: flex;
-  flex: 1 0 auto;
-  aspect-ratio: auto;
-  min-height: 200px;
-  overflow: visible;
-}
-
-/* Beside a taller card in a row, the panel (not the body) takes the spare height, so the
-   figure stays centred in a full panel and the body keeps its natural height. */
-.work-card--readout .work-card__body {
-  flex: none;
-}
-
-.work-card--readout .work-card__media::after {
-  display: none;
-}
-
-.work-card__readout {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: var(--card-pad);
-  border-radius: inherit;
-  background:
-    linear-gradient(rgba(148, 163, 255, .06) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, rgba(148, 163, 255, .06) 1px, transparent 1px) 0 0 / 24px 24px,
-    radial-gradient(90% 80% at 85% 10%, rgba(46, 230, 197, .14), transparent 60%),
-    var(--bg-1);
-}
-
-.work-card__readout-k {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--teal);
-}
-
-.work-card__readout-v {
-  max-width: 20ch;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1.1rem + .8vw, 1.75rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: var(--tracking-display);
+.idx__row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 8px;
+  align-items: baseline;
+  min-height: 88px;
+  padding: 20px 0;
   color: var(--ink-1);
-  text-wrap: balance;
-}
-
-.work-card__readout-num {
-  display: block;
-  margin-bottom: var(--space-1);
-  font-size: var(--text-stat);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: var(--tracking-display);
-  color: var(--accent, var(--teal));
-  font-variant-numeric: tabular-nums;
-}
-
-.work-card__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--card-pad);
-}
-
-.work-card__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.work-card .work-card__title {
-  font-size: var(--text-xl);
-}
-
-.work-card__link {
-  color: inherit;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-1) var(--ease-out);
 }
 
-.work-card__result {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 500;
+.idx__no {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
   line-height: 1.4;
-  color: var(--teal);
-}
-
-.work-card__context {
-  font-size: var(--text-sm);
-}
-
-/* Readout cards (no photo): the summary fills the body the result line would take. */
-.work-card__summary {
-  font-size: var(--text-sm);
-  max-width: 60ch;
-}
-
-.work-card__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: .5em;
-  margin-top: auto;
-  padding-top: var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ink-1);
-}
-
-.work-card__chev {
-  flex: none;
-  width: .45em;
-  height: .45em;
-  border-top: 2px solid var(--teal);
-  border-right: 2px solid var(--teal);
-  transform: rotate(45deg);
-  transition: transform var(--dur-2) var(--ease-out);
-}
-
-.work-card__ext {
-  flex: none;
-  width: 1em;
-  height: 1em;
-  color: var(--teal);
-  transition: transform var(--dur-2) var(--ease-out);
-}
-
-/* A card with no link (work-card--static) has no hover state: nothing to click. */
-@media (hover: hover) {
-  .work-card:not(.work-card--static):hover {
-    border-color: color-mix(in srgb, var(--teal) 35%, transparent);
-  }
-
-  .work-card:hover .work-card__chev { transform: translateX(3px) rotate(45deg); }
-  .work-card:hover .work-card__ext { transform: translate(2px, -2px); }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .work-card:not(.work-card--static):hover .work-card__img { transform: scale(1.035); }
-}
-
-/* --------------------------------------------------------------------------
-   Partner card: the name is set as type (no partner logos exist).
-   -------------------------------------------------------------------------- */
-.partner-card {
-  gap: var(--space-4);
-}
-
-.partner-card__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  padding-bottom: var(--space-5);
-  border-bottom: 1px solid var(--line);
-}
-
-.partner-card__name {
-  font-family: var(--font-display);
-  font-size: clamp(1.625rem, 1.1rem + 1.1vw, 2.25rem);
-  min-width: 0;
-  overflow-wrap: anywhere;
-  hyphens: manual;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  color: var(--ink-1);
-}
-
-.partner-card__category {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--ink-3);
+  transition: color var(--dur-1) var(--ease-out);
 }
 
-/* A small square marker: a bench seat, not a logo. */
-.partner-card__category::before {
-  content: '';
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border: 1.5px solid var(--teal);
-  border-radius: 2px;
+.idx__main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
 }
 
-.partner-card__headline {
+.idx__name {
+  margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 500;
-  line-height: var(--leading-snug);
+  font-size: clamp(1.375rem, 1.3333rem + .1852vw, 1.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--ink-1);
   text-wrap: balance;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--dur-1) var(--ease-out);
 }
 
-.partner-card__text {
+.idx__line {
+  max-width: 52ch;
   font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
-.partner-card__foot {
-  padding-top: var(--space-1);
+/* Phones: price and time on one line under the description. */
+.idx__offer {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
 }
 
-/* Phones: the category sits beside the name, with no rule under them, so three stacked
-   cards stay compact. */
-@media (max-width: 479.98px) {
-  .partner-card {
-    gap: var(--space-3);
-  }
-
-  .partner-card__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-3);
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  /* After the name; it drops under the name when both do not fit (large text). */
-  .partner-card__category {
-    order: 1;
-  }
+.idx__price {
+  white-space: nowrap;
 }
 
-/* Partner rows (home bench and the /services/ hub, 480–1023px): one card per row, the name
-   beside its line and CTA. */
-@media (min-width: 480px) and (max-width: 1023.98px) {
-  .partner-rows > li > .partner-card {
+.idx__from {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.idx__price .price,
+.idx__offer .price {
+  font-size: var(--text-price);
+}
+
+.idx__time {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+@media (hover: hover) {
+  .idx__row:hover { background-color: var(--bg-3); }
+  .idx__row:hover .idx__no { color: var(--signal); }
+  .idx__row:hover .idx__name { text-decoration-color: var(--signal); }
+}
+
+.idx__row:focus-visible {
+  background-color: var(--bg-3);
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.idx__row:focus-visible .idx__no { color: var(--signal); }
+.idx__row:focus-visible .idx__name { text-decoration-color: var(--signal); }
+
+@media (min-width: 40em) {
+  .idx__row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    column-gap: 16px;
+  }
+
+  .idx__offer {
+    grid-column: 3;
     display: grid;
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    align-content: center;
-    column-gap: var(--space-6);
+    justify-items: end;
+    gap: 4px;
+    text-align: end;
   }
 
-  .partner-rows > li .partner-card__head {
-    grid-row: 1 / -1;
-    align-content: start;
-    min-width: 9rem;
-    padding: 0 var(--space-6) 0 0;
-    border-bottom: 0;
-    border-right: 1px solid var(--line);
-  }
-
-  .partner-rows > li .partner-card__foot {
-    margin-top: 0;
+  /* the tint runs a little past the text so the words never touch its edge */
+  .idx--home .idx__row,
+  .idx--sheet .idx__row {
+    margin-inline: -12px;
+    padding-inline: 12px;
   }
 }
 
-@media (min-width: 768px) and (max-width: 1023.98px) {
-  .partner-rows > li > .partner-card {
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-    column-gap: var(--space-8);
-  }
-
-  .partner-rows > li .partner-card__head {
-    padding-right: var(--space-8);
-  }
+/* Compact (related services): name and price, 64px rows. */
+.idx--compact .idx__row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 64px;
+  padding: 14px 0;
 }
 
-/* A CTA that wraps keeps its chevron after the last word (as .card__link does). */
-.partner-card__cta.link-arrow {
-  display: inline-block;
-  padding-block: 10px;
+.idx--compact .idx__name {
+  font-size: 1.375rem;
+}
+
+.idx--compact .idx__price {
+  text-align: end;
+}
+
+/* Sheet (the /services/ hub, D2): number · name and line · three deliverables · offer. */
+.idx__list {
+  grid-column: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.idx__list li {
+  display: grid;
+  grid-template-columns: 1.4em minmax(0, 1fr);
+}
+
+.idx__list li::before {
+  content: '\2013';
+  font-family: var(--font-mono);
+  color: var(--ink-3);
+}
+
+.idx__offer-name {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.idx--sheet .idx__name {
+  font-size: clamp(1.5rem, 1.375rem + .5556vw, 1.875rem);
+}
+
+@media (min-width: 64em) {
+  .idx--sheet .idx__row {
+    grid-template-columns: 48px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr);
+    column-gap: var(--grid-gap);
+    padding-block: 28px;
+  }
+
+  .idx--sheet .idx__list { grid-column: 3; }
+  .idx--sheet .idx__offer { grid-column: 4; }
+}
+
+/* --------------------------------------------------------------------------
+   Hero sign-off (8.6): a hairline, 18px, the round headshot and two lines.
+   -------------------------------------------------------------------------- */
+.signoff {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.signoff__headshot {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+.signoff__text {
+  font-size: .9375rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.signoff__lead {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+.signoff__line {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Offer columns (8.8, priceCards()): two columns split by a hairline,
+   stacked with a rule between below 48em. No box, no footer price.
+   -------------------------------------------------------------------------- */
+.offers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 2px solid var(--line-2);
+}
+
+.offer {
+  min-width: 0;
+  padding: 24px 0 28px;
+}
+
+.offer + .offer {
+  border-top: 1px solid var(--line);
+}
+
+.offer__kicker {
+  color: var(--ink-3);
+}
+
+.offer__kicker--start {
+  color: var(--signal);
+}
+
+/* No red text on --bg-1 (4.3). */
+.section--band .offer__kicker--start {
+  color: var(--ink-1);
+}
+
+.offer__name {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
+}
+
+.offer__price {
+  margin-top: 14px;
+}
+
+.offer__time {
+  margin-top: 6px;
+  font-size: var(--text-xs);
   line-height: 1.4;
 }
 
-.partner-card__cta.link-arrow::after {
-  display: inline-block;
-  margin-left: .45em;
-  vertical-align: .08em;
-}
-
-/* --------------------------------------------------------------------------
-   CTA band: the closing call to action, one per page. The amber button is the
-   only warm element in it (amber means action).
-   -------------------------------------------------------------------------- */
-/* After a plain section the two paddings would stack (~256px at 1440): the
-   band keeps only the section above's bottom padding. A band section above
-   (another background) keeps the gap. */
-.section:not(.section--band) + .cta-band {
-  padding-top: 0;
-}
-
-.cta-band__panel {
-  position: relative;
-  isolation: isolate;
+.offer__list {
   display: grid;
-  gap: var(--space-8);
-  overflow: hidden;
-  padding: clamp(var(--space-8), 1rem + 4vw, var(--space-16));
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-3);
-  background:
-    radial-gradient(60% 80% at 100% 0%, rgba(46, 230, 197, .06), transparent 60%),
-    radial-gradient(60% 80% at 0% 100%, rgba(46, 230, 197, .10), transparent 65%),
-    linear-gradient(rgba(148, 163, 255, .045) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, rgba(148, 163, 255, .045) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(180deg, var(--bg-2), var(--bg-1));
-  box-shadow: var(--shadow-3), var(--inset-hi);
-}
-
-.cta-band__copy {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.cta-band .cta-band__title {
-  max-width: 16ch;
-  font-size: var(--text-3xl);
-  letter-spacing: -0.03em;
-}
-
-.cta-band .cta-band__lede {
-  max-width: 34rem;
-}
-
-.cta-band__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.cta-band__promises {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--line);
+  gap: 6px;
+  max-width: 44ch;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
   font-size: var(--text-sm);
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
-.cta-band__promise {
-  display: flex;
-  gap: var(--space-2);
-}
-
-@media (max-width: 479.98px) {
-  .cta-band .cta-band__btn {
-    flex: 1 1 100%;
-  }
-}
-
-@media (min-width: 1024px) {
-  .cta-band__panel {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    column-gap: var(--space-16);
-  }
-
-  .cta-band__actions {
-    flex-direction: column;
-    align-items: stretch;
-    min-width: 260px;
-  }
-
-  .cta-band__promises {
-    grid-column: 1 / -1;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Proof band: big numbers. Two columns on phones, four from 1024px.
-   -------------------------------------------------------------------------- */
-.proof-band {
+.offer__list li {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-8) var(--grid-gap);
+  grid-template-columns: 1.4em minmax(0, 1fr);
 }
 
-.proof-band__item {
-  display: flex;
-  min-width: 0;
-}
-
-.proof-band__item > .stat {
-  flex: 1;
-}
-
-@media (min-width: 1024px) {
-  .proof-band {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-10);
-  }
-
-  .proof-band:has(> :nth-child(3):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* An odd count on two columns: the last stat spans the row. */
-@media (max-width: 1023.98px) {
-  .proof-band__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-
-/* --------------------------------------------------------------------------
-   Price cards. One column on phones; three cards sit side by side from
-   1024px; between 640 and 1023px each card lays out in two columns.
-   -------------------------------------------------------------------------- */
-.price-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--grid-gap);
-}
-
-.price-cards__item {
-  display: flex;
-  min-width: 0;
-}
-
-.price-card {
-  flex: 1;
-  gap: var(--space-4);
-  border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
-}
-
-/* Timeline shows above the offer name (DOM order keeps the heading first), so
-   prices line up across a row of cards whatever the timeline's length. */
-.price-card__head {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-.price-card__timeline {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+.offer__list li::before {
+  content: '\2013';
+  font-family: var(--font-mono);
   color: var(--ink-3);
 }
 
-.price-tag {
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--ink-1);
-  font-variant-numeric: tabular-nums;
-}
-
-.price-card__price {
-  font-size: var(--text-2xl);
-}
-
-.price-tag__unit {
-  margin-left: .1em;
-  font-size: .55em;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--ink-3);
-}
-
-.price-card__blurb {
-  font-size: var(--text-sm);
-}
-
-.price-card__includes {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: auto;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
-  font-size: var(--text-sm);
-  color: var(--ink-2);
-}
-
-.price-card__includes li {
-  display: flex;
-  gap: var(--space-2);
-}
-
-@media (min-width: 640px) {
-  .price-cards:has(> :nth-child(2):last-child),
-  .price-cards:has(> :nth-child(4):last-child) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 48em) {
+  .offers[data-count="2"],
+  .offers[data-count="3"] {
+    grid-template-columns: repeat(var(--offer-cols, 2), minmax(0, 1fr));
   }
 
-  .price-cards:not(:has(> :nth-child(2):last-child, > :nth-child(4):last-child)) .price-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'head inc' 'price inc' 'blurb inc';
-    grid-template-rows: auto auto 1fr;
-    column-gap: var(--space-8);
+  .offers[data-count="3"] { --offer-cols: 3; }
+
+  .offer {
+    padding: 24px var(--grid-gap) 8px 0;
   }
 
-  .price-cards:not(:has(> :nth-child(2):last-child, > :nth-child(4):last-child)) .price-card__head { grid-area: head; }
-  .price-cards:not(:has(> :nth-child(2):last-child, > :nth-child(4):last-child)) .price-card__price { grid-area: price; }
-  .price-cards:not(:has(> :nth-child(2):last-child, > :nth-child(4):last-child)) .price-card__blurb { grid-area: blurb; }
-
-  .price-cards:not(:has(> :nth-child(2):last-child, > :nth-child(4):last-child)) .price-card__includes {
-    grid-area: inc;
-    align-self: start;
-    margin-top: 0;
-    padding-top: 0;
-    padding-left: var(--space-8);
+  .offer + .offer {
+    padding-left: var(--grid-gap);
     border-top: 0;
     border-left: 1px solid var(--line);
   }
 }
 
-@media (min-width: 1024px) {
-  .price-cards:has(> :nth-child(3):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .price-cards:has(> :nth-child(4):last-child) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  /* Three or four across: a calmer price so '$15,000–$30,000' stays on one line. */
-  .price-cards:has(> :nth-child(3):last-child, > :nth-child(4):last-child) .price-card__price {
-    font-size: clamp(1.625rem, 0.9rem + 1.15vw, 2.125rem);
-  }
-
-  .price-cards:has(> :nth-child(3):last-child) .price-card {
-    display: flex;
-  }
-
-  .price-cards:has(> :nth-child(3):last-child) .price-card__includes {
-    align-self: stretch;
-    margin-top: auto;
-    padding-top: var(--space-4);
-    padding-left: 0;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
-}
-
-/* Cards side by side share their rows (subgrid): timeline + offer, price, blurb and the
-   included list start at the same height in every card of a row, so the dividers line up
-   whatever a blurb's or a list's length. Without subgrid the flex layout above stands. */
-@supports (grid-template-rows: subgrid) {
-  @media (min-width: 640px) {
-    .price-cards:has(> :nth-child(2):last-child, > :nth-child(4):last-child) > .price-cards__item {
-      display: grid;
-      grid-row: span 4;
-      grid-template-rows: subgrid;
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: var(--space-4);
-    }
-
-    .price-cards:has(> :nth-child(2):last-child, > :nth-child(4):last-child) .price-card {
-      display: grid;
-      grid-row: 1 / -1;
-      grid-template-rows: subgrid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: none;
-      row-gap: var(--space-4);
-    }
-
-    .price-cards:has(> :nth-child(2):last-child, > :nth-child(4):last-child) .price-card__head { grid-area: 1 / 1; }
-    .price-cards:has(> :nth-child(2):last-child, > :nth-child(4):last-child) .price-card__price { grid-area: 2 / 1; }
-    .price-cards:has(> :nth-child(2):last-child, > :nth-child(4):last-child) .price-card__blurb { grid-area: 3 / 1; }
-
-    .price-cards:has(> :nth-child(2):last-child, > :nth-child(4):last-child) .price-card__includes {
-      grid-area: 4 / 1;
-      align-self: start;
-      margin-top: 0;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .price-cards:has(> :nth-child(3):last-child) > .price-cards__item {
-      display: grid;
-      grid-row: span 4;
-      grid-template-rows: subgrid;
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: var(--space-4);
-    }
-
-    .price-cards:has(> :nth-child(3):last-child) .price-card {
-      display: grid;
-      grid-row: 1 / -1;
-      grid-template-rows: subgrid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: none;
-      row-gap: var(--space-4);
-    }
-
-    .price-cards:has(> :nth-child(3):last-child) .price-card__head { grid-area: 1 / 1; }
-    .price-cards:has(> :nth-child(3):last-child) .price-card__price { grid-area: 2 / 1; }
-    .price-cards:has(> :nth-child(3):last-child) .price-card__blurb { grid-area: 3 / 1; }
-
-    .price-cards:has(> :nth-child(3):last-child) .price-card__includes {
-      grid-area: 4 / 1;
-      align-self: start;
-      margin-top: 0;
-    }
-  }
-}
-
 /* --------------------------------------------------------------------------
-   Photo band: real photos, cropped to one 4:5 frame so the row closes square.
+   Record ledger (8.12): a table of sourced figures. Figure · what it counts ·
+   source. 2px rule on top, hairlines between rows; stacked below 48em.
    -------------------------------------------------------------------------- */
-.photo-band {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+.ledger {
+  width: 100%;
+  border-top: 2px solid var(--line-2);
 }
 
-.photo-band__item,
-.photo-band__figure {
-  min-width: 0;
+.ledger :is(th, td) {
+  padding: 0;
+  text-align: start;
+  font-weight: 400;
 }
 
-.photo-band__figure {
+.ledger__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: 6px;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid var(--line);
 }
 
-.photo-band__frame {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-2);
-  background: var(--bg-2);
+.ledger__figure .stat__value {
+  font-size: var(--text-stat);
 }
 
-.photo-band[data-shape="landscape"] .photo-band__frame {
-  aspect-ratio: 4 / 3;
+.ledger__label {
+  max-width: 48ch;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--ink-2);
 }
 
-.photo-band__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.photo-band__caption {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: var(--text-sm);
+.ledger__source {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--ink-3);
 }
 
-.photo-band__caption::before {
-  content: '';
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translateY(-.1em);
+.ledger__source .meta {
+  font-size: var(--text-xs);
 }
 
-.photo-band[data-count="1"] { grid-template-columns: minmax(0, 1fr); max-width: 32rem; }
+.ledger__source .link-arrow {
+  min-height: 32px;
+  font-size: .9375rem;
+}
 
-/* 768px: three across by default (5+ photos), two for a pair, four for four. */
-@media (min-width: 768px) {
-  .photo-band {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--grid-gap);
+@media (min-width: 48em) {
+  .ledger tbody { display: table-row-group; }
+
+  .ledger__row {
+    display: table-row;
+    padding: 0;
   }
 
-  .photo-band[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
-  .photo-band[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .photo-band[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@media (min-width: 1280px) {
-  .photo-band:not([data-count="1"], [data-count="2"], [data-count="3"], [data-count="4"]) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .ledger__row > * {
+    padding: 22px var(--grid-gap) 22px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: baseline;
   }
-}
 
-/* An odd count on two columns: the last photo spans the row, landscape. */
-@media (max-width: 767.98px) {
-  .photo-band:not([data-count="1"]) .photo-band__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .photo-band:not([data-count="1"]) .photo-band__item:last-child:nth-child(odd) .photo-band__frame { aspect-ratio: 16 / 10; }
+  .ledger__row > :last-child {
+    padding-right: 0;
+  }
+
+  .ledger__figure {
+    width: 24%;
+    white-space: nowrap;
+  }
+
+  .ledger__source {
+    width: 30%;
+  }
 }
 
 /* --------------------------------------------------------------------------
-   Related services: compact links in the service colour.
+   Printout (8.13): the fix log as a printed sheet. --bg-2 paper, a 1px ink
+   frame, set straight. Mono 12/1.45 table; stacked rows below 40em.
    -------------------------------------------------------------------------- */
-.related-services {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
+.printout {
+  max-width: 560px;
+  margin: 0;
 }
 
-.related-services__item {
-  display: flex;
-  min-width: 0;
-}
-
-.related-service {
-  position: relative;
-  display: grid;
-  flex: 1;
-  align-content: start;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: var(--space-4) var(--space-5) var(--space-4) calc(var(--space-5) + 14px);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
-  border-radius: var(--radius-1);
-  background: color-mix(in srgb, var(--accent) 5%, var(--bg-2));
-  transition: border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
-}
-
-.related-service::before {
-  content: '';
-  position: absolute;
-  top: calc(var(--space-4) + .45em);
-  left: var(--space-5);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-
-.related-service__title {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.35;
+.printout__sheet {
+  padding: var(--card-pad);
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.45;
   color: var(--ink-1);
 }
 
-.related-service__link {
-  color: inherit;
-  text-decoration: none;
+.printout__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: var(--text-mono);
+  line-height: 1.4;
 }
 
-.related-service__link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-raised);
-  border-radius: inherit;
+.printout__head > * {
+  margin: 0;
 }
 
-.related-service__link:focus-visible {
-  outline: none;
-}
-
-.related-service__link:focus-visible::after {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-.related-service__text {
-  font-size: var(--text-sm);
+.printout__tally {
   color: var(--ink-3);
 }
 
-@media (hover: hover) {
-  .related-service:hover {
-    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-    background: color-mix(in srgb, var(--accent) 9%, var(--bg-2));
+.printout__prompt {
+  margin: 12px 0 14px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line-2);
+  color: var(--ink-2);
+}
+
+.printout__table {
+  width: 100%;
+}
+
+.printout__table :is(th, td) {
+  padding: 7px 12px 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.printout__table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.printout__table thead th {
+  padding-block: 6px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.printout__table tbody th {
+  color: var(--ink-1);
+}
+
+.printout__table td {
+  color: var(--ink-2);
+}
+
+.printout__id {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.printout__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+@media (max-width: 39.99em) {
+  .printout__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .printout__table,
+  .printout__table tbody {
+    display: block;
+  }
+
+  .printout__table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .printout__table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .printout__table tbody tr > * {
+    padding: 0;
+    border: 0;
+  }
+
+  .printout__table tbody td:last-child {
+    grid-column: 1 / -1;
   }
 }
 
-@media (min-width: 768px) {
-  .related-services:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .related-services:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* --------------------------------------------------------------------------
+   Closing letter (8.14, opener E): one 880px column, centred on the page,
+   text set left. A double rule, the italic salutation, the h2, a serif deck
+   ending in a red square, the button, the signature, two promises.
+   -------------------------------------------------------------------------- */
+.letter {
+  padding-block: calc(var(--section-y) * 1.1);
+}
+
+.letter__inner::before {
+  content: '';
+  display: block;
+  height: 5px;
+  margin-bottom: clamp(36px, 4vw, 56px);
+  border-block: 1px solid var(--line-2);
+}
+
+.letter__salutation {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
+.letter__title {
+  max-width: 20ch;
+  margin-top: 12px;
+}
+
+.letter__deck {
+  max-width: 40ch;
+  margin-top: 24px;
+  font-size: clamp(1.25rem, 1.2083rem + .1852vw, 1.375rem);
+}
+
+.letter__last {
+  white-space: nowrap;
+}
+
+.letter__mark {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 10px;
+  background: var(--signal);
+}
+
+.letter__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 32px;
+}
+
+.letter__write {
+  flex-basis: 100%;
+}
+
+.letter__email {
+  color: var(--ink-1);
+}
+
+.letter__signature {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-top: 40px;
+}
+
+.letter__headshot {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+}
+
+.letter__sign {
+  display: grid;
+  gap: 2px;
+}
+
+.letter__name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink-1);
+}
+
+.letter__where {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.letter__promises {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 48em) {
+  .letter__write {
+    flex-basis: auto;
+  }
 }
 
 /* --------------------------------------------------------------------------
-   Reflow guard (WCAG 1.4.10 at 200% text, and any long word): short labels in
-   flex and grid cells may break inside a word rather than push their card
-   past the viewport. Shared across the home, hub and service pages.
+   Stories (8.22 workCard()): mono meta, Newsreader headline, Franklin
+   paragraph, one or two text links. lead = 3:2 photo above; readout = the
+   figures set large; capture = a screen capture beside the text.
    -------------------------------------------------------------------------- */
-:is(.partner-card__category, .related-service__text, .bricks__block-name, .router-card__name, .router-card__price,
-  .svc-tile__eyebrow, .svc-tile__amount, .svc-tile__time, .svc-guarantee__title, .faq__q > span) {
+.story {
   min-width: 0;
-  overflow-wrap: anywhere;
+}
+
+.story__media {
+  margin: 0 0 20px;
+}
+
+.story__img {
+  width: 100%;
+}
+
+.story--lead .story__img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.story__media--capture .story__img {
+  border: 1px solid var(--line);
+}
+
+.story__body > * + * {
+  margin-top: 12px;
+}
+
+.story__title {
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+
+.story__title--work {
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
+.story__text {
+  max-width: 58ch;
+  color: var(--ink-2);
+}
+
+.story__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+.story__body > .story__links {
+  margin-top: 8px;
+}
+
+.story__figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+
+.story__figure {
+  white-space: nowrap;
+}
+
+.story__value {
+  font-family: var(--font-display);
+  font-size: var(--text-stat);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  line-height: .95;
+  letter-spacing: -0.03em;
+  color: var(--ink-1);
+}
+
+.story__unit {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+/* --------------------------------------------------------------------------
+   Nameplates (7.4, partnerCard()): full-width ruled rows. Category, name,
+   then the one allowed line and a link. Never a logo.
+   -------------------------------------------------------------------------- */
+.nameplates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--line-2);
+}
+
+.nameplates__item {
+  border-bottom: 1px solid var(--line);
+}
+
+.nameplate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-height: 96px;
+  padding: 20px 0 16px;
+}
+
+.nameplate__category {
+  margin: 0;
+}
+
+.nameplate__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--ink-1);
+}
+
+.nameplate__text {
+  display: grid;
+  gap: 0;
+  align-content: start;
+}
+
+.nameplate__line {
+  max-width: 46ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.nameplate__link {
+  margin-top: 2px;
+}
+
+@media (min-width: 48em) {
+  .nameplate {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: baseline;
+    padding: 28px 0 22px;
+  }
+
+  .nameplate__category { grid-column: 1 / 3; }
+  .nameplate__name { grid-column: 3 / 8; }
+  .nameplate__text { grid-column: 8 / -1; }
+}
+
+/* --------------------------------------------------------------------------
+   Photo pair (8.22 photoBand()): two photos side by side at 4:5 with their
+   captions. Phones: the first full-bleed, the second at 78% on the right.
+   -------------------------------------------------------------------------- */
+.photo-pair {
+  display: grid;
+  gap: 28px var(--grid-gap);
+}
+
+.photo-pair__item {
+  min-width: 0;
+  margin: 0;
+}
+
+.photo-pair__img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+/* Sharpness caps for phone shots (9.2): 0.6 x the source width. */
+.photo-pair__item[data-cap="432"] .photo-pair__frame,
+.story__media[data-cap="432"] { max-width: 432px; }
+.photo-pair__item[data-cap="528"] .photo-pair__frame,
+.story__media[data-cap="528"] { max-width: 528px; }
+.photo-pair__item[data-cap="720"] .photo-pair__frame,
+.story__media[data-cap="720"] { max-width: 720px; }
+
+@media (max-width: 47.99em) {
+  .photo-pair__item:first-child .photo-pair__frame {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .photo-pair__item + .photo-pair__item {
+    width: 78%;
+    margin-left: auto;
+  }
+
+  .photo-pair__item + .photo-pair__item .photo-pair__frame {
+    margin-right: calc(-1 * var(--gutter));
+  }
+
+  .photo-pair__item:first-child .photo-pair__frame,
+  .photo-pair__item + .photo-pair__item .photo-pair__frame {
+    max-width: none;
+  }
+}
+
+@media (min-width: 48em) {
+  .photo-pair[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Rate card (8.7 through WS1's .price-table): the row head links to the
+   service's prices.
+   -------------------------------------------------------------------------- */
+.rate-card__link {
+  color: inherit;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+@media (hover: hover) {
+  .rate-card__link:hover {
+    text-decoration-color: var(--link-underline);
+  }
 }

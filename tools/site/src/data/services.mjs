@@ -1,287 +1,561 @@
-// The seven services, in REDESIGN.md section 1 order. Copy follows section 3: headlines <= 6 words,
-// body <= 2 sentences, ~15 words a sentence, numbers over adjectives.
-// Prices are never typed here: FAQ answers read them from pricing.mjs via price().
-// proof lists work.mjs slugs; empty means no real case exists yet (render the section empty-safe).
+// The seven services, in REDESIGN.md section 1 order. Every word follows COPY-V2.md (binding from
+// Week 3): section C3 for `line`, D2 for `highlights`, E1–E7 for the page copy. Lengths (COPY-V2 A3):
+// H1 <= 10 words, ledes <= 2 sentences and 32 words, index lines <= 16 words, list items <= 12 words.
+// Prices are never typed here: copy reads them from pricing.mjs via price() / range().
+// proof lists work.mjs slugs; empty means no real case exists yet (the page says so plainly).
+//
+// Fields servicePage() reads (src/components/service-page.mjs, ART-DIRECTION.md 13.3):
+//   no          '01'…'07', the service's number everywhere (hero scope, index, breadcrumb, footer; rule 6)
+//   figure      which hero figure to draw (13.4): 'page-markup' | 'stack' | 'workflow' | 'bricks' |
+//               'seats' | 'judging-sheet' | 'two-weeks'; its words are in `fig`
+//   label       the breadcrumb and hero label (E0: the full name; consulting differs)
+//   headline    hero H1 · subline: hero deck · line: the index line (C3) · highlights: three D2 items
+//   startWith   the spec block's "Start with" when it differs from the entry offer's name (E4)
+//   specThen    a monthly pricing key shown as "then $…/mo" under the timeline (E0, websites only)
+//   who / forWho · get / deliverables · how / steps · proofBlock · cost · faq · partner · closing
+//   cta         the hero and cost-block primary (label through callLabel() where it names a call)
+// color: Week 2 accent, kept until WS3 and WS5 remove every use, then deleted at the gate (C5).
+// summary: kept for the page stubs and older readers; it is the "What you get" intro.
 import { priceFor } from './pricing.mjs';
-import { bookHref } from './site.mjs';
+import { bookHref, callLabel } from './site.mjs';
 
 const price = (key) => priceFor(key).priceLabel;
+// The bare range for running text: '$300–$900' (then "a month" in words, COPY-V2 A2 rule 12).
+const range = (key) => price(key).replace(/\/mo$/, '');
+
+const EMAIL = { label: 'Email quotes@willwest.dev', href: 'mailto:quotes@willwest.dev' };
+const PROBLEM = 'To whoever owns the problem,';
 
 export const services = [
   {
     slug: 'websites',
+    no: '01',
+    figure: 'page-markup',
     name: 'Website build & management',
     short: 'Websites',
+    label: 'Website build & management',
     url: '/services/websites/',
     color: 'sky',
-    // The bible's line ("A site that sells while you sleep.") is 7 words; trimmed to 6.
-    headline: 'Your site sells while you sleep.',
-    subline: 'Live in 3 weeks. Then managed for one monthly fee.',
-    summary:
-      'We design, write and build a fast site that turns visitors into booked calls. Then we host it and keep it current.',
+    headline: 'I build your website and keep it running.',
+    subline:
+      'A custom site, written to turn visitors into booked calls and live on your domain in two to three weeks. After launch, hosting, updates and edits are billed monthly.',
+    line: 'A custom site live in two to three weeks, then hosted and edited on a monthly plan.',
+    highlights: ['Custom design and copy', 'Tested on phone, tablet and desktop', 'Hosting, updates and edits after launch'],
+    specThen: 'managed-site',
+    summary: 'I design it, write it and build it, then keep it current after launch.',
+    who: { title: 'Who I build sites for' },
     forWho: [
       'Owners whose site no longer matches the business',
-      'Teams that want leads, not a brochure',
-      'Anyone tired of chasing a developer for edits',
+      'Shops and practices that need booking, quotes or order-ahead',
+      'Anyone who has to chase a developer to change a phone number',
     ],
+    get: { title: 'What the launch includes', intro: 'I design it, write it and build it, then keep it current after launch.' },
     deliverables: [
-      'Custom design and copy, written to convert',
+      'Custom design, and copy written for your customers',
       'Tested on phone, tablet and desktop',
-      'Search basics: titles, sitemap and speed',
+      'Search basics: titles, sitemap, speed',
       'Booking, quote or order-ahead flows',
-      'Hosting, updates and monitoring every month',
+      'Launch on your domain',
+      'Monthly plan: hosting and security updates, uptime monitoring, content edits on request, one point of contact',
     ],
+    how: { title: 'How a site gets built', lede: 'Two to three weeks from the quote to launch.' },
     steps: [
-      { title: 'Call', body: 'Twenty minutes on what the site must sell. A fixed quote follows within 24 hours.' },
-      { title: 'Design', body: 'You review real pages with real copy. No placeholder text.' },
-      { title: 'Launch', body: 'We build, test and launch on your domain in 2–3 weeks.' },
-      { title: 'Manage', body: 'After launch we host it, update it and watch it, for one monthly fee.' },
+      { title: 'Scope', body: 'Send a line about the business and what the site has to do. A written, fixed quote comes back within 24 hours.' },
+      { title: 'Draft', body: 'You review real pages with your own copy on them, early.' },
+      { title: 'Launch', body: 'I build it, test it on phone, tablet and desktop, and launch on your domain.' },
+      { title: 'Run', body: 'After launch I host it, keep it updated and make your edits, on the monthly plan.' },
     ],
     proof: ['third-strand-coffee'],
+    proofBlock: {
+      title: 'A recent build',
+      caption:
+        'Third Strand Coffee Co. in Glendale, Arizona: signature drinks, the full menu board, order-ahead and directions on one page. The holiday theme switches on by date.',
+    },
     pricingKeys: ['launch-site', 'managed-site'],
+    cost: {
+      line: `A launch site is ${price('launch-site')} and takes two to three weeks. Management after launch is ${range('managed-site')} a month.`,
+      guarantees: ['day-one', 'fixed-price'],
+    },
     faq: [
-      { q: 'What does a site cost?', a: `A launch site is ${price('launch-site')}. Management is ${price('managed-site')}.` },
-      { q: 'How fast can it launch?', a: 'Two to three weeks for a launch site. You review real pages before it goes live.' },
-      { q: 'Can you rebuild my current site?', a: 'Yes. We keep what works, move the content and redirect old links to help preserve search visibility.' },
-      { q: 'What does management cover?', a: 'Hosting, security updates, content edits and uptime monitoring. Send a change and we ship it.' },
+      { q: 'What does a website cost?', a: `A launch site is ${price('launch-site')}, paid once. Hosting, updates and edits after launch are ${range('managed-site')} a month, and your written quote states both.` },
+      { q: 'Can you rebuild the site I already have?', a: 'Yes. I keep what works, move the content over and redirect old links so search engines can follow the move.' },
+      { q: 'What does the monthly plan cover?', a: 'Hosting, security updates, uptime monitoring and content edits when you ask for them. One person handles all of it.' },
     ],
+    partner: { title: 'Card payments through Blue Finch', slugs: ['blue-finch'] },
+    closing: {
+      salutation: 'To whoever owns the website,',
+      title: 'Describe the business in one line.',
+      lede: 'A written, fixed quote comes back within 24 hours.',
+      secondary: EMAIL,
+    },
+    // Figure 13.4 (01): the Third Strand capture, marked up. B is the red callout.
+    fig: {
+      work: 'third-strand-coffee',
+      callouts: [
+        { key: 'A', label: 'Menu board' },
+        { key: 'B', label: 'Order ahead', red: true },
+        { key: 'C', label: 'Directions' },
+        { key: 'D', label: 'Holiday theme, switched on by date' },
+      ],
+      caption: { lead: 'Third Strand Coffee Co.', text: 'Glendale, Arizona: menu board, order-ahead and directions on one page.' },
+    },
     cta: { label: 'Start your site', href: bookHref('websites') },
   },
   {
     slug: 'forward-deployed-engineering',
+    no: '02',
+    figure: 'stack',
     name: 'Forward deployed engineering',
     short: 'Engineering',
+    label: 'Forward deployed engineering',
     url: '/services/forward-deployed-engineering/',
     color: 'teal',
-    headline: 'An engineer inside your walls.',
-    subline: 'We build where your data lives. Production in 4 weeks.',
-    summary:
-      'An engineer builds AI inside your systems, not a sandbox. A prototype in an afternoon, production in one to four weeks.',
+    headline: 'I build inside your systems, through your security review.',
+    subline:
+      'You see something running against your real data in the first week. Most scopes reach production in one to four weeks, and your team runs it from there.',
+    line: 'I build AI inside your systems, through your security review, and hand it to your team.',
+    highlights: ['A working prototype on your real data', 'Connectors, pipelines and permissions underneath', 'Handoff to the team that will run it'],
+    summary: "When a deployment has to clear a bank's security review, the work is everything around the model. That's the part I build.",
+    who: { title: 'When to bring me in' },
     forWho: [
-      'Ops and IT leaders with a stalled AI pilot',
-      'Regulated teams facing a real security review',
-      'Execs who want production, not another demo',
+      "Your AI pilot demoed well and then couldn't be deployed",
+      "You're in banking, insurance, health or education, with a real security review ahead",
+      "Someone on your team owns a workflow that's ready to change",
     ],
+    get: {
+      title: 'What the build delivers',
+      intro: "When a deployment has to clear a bank's security review, the work is everything around the model. That's the part I build.",
+      photo: 'transit',
+    },
     deliverables: [
-      'A working prototype on your real data',
-      'Agents wired to governed data, with role-level security',
-      'The connectors, pipelines and permissions underneath',
+      'A working prototype on your real data, with the risks in writing',
+      'Agents wired to your data, custom applications, and the pipelines and permissions underneath',
       'A build that goes through your security review',
       'Handoff to the team that will run it',
-      'Patterns and playbooks that make the next build cheaper',
+      'Pattern libraries, playbooks and readiness checklists for the next build',
     ],
+    how: { title: 'How a build runs', lede: 'People get specific about what they want once they can see their own data moving.' },
     steps: [
-      { title: 'Discover', body: 'First sessions are with your data and security people. We map permissions, data and past blockers.' },
-      { title: 'Prototype', body: 'An agent on your live data in five to ten minutes. A usable prototype in an afternoon.' },
-      { title: 'Ship', body: 'Production in one to four weeks, inside your systems. Sign-in, data connections and permissions get handled early.' },
-      { title: 'Hand off', body: 'Your team runs it. You keep the patterns, playbooks and checklists for the next build.' },
+      { title: 'Discover', body: 'The first sessions are with your data and security people: the permissions model, where the data sits and what stalled any earlier attempt.' },
+      { title: 'Prototype', body: 'I can connect an agent to your live data in five to ten minutes. A usable prototype takes an afternoon.' },
+      { title: 'Build', body: 'The build happens in your systems. Most scopes reach production in one to four weeks.' },
+      { title: 'Hand over', body: 'Your team runs it and keeps the patterns and checklists, so the next build starts from them.' },
     ],
+    // ART-DIRECTION.md 8.16 ruler (legacy-source:index.html How I work: "five minutes, sometimes ten",
+    // "a usable prototype takes an afternoon", "production in one to four weeks for most scopes").
+    // minutes: [low, high] on the log scale the ruler draws.
+    ruler: {
+      caption: 'Drawn to a log scale, minutes to weeks.',
+      marks: [
+        { value: '5–10 min', label: 'an agent on your live data', minutes: [5, 10] },
+        { value: 'an afternoon', label: 'a usable prototype', minutes: [240, 240] },
+        { value: '1–4 weeks', label: 'production, for most scopes', minutes: [10080, 40320] },
+      ],
+    },
     proof: ['domopalooza-keynote-build', 'domo-ai-pipeline-audit', 'domo-delivery-practice'],
+    proofBlock: {
+      title: 'Work on governed enterprise data',
+      caption:
+        "At Domopalooza 2026 I wired five agents to governed enterprise data with Claude Code, live and unrehearsed inside Domo's CEO keynote. The same keynote's pipeline audit logged 25 fixes across 5 ETLs, with zero errors.",
+      third: 'A 67-person delivery practice, built from zero at Domo inside a year.',
+      photo: 'keynote',
+    },
     pricingKeys: ['idea-sprint', 'mvp-build', 'product-partner'],
+    cost: {
+      line: `An Idea Sprint is ${price('idea-sprint')} for one week. An MVP build is ${price('mvp-build')} over two to four weeks, and Product Partner is ${range('product-partner')} a month after launch.`,
+    },
     faq: [
-      { q: 'What does it cost?', a: `An Idea Sprint is ${price('idea-sprint')} for one week. An MVP build is ${price('mvp-build')} over 2–4 weeks.` },
-      { q: 'Do you work inside our environment?', a: 'Yes. The build happens in your systems, so your reviewers judge real software, not a demo.' },
-      { q: 'How fast is fast?', a: 'An agent reaches your live data in five to ten minutes. Production takes one to four weeks.' },
-      { q: 'What if day one misses the mark?', a: 'You stop, and the first payment is refunded. That is the Day-1 checkpoint.' },
-      { q: 'Who runs it after launch?', a: `Your team, named during discovery. Or keep us on as a Product Partner at ${price('product-partner')}.` },
-      { q: 'Which industries?', a: 'Twelve so far, from banking to higher education. That includes banks, insurers and universities.' },
+      { q: 'Do you work inside our environment?', a: 'Yes. The build happens in your systems, so your reviewers judge working software in your own environment. I hit the connectors, sign-in, pipelines and access rules early instead of at the end.' },
+      { q: "What if the first day isn't the direction we want?", a: "You stop, and the first payment is refunded. At the end of day one you see working software on your own data, so you're judging something real." },
+      { q: 'Who runs it after launch?', a: `Your team. During discovery we name who will own the workflow, and the handoff centers on what they need to operate it. For ongoing help, Product Partner is ${range('product-partner')} a month.` },
     ],
-    cta: { label: 'Book a scoping call', href: bookHref('forward-deployed-engineering') },
+    partner: { title: 'Partners for bigger builds', slugs: ['clearsquare', 'go-ai'] },
+    closing: {
+      salutation: PROBLEM,
+      title: 'Bring one workflow someone on your team owns.',
+      lede: 'An analyst checking dataflows for errors, or an ops team routing records. Send a line about it and get a written, fixed quote within 24 hours.',
+      secondary: EMAIL,
+    },
+    // Figure 13.4 (02): where the work sits, bands listed top to bottom as drawn.
+    fig: {
+      bands: ['The app your team uses', 'Model', 'Pipelines', 'Sign-in and access rules by role', 'Connectors', 'Your data: warehouse, CRM, files'],
+      bracket: { from: 'Pipelines', to: 'Connectors', label: 'I hit these early' },
+      tag: 'Built in your systems',
+      caption: 'Most of a deployment is everything around the model, inside your environment.',
+    },
+    cta: { label: callLabel('a scoping call'), href: bookHref('forward-deployed-engineering') },
   },
   {
     slug: 'agentic-workflows',
+    no: '03',
+    figure: 'workflow',
     name: 'Agentic workflow optimization',
     short: 'Agents',
+    label: 'Agentic workflow optimization',
     url: '/services/agentic-workflows/',
     color: 'violet',
-    headline: 'Fire the busywork.',
-    subline: 'Agents take the repeat tasks. Your people take the wins.',
-    summary:
-      'The wins hide in work nobody documented: handoffs, approvals, copy-paste between systems. Agents take the mechanical parts; people keep the judgment calls.',
+    headline: 'I put agents on the work nobody documented.',
+    subline:
+      "I map one team's handoffs, approvals and copy-paste between systems, then put the best target on an agent. People keep the judgment calls.",
+    line: "I map one team's repeat work and put the best target on an agent.",
+    highlights: ["A map of one team's repeat work", 'Ranked targets, with the hours at stake', 'One agent in production, with human checkpoints'],
+    summary: 'Agents with human checkpoints take the mechanical parts. Your people keep the decisions that need judgment.',
+    who: { title: 'Where an agent helps' },
     forWho: [
-      'Ops leaders buried in handoffs and approvals',
-      'Teams copy-pasting between systems every week',
-      'Owners who want hours back, not more headcount',
+      'A team retypes records from one system into another',
+      'People classify, route or check the same kind of record every week',
+      'A manager signs off the same request type every day',
     ],
+    get: { title: 'What the workflow audit delivers', intro: 'Agents with human checkpoints take the mechanical parts. Your people keep the decisions that need judgment.' },
     deliverables: [
       "A map of one team's repeat work",
       'Ranked automation targets, with the hours at stake',
       'One agent in production on your systems',
-      'Human-in-the-loop checkpoints where judgment matters',
-      'Role-level security on governed data',
+      'Human checkpoints wherever a person has to decide',
+      'Access rules by role, on your own data',
     ],
+    how: { title: 'How we pick the first workflow', lede: 'Two to three weeks from the first sit-down to one agent in production.' },
     steps: [
-      { title: 'Shadow', body: 'We sit with the team and log every repeat task, from handoffs to copy-paste.' },
-      { title: 'Rank', body: 'Each task gets an hours-saved estimate and a risk call. You pick the first target.' },
-      { title: 'Build', body: 'One agent ships in 2–3 weeks, with human checkpoints on the judgment calls.' },
-      { title: 'Scale', body: "Each new agent reuses the last one's patterns. The second costs less than the first." },
+      { title: 'Sit in', body: 'I sit with the team and log the repeat work: handoffs, approvals, copy-paste between systems.' },
+      { title: 'Rank', body: 'Each task gets an hours-at-stake estimate and a risk call. You pick the first target.' },
+      { title: 'Build', body: 'One agent goes into production, with a person approving the judgment calls.' },
+      { title: 'Reuse', body: 'The patterns and checklists from the first agent carry over to the next one.' },
     ],
     proof: ['domopalooza-keynote-build', 'governed-agents-podcast', 'domo-ai-pipeline-audit'],
+    proofBlock: {
+      title: 'Agents built in public',
+      caption:
+        "On Domo's podcast with CMO Mark Boothe, I built a human-resources agentic app live: human-in-the-loop workflows, role-level security and pro-code App Studio builds, in 39 minutes. At Domopalooza 2026 I built five more agents live in the CEO keynote.",
+    },
+    // ART-DIRECTION.md 13.3 row 1b and 9.3: the podium-1400 photo band under the hero (this page
+    // only). Caption and alt: COPY-V2 B3 (legacy alt, verbatim).
+    band: {
+      file: 'podium-1400',
+      alt: 'Will West presenting at the Domopalooza 2026 keynote, Josh James watching',
+      caption: { lead: 'Domopalooza 2026, the CEO keynote.', text: 'Josh James watching from the right.' },
+    },
     pricingKeys: ['workflow-audit', 'mvp-build'],
+    cost: {
+      line: `A workflow audit plus one agent is ${price('workflow-audit')} over two to three weeks. Larger builds are priced as an MVP build, ${price('mvp-build')}.`,
+    },
     faq: [
-      { q: 'Which workflows suit agents?', a: 'Classification, extraction, routing and retrieval. They are most of the volume and rarely need the most expensive model.' },
-      { q: 'Will agents replace my team?', a: 'Agents take the mechanical work. People keep the judgment calls and approve what matters.' },
-      { q: 'Is our data safe?', a: 'Agents run on governed data with role-level security and human checkpoints.' },
-      { q: 'What does it cost?', a: `A workflow audit plus one agent is ${price('workflow-audit')}, delivered in 2–3 weeks.` },
-      { q: 'Do running costs keep growing?', a: 'They fall over time. Tighter patterns cut token use and move tasks to cheaper models.' },
+      { q: 'Which work suits an agent?', a: 'Classification, extraction, routing and retrieval make up most of the volume. They run below frontier capability, which is why local models keep taking more of them.' },
+      { q: 'Does the agent make the judgment calls?', a: 'No. Agents take the mechanical parts, and human checkpoints sit wherever a person has to decide.' },
+      { q: 'Do running costs keep growing?', a: 'They come down. As the reusable parts get tighter, token use falls and the model tier each task needs comes down with it.' },
     ],
-    cta: { label: 'Book a workflow call', href: bookHref('agentic-workflows') },
+    partner: { title: 'Private inference through Go.AI', slugs: ['go-ai'] },
+    closing: {
+      salutation: PROBLEM,
+      title: 'Name the task your team repeats every week.',
+      lede: 'Send a line about it. A written, fixed quote comes back within 24 hours.',
+      secondary: EMAIL,
+    },
+    // Figure 13.4 (03): an example workflow; `decide` is the step a person keeps.
+    fig: {
+      steps: ['Request arrives by email', 'Retyped into the CRM', 'Checked against the policy sheet', 'Approve?', 'Filed, customer notified'],
+      decide: 4,
+      decideLabel: 'A person decides',
+      agentLabel: 'Agent takes these',
+      caption: 'An example, not a client workflow. The agent takes the repeat steps; a person keeps the approval.',
+    },
+    cta: { label: callLabel('a workflow call'), href: bookHref('agentic-workflows') },
   },
   {
     slug: 'saas-replacement',
+    no: '04',
+    figure: 'bricks',
     name: 'SaaS replacement',
     short: 'Replace SaaS',
+    label: 'SaaS replacement',
     url: '/services/saas-replacement/',
     color: 'coral',
-    headline: 'Stop renting your software.',
-    subline: 'One custom app. No per-seat tax.',
-    summary:
-      'Most core SaaS functions can now be rebuilt in-house and owned outright. We tell you which tools to replace and which to keep.',
+    headline: 'I replace rented software with an app you own.',
+    subline:
+      'Most core SaaS functions can now be rebuilt in-house, fitted to how your team works. The audit also tells you which tools to keep.',
+    line: "Rebuild a per-seat tool as an app you own, or find out it's worth keeping.",
+    highlights: ['A keep-or-replace call on each tool', 'One custom app on your data', 'Your data migrated from the old tool'],
+    startWith: 'Custom replacement app',
+    summary: 'One custom app that does the job you rent a tool for today, with the code and data in your hands.',
+    who: { title: 'When replacing makes sense' },
     forWho: [
-      'Teams paying per seat for features they never use',
-      'Ops leaders stitching three tools into one process',
-      'Finance leads facing another renewal increase',
+      'You pay per seat for the few features your team uses',
+      'Your team stitches three tools together to run one process',
+      'A renewal date is coming and nobody has checked usage',
     ],
+    get: { title: 'What the replacement includes', intro: 'One custom app that does the job you rent a tool for today, with the code and data in your hands.' },
     deliverables: [
-      'An audit of the tools you pay for',
-      'A keep-or-replace call for each, using your numbers',
-      'One custom app that does the job you actually use',
+      'An audit of the tools you pay for, with a keep-or-replace call on each',
+      'One custom app on your data, fitted to how the team works',
       'Your data migrated from the old tool',
-      'Code and data you own outright',
+      'Code and data you own',
+      'Old and new running side by side until you cancel',
     ],
+    how: { title: 'How a replacement runs', lede: 'Three to six weeks from audit to switch-over.' },
     steps: [
-      { title: 'Audit', body: 'List the tools, seats and renewal dates. We flag what your team actually uses.' },
-      { title: 'Decide', body: 'Run your own numbers in the calculator. Keep the SaaS wherever it still wins.' },
-      { title: 'Build', body: 'One custom app in 3–6 weeks, fitted to how your team works.' },
-      { title: 'Switch', body: 'We migrate the data and run both side by side. Cancel when you trust it.' },
+      { title: 'Audit', body: 'List the tools, seats and renewal dates. I flag what your team actually uses.' },
+      { title: 'Decide', body: 'Run your own numbers in the calculator. Keep the SaaS wherever it still does the job better.' },
+      { title: 'Build', body: 'One custom app, fitted to how your team works.' },
+      { title: 'Switch', body: 'I migrate the data and run both side by side. Cancel the subscription when you trust the new app.' },
     ],
     proof: [],
+    // No replacement case study exists: the night band shows the playbooks and the keep list.
+    proofBlock: {
+      title: "What I'd replace first",
+      caption:
+        "No replacement case study is published yet. Below are the six categories I'd look at first, the signs to look for, and the cases where a tool is worth keeping.",
+      keepTitle: 'When to keep the SaaS',
+      keepLede: 'The audit says so plainly. Run your own numbers before you decide.',
+    },
     pricingKeys: ['saas-replacement-app', 'product-partner'],
+    cost: {
+      line: `A replacement app is ${price('saas-replacement-app')} over three to six weeks. What you save depends on your seats and renewals, so the calculator runs on your numbers.`,
+    },
     faq: [
-      { q: 'Can a custom app replace SaaS?', a: 'For many core functions, yes. The build-versus-buy line moved, and most companies have not caught up.' },
-      { q: 'When should we keep the SaaS?', a: 'Keep it when it is cheap, deeply wired in or carries compliance you need. The audit says so plainly.' },
-      { q: 'How much will we save?', a: 'That depends on your seats and renewals. The calculator uses your numbers, never ours.' },
-      { q: 'What does a replacement cost?', a: `A custom replacement app is ${price('saas-replacement-app')}, built in 3–6 weeks.` },
-      { q: 'Who maintains the app?', a: `Your team, or us as a Product Partner at ${price('product-partner')}.` },
+      { q: 'How much will we save?', a: "It depends on your seats, prices and renewal dates, so I don't quote a savings figure. The calculator on the Replace SaaS page runs on your numbers." },
+      { q: 'When should we keep the SaaS?', a: "When it's cheap per seat and does the job, when other systems depend on it, or when it carries compliance you'd have to rebuild." },
+      { q: 'Who maintains the app?', a: `Your team, with the code and data in your hands. Or keep me on as a Product Partner at ${range('product-partner')} a month.` },
     ],
-    cta: { label: 'Replace a tool', href: '/replace/' },
+    partner: null,
+    closing: {
+      salutation: PROBLEM,
+      title: "Start with the tool you'd most like to cancel.",
+      lede: 'Run your own numbers first, or send a line about it for a written, fixed quote within 24 hours.',
+      secondary: { label: callLabel('a 20-minute call'), href: bookHref('saas-replacement') },
+    },
+    // Figure 13.4 (04): the bricks (src/figs/bricks.mjs, WS5) on a night plate; caption COPY-V2 C6.
+    fig: { caption: 'Six rented tools and one app you own.' },
+    cta: { label: 'Run your numbers', href: '/replace/' },
   },
   {
     slug: 'ai-training',
+    no: '05',
+    figure: 'seats',
     name: 'AI training',
     short: 'Training',
+    label: 'AI training',
     url: '/services/ai-training/',
     color: 'lime',
-    headline: '200 people. One day. Fluent.',
-    subline: 'Hands-on training for teams of 10 to 200.',
+    headline: "The job is finished when your team doesn't need me.",
+    subline:
+      'Hands-on sessions on the tools your teams already use, for up to 200 people at a time. Each session comes with a prompt and workflow playbook to keep.',
+    line: 'Hands-on sessions on your own tools, for teams of up to 25, 75 or 200.',
+    highlights: ['Exercises built on your workflows', 'Separate tracks for builders and everyone else', 'A prompt and workflow playbook to keep'],
     summary:
-      'Hands-on sessions on the tools your teams already use, up to 200 people at a time. Hundreds trained so far, across departments and customer teams.',
+      'If a tool only works while its trainer is in the room, the team still depends on one person. So the exercises run on your work.',
+    who: { title: 'Who the training is for' },
     forWho: [
-      'Leaders rolling out AI tools company-wide',
-      'Teams that tried AI once and stalled',
-      'Departments that need playbooks, not a pep talk',
+      'Leaders rolling out an AI tool to the whole company',
+      'Teams that tried AI once and went back to the old way',
+      'Engineers and analysts who want a hands-on Claude Code track',
     ],
+    get: {
+      title: 'What each session includes',
+      intro: 'If a tool only works while its trainer is in the room, the team still depends on one person. So the exercises run on your work.',
+    },
     deliverables: [
       'Live, hands-on sessions for up to 200 people',
       'Exercises built on your tools and workflows',
       'Separate tracks for builders and everyone else',
       'A prompt and workflow playbook to keep',
-      'A shortlist of ideas your people want built',
+      'A shortlist of ideas worth building (department and all-hands days)',
     ],
+    how: { title: 'How a session comes together', lede: 'From the quote to a half or full day in the room.' },
     steps: [
-      { title: 'Scope', body: 'A call with your leads on tools, roles and goals. A fixed quote within 24 hours.' },
-      { title: 'Tailor', body: 'We build exercises on your workflows, so the practice carries over on Monday.' },
-      { title: 'Train', body: 'Half or full day, hands-on, up to 200 people per session.' },
-      { title: 'Follow through', body: 'Everyone leaves with a playbook. You get a list of ideas worth building.' },
+      { title: 'Scope', body: 'Send the headcount, the tools and the roles. A written, fixed quote comes back within 24 hours.' },
+      { title: 'Build the exercises', body: "I build them on your workflows, so people practice on work they'll do next week." },
+      { title: 'Teach', body: 'Half or full day, hands-on, up to 200 people per session, on site or remote.' },
+      { title: 'Follow through', body: 'Everyone keeps the playbook. Your leads get the shortlist of ideas worth building.' },
     ],
-    // claude-code-enablement links to this very page and repeats the photo band's first shot.
-    proof: ['logisteed-tokyo', 'domo-delivery-practice'],
+    // claude-code-enablement links to this very page; the photos carry the sessions instead.
+    proof: [],
+    proofBlock: {
+      title: "Sessions I've run",
+      caption:
+        'At Domo I built a 67-person delivery practice from zero, and several hundred more people have come through the training beneath it, across departments and inside customer organizations.',
+      // ART-DIRECTION.md 9.3: domo-stc-720 (<= 432px) and a photo pair (workshop, Logisteed).
+      photo: 'domo-enablement',
+      pair: ['workshop', 'logisteed'],
+    },
     pricingKeys: ['training-team', 'training-department', 'training-all-hands'],
+    cost: {
+      line: `From ${price('training-team')} for a team of up to 25 to ${price('training-all-hands')} for an all-hands day of up to 200.`,
+    },
     faq: [
-      { q: 'How many people per session?', a: 'Up to 200. Groups of 25 or 75 get more one-on-one time.' },
-      { q: 'Is it hands-on?', a: 'Yes. People build on their own laptops with your tools instead of watching slides.' },
-      { q: 'Which tools do you teach?', a: 'The ones your teams use, plus Claude Code for builders. Exercises are tailored to your stack.' },
-      { q: 'On site or remote?', a: 'Both. Customer sessions have run on site as far from Phoenix as Tokyo.' },
-      { q: 'What does it cost?', a: `From ${price('training-team')} for up to 25 people to ${price('training-all-hands')} for up to 200.` },
+      { q: 'How many people per session?', a: 'Up to 200. Team sessions take up to 25 people and department sessions up to 75.' },
+      { q: 'Is it hands-on?', a: 'Yes. The exercises are built on your own tools and workflows, and the all-hands day pairs a keynote with hands-on labs.' },
+      { q: 'On site or remote?', a: 'Either. I work from Phoenix and travel when the work earns the trip, and customer sessions have taken me as far as Tokyo.' },
     ],
-    cta: { label: 'Book a training call', href: bookHref('ai-training') },
+    partner: null,
+    closing: {
+      salutation: PROBLEM,
+      title: 'Send the headcount and the tools your teams use.',
+      lede: 'A written, fixed quote comes back within 24 hours.',
+      secondary: EMAIL,
+    },
+    // Figure 13.4 (05): the 200 seats with the three tier rows (src/figs/seats.mjs, WS5).
+    fig: { caption: 'One session seats up to 200. Row one is a team of 25; rows one to three, a department of 75.' },
+    cta: { label: callLabel('a training call'), href: bookHref('ai-training') },
   },
   {
     slug: 'hackathons',
+    no: '06',
+    figure: 'judging-sheet',
     name: 'Hackathon hosting',
     short: 'Hackathons',
+    label: 'Hackathon hosting',
     url: '/services/hackathons/',
     color: 'amber',
-    headline: 'Ideas in. Prototypes out.',
-    subline: 'We run the room. You keep the builds.',
-    summary:
-      'One or two days where your teams build working prototypes on real data. We run the room, the judging and the demos.',
+    headline: 'Hackathons work better than documentation.',
+    subline:
+      'Your teams spend one or two days building working prototypes on real data. I run the event, and your teams keep what they build.',
+    line: 'Mixed teams build working prototypes on real data in one or two days.',
+    highlights: ['Prep with your leads: themes, data, teams', 'Judging and a demo hour', 'Prototypes your teams keep'],
+    summary: 'The capability stays with the people closest to the problem, and so do the prototypes.',
+    who: { title: 'Who a hackathon suits' },
     forWho: [
-      'Companies that want AI ideas from the front line',
-      'Leaders who need proof before funding a build',
-      'Teams that learn faster by building than reading',
+      'Leaders who want AI ideas from the people closest to the work',
+      'Companies that want proof on real data before funding a build',
+      "Teams that have read the AI memo and haven't built anything yet",
     ],
+    get: { title: 'What the event includes', intro: 'The capability stays with the people closest to the problem, and so do the prototypes.' },
+    // F-5: who staffs the event is unconfirmed, so the facilitation line names no one.
     deliverables: [
-      'Prep with your leads: themes, data and teams',
-      'Facilitators in the room for the whole event',
+      'Prep with your leads: themes, data access and team mix',
+      'Facilitation for the whole event',
       'Judging criteria and a demo hour',
       'Working prototypes your teams keep',
-      'A ranked shortlist to fund next',
+      'A ranked shortlist of what to fund next',
     ],
+    how: { title: 'How the event runs', lede: 'Prep with your leads, then one or two days of building.' },
     steps: [
-      { title: 'Frame', body: 'We pick themes with your leaders and set up safe access to real data.' },
-      { title: 'Build', body: 'Mixed teams build for one or two days. We unblock, coach and keep time.' },
-      { title: 'Demo', body: 'Every team demos to the room. Judges score impact and feasibility.' },
-      { title: 'Ship', body: 'The winning idea can become an MVP build with a fixed quote.' },
+      { title: 'Frame', body: 'I pick themes with your leaders and set up safe access to real data.' },
+      { title: 'Build', body: 'Mixed teams build for one or two days. I unblock, coach and keep time.' },
+      { title: 'Demo', body: 'Every team demos to the room, and judges score impact and feasibility.' },
+      { title: 'Fund', body: 'The winning idea can become an MVP build, quoted in writing like any other.' },
     ],
     proof: [],
+    proofBlock: {
+      title: 'The record behind it',
+      caption:
+        'No hackathon case study is published yet. The record behind it: a 67-person delivery practice built from zero at Domo, and hundreds trained across departments and customer teams.',
+      // ART-DIRECTION.md 9.3: never captioned as a hackathon.
+      photo: 'mainstage',
+    },
     pricingKeys: ['hackathon'],
+    cost: {
+      line: `A hosted hackathon is ${price('hackathon')} for one or two days, including prep with your leads.`,
+    },
     faq: [
-      { q: 'Why a hackathon, not a document?', a: 'Hackathons work better than documentation. People learn by building on their own data.' },
       { q: 'Do people need to code?', a: 'No. Mixed teams pair builders with the people closest to the problem.' },
-      { q: 'Who owns what gets built?', a: 'You do. Every prototype and its code stays with your company.' },
-      { q: 'How big can it be?', a: 'Tell us your headcount and we size the teams, rooms and judging to fit.' },
-      { q: 'What does it cost?', a: `A hosted hackathon is ${price('hackathon')}, for 1–2 days plus prep.` },
+      { q: 'What do we keep?', a: 'The working prototypes your teams build, and a ranked shortlist of what to fund next.' },
+      { q: 'What happens to the winning idea?', a: `It can become an MVP build, quoted in writing like any other: ${price('mvp-build')} over two to four weeks.` },
     ],
-    cta: { label: 'Book a hackathon call', href: bookHref('hackathons') },
+    partner: null,
+    closing: {
+      salutation: PROBLEM,
+      title: 'Pick the problems worth a day of building.',
+      lede: 'Send the headcount and the themes. A written, fixed quote comes back within 24 hours.',
+      secondary: EMAIL,
+    },
+    // Figure 13.4 (06): an example judging sheet; `ring` is the red-ringed column.
+    fig: {
+      columns: ['Team', 'Impact', 'Feasibility', 'Fund next'],
+      teams: ['Team 1', 'Team 2', 'Team 3', 'Team 4'],
+      ring: 'Fund next',
+      caption: 'An example judging sheet. Judges score impact and feasibility, and the shortlist ranks what to fund next.',
+    },
+    cta: { label: callLabel('a hackathon call'), href: bookHref('hackathons') },
   },
   {
     slug: 'consulting',
+    no: '07',
+    figure: 'two-weeks',
     name: 'Business consulting',
     short: 'Consulting',
+    label: 'AI and business consulting',
     url: '/consulting/',
     color: 'orchid',
-    headline: 'Know your next move.',
-    subline: 'A clear AI plan in two weeks, priced up front.',
-    summary:
-      'Two weeks to find where AI pays back in your business. You leave with a ranked plan and fixed quotes for the first builds.',
+    headline: 'You talk to the person who writes the code.',
+    subline:
+      'A two-week AI strategy sprint: interviews with your leaders and the people doing the work, ranked opportunities with costs, and a written 90-day plan.',
+    line: 'Two weeks to find where AI pays back, ending in a written 90-day plan.',
+    highlights: ['Interviews with leaders and the people doing the work', 'Ranked opportunities, with costs', 'Fixed quotes for the first builds'],
+    summary: 'Two weeks to find where AI pays back in your business. Build with me or without me.',
+    who: { title: 'Who the sprint is for' },
     forWho: [
-      'Execs asked for an AI plan with a deadline',
-      'Owners unsure where AI fits in their business',
-      'Leaders choosing between build, buy and wait',
+      'Executives asked for an AI plan with a deadline',
+      "Owners who can't yet say where AI fits in the business",
+      'Leaders deciding whether to build, buy or wait',
     ],
+    get: { title: 'What the two weeks produce', intro: 'Two weeks to find where AI pays back in your business. Build with me or without me.' },
     deliverables: [
       'Interviews with leaders and the people doing the work',
-      'A ranked list of AI opportunities, with costs',
-      'A build-versus-buy call for each candidate',
+      'Ranked AI opportunities, each with a cost',
+      'A build-versus-buy call for each',
       'A written 90-day plan your team can run',
       'Fixed quotes for the first builds',
     ],
+    how: { title: 'How the two weeks run', lede: null },
     steps: [
       { title: 'Listen', body: 'Short interviews with leaders, data owners and the people doing the work.' },
-      { title: 'Map', body: 'We trace where the data sits, who owns each workflow and what blocked past attempts.' },
-      { title: 'Rank', body: 'Every opportunity gets a cost, a payback estimate and a risk call.' },
-      { title: 'Plan', body: 'You get a written plan and fixed quotes. Build with us or without us.' },
+      { title: 'Map', body: 'We trace where the data sits, who owns each workflow and what blocked earlier attempts.' },
+      { title: 'Rank', body: 'Each opportunity gets a cost and a risk call.' },
+      { title: 'Plan', body: 'You get the written plan and fixed quotes for the first builds.' },
     ],
-    proof: ['domo-ai-pipeline-audit', 'domo-delivery-practice'],
+    // E7 #inside: the legacy consulting answers (legacy-source:consulting/index.html), nearly verbatim.
+    inside: {
+      title: 'Data access, security review and handoff',
+      blocks: [
+        {
+          title: 'Bring one workflow.',
+          body: 'Start with a workflow someone on your team owns: an analyst checking dataflows for errors, or an operations team classifying and routing records.',
+          link: { label: 'Read the pipeline audit', href: '/work/domo-ai-pipeline-audit/' },
+        },
+        {
+          title: 'Data and security people in the first session.',
+          body: 'We trace where the records sit, which permissions the workflow needs and what blocked earlier attempts.',
+        },
+        {
+          title: 'Reviewers see working software.',
+          body: 'Building against those constraints gives your reviewers working software to evaluate in your own environment.',
+        },
+        {
+          title: 'Your team takes it over.',
+          body: 'During discovery we identify who will own the workflow after launch. The build and handoff center on what those people need to run it.',
+        },
+      ],
+    },
+    proof: ['domo-ai-pipeline-audit'],
+    proofBlock: {
+      title: 'A pipeline audit, live',
+      caption:
+        "Two mortgage dataflows ran without an error and still produced wrong numbers. I found why, live, with Claude Code and the Domo API: 25 fixes across 5 ETLs, zero errors. In another pipeline I'd look first for repeated conditions, filters that match no records and missing fallback values.",
+      photo: 'keynote',
+      printout: true,
+    },
     pricingKeys: ['strategy-sprint', 'idea-sprint'],
+    cost: {
+      line: `A two-week strategy sprint is ${price('strategy-sprint')}. If you then build with me, a one-week Idea Sprint at ${price('idea-sprint')} is the smallest first step.`,
+    },
     faq: [
-      { q: 'What does it cost?', a: `A two-week strategy sprint is ${price('strategy-sprint')}, quoted in writing before work starts.` },
-      { q: 'What should we bring?', a: 'A workflow someone on your team owns. Think an analyst checking dataflows, or ops routing records.' },
-      { q: 'Who joins the first session?', a: 'The workflow owner plus your data and security people. They know what blocked earlier attempts.' },
-      { q: 'Do we have to build with you?', a: `No, the plan is yours. If you build with us, an Idea Sprint at ${price('idea-sprint')} is the natural first step.` },
-      { q: 'How is this different from a big firm?', a: 'You talk to the person who builds. The first builds in your plan come with fixed quotes.' },
+      { q: 'What should we bring?', a: 'A workflow someone on your team owns, such as an analyst checking dataflows for errors or an ops team classifying and routing records.' },
+      { q: 'Who joins the first session?', a: 'The workflow owner and the people responsible for your data and security. They know what blocked earlier attempts.' },
+      { q: 'Do we have to build with you?', a: 'No, the plan is yours. If you do build with me, the first builds in it come with fixed quotes.' },
+      { q: 'What does it cost to start a build?', a: `A one-week Idea Sprint is ${price('idea-sprint')}. An MVP build is ${price('mvp-build')} over two to four weeks, scoped in writing before work starts.` },
     ],
+    partner: { title: 'A team through ClearSquare', slugs: ['clearsquare'] },
+    closing: {
+      salutation: PROBLEM,
+      title: 'Tell me what has blocked AI so far.',
+      lede: 'Start with a short call. If it fits, I scope the sprint in writing before either of us commits.',
+      secondary: EMAIL,
+    },
+    // Figure 13.4 (07): two weeks drawn as a plan; phases at equal widths, order fixed.
+    fig: {
+      phases: ['Listen', 'Map', 'Rank', 'Plan'],
+      out: ['Written 90-day plan', 'Fixed quotes for the first builds'],
+      caption: 'The order of the two weeks is fixed; how long each phase takes depends on how many people we interview.',
+    },
     cta: { label: 'Start a strategy sprint', href: bookHref('consulting') },
   },
 ];
@@ -290,8 +564,9 @@ export function serviceBySlug(slug) {
   return services.find((s) => s.slug === slug);
 }
 
-// Extras for /replace/: replacement playbooks by category, and when to keep the SaaS.
-// Process only. No savings figures (REDESIGN.md section 2): the calculator uses visitor numbers.
+// Extras for /replace/ and the SaaS page: replacement playbooks by category, and when to keep the
+// SaaS. Process only. No savings figures (REDESIGN.md section 2): the calculator uses visitor numbers.
+// COPY-V2 E4 touch-ups: reporting and help desk signs (F-20: "the same ten questions" was unsourced).
 export const saasPlaybooks = [
   {
     key: 'crm',
@@ -314,13 +589,13 @@ export const saasPlaybooks = [
   {
     key: 'reporting',
     category: 'Dashboards and reporting',
-    signs: 'Viewer seats cost more than the questions they answer.',
+    signs: 'You pay for viewer seats to read a few reports.',
     build: 'Focused dashboards on your warehouse, plus an agent that answers in plain English.',
   },
   {
     key: 'helpdesk',
     category: 'Help desk and ticketing',
-    signs: 'Most tickets are the same ten questions, answered by hand.',
+    signs: 'Many tickets ask the same questions, answered by hand.',
     build: 'A ticket queue with an agent that drafts answers and routes the rest.',
   },
   {

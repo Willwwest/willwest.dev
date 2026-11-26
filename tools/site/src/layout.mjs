@@ -1,5 +1,7 @@
-// The document around every page: <head> per REDESIGN.md §4, then skip link, header, mobile
-// menu, <main>, footer and bottom bar. build.mjs calls layout(page, body, ctx, { generator }).
+// The document around every page: <head> per REDESIGN.md §4, then skip link, header (folio strip
+// + masthead), mobile menu, <main>, footer and bottom bar. build.mjs calls
+// layout(page, body, ctx, { generator }). page.opsMeter is ignored (the Ops Health meter is gone,
+// ART-DIRECTION.md 8.9); pages drop the flag and build.mjs drops it from its contract at the gate.
 //
 // The CSP <meta> is not written here: .github/scripts/page_policy.py inserts it straight after
 // the single <meta charset="utf-8">, which is why that tag must stay first and unique.
@@ -7,12 +9,17 @@
 import { html, attrs } from './lib/html.mjs';
 import { skipLink, header, mobileMenu, footer, bottomBar } from './components/shell.mjs';
 
-export const FONT_PRELOADS = ['/assets/fonts/space-grotesk-latin-var.woff2', '/assets/fonts/inter-latin-var.woff2'];
-export const THEME_COLOR = '#070B16';
+// Art Direction v2 (ART-DIRECTION.md 5.1): preload the Newsreader roman and the Franklin files only.
+export const FONT_PRELOADS = ['/assets/fonts/newsreader-opsz48-latin-wght.woff2', '/assets/fonts/libre-franklin-latin-wght.woff2'];
+// The paper ground (--bg-0): the browser chrome matches the page (ART-DIRECTION.md 4.1, 8.10).
+export const THEME_COLOR = '#F4F4F1';
 
-// The Control Room mark on navy, as an SVG data URL (img-src allows data:).
-const FAVICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#070B16'/><path d='M17 45 32 19l15 26H17Z' fill='none' stroke='#8D96B8' stroke-width='3' stroke-linejoin='round'/><circle cx='32' cy='19' r='7' fill='#2EE6C5'/><circle cx='17' cy='45' r='7' fill='#8B7CFF'/><circle cx='47' cy='45' r='7' fill='#FFB547'/></svg>";
-const FAVICON = `data:image/svg+xml,${FAVICON_SVG.replace(/[<>#"]/g, encodeURIComponent)}`;
+// The live node as the favicon (ART-DIRECTION.md section 10): a --bg-0 square, a 1.5px ink circle
+// r 22 and the red disc r 7 sitting on the circle at 45 degrees (top right). An SVG data URL, so
+// no extra request (img-src allows data:). Literal colours are allowed here only (tells.mjs V1
+// exempts <link rel="icon">); they are the --bg-0, --ink-1 and --signal tokens.
+const FAVICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='#F4F4F1'/><circle cx='32' cy='32' r='22' fill='none' stroke='#14161A' stroke-width='1.5'/><circle cx='47.56' cy='16.44' r='7' fill='#CC2E1A'/></svg>";
+export const FAVICON = `data:image/svg+xml,${FAVICON_SVG.replace(/[<>#"]/g, encodeURIComponent)}`;
 
 export function layout(page, body, ctx, { generator } = {}) {
   const canonical = page.path.endsWith('/') ? ctx.origin + page.path : null;
@@ -36,7 +43,7 @@ export function layout(page, body, ctx, { generator } = {}) {
     html`<meta property="og:locale" content="en_US">`,
     html`<meta name="twitter:card" content="summary">`,
     html`<meta name="theme-color" content="${THEME_COLOR}">`,
-    html`<meta name="color-scheme" content="dark">`,
+    html`<meta name="color-scheme" content="light">`,
     generator && html`<meta name="generator" content="${generator}">`,
     html`<link rel="icon" href="${FAVICON}">`,
     ...FONT_PRELOADS.map((href) => html`<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`),
@@ -51,7 +58,7 @@ export function layout(page, body, ctx, { generator } = {}) {
 ${head.map((line) => html`${line}\n`)}</head>
 <body ${attrs({ class: page.bodyClass || false })}>
 ${skipLink()}
-${header(ctx, { withOpsMeter: Boolean(page.opsMeter) })}
+${header(ctx)}
 ${mobileMenu(ctx)}
 <main id="main" tabindex="-1">
 ${body}

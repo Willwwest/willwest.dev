@@ -48,7 +48,7 @@ const ORIGIN = 'https://willwest.dev';
 const GENERATOR = 'willwest.dev/tools/site';
 const SITE_ASSETS = path.join(ROOT, 'assets/site');
 const FX_DIR = path.join(ROOT, 'assets/fx');
-const FONTS = ['/assets/fonts/space-grotesk-latin-var.woff2', '/assets/fonts/inter-latin-var.woff2'];
+const FONTS = ['/assets/fonts/newsreader-opsz48-latin-wght.woff2', '/assets/fonts/libre-franklin-latin-wght.woff2'];
 const BUDGET_GZIP = 60 * 1024; // REDESIGN.md §9: each page's CSS + JS (excluding three) ≤ 60 KB gzip
 const STRICT = process.argv.includes('--strict');
 // Paths a page module may never write to (REDESIGN.md §4: left untouched by the generator).

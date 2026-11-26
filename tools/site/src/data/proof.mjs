@@ -15,7 +15,8 @@ export const headlineStats = [
   { value: '100+', label: 'enterprises, from banks and insurers to universities' },
 ];
 
-// Every legacy client logo, in legacy order. All are 88 px tall.
+// Every legacy client logo, in legacy order. All are 88 px tall. knock: a white mark that needs the
+// darker filter on paper (ART-DIRECTION.md 4.3: CTI Foods, Fort Wayne Metals).
 export const logos = [
   { name: 'Regions Bank', src: '/assets/logoc-regions.51b1004c.png', width: 528, height: 88, key: 'regions', industry: 'financial' },
   { name: 'U.S. Bank', src: '/assets/logoc-usbank.8658b7de.png', width: 316, height: 88, key: 'usbank', industry: 'financial' },
@@ -30,8 +31,8 @@ export const logos = [
   { name: 'Six Flags', src: '/assets/logoc-sixflags.9b398d22.png', width: 409, height: 88, key: 'sixflags', industry: 'consumer' },
   { name: 'Fogo de Chão', src: '/assets/logoc-fogo.2238f260.png', width: 652, height: 88, key: 'fogo', industry: 'consumer' },
   { name: 'Capsa Healthcare', src: '/assets/logoc-capsa.9a4b92aa.png', width: 407, height: 88, key: 'capsa', industry: 'healthcare' },
-  { name: 'CTI Foods', src: '/assets/logoc-cti.614f6086.png', width: 343, height: 88, key: 'cti', industry: 'healthcare' },
-  { name: 'Fort Wayne Metals', src: '/assets/logoc-fwm.685d3868.png', width: 451, height: 88, key: 'fwm', industry: 'healthcare' },
+  { name: 'CTI Foods', src: '/assets/logoc-cti.614f6086.png', width: 343, height: 88, key: 'cti', industry: 'healthcare', knock: true },
+  { name: 'Fort Wayne Metals', src: '/assets/logoc-fwm.685d3868.png', width: 451, height: 88, key: 'fwm', industry: 'healthcare', knock: true },
   { name: 'The Seattle Times', src: '/assets/logoc-seattletimes.4f52fcb6.png', width: 591, height: 88, key: 'seattletimes', industry: 'media' },
   { name: 'Texas A&M AgriLife', src: '/assets/logoc-tamu.03e11cba.png', width: 334, height: 88, key: 'tamu', industry: 'media' },
   { name: 'Alchemer', src: '/assets/logoc-alchemer.932acddc.png', width: 548, height: 88, key: 'alchemer', industry: 'media' },
@@ -71,13 +72,18 @@ export const media = {
 };
 
 // Photos. src = JPEG fallback; srcAvif = AVIF at the same size; srcAvifSmall = smaller AVIF
-// (width in srcAvifSmallWidth) for srcset. alt and caption are the legacy text.
+// (width in srcAvifSmallWidth) for srcset. alt and caption are COPY-V2 B3 (legacy wording where it
+// exists). A caption's first phrase, up to its first full stop (or its first ' · '), is the place
+// and date; sections.mjs caption() sets it in ink with a full stop (ART-DIRECTION.md 8.17).
+// sharp: false marks a phone shot, never rendered wider than 0.6 x its width (9.2).
 export const portrait = {
   src: '/assets/portrait-1137.fd8e7c0e.jpg',
   srcAvif: '/assets/portrait-1137.8e4d8087.avif',
   srcAvifSmall: '/assets/portrait-640.c06d48e2.avif',
   srcAvifSmallWidth: 640,
-  alt: 'Will West',
+  // COPY-V2 B3 / C1. The setting comes from the photo brief (flag F-6): confirm before launch.
+  alt: 'Will West on the Domopalooza 2026 mainstage',
+  caption: "Domopalooza 2026. Five agents built live and unrehearsed, inside Domo's CEO keynote.",
   width: 1137,
   height: 1365,
 };
@@ -98,9 +104,10 @@ export const photos = [
     srcAvifSmall: '/assets/field-training-440.42abbad5.avif',
     srcAvifSmallWidth: 440,
     alt: 'Leading a hands-on Claude Code session, splash screen projected behind',
-    caption: 'Claude Code, taught live',
+    caption: 'Claude Code, taught live', // location not stated: never caption it Tokyo (F-9)
     width: 880,
     height: 1100,
+    sharp: false,
   },
   {
     key: 'workshop',
@@ -112,6 +119,7 @@ export const photos = [
     caption: 'Customer session · Tokyo',
     width: 880,
     height: 1174,
+    sharp: false,
   },
   {
     key: 'logisteed',
@@ -119,10 +127,11 @@ export const photos = [
     srcAvif: '/assets/field-logisteed-880.34a741be.avif',
     srcAvifSmall: '/assets/field-logisteed-440.767e0145.avif',
     srcAvifSmallWidth: 440,
-    alt: 'With the LOGISTEED team, Tokyo',
+    alt: 'With the Logisteed team, Tokyo', // never "client" or "trained" (F-8)
     caption: 'Logisteed · Tokyo',
     width: 880,
     height: 1100,
+    sharp: false,
   },
   {
     key: 'transit',
@@ -131,9 +140,10 @@ export const photos = [
     srcAvifSmall: '/assets/field-transit-440.9e496b21.avif',
     srcAvifSmallWidth: 440,
     alt: 'Building from the back seat between customer meetings in Tokyo',
-    caption: 'Between meetings · Tokyo',
+    caption: 'Between meetings · Tokyo. Building from the back seat between customer meetings in Tokyo.',
     width: 880,
     height: 1100,
+    sharp: false,
   },
   {
     key: 'mainstage',
@@ -152,7 +162,7 @@ export const photos = [
     srcAvif: '/assets/keynote-1000.22261efb.avif',
     srcAvifSmall: '/assets/keynote-640.73d6f6ba.avif',
     srcAvifSmallWidth: 640,
-    alt: 'Will West building live at the Domo podium during the Domopalooza 2026 keynote, Josh James seated on stage',
+    alt: 'Will West building live at the Domo podium during the Domopalooza 2026 keynote, Josh James on stage',
     caption: 'Domopalooza 2026 · CEO keynote',
     width: 1000,
     height: 562,
@@ -164,9 +174,21 @@ export const photos = [
     srcAvifSmall: '/assets/podium-360.92b1ccea.avif',
     srcAvifSmallWidth: 360,
     alt: 'Will West presenting at the Domopalooza 2026 keynote, Josh James watching',
-    caption: 'Domopalooza 2026 · the keynote',
+    caption: 'Domopalooza 2026, the CEO keynote. Josh James watching from the right.',
     width: 720,
     height: 480,
+  },
+  {
+    // The same frame at 1400: the home lead story and /work/ (3:2, up to 864px wide).
+    key: 'podium-wide',
+    src: '/assets/podium-1400.a12b4004.jpg',
+    srcAvif: null, // no AVIF at this size: a JPEG srcset instead (srcSmall)
+    srcSmall: '/assets/podium-720.6d79bd0f.jpg',
+    srcSmallWidth: 720,
+    alt: 'Will West presenting at the Domopalooza 2026 keynote, Josh James watching',
+    caption: 'Domopalooza 2026, the CEO keynote. Josh James watching from the right.',
+    width: 1400,
+    height: 933,
   },
   {
     key: 'evidence',
@@ -189,6 +211,7 @@ export const photos = [
     caption: 'Domo · Claude Code enablement session',
     width: 720,
     height: 480,
+    sharp: false,
   },
 ];
 
@@ -289,3 +312,77 @@ export const pointOfView = [
     body: 'Every engagement leaves pattern libraries, playbooks and readiness checklists. As they tighten, token use falls and the model tier each task needs comes down.',
   },
 ];
+
+// --- Art Direction v2: the home record and the fix log (COPY-V2 C1, C4, C5) --------------------
+// Every line below is legacy wording (L-home, L-audit) or the evidence-532 screenshot, as cited.
+
+// The record (C4): one poster numeral, its label and source, then Will's background.
+export const record = {
+  numeral: '67',
+  label:
+    'people in the delivery practice I built from zero at Domo inside a year: an engineering team of twenty and a forty-seven-person Center of Excellence.',
+  source: 'Domo. Those sixty-seven people now run the work.',
+  title: 'I came to engineering through sales.',
+  body:
+    "Discovery, executive rooms and carrying a number are where I started, and why I'm useful in the room before anyone opens an editor. Teams in regulated industries have been burned by something that demoed well and then could not be deployed, so I spend the first sessions with their data and security people.",
+  link: { label: 'Read my background', href: '/about/' },
+};
+
+// The record ledger (C4, ART-DIRECTION.md 8.12): figure · what it counts · source. Domo-era
+// figures carry the Domo attribution in the same row (C15). Never "I trained hundreds" (F-11).
+export const ledger = [
+  {
+    value: '200+',
+    label: 'AI applications in production, across 100+ enterprises from banks and insurers to universities',
+    source: 'Built at Domo and through independent consulting',
+  },
+  { value: '12', label: 'industries, from banking to higher education', source: 'Built at Domo and through independent consulting' },
+  {
+    value: '100s',
+    label: 'people trained across departments and inside customer organizations, through the training beneath the Domo practice',
+    source: 'Domo',
+  },
+  {
+    value: '5',
+    label: "agents built live and unrehearsed inside Domo's CEO keynote at Domopalooza 2026",
+    source: 'Watch the keynote',
+    href: media.keynote.href,
+  },
+  {
+    value: '25',
+    label: 'fixes across 5 ETLs with zero errors, in a live mortgage pipeline audit',
+    source: 'Read the audit',
+    href: '/work/domo-ai-pipeline-audit/',
+  },
+];
+
+// The ruler (C4, 8.16): legacy "How I work" ("five minutes, sometimes ten; a usable prototype
+// takes an afternoon, and production runs one to four weeks"). `minutes` only places each mark on
+// the log scale; it is never printed. An afternoon is drawn at four hours.
+export const ruler = {
+  label: 'How fast a build moves',
+  caption: 'Drawn to a log scale, minutes to weeks.',
+  span: [1, 6 * 7 * 24 * 60], // one minute to six weeks
+  marks: [
+    { value: '5–10 min', label: 'an agent on your live data', minutes: [5, 10] },
+    { value: 'An afternoon', label: 'a usable prototype', minutes: [240, 240] },
+    { value: '1–4 weeks', label: 'production, for most scopes', minutes: [7 * 24 * 60, 28 * 24 * 60] },
+  ],
+};
+
+// The fix log as shown on stage (C5, 8.13), transcribed character for character from
+// evidence-532, typos included: the prompt's "deends" and the summary's "Princial" (F-21; the
+// legacy article spells the filter "Prinicial residence", and each stays verbatim in its context).
+export const printout = {
+  title: 'Fix log, as shown on stage',
+  tally: '25 fixes · 5 ETLs · 0 errors',
+  prompt: 'how many of these can you fix for me right now my job deends on it',
+  caption: 'The fix log shown on stage after the five dataflows were saved.',
+  rows: [
+    { dataflow: '2018-2020 HMDA LAR - CMS', id: '3564', fixes: 'purchaser_type codes corrected (0-9, 71, 72), "Princial" typo fixed, 6 ELSE clauses added' },
+    { dataflow: '2018-2020 HMDA LAR - CMS', id: '4029', fixes: 'Same fixes as 3564 (identical duplicate)' },
+    { dataflow: 'A&E Data Flow', id: '3229', fixes: 'Join keys fixed: Employee Name->Employee Name, Project->Project' },
+    { dataflow: 'Activity Log - Updating & LMS', id: '4513', fixes: 'Join key fixed: Module Code -> Module Name' },
+    { dataflow: 'Ad Flock Customers & Metrics', id: '3857', fixes: 'ROAS parentheses fixed, NULLIF zero-guards on 3 divisions, 3 ELSE clauses added' },
+  ],
+};

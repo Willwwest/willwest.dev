@@ -1,0 +1,683 @@
+#!/usr/bin/env node
+// The AI-tell lint: every **[lint]** item of ART-DIRECTION.md section 3, run over the CSS in
+// tools/site/styles and the text and markup of the generated pages. Exit 1 on any hit.
+//
+//   node tools/site/scripts/tells.mjs                        all CSS + every generated page
+//   node tools/site/scripts/tells.mjs --css-only             CSS only
+//   node tools/site/scripts/tells.mjs --html-only            generated pages only
+//   node tools/site/scripts/tells.mjs --pages /,/services/websites/
+//                                                            only these pages (no CSS unless --css)
+//   node tools/site/scripts/tells.mjs --css 51-services.css,55-sections.css
+//                                                            only these stylesheets (no pages unless --pages)
+//   node tools/site/scripts/tells.mjs --rules V2,C11         only these rules
+//   node tools/site/scripts/tells.mjs --summary              counts per rule, no hit lines
+//   node tools/site/scripts/tells.mjs --limit 5              print at most 5 hits per rule
+//
+// A builder checks their own work with --pages <their pages> --css <their stylesheets>.
+// Each hit prints as `file:line:col  RULE  message  «excerpt»` (paths relative to the repo root).
+//
+// Rules (section 3 unless noted):
+//   V1   colour literal outside 00-tokens.css (hex, rgb()/hsl()/lab()/color-mix() and friends,
+//        named colours; SVG fill/stroke attributes in the pages). Exempt: <meta name="theme-color">
+//        and the favicon <link rel="icon">, which must be literal.
+//   V2   box-shadow, text-shadow, filter: blur()/drop-shadow(), backdrop-filter, radial- and
+//        conic-gradient anywhere; linear-gradient outside a `.plate` rule (the graph paper, 8.5);
+//        SVG blur/shadow filters and gradients in the pages.
+//   V3   border-radius above 2px; 50% / var(--radius-pill) only on a selector naming the headshot
+//        or a node (the two circles the spec allows); SVG <rect rx|ry> above 2.
+//   V6   eyebrows: text-transform: uppercase, small caps, positive letter-spacing (buttons may use
+//        +0.005em, 5.4), and any `eyebrow` class or selector.
+//   V11  font-family values: outside 00-tokens.css only var(--font-display|body|mono), the three
+//        families or inherit; @font-face may name the three families and their metric fallbacks.
+//   V13  fake telemetry: `ops-meter`, `eyebrow--live`.
+//   V14  scroll reveal: `data-reveal`.
+//   R1   a class section 8 removes (section-header, btn--ghost, chip--sm, tick, card--service,
+//        logo-strip--marquee).
+//   T1   a deprecated alias or removed token (section 4.1: --teal, --amber…, --shadow-*,
+//        --glow-*, --inset-hi, --ease-spring, --dur-4, --z-meter) outside 00-tokens.css.
+//   M1   infinite animation (section 11), in CSS or as an SVG repeatCount="indefinite".
+//   C11  a COPY-V2 A5 banned word or phrase in rendered text.
+//   C12  an em dash, an exclamation mark or an emoji in rendered text.
+//   G1   a typed →, ↗ or ▾ (not in the font subsets; draw them with icon(), section 5.1).
+//
+// "Rendered text" is every text node in <body> (screen-reader-only text included), the <title>
+// (without the generator's " — Will West" separator, or a leading "Will West — "), the meta
+// description, and the alt, title, aria-label and placeholder attributes. Text inside
+// <code>/<pre> is exempt from the "!" check.
+//
+// Escape hatches (use sparingly, say why in a comment beside them):
+//   - `data-tells-ignore` on an element skips it and its subtree: the style guide's "don't"
+//     specimens only (13.14). In CSS, a rule whose every selector contains [data-tells-ignore]
+//     is skipped.
+//   - ALLOW below: exact phrases a rule may accept (e.g. a literal "end-to-end" test). Request
+//     additions from WS1.
+//
+// Generated pages are the ones carrying <meta name="generator" content="willwest.dev/tools/site">;
+// hand-written legacy pages and third-strand/ are never read.
+
+import { readFileSync, readdirSync, existsSync, lstatSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '../../..');
+const STYLES = path.resolve(HERE, '../styles');
+const TOKENS_FILE = path.join(STYLES, '00-tokens.css');
+const GENERATOR = '<meta name="generator" content="willwest.dev/tools/site">';
+const rel = (file) => path.relative(ROOT, file).split(path.sep).join('/');
+
+export const RULES = {
+  V1: 'colour literal outside 00-tokens.css',
+  V2: 'shadow, blur, glass or gradient',
+  V3: 'border-radius above 2px',
+  V6: 'eyebrow: uppercase, small caps, letter-spaced label or eyebrow class',
+  V11: 'font family other than Newsreader, Libre Franklin, IBM Plex Mono',
+  V13: 'fake telemetry (ops-meter, eyebrow--live)',
+  V14: 'scroll reveal (data-reveal)',
+  R1: 'class removed by ART-DIRECTION.md section 8',
+  T1: 'deprecated alias or removed token (section 4.1)',
+  M1: 'infinite animation (section 11)',
+  C11: 'COPY-V2 A5 banned word',
+  C12: 'em dash, exclamation mark or emoji in copy',
+  G1: 'typed arrow or chevron glyph (not in the font subsets; use icon())',
+};
+
+// Phrases a rule accepts. For the text rules (C11, C12, G1) the phrase is blanked out of the
+// text before the rule runs; for the others a hit whose excerpt matches is dropped.
+// { rule, re (with the g flag), why }
+export const ALLOW = [
+  { rule: 'C12', re: /Yum! Brands/g, why: 'a company name (proof.mjs logos), not an exclamation' },
+];
+
+// --- options ---------------------------------------------------------------------------------
+
+function parseArgs(argv) {
+  const o = { pages: null, css: null, cssOnly: false, htmlOnly: false, rules: null, summary: false, limit: Infinity };
+  for (let i = 0; i < argv.length; i++) {
+    const [flag, inline] = argv[i].split(/=(.*)/s);
+    const val = () => {
+      const v = inline ?? argv[++i];
+      if (v === undefined) usage(`${flag} needs a value`);
+      return v;
+    };
+    switch (flag) {
+      case '--pages': o.pages = val().split(',').map((s) => s.trim()).filter(Boolean); break;
+      case '--css': o.css = val().split(',').map((s) => s.trim()).filter(Boolean); break;
+      case '--css-only': o.cssOnly = true; break;
+      case '--html-only': o.htmlOnly = true; break;
+      case '--rules': o.rules = new Set(val().split(',').map((s) => s.trim().toUpperCase()).filter(Boolean)); break;
+      case '--summary': o.summary = true; break;
+      case '--limit': o.limit = Math.max(0, Number(val()) || 0); break;
+      case '-h': case '--help': usage(); break;
+      default: usage(`unknown option ${argv[i]}`);
+    }
+  }
+  if (o.cssOnly && o.htmlOnly) usage('--css-only and --html-only exclude each other');
+  if (o.rules) for (const r of o.rules) if (!RULES[r]) usage(`unknown rule ${r} (known: ${Object.keys(RULES).join(', ')})`);
+  // --pages alone checks only those pages; --css alone checks only those stylesheets.
+  o.doCss = !o.htmlOnly && (o.cssOnly || o.css !== null || o.pages === null);
+  o.doHtml = !o.cssOnly && (o.htmlOnly || o.pages !== null || o.css === null);
+  return o;
+}
+
+function usage(problem) {
+  const lines = readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1);
+  const head = lines.slice(0, lines.findIndex((l) => !l.startsWith('//')));
+  if (problem) console.error(`tells.mjs: ${problem}\n`);
+  console.error(head.map((l) => l.slice(3)).join('\n'));
+  process.exit(problem ? 2 : 0);
+}
+
+// --- hits ------------------------------------------------------------------------------------
+
+const hits = [];
+const TEXT_RULES = new Set(['C11', 'C12', 'G1']);
+let opts = { rules: null };
+
+function hit(rule, file, src, index, message, excerpt) {
+  if (opts.rules && !opts.rules.has(rule)) return;
+  const ex = String(excerpt ?? '').replace(/\s+/g, ' ').trim().slice(0, 90);
+  if (!TEXT_RULES.has(rule) && ALLOW.some((a) => a.rule === rule && new RegExp(a.re.source, a.re.flags.replace('g', '')).test(ex))) return;
+  const { line, col } = position(src, index);
+  hits.push({ rule, file, line, col, message, excerpt: ex });
+}
+
+// Line starts are cached per source text.
+const lineStarts = new Map();
+function position(src, index) {
+  let s = lineStarts.get(src);
+  if (!s) {
+    s = [0];
+    for (let i = 0; i < src.length; i++) if (src[i] === '\n') s.push(i + 1);
+    lineStarts.set(src, s);
+  }
+  let lo = 0, hi = s.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (s[mid] <= index) lo = mid; else hi = mid - 1;
+  }
+  return { line: lo + 1, col: index - s[lo] + 1 };
+}
+
+// --- shared vocabulary -----------------------------------------------------------------------
+
+const NAMED_COLOURS = new Set(('aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue ' +
+  'blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue ' +
+  'darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid ' +
+  'darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink ' +
+  'deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold ' +
+  'goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush ' +
+  'lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey ' +
+  'lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime ' +
+  'limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen ' +
+  'mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin ' +
+  'navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise ' +
+  'palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue ' +
+  'saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow ' +
+  'springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen').split(' '));
+const HEX = /(^|[^\w&-])#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/i;
+const COLOUR_FN = /(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(/i;
+// Properties whose identifiers are never colours (names, areas, keyframes, lists).
+const NON_COLOUR_PROPS = /^(font|font-family|src|content|grid-template-areas|grid-area|grid-row|grid-column|animation|animation-name|transition|transition-property|will-change|counter-reset|counter-increment|list-style|list-style-type|container|container-name|container-type|view-transition-name|quotes|unicode-range)$/;
+
+// Deprecated aliases and removed tokens (ART-DIRECTION.md 4.1).
+const DEPRECATED_TOKENS = /var\(\s*--(teal|amber|amber-hi|on-amber|violet|sky|coral|lime|orchid|shadow-[123]|inset-hi|glow-[\w-]+|ease-spring|dur-4|z-meter)\s*[,)]/;
+
+// Classes section 8 removes. Eyebrows count as V6, the telemetry ones as V13.
+const REMOVED_CLASSES = ['section-header', 'section-header--center', 'btn--ghost', 'chip--sm', 'tick', 'card--service', 'logo-strip--marquee'];
+const classRule = (cls) => {
+  if (cls === 'eyebrow--live' || /ops-meter/.test(cls)) return ['V13', `.${cls} is fake telemetry (8.1, 8.9)`];
+  if (/(^|[-_])eyebrow($|[-_])/.test(cls)) return ['V6', `.${cls} is an eyebrow (8.1: use .meta in an opener)`];
+  if (REMOVED_CLASSES.includes(cls)) return ['R1', `.${cls} is removed (section 8)`];
+  return null;
+};
+
+const FAMILIES = ['newsreader', 'libre franklin', 'ibm plex mono'];
+const FALLBACK_FAMILIES = ['newsreader fallback', 'libre franklin fallback', 'plex mono fallback'];
+const GENERIC = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
+
+// --- CSS ---------------------------------------------------------------------------------------
+
+// Same-length copy of the source with comments blanked and the insides of strings and url()
+// replaced, so braces, colons and semicolons inside them never confuse the scanner, and a hex
+// colour inside a string is not a hit. Newlines survive, so offsets map to the same lines.
+function maskCss(src) {
+  const out = src.split('');
+  const blank = (a, b, ch = ' ') => { for (let k = a; k < b; k++) if (out[k] !== '\n') out[k] = ch; };
+  for (let i = 0; i < src.length; ) {
+    const c = src[i];
+    if (c === '/' && src[i + 1] === '*') {
+      const end = src.indexOf('*/', i + 2);
+      const stop = end < 0 ? src.length : end + 2;
+      blank(i, stop);
+      i = stop;
+    } else if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < src.length && src[j] !== c && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
+      blank(i + 1, j, '_');
+      i = j + 1;
+    } else if (/^url\(/i.test(src.slice(i, i + 4)) && !/[\w-]/.test(src[i - 1] || '')) {
+      const end = src.indexOf(')', i);
+      const stop = end < 0 ? src.length : end;
+      blank(i + 4, stop, '_');
+      i = stop + 1;
+    } else i++;
+  }
+  return out.join('');
+}
+
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ');
+
+// Yields { kind: 'rule', prelude, index } for each block opener and
+// { kind: 'decl', prop, value, raw, index, valueIndex, selector, atRules } for each declaration.
+function* scanCss(src) {
+  const m = maskCss(src);
+  const stack = []; // { prelude }
+  let start = 0;
+  for (let i = 0; i < m.length; i++) {
+    const c = m[i];
+    if (c !== '{' && c !== '}' && c !== ';') continue;
+    const seg = m.slice(start, i);
+    const lead = seg.length - seg.trimStart().length;
+    const segIndex = start + lead;
+    if (c === '{') {
+      const prelude = stripComments(src.slice(segIndex, i)).trim();
+      yield { kind: 'rule', prelude, index: segIndex };
+      stack.push({ prelude });
+    } else if (seg.trim() && stack.length) {
+      const colon = seg.indexOf(':');
+      if (colon > 0) {
+        const prop = seg.slice(0, colon).trim().toLowerCase();
+        const vStart = start + colon + 1;
+        const value = m.slice(vStart, i).trim();
+        const raw = stripComments(src.slice(vStart, i)).trim();
+        const rules = stack.map((s) => s.prelude);
+        const selector = [...rules].reverse().find((p) => !p.startsWith('@')) || rules[rules.length - 1] || '';
+        if (/^[-\w]+$/.test(prop)) yield { kind: 'decl', prop, value, raw, index: segIndex, selector, atRules: rules.filter((p) => p.startsWith('@')), inFontFace: rules.some((p) => /^@font-face\b/i.test(p)) };
+      }
+    }
+    if (c === '}') stack.pop();
+    start = i + 1;
+  }
+}
+
+function readTokenValues() {
+  const css = stripComments(readFileSync(TOKENS_FILE, 'utf8'));
+  const root = /:root\s*\{([\s\S]*?)\}/.exec(css);
+  const out = {};
+  if (root) for (const t of root[1].matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) out[t[1]] = t[2].trim();
+  return out;
+}
+
+function resolveVars(value, tokens, depth = 0) {
+  return value.replace(/var\(\s*--([\w-]+)\s*(?:,([^)]*))?\)/g, (whole, name, fallback) => {
+    if (depth > 6) return whole;
+    if (name in tokens) return resolveVars(tokens[name], tokens, depth + 1);
+    return fallback !== undefined ? fallback : whole;
+  });
+}
+
+const selectors = (prelude) => prelude.split(',').map((s) => s.trim()).filter(Boolean);
+const everySelector = (prelude, re) => selectors(prelude).length > 0 && selectors(prelude).every((s) => re.test(s));
+const IGNORED_RULE = /\[data-tells-ignore\]/;
+
+function familiesOf(prop, raw) {
+  let list = raw;
+  if (prop === 'font') {
+    if (GENERIC.has(raw.trim().toLowerCase()) || /^(caption|icon|menu|message-box|small-caption|status-bar)$/i.test(raw.trim())) return [];
+    // the family list follows the size (and optional /line-height)
+    const sizeRe = /(?:^|\s)(?:[\d.]+(?:px|r?em|%|vw|vh|ch|ex|pt)|var\(--[\w-]+\)|calc\([^)]*\)|clamp\((?:[^()]|\([^)]*\))*\)|min\([^)]*\)|max\([^)]*\)|xx-small|x-small|small|medium|large|x-large|xx-large|larger|smaller)(?:\s*\/\s*(?:[\d.]+(?:px|r?em|%)?|var\(--[\w-]+\)|normal|calc\([^)]*\)))?\s+(.+)$/i;
+    const m = sizeRe.exec(raw.trim());
+    if (!m) return null;
+    list = m[1];
+  }
+  return list.split(',').map((f) => f.trim()).filter(Boolean);
+}
+
+function checkFamilies(file, src, d, tokensFile) {
+  const fams = familiesOf(d.prop, d.raw);
+  if (fams === null) return hit('V11', file, src, d.index, `cannot read the family list of this font shorthand; use var(--font-*)`, `${d.prop}: ${d.raw}`);
+  const bad = fams.filter((f) => {
+    const name = f.replace(/^['"]|['"]$/g, '').toLowerCase();
+    if (GENERIC.has(name) || /^var\(--font-(display|body|mono)\)$/.test(name) || FAMILIES.includes(name)) return false;
+    if (d.inFontFace && FALLBACK_FAMILIES.includes(name)) return false;
+    // the token stacks may name the metric fallbacks and the generic last resorts
+    if (tokensFile && (FALLBACK_FAMILIES.includes(name) || /^(georgia|times new roman|serif|arial|helvetica|sans-serif|ui-monospace|menlo|consolas|monospace)$/.test(name))) return false;
+    return true;
+  });
+  if (bad.length) hit('V11', file, src, d.index, `font famil${bad.length > 1 ? 'ies' : 'y'} ${bad.join(', ')} not allowed here (use var(--font-display|body|mono))`, `${d.prop}: ${d.raw}`);
+}
+
+function lintCss(file) {
+  const src = readFileSync(file, 'utf8');
+  const name = path.basename(file);
+  const tokensFile = file === TOKENS_FILE;
+  const tokens = readTokenValues();
+  for (const ev of scanCss(src)) {
+    if (ev.kind === 'rule') {
+      if (IGNORED_RULE.test(ev.prelude) && everySelector(ev.prelude, IGNORED_RULE)) continue;
+      // removed and banned classes in selectors: one hit per rule per selector list
+      const byRule = new Map();
+      for (const cm of ev.prelude.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
+        const r = classRule(cm[1]);
+        if (r && !byRule.has(r[0])) byRule.set(r[0], r[1]);
+      }
+      for (const [rule, why] of byRule) hit(rule, file, src, ev.index, `selector uses ${why}`, ev.prelude);
+      if (/\[data-reveal/.test(ev.prelude)) hit('V14', file, src, ev.index, 'selector targets data-reveal (scroll reveal is removed, section 11)', ev.prelude);
+      continue;
+    }
+    const d = ev;
+    if (IGNORED_RULE.test(d.selector) && everySelector(d.selector, IGNORED_RULE)) continue;
+    const show = `${d.prop}: ${d.raw}`;
+    const isCustom = d.prop.startsWith('--');
+    const v = d.value; // masked: strings and url() contents blanked
+
+    // V1 colour literals
+    if (!tokensFile) {
+      if (HEX.test(v)) hit('V1', file, src, d.index, 'hex colour; use a token from 00-tokens.css', show);
+      else if (COLOUR_FN.test(v)) hit('V1', file, src, d.index, `${COLOUR_FN.exec(v)[1]}() colour; use a token from 00-tokens.css`, show);
+      else if (!NON_COLOUR_PROPS.test(d.prop) && !isCustom) {
+        for (const id of v.matchAll(/(?<![\w-])([a-z]+)(?![\w(-])/gi)) {
+          if (NAMED_COLOURS.has(id[1].toLowerCase())) { hit('V1', file, src, d.index, `named colour "${id[1]}"; use a token`, show); break; }
+        }
+      }
+      for (const u of d.raw.matchAll(/url\(\s*['"]?(data:[^)]*)\)/gi)) {
+        if (/%23[0-9a-f]{3,8}\b|#[0-9a-f]{3,8}\b|rgba?\(/i.test(u[1])) hit('V1', file, src, d.index, 'colour literal inside a data: URL; draw it with currentColor or a token', show);
+      }
+    }
+
+    // T1 deprecated aliases and removed tokens
+    if (!tokensFile && DEPRECATED_TOKENS.test(v)) hit('T1', file, src, d.index, `deprecated token ${DEPRECATED_TOKENS.exec(v)[0].replace(/[,)]$/, ')')}`, show);
+
+    // V2 shadows, blur, glass, gradients
+    const none = /^(none|initial|inherit|unset|revert)$/i.test(v);
+    if ((d.prop === 'box-shadow' || d.prop === 'text-shadow') && !none) hit('V2', file, src, d.index, `${d.prop} (no shadows anywhere, section 6)`, show);
+    if (/^(-webkit-)?backdrop-filter$/.test(d.prop) && !none) hit('V2', file, src, d.index, 'backdrop-filter (glass)', show);
+    if (/^(-webkit-)?filter$/.test(d.prop) && /\b(blur|drop-shadow)\(/i.test(v)) hit('V2', file, src, d.index, 'filter blur()/drop-shadow()', show);
+    if (/(radial|conic)-gradient\(/i.test(v)) hit('V2', file, src, d.index, `${/(repeating-)?(radial|conic)-gradient/i.exec(v)[0]}`, show);
+    if (/linear-gradient\(/i.test(v) && !everySelector(d.selector, /\.plate(?![\w-])/)) hit('V2', file, src, d.index, 'linear-gradient outside the .plate graph paper', show);
+
+    // V3 radius
+    if (/^border(-[a-z]+)*-radius$/.test(d.prop)) {
+      const circleOk = /headshot|node/i.test(d.selector);
+      const resolved = resolveVars(v, tokens);
+      if (/var\(/.test(resolved)) hit('V3', file, src, d.index, 'radius from an unknown variable; use --radius-1 (2px) or 0', show);
+      for (const n of resolved.matchAll(/(-?[\d.]+)(px|r?em|%)?/g)) {
+        const num = parseFloat(n[1]);
+        if (!Number.isFinite(num) || num <= 0) continue;
+        if (n[2] === '%') {
+          if (!circleOk) { hit('V3', file, src, d.index, `${n[0]} radius; the circle is for the headshot and the node disc only`, show); break; }
+        } else if ((n[2] === 'em' || n[2] === 'rem' ? num * 16 : num) > 2) {
+          hit('V3', file, src, d.index, `radius ${n[0]} is above 2px`, show);
+          break;
+        }
+      }
+    }
+
+    // V6 eyebrows
+    if (d.prop === 'text-transform' && /uppercase/i.test(v)) hit('V6', file, src, d.index, 'text-transform: uppercase', show);
+    if (/^font-variant(-caps)?$/.test(d.prop) && /small-caps|all-small-caps|petite-caps|unicase|titling-caps/i.test(v)) hit('V6', file, src, d.index, 'small caps (5.4, V17)', show);
+    if (d.prop === 'letter-spacing') {
+      const r = resolveVars(v, tokens).trim();
+      const n = /^(-?[\d.]+)(em|rem|px)?$/.exec(r);
+      const num = n ? parseFloat(n[1]) : 0;
+      const em = n ? (n[2] === 'px' ? num / 16 : num) : 0;
+      const btnOk = everySelector(d.selector, /\.btn(?![\w-])|\.btn--/) && em <= 0.005;
+      if (num > 0 && !btnOk) hit('V6', file, src, d.index, `positive letter-spacing ${r} (labels are never letter-spaced; buttons +0.005em at most)`, show);
+    }
+
+    // V11 fonts
+    if (d.prop === 'font-family' || d.prop === 'font' || (tokensFile && /^--font-/.test(d.prop))) checkFamilies(file, src, d, tokensFile);
+    else if (isCustom && /^--font-/.test(d.prop) && !/^var\(--font-(display|body|mono)\)$/.test(d.raw.trim())) checkFamilies(file, src, { ...d, prop: 'font-family' }, false);
+
+    // M1 infinite animation
+    if (/^(-webkit-)?animation(-iteration-count)?$/.test(d.prop) && /\binfinite\b/i.test(v)) hit('M1', file, src, d.index, 'infinite animation (motion runs once and holds)', show);
+  }
+}
+
+// --- HTML ----------------------------------------------------------------------------------------
+
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes']);
+const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '—', ndash: '–', hellip: '…', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', middot: '·', times: '×', rarr: '→', larr: '←', excl: '!', frac12: '½', minus: '−', deg: '°', copy: '©' };
+
+function decode(s) {
+  return s.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z][a-z0-9]*);/gi, (whole, ref) => {
+    if (ref[0] === '#') {
+      const code = ref[1] === 'x' || ref[1] === 'X' ? parseInt(ref.slice(2), 16) : parseInt(ref.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    }
+    return NAMED_ENTITIES[ref.toLowerCase()] ?? whole;
+  });
+}
+
+// A small tokenizer: start tags (with attributes and their offsets), end tags and text runs.
+function* tokens(doc) {
+  const n = doc.length;
+  let i = 0;
+  while (i < n) {
+    const lt = doc.indexOf('<', i);
+    if (lt < 0) { yield { type: 'text', text: doc.slice(i), index: i }; return; }
+    if (lt > i) yield { type: 'text', text: doc.slice(i, lt), index: i };
+    if (doc.startsWith('<!--', lt)) { const e = doc.indexOf('-->', lt + 4); i = e < 0 ? n : e + 3; continue; }
+    const next = doc[lt + 1] || '';
+    if (next === '!' || next === '?') { const e = doc.indexOf('>', lt); i = e < 0 ? n : e + 1; continue; }
+    if (next === '/') {
+      const e = doc.indexOf('>', lt);
+      yield { type: 'end', name: doc.slice(lt + 2, e < 0 ? n : e).trim().toLowerCase(), index: lt };
+      i = e < 0 ? n : e + 1;
+      continue;
+    }
+    if (!/[a-z]/i.test(next)) { yield { type: 'text', text: '<', index: lt }; i = lt + 1; continue; }
+    let j = lt + 1;
+    while (j < n && !/[\s/>]/.test(doc[j])) j++;
+    const name = doc.slice(lt + 1, j).toLowerCase();
+    const attrs = [];
+    for (;;) {
+      while (j < n && /[\s/]/.test(doc[j])) j++;
+      if (j >= n || doc[j] === '>') break;
+      let k = j + 1;
+      while (k < n && !/[\s/>=]/.test(doc[k])) k++;
+      const an = doc.slice(j, k).toLowerCase();
+      j = k;
+      while (j < n && /\s/.test(doc[j])) j++;
+      let value = '', vIndex = j;
+      if (doc[j] === '=') {
+        j++;
+        while (j < n && /\s/.test(doc[j])) j++;
+        const q = doc[j];
+        if (q === '"' || q === "'") { const e = doc.indexOf(q, j + 1); vIndex = j + 1; value = doc.slice(j + 1, e < 0 ? n : e); j = e < 0 ? n : e + 1; }
+        else { let e = j; while (e < n && !/[\s>]/.test(doc[e])) e++; vIndex = j; value = doc.slice(j, e); j = e; }
+      }
+      attrs.push({ name: an, value: decode(value), index: vIndex });
+    }
+    const end = Math.min(n, j + 1);
+    const map = new Map();
+    for (const a of attrs) if (!map.has(a.name)) map.set(a.name, a);
+    const selfClosing = doc[j - 1] === '/';
+    yield { type: 'start', name, attrs, attr: (a) => map.get(a)?.value ?? null, attrAt: (a) => map.get(a)?.index ?? lt, index: lt, raw: doc.slice(lt, end), selfClosing };
+    i = end;
+    if (RAW_TEXT.has(name)) {
+      const close = doc.toLowerCase().indexOf(`</${name}`, i);
+      const stop = close < 0 ? n : close;
+      yield { type: 'raw', name, text: doc.slice(i, stop), index: i };
+      i = stop;
+    }
+  }
+}
+
+// A5 (COPY-V2): the banned words and phrases. Each pattern is matched case-insensitively.
+const BANNED = [
+  [/\bunlock(s|ed|ing)?\b/i, 'unlock'], [/\bsupercharg(e|es|ed|ing)\b/i, 'supercharge'], [/\belevat(e|es|ed|ing)\b/i, 'elevate'],
+  [/\bempower(s|ed|ing|ment)?\b/i, 'empower'], [/\bseamless(ly)?\b/i, 'seamless'], [/\bleverag(e|es|ed|ing)\b/i, 'leverage'],
+  [/\bstreamlin(e|es|ed|ing)\b/i, 'streamline'], [/\bgame[- ]chang(er|ers|ing)\b/i, 'game changer'],
+  [/\bcutting[- ]edge\b/i, 'cutting-edge'], [/\bbleeding[- ]edge\b/i, 'bleeding-edge'], [/\brevolutioni[sz](e|es|ed|ing)\b/i, 'revolutionize'],
+  [/\bnext[- ]level\b/i, 'next-level'], [/\bharness(es|ed|ing)?\b/i, 'harness'], [/\btransform(s|ed|ing|ative|ation|ations)?\b/i, 'transform(ative)'],
+  [/\breimagin(e|es|ed|ing)\b/i, 'reimagine'], [/\bunleash(es|ed|ing)?\b/i, 'unleash'], [/\bskyrocket(s|ed|ing)?\b/i, 'skyrocket'],
+  [/\bturbocharg(e|es|ed|ing)\b/i, 'turbocharge'], [/\brobust(ly|ness)?\b/i, 'robust'], [/\bbest[- ]in[- ]class\b/i, 'best-in-class'],
+  [/\bworld[- ]class\b/i, 'world-class'], [/\bstate[- ]of[- ]the[- ]art\b/i, 'state-of-the-art'], [/\binnovati(ve|on|ons)\b/i, 'innovative'],
+  [/\bturnkey\b/i, 'turnkey'], [/\bend[- ]to[- ]end\b/i, 'end-to-end'], [/\bsynerg(y|ies|istic)\b/i, 'synergy'], [/\bjourneys?\b/i, 'journey'],
+  [/\bsolutions\b/i, 'solutions'], [/\bactionable insights?\b/i, 'actionable insights'], [/\bdriv(e|es|ing) results\b/i, 'drive results'],
+  [/\bmov(e|es|ing) the needle\b/i, 'move the needle'], [/\bat scale\b/i, 'at scale'], [/\bin today['’]s fast[- ]paced world\b/i, "in today's fast-paced world"],
+  [/\bin the age of AI\b/i, 'in the age of AI'], [/\bthe future of work\b/i, 'the future of work'], [/\bimagine a world\b/i, 'imagine a world'],
+  [/\blook no further\b/i, 'look no further'], [/\bwe['’]ve got you covered\b/i, "we've got you covered"], [/\bit['’]s not just\b/i, "it's not just X, it's Y"],
+  [/\bdelv(e|es|ed|ing)\b/i, 'delve'], [/\bnavigat(e|es|ed|ing) the (\w+ )?landscape\b/i, 'navigate the landscape'], [/\bfluent(ly)?\b/i, 'fluent'],
+  [/\beffortless(ly)?\b/i, 'effortless'], [/\bsimply\b/i, 'simply'], [/\btruly\b/i, 'truly'], [/\bincredibly\b/i, 'incredibly'],
+  [/\bmagic(al|ally)?\b/i, 'magic'], [/\bbusywork\b/i, 'busywork'], [/\b(the|quick|big|early|easy|small|fast|real|your|our|more|those|these|biggest|first)\s+wins\b/i, 'wins (as a noun)'], [/\bruns? itself\b|\brunning itself\b/i, 'running itself'],
+  [/\bsells? while you sleep\b/i, 'sells while you sleep'], [/\bper[- ]seat tax\b/i, 'per-seat tax'], [/\binside your walls\b/i, 'inside your walls'],
+  [/\bno surprises\b/i, 'no surprises'],
+];
+
+const TEXT_ATTRS = ['alt', 'title', 'aria-label', 'placeholder', 'aria-description'];
+const COLOUR_ATTRS = new Set(['fill', 'stroke', 'stop-color', 'flood-color', 'lighting-color', 'color']);
+const SVG_TELLS = new Set(['fegaussianblur', 'fedropshadow', 'radialgradient', 'lineargradient']);
+
+function checkText(file, doc, text, index, { inCode = false, source = 'text' } = {}) {
+  if (!text || !/\S/.test(text)) return;
+  const decoded = decode(text);
+  const plainFor = (rule) => ALLOW.filter((a) => a.rule === rule).reduce((t, a) => t.replace(a.re, (m) => ' '.repeat(m.length)), decoded);
+  let plain = plainFor('C11');
+  // Offsets in `plain` drift from the source where entities decode, so a hit points at the raw
+  // position of the match when it can be found, else at the start of the run.
+  const rawAt = (re) => index + Math.max(0, text.search(re));
+  const ctx = (k) => plain.slice(Math.max(0, k - 40), k + 40);
+  const where = source === 'text' ? '' : ` in ${source}`;
+  for (const [re, word] of BANNED) {
+    const m = re.exec(plain);
+    if (m) hit('C11', file, doc, rawAt(re), `banned word "${word}" (COPY-V2 A5)${where}`, ctx(m.index));
+  }
+  plain = plainFor('C12');
+  let k = plain.indexOf('\u2014');
+  if (k >= 0) hit('C12', file, doc, rawAt(/\u2014|&mdash;|&#8212;|&#x2014;/i), `em dash${where} (use a colon, comma or full stop)`, ctx(k));
+  if (!inCode && (k = plain.indexOf('!')) >= 0) hit('C12', file, doc, rawAt(/!|&excl;|&#33;/i), `exclamation mark${where}`, ctx(k));
+  // Extended_Pictographic also holds (c), (r), TM and the arrows (G1 handles those).
+  const emoji = /(?![\u00a9\u00ae\u2122\u2190-\u21ff])\p{Extended_Pictographic}/u.exec(plain);
+  if (emoji) hit('C12', file, doc, index, `emoji ${emoji[0]}${where}`, ctx(emoji.index));
+  plain = plainFor('G1');
+  const glyph = /[\u2192\u2197\u25be]/.exec(plain);
+  if (glyph) hit('G1', file, doc, index + Math.max(0, text.indexOf(glyph[0])), `typed ${glyph[0]} (not in the font subsets; draw it with icon())`, ctx(glyph.index));
+}
+
+function lintHtml(file) {
+  const doc = readFileSync(file, 'utf8');
+  const siteName = 'Will West';
+  const stack = [];
+  let ignoreDepth = -1; // stack depth at which a data-tells-ignore subtree started
+  let inBody = false;
+  let codeDepth = 0;
+  for (const t of tokens(doc)) {
+    if (t.type === 'start') {
+      const ignoredHere = ignoreDepth >= 0;
+      if (!VOID.has(t.name) && !t.selfClosing) stack.push(t.name);
+      if (t.name === 'body') inBody = true;
+      if (!ignoredHere && t.attr('data-tells-ignore') !== null) { ignoreDepth = stack.length - (VOID.has(t.name) || t.selfClosing ? 0 : 1); continue; }
+      if (ignoredHere) continue;
+      if (t.name === 'code' || t.name === 'pre') codeDepth++;
+
+      // the head: only the description is copy
+      if (t.name === 'meta' && (t.attr('name') || '').toLowerCase() === 'description') checkText(file, doc, t.attr('content'), t.attrAt('content'), { source: 'meta description' });
+      const isThemeColor = t.name === 'meta' && (t.attr('name') || '').toLowerCase() === 'theme-color';
+      const isIcon = t.name === 'link' && /\bicon\b/i.test(t.attr('rel') || '');
+      if (isThemeColor || isIcon) continue;
+
+      for (const a of TEXT_ATTRS) if (t.attr(a) !== null) checkText(file, doc, t.attr(a), t.attrAt(a), { source: `${a}=""` });
+
+      // classes
+      const flagged = new Set();
+      for (const cls of (t.attr('class') || '').split(/\s+/).filter(Boolean)) {
+        const r = classRule(cls);
+        if (r && !flagged.has(r[0])) { flagged.add(r[0]); hit(r[0], file, doc, t.index, `element uses ${r[1]}`, t.raw); }
+      }
+      if (!flagged.has('V13') && t.attrs.some((a) => /ops-meter/.test(a.name) || (a.name !== 'class' && /ops-meter/.test(a.value)))) hit('V13', file, doc, t.index, 'ops-meter (fake telemetry, 8.9)', t.raw);
+      if (t.attr('data-reveal') !== null) hit('V14', file, doc, t.index, 'data-reveal (scroll reveal is removed, section 11)', t.raw);
+
+      // inline SVG: colours, radius, blur and gradients, endless animation, fonts
+      for (const a of t.attrs) {
+        if (!COLOUR_ATTRS.has(a.name)) continue;
+        const v = a.value.trim().toLowerCase();
+        if (!v || /^(none|currentcolor|transparent|inherit|context-fill|context-stroke)$/.test(v) || /^url\(#/.test(v)) continue;
+        if (/^#|^(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/.test(v) || NAMED_COLOURS.has(v)) hit('V1', file, doc, a.index, `${a.name}="${a.value}" (SVG reads tokens through CSS classes, never a literal)`, t.raw);
+      }
+      if (t.name === 'rect') for (const a of ['rx', 'ry']) if (t.attr(a) !== null && parseFloat(t.attr(a)) > 2) hit('V3', file, doc, t.attrAt(a), `<rect ${a}="${t.attr(a)}"> rounds above 2`, t.raw);
+      if (SVG_TELLS.has(t.name)) hit('V2', file, doc, t.index, `<${t.name}> in inline SVG`, t.raw);
+      if ((t.attr('repeatcount') || '').toLowerCase() === 'indefinite') hit('M1', file, doc, t.index, 'SVG animation repeats forever', t.raw);
+      if (t.attr('font-family') !== null) {
+        const fams = t.attr('font-family').split(',').map((f) => f.trim().replace(/^['"]|['"]$/g, '').toLowerCase());
+        if (fams.some((f) => !FAMILIES.includes(f) && !GENERIC.has(f))) hit('V11', file, doc, t.attrAt('font-family'), `font-family="${t.attr('font-family')}"`, t.raw);
+      }
+    } else if (t.type === 'end') {
+      const k = stack.lastIndexOf(t.name);
+      if (k >= 0) stack.length = k;
+      if (ignoreDepth >= 0 && stack.length <= ignoreDepth) { ignoreDepth = -1; continue; }
+      if (ignoreDepth >= 0) continue;
+      if ((t.name === 'code' || t.name === 'pre') && codeDepth) codeDepth--;
+    } else if (t.type === 'raw') {
+      if (ignoreDepth >= 0) continue;
+      if (t.name === 'title') {
+        // The " — Will West" separator is the generator's (build.mjs fullTitle), and a title that
+        // already names Will West may lead with "Will West — ": neither is copy.
+        const sep = '(?:\u2014|&mdash;|&#8212;|&#x2014;)';
+        const text = t.text.replace(new RegExp(` ${sep} ${siteName}$`), '').replace(new RegExp(`^${siteName} ${sep} `), '');
+        checkText(file, doc, text, t.index, { source: '<title>' });
+      } else if (t.name === 'textarea') {
+        checkText(file, doc, t.text, t.index, { source: 'textarea' });
+      }
+    } else if (t.type === 'text') {
+      if (!inBody || ignoreDepth >= 0) continue;
+      checkText(file, doc, t.text, t.index, { inCode: codeDepth > 0 });
+    }
+  }
+}
+
+// --- the page set --------------------------------------------------------------------------------
+
+function sitePages(dir = ROOT, prefix = '/') {
+  const found = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const name = entry.name;
+    if (entry.isDirectory()) {
+      if (name.startsWith('.') || name === 'node_modules' || (prefix === '/' && name === 'tools')) continue;
+      found.push(...sitePages(path.join(dir, name), `${prefix}${name}/`));
+    } else if (entry.isFile() && name === 'index.html') found.push(prefix);
+  }
+  if (prefix === '/' && existsSync(path.join(ROOT, '404.html')) && !lstatSync(path.join(ROOT, '404.html')).isSymbolicLink()) found.push('/404.html');
+  return found.sort();
+}
+const fileFor = (p) => path.join(ROOT, p.endsWith('/') ? `${p}index.html` : p);
+const isGenerated = (file) => readFileSync(file, 'utf8').includes(GENERATOR);
+
+function normalisePage(p) {
+  let s = p.trim();
+  if (!s.startsWith('/')) s = `/${s}`;
+  if (s.endsWith('/index.html')) s = s.slice(0, -'index.html'.length);
+  if (!s.endsWith('/') && !/\.html$/.test(s)) s += '/';
+  return s;
+}
+
+// --- main ----------------------------------------------------------------------------------------
+
+function main() {
+  opts = parseArgs(process.argv.slice(2));
+  const checked = { css: [], pages: [], skipped: [] };
+
+  if (opts.doCss) {
+    const all = readdirSync(STYLES).filter((f) => f.endsWith('.css')).sort();
+    let files = all;
+    if (opts.css) {
+      const want = opts.css.map((f) => path.basename(f));
+      const missing = want.filter((f) => !all.includes(f));
+      if (missing.length) usage(`no such stylesheet in tools/site/styles: ${missing.join(', ')}`);
+      files = all.filter((f) => want.includes(f));
+    }
+    for (const f of files) { lintCss(path.join(STYLES, f)); checked.css.push(f); }
+  }
+
+  if (opts.doHtml) {
+    const all = sitePages().filter((p) => isGenerated(fileFor(p)));
+    let pages = all;
+    if (opts.pages) {
+      pages = [];
+      for (const raw of opts.pages) {
+        const p = normalisePage(raw);
+        if (all.includes(p)) pages.push(p);
+        else checked.skipped.push(`${p} (${existsSync(fileFor(p)) ? 'not a generated page' : 'no such page; build first'})`);
+      }
+    }
+    for (const p of pages) { lintHtml(fileFor(p)); checked.pages.push(p); }
+  }
+
+  // report
+  const byRule = new Map(Object.keys(RULES).map((r) => [r, []]));
+  for (const h of hits) byRule.get(h.rule).push(h);
+  if (!opts.summary) {
+    for (const [rule, list] of byRule) {
+      for (const h of list.slice(0, opts.limit)) console.log(`${rel(h.file)}:${h.line}:${h.col}  ${rule}  ${h.message}  «${h.excerpt}»`);
+      if (list.length > opts.limit) console.log(`  … ${list.length - opts.limit} more ${rule} hit(s)`);
+    }
+    if (hits.length) console.log('');
+  }
+  const scope = [
+    checked.css.length ? `${checked.css.length} stylesheet(s)` : null,
+    checked.pages.length ? `${checked.pages.length} generated page(s)` : null,
+  ].filter(Boolean).join(' and ') || 'nothing';
+  console.log(`tells: ${hits.length} hit(s) in ${scope}${opts.rules ? ` (rules ${[...opts.rules].join(', ')})` : ''}`);
+  for (const [rule, list] of byRule) {
+    if (opts.rules && !opts.rules.has(rule)) continue;
+    const files = new Set(list.map((h) => rel(h.file)));
+    console.log(`  ${rule.padEnd(4)} ${String(list.length).padStart(4)}  ${RULES[rule]}${list.length ? `  (${files.size} file${files.size > 1 ? 's' : ''})` : ''}`);
+  }
+  for (const s of checked.skipped) console.log(`  skipped ${s}`);
+  if (!checked.css.length && !checked.pages.length) process.exit(2);
+  process.exit(hits.length ? 1 : 0);
+}
+
+// For tests: lint one file outside the page set and collect the hits.
+export function lintFiles({ css = [], html = [], rules = null } = {}) {
+  opts = { rules };
+  hits.length = 0;
+  for (const f of css) lintCss(f);
+  for (const f of html) lintHtml(f);
+  return hits.slice();
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

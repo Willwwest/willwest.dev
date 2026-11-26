@@ -1,6 +1,6 @@
 // Shell behaviour: the header's stuck state, the mobile menu (below 64em), the bottom bar's
-// hide-while-typing rule and the home page's Ops Health meter. Each part starts only when its
-// markup (from src/components/shell.mjs) is on the page.
+// hide-while-typing and yield rules, and focus clearance under the sticky header and fixed bar.
+// Each part starts only when its markup (from src/components/shell.mjs) is on the page.
 
 const root = document.documentElement;
 // The desktop nav breakpoint is 64em, not 1024px: em in a media query follows the visitor's
@@ -12,45 +12,27 @@ const toggle = document.querySelector('.nav-toggle[aria-controls]');
 const menu = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
 
 if (header) initHeader(header);
-if (toggle && menu) initMenu(toggle, menu);
+if (toggle && menu) initMenu(toggle, menu, header);
 const bar = document.querySelector('.bottom-bar');
 if (bar) initTyping();
 if (bar) initBarYield();
 initFocusClearance(bar, header);
 
 // ---------------------------------------------------------------------------------------------
-// Header: .is-stuck once the page scrolls; Ops Health meter climbs 42% → 98% with scroll
-// progress (static at 98% with reduced motion). One passive scroll listener, one rAF per frame.
+// Header: .is-stuck once the page scrolls (a state hook only; it changes nothing visually,
+// ART-DIRECTION.md 8.10). One passive scroll listener, at most one rAF per frame.
 
 function initHeader(el) {
-  const meter = el.querySelector('[data-ops-meter]');
-  const readout = meter && meter.querySelector('[data-ops-value]');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
   let queued = false;
-  let shown = -1;
-
   const update = () => {
     queued = false;
-    const y = window.scrollY;
-    el.classList.toggle('is-stuck', y > 4);
-    if (!meter) return;
-    const span = root.scrollHeight - window.innerHeight;
-    const progress = still.matches ? 1 : span > 0 ? Math.min(1, Math.max(0, y / span)) : 0;
-    const value = Math.round(42 + 56 * progress);
-    if (value === shown) return;
-    shown = value;
-    meter.style.setProperty('--ops', String(value / 100));
-    if (readout) readout.textContent = `${value}%`;
+    el.classList.toggle('is-stuck', window.scrollY > 4);
   };
-  const queue = () => {
+  addEventListener('scroll', () => {
     if (queued) return;
     queued = true;
     requestAnimationFrame(update);
-  };
-
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue, { passive: true });
-  if (still.addEventListener) still.addEventListener('change', queue);
+  }, { passive: true });
   update();
 }
 
@@ -64,10 +46,18 @@ function initHeader(el) {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function initMenu(button, panel) {
+function initMenu(button, panel, headerEl) {
   const desktop = matchMedia(DESKTOP_NAV);
+  // The sheet opens right under the masthead. The header is sticky at top: -folio height, so its
+  // bottom edge is lower at the top of the page (folio strip showing) than further down: measure
+  // it on open and on resize rather than assume --header-h (CSSOM write; CSP-safe).
+  const place = () => {
+    if (!headerEl) return;
+    const bottom = Math.max(0, Math.round(headerEl.getBoundingClientRect().bottom));
+    panel.style.setProperty('--menu-top', `${bottom}px`);
+  };
   // Everything a screen reader could reach outside the toggle and the panel, including the
-  // header's own links (wordmark, desktop nav, Book a call on tablets).
+  // header's own links (folio email, wordmark, desktop nav, the call button on tablets).
   const outside = () => document.querySelectorAll(
     'body > main, body > .site-footer, body > .bottom-bar, body > .skip-link, [data-site-header] a[href]',
   );
@@ -80,6 +70,7 @@ function initMenu(button, panel) {
   function open() {
     if (isOpen()) return;
     clearTimeout(hideTimer);
+    place();
     panel.hidden = false;
     panel.inert = false;
     button.setAttribute('aria-expanded', 'true');
@@ -143,6 +134,9 @@ function initMenu(button, panel) {
   const onDesktop = (event) => {
     if (event.matches) close({ restoreFocus: false });
   };
+  addEventListener('resize', () => {
+    if (isOpen()) place();
+  }, { passive: true });
   if (desktop.addEventListener) desktop.addEventListener('change', onDesktop);
   // Coming back through the back/forward cache with the menu open: start closed.
   addEventListener('pageshow', (event) => {
@@ -258,8 +252,8 @@ function initFocusClearance(barEl, headerEl) {
 
 // ---------------------------------------------------------------------------------------------
 // One CTA at a time: while a page's own primary action is on screen (marked
-// data-bottom-bar-yield, e.g. the home hero's Book button), the bottom bar stays out of the way,
-// so a phone never shows two "Book a call" buttons at once. It slides in once that button
+// data-bottom-bar-yield, e.g. the home hero's call button), the bottom bar stays out of the way,
+// so a phone never shows two "Set up a call" buttons at once. It slides in once that button
 // scrolls away or slips under the sticky header. The bar stays while it holds keyboard focus
 // (CSS :focus-within). Without JS (or IntersectionObserver) the bar simply stays.
 

@@ -1,168 +1,213 @@
-// Shared plumbing for every scene: a renderer whose z=0 plane maps one world unit to one CSS
-// pixel (origin at the canvas centre, +y up), a soft round point / hairline shader, and a
-// render loop that only runs while its canvas is on screen and the tab is visible.
+// Shared plumbing for the scenes (ART-DIRECTION.md 12.0). The scenes are drawings, not spaces:
+//
+//   orthoStage(host, { fit, width })  a transparent WebGL canvas filling `host`, with an
+//                                     orthographic camera whose world units are the viewBox units
+//                                     of the figure's static SVG (y down, as in SVG). `fit()`
+//                                     returns the DOMRect the viewBox maps onto (the visible
+//                                     <svg>), so the canvas lines up with the drawing exactly,
+//                                     wherever CSS puts it inside the host. st.s = CSS px per unit.
+//   ribbon(points, width)             a stroke as thin triangles (strokes wider than one device
+//                                     pixel; no Line2), width in world units
+//   dashes(points, on, off)           a polyline cut into dash polylines, phase from its start
+//   cssColor(el, '--ink-1')           a token's colour, read at mount, as a THREE.Color
+//   bezier(x1, y1, x2, y2)            the CSS easing curve, for the --ease-* tokens
+//   onceVisible(el, fn, ratio)        fn() once, when el is at least `ratio` visible
+//   animator(host, frame, opts)       requestAnimationFrame only while something moves, the host
+//                                     is on screen and the tab is visible; an exception in a frame
+//                                     stops it and goes to onError
+//
+// Materials are MeshBasicMaterial only (no lights, glow shaders or post-processing). Every
+// mesh is frustumCulled = false and DoubleSide, because the camera flips y to keep SVG
+// coordinates.
 import {
-  WebGLRenderer, PerspectiveCamera, Scene, ShaderMaterial,
-  BufferGeometry, BufferAttribute, DynamicDrawUsage, Vector2, Vector3, Vector4,
+  WebGLRenderer, OrthographicCamera, Scene, Color, BufferGeometry, BufferAttribute,
+  Mesh, MeshBasicMaterial, DoubleSide,
 } from 'three';
 
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 export const coarse = matchMedia('(pointer: coarse)').matches;
-// REDESIGN.md §8: pixel ratio ≤ 1.5, ≤ 1.25 on phones and tablets
+// REDESIGN.md 8 / ART-DIRECTION.md 12.0: pixel ratio <= 1.5, <= 1.25 on coarse pointers
 export const DPR_CAP = coarse ? 1.25 : 1.5;
 
-// Seeded, so every visitor sees the same picture and the layout never jumps on reload.
-export function rng(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+export const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+export const lerp = (a, b, t) => a + (b - a) * t;
+
+// cubic-bezier(x1, y1, x2, y2) as a function of progress, like CSS
+export function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = (t) => ((ax * t + bx) * t + cx) * t;
+  const Y = (t) => ((ay * t + by) * t + cy) * t;
+  const dX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 6; i++) {
+      const e = X(t) - x, d = dX(t);
+      if (Math.abs(e) < 1e-5 || Math.abs(d) < 1e-6) break;
+      t -= e / d;
+    }
+    if (t < 0 || t > 1 || Math.abs(X(t) - x) > 1e-3) { // fall back to bisection
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (X(t) < x) lo = t; else hi = t; }
+    }
+    return Y(t);
   };
 }
-export const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
-// smoothstep; a > b is allowed and runs the ramp the other way
-export const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-export const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-export const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-// '#2EE6C5' -> [r, g, b] in 0..1 (sRGB as written: the shaders below do no colour management)
-export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+// the motion tokens (00-tokens.css)
+export const easeOut = bezier(0.2, 0.8, 0.2, 1);
+export const easeInOut = bezier(0.65, 0, 0.35, 1);
 
-// One shader for points and lines. Two page-aware extras live here so no scene re-implements
-// them: uMask dims anything drawn under a block of text (rect in canvas pixels, y up), so the
-// copy above keeps its contrast; uMouse/uGlow brighten whatever sits near the pointer.
-// COLOR switches the flat uColor for a per-vertex colour.
-const VERT = /* glsl */ `
-attribute float alpha;
-#ifdef POINTS
-attribute float size;
-#endif
-#ifdef COLOR
-attribute vec3 color;
-varying vec3 vC;
-#endif
-uniform float uDpr, uDist, uMaskK, uGlow;
-uniform vec2 uHalf, uMouse;
-uniform vec4 uMask;
-varying float vA;
-void main() {
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_Position = projectionMatrix * mv;
-  float persp = uDist / max(1.0, -mv.z);
-  vec2 px = gl_Position.xy / gl_Position.w * uHalf;
-  float edge = min(min(px.x - uMask.x, uMask.z - px.x), min(px.y - uMask.y, uMask.w - px.y));
-  float near = 1.0 - smoothstep(0.0, 170.0, length(px - uMouse));
-  vA = alpha * clamp(persp, 0.5, 1.3) * mix(1.0, uMaskK, smoothstep(-24.0, 36.0, edge))
-             * (1.0 + uGlow * near);
-#ifdef COLOR
-  vC = color;
-#endif
-#ifdef POINTS
-  gl_PointSize = max(1.0, size * uDpr * persp * (1.0 + 0.3 * uGlow * near));
-#endif
-}`;
-
-const FRAG = /* glsl */ `
-uniform vec3 uColor;
-varying float vA;
-#ifdef COLOR
-varying vec3 vC;
-#endif
-void main() {
-  float a = vA;
-#ifdef POINTS
-  a *= 1.0 - smoothstep(0.26, 0.5, length(gl_PointCoord - 0.5));
-#endif
-  if (a < 0.004) discard;
-#ifdef COLOR
-  gl_FragColor = vec4(vC, min(a, 1.0));
-#else
-  gl_FragColor = vec4(uColor, min(a, 1.0));
-#endif
-}`;
-
-// --ink-2-ish cool grey rather than #fff
-const INK = [0.72, 0.75, 0.85];
-
-export function material(st, { points = false, colors = false, color = INK, maskK = 1, glow = 0 } = {}) {
-  const defines = {};
-  if (points) defines.POINTS = '';
-  if (colors) defines.COLOR = '';
-  return new ShaderMaterial({
-    vertexShader: VERT,
-    fragmentShader: FRAG,
-    defines,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    uniforms: {
-      uDpr: st.u.dpr, uDist: st.u.dist, uHalf: st.u.half, uMouse: st.u.mouse, uMask: st.u.mask,
-      uMaskK: { value: maskK }, uGlow: { value: glow }, uColor: { value: new Vector3(...color) },
-    },
-  });
+// A token's colour. Read through a probe element so var() chains and any colour syntax resolve
+// to what the browser actually paints (CSSOM writes are allowed under the site CSP).
+export function cssColor(el, name) {
+  const probe = document.createElement('i');
+  probe.style.color = `var(${name})`;
+  probe.style.display = 'none';
+  el.appendChild(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return new Color(value);
 }
 
-// Position + per-vertex alpha (+ size for points, + colour), all rewritten every frame.
-export function buffers(n, { sizes = true, colors = false } = {}) {
-  const g = new BufferGeometry();
-  const pos = new Float32Array(n * 3), alpha = new Float32Array(n);
-  const size = sizes ? new Float32Array(n) : null, color = colors ? new Float32Array(n * 3) : null;
-  const attrs = [
-    ['position', new BufferAttribute(pos, 3)],
-    ['alpha', new BufferAttribute(alpha, 1)],
-    ...(sizes ? [['size', new BufferAttribute(size, 1)]] : []),
-    ...(colors ? [['color', new BufferAttribute(color, 3)]] : []),
-  ];
-  for (const [name, a] of attrs) { a.setUsage(DynamicDrawUsage); g.setAttribute(name, a); }
-  return { g, pos, alpha, size, color, dirty() { for (const [, a] of attrs) a.needsUpdate = true; } };
+export function basic(color, opacity = 1) {
+  return new MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, side: DoubleSide });
 }
 
-export function stage(host, { maxDpr = DPR_CAP } = {}) {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+export function mesh(geometry, material, order = 0) {
+  const m = new Mesh(geometry, material);
+  m.frustumCulled = false;
+  m.renderOrder = order;
+  return m;
+}
+
+/**
+ * Triangles for a stroke along `points` ([{x, y}], world units), `width` wide, with mitred joins
+ * (capped at 2x the half-width so a sharp turn never spikes). Butt ends. Pass `into` to rewrite
+ * an existing geometry in place (its buffers grow when needed).
+ */
+export function ribbon(points, width, into = null) {
+  return ribbons([points], width, into);
+}
+
+/** Several strokes of one width in one geometry (dashes). */
+export function ribbons(lines, width, into = null) {
+  let verts = 0, quads = 0;
+  for (const p of lines) if (p.length > 1) { verts += p.length * 2; quads += p.length - 1; }
+  const g = into || new BufferGeometry();
+  let pos = g.getAttribute('position');
+  let index = g.getIndex();
+  if (!pos || pos.count < verts) {
+    pos = new BufferAttribute(new Float32Array(Math.max(verts, 4) * 3), 3);
+    g.setAttribute('position', pos);
+  }
+  if (!index || index.count < quads * 6) {
+    const Arr = verts > 65535 ? Uint32Array : Uint16Array;
+    index = new BufferAttribute(new Arr(Math.max(quads, 1) * 6), 1);
+    g.setIndex(index);
+  }
+  const P = pos.array, I = index.array, hw = width / 2;
+  let v = 0, k = 0;
+  for (const p of lines) {
+    const n = p.length;
+    if (n < 2) continue;
+    const base = v;
+    for (let i = 0; i < n; i++) {
+      const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)];
+      let tx = b.x - a.x, ty = b.y - a.y;
+      const tl = Math.hypot(tx, ty) || 1;
+      tx /= tl; ty /= tl;
+      let nx = -ty, ny = tx, m = hw;
+      if (i > 0 && i < n - 1) { // mitre: scale the normal by 1 / cos(half the turn)
+        const sx = p[i + 1].x - p[i].x, sy = p[i + 1].y - p[i].y, sl = Math.hypot(sx, sy) || 1;
+        const cos = (-sy / sl) * nx + (sx / sl) * ny;
+        m = Math.min(hw / Math.max(cos, 0.5), hw * 2);
+      }
+      P[v * 3] = p[i].x + nx * m; P[v * 3 + 1] = p[i].y + ny * m; P[v * 3 + 2] = 0; v++;
+      P[v * 3] = p[i].x - nx * m; P[v * 3 + 1] = p[i].y - ny * m; P[v * 3 + 2] = 0; v++;
+    }
+    for (let i = 0; i < n - 1; i++) {
+      const o = base + i * 2;
+      I[k++] = o; I[k++] = o + 1; I[k++] = o + 2;
+      I[k++] = o + 1; I[k++] = o + 3; I[k++] = o + 2;
+    }
+  }
+  pos.needsUpdate = true;
+  index.needsUpdate = true;
+  g.setDrawRange(0, k);
+  g.computeBoundingSphere();
+  return g;
+}
+
+// total length of a polyline, and the prefix of it `len` long (the last point interpolated)
+export function polyLength(p) {
+  let L = 0;
+  for (let i = 1; i < p.length; i++) L += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);
+  return L;
+}
+
+/** The polyline cut into dashes `on` long with `off` gaps, starting with a dash at p[0]; up to `upTo` length. */
+export function dashes(p, on, off, upTo = Infinity) {
+  const out = [];
+  let cur = null, pos = 0; // pos: distance along the pattern
+  const period = on + off;
+  let done = 0;
+  for (let i = 1; i < p.length && done < upTo; i++) {
+    const a = p[i - 1], b = p[i];
+    const seg = Math.hypot(b.x - a.x, b.y - a.y);
+    let t = 0;
+    while (t < seg && done < upTo) {
+      const phase = pos % period;
+      const inDash = phase < on;
+      const step = Math.min(seg - t, (inDash ? on - phase : period - phase), upTo - done);
+      const q0 = { x: a.x + ((b.x - a.x) * t) / seg, y: a.y + ((b.y - a.y) * t) / seg };
+      const q1 = { x: a.x + ((b.x - a.x) * (t + step)) / seg, y: a.y + ((b.y - a.y) * (t + step)) / seg };
+      if (inDash) {
+        if (!cur) { cur = [q0]; out.push(cur); }
+        cur.push(q1);
+      } else cur = null;
+      t += step; pos += step; done += step;
+      if (pos % period === 0 || (pos % period) === on) cur = inDash && (pos % period) !== on ? cur : null;
+    }
+  }
+  return out;
+}
+
+export function orthoStage(host, { fit = () => host.getBoundingClientRect(), width, maxDpr = DPR_CAP }) {
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' });
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
   host.appendChild(canvas);
-  const camera = new PerspectiveCamera(32, 1, 10, 10000);
+  const camera = new OrthographicCamera(0, 1, 0, 1, -10, 10);
   const scene = new Scene();
-  const u = {
-    dpr: { value: 1 }, dist: { value: 1 }, half: { value: new Vector2(1, 1) },
-    mouse: { value: new Vector2(1e5, 1e5) },
-    // x0 > x1 is an empty rect: nothing dimmed until a scene sets one
-    mask: { value: new Vector4(1e5, 1e5, -1e5, -1e5) },
-  };
   const st = {
-    renderer, camera, scene, u, canvas, w: 0, h: 0, dist: 1,
+    renderer, camera, scene, canvas, w: 0, h: 0, s: 1,
+    // re-measure: canvas size from the host, camera from where the drawing sits in it. Returns
+    // false while the host or the drawing has no size (not laid out, display: none).
     resize() {
       const w = host.clientWidth, h = host.clientHeight;
       if (!w || !h) return false;
-      if (w === st.w && h === st.h) return true;
-      const dpr = Math.min(devicePixelRatio || 1, maxDpr);
-      st.w = w; st.h = h;
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(w, h, false);
-      const dist = h / 2 / Math.tan((camera.fov * Math.PI) / 360);
-      st.dist = dist;
-      camera.aspect = w / h;
-      camera.position.set(0, 0, dist);
-      camera.far = dist + 6000;
+      const hr = host.getBoundingClientRect(), f = fit();
+      const vw = typeof width === 'function' ? width() : width;
+      if (!f || !f.width || !vw) return false;
+      const s = f.width / vw;
+      // host edges in viewBox units; top < bottom keeps SVG's y-down coordinates
+      camera.left = (hr.left - f.left) / s;
+      camera.right = (hr.left + w - f.left) / s;
+      camera.top = (hr.top - f.top) / s;
+      camera.bottom = (hr.top + h - f.top) / s;
       camera.updateProjectionMatrix();
-      camera.updateMatrixWorld();
-      u.dpr.value = dpr; u.dist.value = dist; u.half.value.set(w / 2, h / 2);
+      if (w !== st.w || h !== st.h) {
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, maxDpr));
+        renderer.setSize(w, h, false);
+      }
+      st.w = w; st.h = h; st.s = s;
       return true;
     },
-    // a DOM rect -> the mask uniform, in this canvas's centred, y-up pixel space
-    maskRect(r, pad = 0) {
-      const c = host.getBoundingClientRect();
-      const cx = c.left + c.width / 2, cy = c.top + c.height / 2;
-      u.mask.value.set(r.left - cx - pad, cy - r.bottom - pad, r.right - cx + pad, cy - r.top + pad);
-    },
-    toLocal(clientX, clientY, out) {
-      const c = host.getBoundingClientRect();
-      return out.set(clientX - (c.left + c.width / 2), c.top + c.height / 2 - clientY);
-    },
-    // frees the GPU side at once (geometries, programs, the context) and takes the canvas out
+    render() { renderer.render(scene, camera); },
+    // frees the GPU side at once (geometries, materials, the context) and takes the canvas out
     dispose() {
       scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
       renderer.dispose();
@@ -170,54 +215,69 @@ export function stage(host, { maxDpr = DPR_CAP } = {}) {
       canvas.remove();
     },
   };
-  st.resize();
   return st;
 }
 
-// Drives frame(dt, t) then a render. Runs only while the host intersects the viewport and the
-// tab is visible. still: draw one frame per resize/visibility change and never loop, which is
-// what reduced-motion visitors get. Returns kick() (draw again soon) and stop(). An exception in
-// a frame or the render stops the loop and goes to onError, so a scene can restore the static
-// design instead of leaving a frozen or blank canvas.
-export function run(st, host, frame, { still = false, onResize, onFirst, onError } = {}) {
-  let visible = false, raf = 0, last = 0, t = 0, first = true, stopped = false;
+/** fn() once, the first time `el` is at least `ratio` visible (or fills half the viewport). */
+export function onceVisible(el, fn, ratio = 0.5) {
+  let done = false;
+  const io = new IntersectionObserver((es) => {
+    const e = es[es.length - 1];
+    if (done || !e.isIntersecting) return;
+    if (e.intersectionRatio >= ratio - 0.01 || e.intersectionRect.height >= innerHeight * 0.5) {
+      done = true;
+      io.disconnect();
+      fn();
+    }
+  }, { threshold: [0, 0.25, ratio, 0.75, 1] });
+  io.observe(el);
+  return () => { done = true; io.disconnect(); };
+}
+
+/**
+ * On-demand frames. frame(dt, now) draws and returns true while something is still moving.
+ * want() asks for frames (after an event or a resize); frames run only while the host
+ * intersects the viewport and the tab is visible, so a scene scrolled away simply pauses.
+ */
+export function animator(host, frame, { onError } = {}) {
+  let raf = 0, last = 0, visible = false, moving = false, stopped = false;
   const tick = (now) => {
     raf = 0;
     if (stopped) return;
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
-    last = now; t += dt;
+    last = now;
     try {
-      frame(dt, t);
-      if (stopped) return;
-      st.renderer.render(st.scene, st.camera);
+      moving = Boolean(frame(dt, now));
     } catch (err) {
       api.stop();
       if (onError) onError(err); else console.warn('fx:', err);
       return;
     }
-    if (first) { first = false; onFirst && onFirst(); }
-    if (!still && visible && !document.hidden) raf = requestAnimationFrame(tick);
+    if (moving && visible && !document.hidden) raf = requestAnimationFrame(tick);
+    else last = 0;
   };
-  const kick = () => {
-    if (!stopped && !raf && visible && !document.hidden && st.w) { last = 0; raf = requestAnimationFrame(tick); }
+  const want = () => {
+    moving = true;
+    if (!stopped && !raf && visible && !document.hidden) raf = requestAnimationFrame(tick);
   };
-  // a host merely touching the viewport edge intersects with zero area: that is not visible
   const io = new IntersectionObserver((es) => {
     const e = es[es.length - 1];
-    visible = e.isIntersecting && e.intersectionRatio > 0;
-    if (visible) kick(); else { cancelAnimationFrame(raf); raf = 0; }
-  }, { threshold: [0, 0.01] });
+    visible = e.isIntersecting;
+    if (visible && moving) want();
+    else if (!visible) { cancelAnimationFrame(raf); raf = 0; last = 0; }
+  });
   io.observe(host);
-  const ro = new ResizeObserver(() => { if (st.resize()) { onResize && onResize(); kick(); } });
-  ro.observe(host);
-  document.addEventListener('visibilitychange', kick);
+  const onVis = () => { if (!document.hidden && moving) want(); else if (document.hidden) { cancelAnimationFrame(raf); raf = 0; last = 0; } };
+  document.addEventListener('visibilitychange', onVis);
   const api = {
-    kick,
+    want,
+    // draw one frame now, synchronously (the first frame, a resize)
+    now() { try { frame(0, performance.now()); } catch (err) { api.stop(); if (onError) onError(err); else console.warn('fx:', err); } },
     stop() {
       stopped = true;
       cancelAnimationFrame(raf); raf = 0;
-      io.disconnect(); ro.disconnect();
-      document.removeEventListener('visibilitychange', kick);
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
     },
   };
   return api;

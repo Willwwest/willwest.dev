@@ -1,6 +1,8 @@
 // Data gate. Run:  node tools/site/src/data/validate.mjs
 // Checks shapes, cross-references (pricingKeys, proof slugs, bundles, tiers), that every asset path
-// exists with its stated pixel size, and the copy rules (headline <= 6 words, body <= 2 sentences).
+// exists with its stated pixel size, and the copy lengths of COPY-V2.md A3 (H1 <= 10 words, H2 and
+// guarantee titles <= 8, ledes <= 2 sentences and 32 words, index lines <= 16 words, list items
+// <= 12 words, FAQ answers <= 2 sentences or 3 when one quotes a price).
 // Exits 1 on any error. Warnings (long sentences) do not fail the run.
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +19,8 @@ const arr = (v, lo, hi) => Array.isArray(v) && v.length >= lo && v.length <= hi;
 
 const SLUGS = ['websites', 'forward-deployed-engineering', 'agentic-workflows', 'saas-replacement', 'ai-training', 'hackathons', 'consulting'];
 const URLS = SLUGS.map((s) => (s === 'consulting' ? '/consulting/' : `/services/${s}/`));
+// ART-DIRECTION.md 13.4: the figure each service page draws.
+const FIGURES = { websites: 'page-markup', 'forward-deployed-engineering': 'stack', 'agentic-workflows': 'workflow', 'saas-replacement': 'bricks', 'ai-training': 'seats', hackathons: 'judging-sheet', consulting: 'two-weeks' };
 const COLORS = { websites: 'sky', 'forward-deployed-engineering': 'teal', 'agentic-workflows': 'violet', 'saas-replacement': 'coral', 'ai-training': 'lime', hackathons: 'amber', consulting: 'orchid' };
 
 // ---------- site
@@ -46,6 +50,30 @@ for (const p of pricing) {
   }
   if (p.service === 'partners' && (p.status !== 'referral' || p.price.unit !== 'quote')) err(`pricing ${p.key}: partner rows are referral + quote`);
   if (!isStr(p.offer) || !isStr(p.timeline) || !arr(p.includes, 1, 6)) err(`pricing ${p.key}: offer/timeline/includes`);
+  // leadDays (ART-DIRECTION.md 12.1): [min, max] days for one-time rows, null for monthly and quote.
+  if (p.price.unit === 'one-time') {
+    const ld = p.leadDays;
+    if (!(Array.isArray(ld) && ld.length === 2 && ld.every((n) => Number.isFinite(n) && n > 0) && ld[0] <= ld[1] && ld[1] <= 42)) err(`pricing ${p.key}: leadDays must be [min, max] days, 0 < min <= max <= 42`);
+    else {
+      const want = leadFromTimeline(p.timeline);
+      if (!want) err(`pricing ${p.key}: cannot read a lead time from timeline "${p.timeline}" (teach leadFromTimeline)`);
+      else if (want[0] !== ld[0] || want[1] !== ld[1]) err(`pricing ${p.key}: leadDays [${ld}] disagree with timeline "${p.timeline}" ([${want}])`);
+    }
+  } else if (p.leadDays !== null) err(`pricing ${p.key}: leadDays must be null on ${p.price.unit} rows`);
+}
+// The lead time a timeline string states, in days: '2–3 weeks' [14, 21], '1 week' [7, 7],
+// 'Half or full day' [0.5, 1], 'Full day' [1, 1], '1–2 days plus prep' [1, 2] (prep not counted).
+function leadFromTimeline(t) {
+  const s = String(t).toLowerCase().replace(/\s+plus prep$/, '');
+  let m;
+  if ((m = /^(\d+)–(\d+) weeks$/.exec(s))) return [m[1] * 7, m[2] * 7];
+  if ((m = /^(\d+) weeks?$/.exec(s))) return [m[1] * 7, m[1] * 7];
+  if ((m = /^(\d+)–(\d+) days$/.exec(s))) return [+m[1], +m[2]];
+  if ((m = /^(\d+) days?$/.exec(s))) return [+m[1], +m[1]];
+  if (s === 'half or full day') return [0.5, 1];
+  if (s === 'full day') return [1, 1];
+  if (s === 'half day') return [0.5, 0.5];
+  return null;
 }
 const LEGACY = { 'idea-sprint': [2000, 3000, 'one-time'], 'mvp-build': [15000, 30000, 'one-time'], 'product-partner': [6000, 10000, 'month'] };
 for (const [k, [lo, hi, unit]] of Object.entries(LEGACY)) {
@@ -83,17 +111,38 @@ if (services.map((s) => s.slug).join() !== SLUGS.join()) err('services order/slu
 services.forEach((s, i) => {
   if (s.url !== URLS[i]) err(`service ${s.slug}: url`);
   if (s.color !== COLORS[s.slug]) err(`service ${s.slug}: color ${s.color} != ${COLORS[s.slug]}`);
-  for (const k of ['name', 'short', 'headline', 'subline', 'summary']) if (!isStr(s[k])) err(`service ${s.slug}: ${k}`);
+  if (s.no !== String(i + 1).padStart(2, '0')) err(`service ${s.slug}: no "${s.no}" must be "${String(i + 1).padStart(2, '0')}" (numbers follow service order, rule 6)`);
+  if (s.figure !== FIGURES[s.slug]) err(`service ${s.slug}: figure "${s.figure}" != "${FIGURES[s.slug]}" (ART-DIRECTION.md 13.4)`);
+  for (const k of ['name', 'short', 'label', 'headline', 'subline', 'summary', 'line']) if (!isStr(s[k])) err(`service ${s.slug}: ${k}`);
   if (s.short.split(/\s+/).length > 2) err(`service ${s.slug}: short label > 2 words`);
   if (!arr(s.forWho, 3, 3)) err(`service ${s.slug}: forWho must be 3`);
+  if (!arr(s.highlights, 3, 3) || !s.highlights.every(isStr)) err(`service ${s.slug}: highlights must be 3 (COPY-V2 D2)`);
   if (!arr(s.deliverables, 4, 6)) err(`service ${s.slug}: deliverables 4–6`);
   if (!arr(s.steps, 3, 4) || !s.steps.every((x) => isStr(x.title) && isStr(x.body))) err(`service ${s.slug}: steps 3–4`);
-  if (!arr(s.faq, 4, 6) || !s.faq.every((x) => isStr(x.q) && isStr(x.a))) err(`service ${s.slug}: faq 4–6`);
+  // ART-DIRECTION.md 8.18: max 4 questions per page
+  if (!arr(s.faq, 3, 4) || !s.faq.every((x) => isStr(x.q) && isStr(x.a))) err(`service ${s.slug}: faq 3–4`);
   if (!isStr(s.cta?.label) || !/^\//.test(s.cta?.href ?? '')) err(`service ${s.slug}: cta`);
+  if (/^Book\b/.test(s.cta?.label ?? '') && D.site.bookingUrl === null) err(`service ${s.slug}: cta says "Book" while site.bookingUrl is null (COPY-V2 B1, use callLabel())`);
+  // page copy blocks (COPY-V2 E)
+  for (const k of ['who.title', 'get.title', 'get.intro', 'how.title', 'proofBlock.title', 'proofBlock.caption', 'cost.line', 'closing.salutation', 'closing.title', 'closing.lede']) {
+    const v = k.split('.').reduce((o, x) => (o ? o[x] : undefined), s);
+    if (!isStr(v)) err(`service ${s.slug}: ${k} missing`);
+  }
+  // a figure caption is a sentence, or { lead, text } when its first phrase is set in ink (8.17)
+  const cap = s.fig?.caption;
+  if (!(isStr(cap) || (cap && isStr(cap.lead) && isStr(cap.text)))) err(`service ${s.slug}: fig.caption missing`);
+  if (s.how && s.how.lede !== null && s.how.lede !== undefined && !isStr(s.how.lede)) err(`service ${s.slug}: how.lede`);
+  if (s.closing?.secondary && !(isStr(s.closing.secondary.label) && /^(\/|mailto:)/.test(s.closing.secondary.href ?? ''))) err(`service ${s.slug}: closing.secondary`);
+  if (s.partner && !(isStr(s.partner.title) && arr(s.partner.slugs, 1, 3))) err(`service ${s.slug}: partner { title, slugs }`);
+  if (s.cost?.guarantees) for (const k of s.cost.guarantees) if (!D.guaranteesFor(s.slug).some((g) => g.key === k)) err(`service ${s.slug}: cost.guarantees names "${k}", which does not hold for this service`);
+  if (s.specThen) { const t = pricing.find((p) => p.key === s.specThen); if (!t || t.price.unit !== 'month' || !s.pricingKeys.includes(t.key)) err(`service ${s.slug}: specThen must be one of its own monthly pricing keys`); }
   if (!Array.isArray(s.proof)) err(`service ${s.slug}: proof`);
   for (const w of s.proof) if (!wslugs.has(w)) err(`service ${s.slug}: proof slug ${w} not in work.mjs`);
   if (!arr(s.pricingKeys, 1, 4)) err(`service ${s.slug}: pricingKeys`);
   for (const k of s.pricingKeys) if (!pkeys.has(k)) err(`service ${s.slug}: unknown pricingKey ${k}`);
+  // the hero scope plots the entry row's lead time (12.1), so the entry row must have one
+  const entry = pricing.find((p) => p.key === s.pricingKeys[0]);
+  if (entry && !Array.isArray(entry.leadDays)) err(`service ${s.slug}: entry row ${entry.key} has no leadDays (the hero scope needs it)`);
 });
 for (const p of pricing) if (p.service !== 'partners' && !services.find((s) => s.slug === p.service).pricingKeys.includes(p.key)) warn(`pricing ${p.key} not listed in its own service's pricingKeys`);
 
@@ -106,6 +155,7 @@ for (const p of partners) {
   if (!arr(p.body, 1, 3) || !arr(p.fit, 1, 4)) err(`partner ${p.slug}: body/fit`);
   if (p.pricingKey && !pkeys.has(p.pricingKey)) err(`partner ${p.slug}: pricingKey`);
 }
+for (const s of services) for (const slug of s.partner?.slugs ?? []) if (!partners.some((p) => p.slug === slug)) err(`service ${s.slug}: partner slug ${slug} not in partners.mjs`);
 
 // ---------- training
 const { tiers, hackathon } = D;
@@ -169,28 +219,49 @@ for (const c of D.career) {
   asset(c.photo.fullSrc, c.photo.fullWidth, c.photo.fullHeight, `career ${c.title} full`);
 }
 
-// ---------- copy rules
+// ---------- copy rules (COPY-V2.md A3)
 const words = (s) => s.replace(/[—–]/g, ' ').trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const sentences = (s) => s.split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/).filter(Boolean);
+const PRICE_RE = /\$\d/;
 const headlines = [];
-const head = (where, s) => { headlines.push([where, s, words(s)]); if (words(s) > 6) err(`headline > 6 words: ${where}: "${s}"`); };
-const body = (where, s) => {
+// H1 <= 10 words, H2 and guarantee titles <= 8 (verbatim legacy lines are exempt, COPY-V2 A3).
+const head = (where, s, max = 10) => { headlines.push([where, s, words(s), max]); if (words(s) > max) err(`heading > ${max} words: ${where}: "${s}"`); };
+// Ledes and bodies: <= 2 sentences; sentences over 20 words and ledes over 32 words warn.
+const body = (where, s, { maxSentences = 2, maxWords = null } = {}) => {
   const ss = sentences(s);
-  if (ss.length > 2) err(`body > 2 sentences: ${where}: "${s}"`);
-  for (const x of ss) if (words(x) > 20) warn(`long sentence (${words(x)} words): ${where}: "${x}"`);
+  if (ss.length > maxSentences) err(`body > ${maxSentences} sentences: ${where}: "${s}"`);
+  if (maxWords && words(s) > maxWords) warn(`over ${maxWords} words (${words(s)}): ${where}`);
+  for (const x of ss) if (words(x) > 24) warn(`long sentence (${words(x)} words): ${where}: "${x}"`);
 };
+const item = (where, s, max = 12) => { if (words(s) > max) warn(`list item over ${max} words (${words(s)}): ${where}: "${s}"`); };
 head('site.hero', site.hero.headline); body('site.hero.subline', site.hero.subline);
 for (const s of services) {
   head(`service ${s.slug}`, s.headline);
-  body(`service ${s.slug} subline`, s.subline);
+  body(`service ${s.slug} subline`, s.subline, { maxWords: 32 });
   body(`service ${s.slug} summary`, s.summary);
-  s.steps.forEach((x, i) => { if (words(x.title) > 3) err(`step title > 3 words: ${s.slug}: ${x.title}`); body(`service ${s.slug} step ${i + 1}`, x.body); });
-  s.faq.forEach((x, i) => body(`service ${s.slug} faq ${i + 1}`, x.a));
+  // COPY-V2 A3 caps index lines at 16 words; C3's own websites line has 17, so this warns.
+  if (words(s.line) > 16) warn(`index line over 16 words (${words(s.line)}): ${s.slug}: "${s.line}"`);
+  for (const k of ['who', 'get', 'how', 'proofBlock']) if (s[k]?.title) head(`service ${s.slug} ${k}.title`, s[k].title, 8);
+  // the letter's h2 may run to 16 words (ART-DIRECTION.md 8.14)
+  if (s.closing?.title) head(`service ${s.slug} closing.title`, s.closing.title, 16);
+  if (s.get?.intro) body(`service ${s.slug} get.intro`, s.get.intro, { maxWords: 32 });
+  if (s.how?.lede) body(`service ${s.slug} how.lede`, s.how.lede, { maxWords: 32 });
+  if (s.closing?.lede) body(`service ${s.slug} closing.lede`, s.closing.lede, { maxWords: 32 });
+  if (s.cost?.line) body(`service ${s.slug} cost.line`, s.cost.line);
+  s.forWho.forEach((x, i) => item(`service ${s.slug} forWho ${i + 1}`, x));
+  s.highlights.forEach((x, i) => item(`service ${s.slug} highlights ${i + 1}`, x));
+  s.steps.forEach((x, i) => { if (words(x.title) > 3) err(`step title > 3 words: ${s.slug}: ${x.title}`); body(`service ${s.slug} step ${i + 1}`, x.body); if (words(x.body) > 28) warn(`step body over 28 words: ${s.slug} step ${i + 1}`); });
+  // FAQ answers: 2 sentences, or 3 when one quotes a price (A3). A third sentence without a price warns.
+  s.faq.forEach((x, i) => {
+    body(`service ${s.slug} faq ${i + 1}`, x.a, { maxSentences: 3 });
+    if (sentences(x.a).length === 3 && !PRICE_RE.test(x.a)) warn(`faq answer has 3 sentences and no price: ${s.slug} faq ${i + 1}`);
+  });
 }
 for (const p of partners) { head(`partner ${p.slug}`, p.headline); p.body.forEach((b, i) => body(`partner ${p.slug} body ${i + 1}`, b)); }
 head('hackathon', hackathon.headline); head('training intro', D.trainingIntro.headline);
 hackathon.steps.forEach((x, i) => body(`hackathon step ${i + 1}`, x.body));
-for (const g of guarantees) { head(`guarantee`, g.title); body(`guarantee ${g.title}`, g.body); }
+for (const g of guarantees) { head(`guarantee`, g.title, 8); body(`guarantee ${g.title}`, g.body); }
+for (const g of D.guaranteesFor('websites')) body(`guarantee ${g.title} (websites)`, g.body);
 for (const w of work) { head(`work ${w.slug}`, w.title); body(`work ${w.slug} summary`, w.summary); }
 for (const p of pricing) body(`pricing ${p.key} blurb`, p.blurb);
 for (const b of bundles) body(`bundle ${b.key}`, b.pitch);
@@ -202,7 +273,7 @@ const walk = (v, where) => {
   else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${where}[${i}]`));
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`);
 };
-for (const k of ['site', 'services', 'pricing', 'guarantees', 'bundles', 'work', 'partners', 'stats', 'logos', 'tiers', 'hackathon', 'photos', 'career', 'saasPlaybooks', 'keepSaasWhen', 'pointOfView']) walk(D[k], k);
+for (const k of ['site', 'services', 'pricing', 'guarantees', 'bundles', 'work', 'partners', 'stats', 'logos', 'tiers', 'hackathon', 'trainingIntro', 'photos', 'career', 'saasPlaybooks', 'keepSaasWhen', 'pointOfView']) walk(D[k], k);
 for (const [where, s] of strings) {
   if (/\p{Extended_Pictographic}/u.test(s)) err(`emoji in ${where}`);
   if (/[<>]/.test(s)) err(`markup in ${where}: "${s}"`);
@@ -216,7 +287,7 @@ for (const [where, s] of strings.filter(([w]) => /^(services|partners|tiers|hack
 
 // ---------- report
 console.log('Headline word counts:');
-for (const [where, s, n] of headlines) console.log(`  ${n > 6 ? 'FLAG' : ' ok '} ${String(n).padStart(2)}  ${where}: ${s}`);
+for (const [where, s, n, max] of headlines) console.log(`  ${n > max ? 'FLAG' : ' ok '} ${String(n).padStart(2)}/${max}  ${where}: ${s}`);
 console.log(`\nAssets verified on disk: ${checked.size}`);
 console.log(`Work: ${work.length} items, ${featured} featured; categories in use: ${D.activeWorkCategories().join(', ')}`);
 console.log(`Pricing rows: ${pricing.length} (${['published', 'proposed', 'referral'].map((s) => `${pricing.filter((p) => p.status === s).length} ${s}`).join(', ')})`);

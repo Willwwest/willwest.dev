@@ -1,0 +1,135 @@
+// The bricks: rented tools against one app you own (ART-DIRECTION.md 12.2, contract C4).
+//
+// A loose pile of outline rectangles, one per rented tool (CRM, Tasks, Forms, Dashboards, Help desk,
+// Booking), each offset and turned between -3 and +3 degrees from a seeded random (the pile is the
+// page's one tilted object). A 1px arrow leads to one "Your app" block (the 1.8px red outline)
+// with three mono lines: your data, your workflow, your code. Under the pile "6 renewals · per
+// seat", under the block "1 build · owned" (COPY-V2 C6).
+//
+// Two layouts: 'wide' (viewBox 640 x 300: pile left, arrow, block right) and 'tall' (340 x 460:
+// pile above, arrow down, block below; 60-fx.css switches below a 560px container). Two surfaces:
+// 'night' (the home SaaS band and /replace/: no plate, --on-night-* lines) and 'paper' (a graph
+// paper plate, ink lines). Colours, strokes and type come from CSS classes only (no hex, C1).
+//
+// Pure module: no DOM, no three.js, no import from src/data. The bricks scene (bricks.js, when it
+// ships) rebuilds the same layout with brickLayout(kind, count, labels).
+//
+//   brickLayout(kind, count, labels)     { kind, W, H, count, bricks, pile, pileNote, arrow, block }
+//   bricksFigure({ surface, count, labels, caption, id, className })
+//
+// DOM:
+//   figure.bricks.bricks--<surface>[data-count]
+//     div.bricks__plate[.plate on paper]
+//       svg.bricks__svg.bricks__svg--wide  (viewBox 0 0 640 300, aria-hidden)
+//         g.bk-pile > g.bk-brick[transform] x count > rect + text ; text.bk-note
+//         path.bk-arrow
+//         g.bk-block > rect.bk-own + text.bk-name + text.bk-line x3 ; text.bk-note
+//       svg.bricks__svg.bricks__svg--tall  (viewBox 0 0 340 460): the same
+//     figcaption.bricks__caption
+
+import { html, raw, attrs } from '../lib/html.mjs';
+
+export const BRICK_VIEWS = { wide: { W: 640, H: 300 }, tall: { W: 340, H: 460 } };
+export const BRICK_LABELS = ['CRM', 'Tasks', 'Forms', 'Dashboards', 'Help desk', 'Booking'];
+export const BLOCK_NAME = 'Your app';
+export const BLOCK_LINES = ['your data', 'your workflow', 'your code'];
+// COPY-V2 C6 figure caption; it says "Six", so it is the default only for six bricks.
+export const BRICKS_CAPTION = 'Six rented tools and one app you own.';
+export const MAX_BRICKS = 12;
+
+// mulberry32: the same pile for every visitor and every build
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const r1 = (n) => +n.toFixed(1);
+
+/** Labels for `count` bricks: the six defaults, then "Tool 7", "Tool 8"… */
+export function brickLabels(count = BRICK_LABELS.length, labels = BRICK_LABELS) {
+  return Array.from({ length: count }, (_, i) => labels[i] || `Tool ${i + 1}`);
+}
+
+// Areas in viewBox units for each layout: where the pile, arrow and block go.
+const AREAS = {
+  wide: { pile: { x: 10, y: 22, w: 270, h: 206 }, cols: 2, arrow: { x1: 300, x2: 372, y: 125 }, block: { x: 394, y: 46, w: 230, h: 158 }, noteY: 270 },
+  tall: { pile: { x: 8, y: 14, w: 324, h: 168 }, cols: 3, arrow: { x: 170, y1: 214, y2: 268 }, block: { x: 60, y: 284, w: 220, h: 134 }, noteY: 448, pileNoteY: 206 },
+};
+
+/** Pure geometry. Every coordinate is in viewBox units (= the scene's world units). */
+export function brickLayout(kind = 'wide', count = BRICK_LABELS.length, labels = BRICK_LABELS) {
+  const V = BRICK_VIEWS[kind];
+  if (!V) throw new Error(`brickLayout(): kind must be 'wide' or 'tall', not "${kind}"`);
+  if (!Number.isInteger(count) || count < 1 || count > MAX_BRICKS) throw new Error(`brickLayout(): count must be 1 to ${MAX_BRICKS}`);
+  const A = AREAS[kind];
+  const names = brickLabels(count, labels);
+  const cols = Math.min(A.cols, count);
+  const rows = Math.ceil(count / cols);
+  const gx = 12, gy = 14;
+  const cw = (A.pile.w - gx * (cols - 1)) / cols;
+  const ch = Math.min(46, (A.pile.h - gy * (rows - 1)) / rows);
+  const top = A.pile.y + (A.pile.h - (rows * ch + (rows - 1) * gy)) / 2;
+  const R = rng(0x5aa5 + count);
+  const bricks = names.map((label, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    // width from the label (mono 12px is about 7.2 units a character), never wider than the cell
+    const w = Math.min(cw, Math.max(78, label.length * 7.2 + 34 + R() * 14));
+    const h = ch;
+    const x = A.pile.x + col * (cw + gx) + (cw - w) * R() ;
+    const y = top + row * (ch + gy) + (R() - 0.5) * 6;
+    const sign = R() < 0.5 ? -1 : 1;
+    const rot = r1(sign * (1 + R() * 2)); // 1 to 3 degrees either way: visibly loose, never flat
+    return { label, x: r1(x), y: r1(y), w: r1(w), h: r1(h), rot, cx: r1(x + w / 2), cy: r1(y + h / 2) };
+  });
+  const B = A.block;
+  const block = {
+    ...B,
+    name: { x: B.x + 20, y: B.y + 40, text: BLOCK_NAME },
+    lines: BLOCK_LINES.map((text, i) => ({ x: B.x + 20, y: B.y + 70 + i * 22, text })),
+    note: { x: B.x, y: A.noteY, text: '1 build · owned' },
+  };
+  const arrow = kind === 'wide'
+    ? { d: `M${A.arrow.x1} ${A.arrow.y}H${A.arrow.x2}M${A.arrow.x2 - 12} ${A.arrow.y - 9}L${A.arrow.x2 + 1} ${A.arrow.y}L${A.arrow.x2 - 12} ${A.arrow.y + 9}` }
+    : { d: `M${A.arrow.x} ${A.arrow.y1}V${A.arrow.y2}M${A.arrow.x - 9} ${A.arrow.y2 - 12}L${A.arrow.x} ${A.arrow.y2 + 1}L${A.arrow.x + 9} ${A.arrow.y2 - 12}` };
+  const pileNote = { x: A.pile.x + 2, y: A.pileNoteY || A.noteY, text: `${count} renewal${count === 1 ? '' : 's'} · per seat` };
+  return { kind, ...V, count, bricks, pile: A.pile, pileNote, arrow, block };
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function bricksSvg(L) {
+  let s = `<svg class="bricks__svg bricks__svg--${L.kind}" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true" focusable="false"><g class="bk-pile">`;
+  for (const b of L.bricks) {
+    s += `<g class="bk-brick" transform="rotate(${b.rot} ${b.cx} ${b.cy})"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>`;
+    s += `<text x="${r1(b.x + 14)}" y="${r1(b.cy)}" dominant-baseline="central">${esc(b.label)}</text></g>`;
+  }
+  s += `<text class="bk-note" x="${L.pileNote.x}" y="${L.pileNote.y}">${esc(L.pileNote.text)}</text></g>`;
+  s += `<path class="bk-arrow" d="${L.arrow.d}"/>`;
+  const B = L.block;
+  s += `<g class="bk-block"><rect class="bk-own" x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}"/>`;
+  s += `<text class="bk-name" x="${B.name.x}" y="${B.name.y}">${esc(B.name.text)}</text>`;
+  for (const l of B.lines) s += `<text class="bk-line" x="${l.x}" y="${l.y}">${esc(l.text)}</text>`;
+  s += `<text class="bk-note" x="${B.note.x}" y="${B.note.y}">${esc(B.note.text)}</text></g>`;
+  return `${s}</svg>`;
+}
+
+/**
+ * The static figure. surface 'night' | 'paper'; count rented tools (labels from `labels`, then
+ * "Tool 7"…); caption defaults to COPY-V2 C6 for six bricks and to none otherwise.
+ */
+export function bricksFigure({ surface = 'night', count = BRICK_LABELS.length, labels = BRICK_LABELS, caption, id = null, className = null } = {}) {
+  if (surface !== 'night' && surface !== 'paper') throw new Error(`bricksFigure(): surface must be 'night' or 'paper'`);
+  const cap = caption === undefined ? (count === 6 ? BRICKS_CAPTION : null) : caption;
+  const wide = bricksSvg(brickLayout('wide', count, labels));
+  const tall = bricksSvg(brickLayout('tall', count, labels));
+  return html`<figure ${attrs({ class: ['bricks', `bricks--${surface}`, className].filter(Boolean).join(' '), id, 'data-count': count })}>
+  <div ${attrs({ class: surface === 'paper' ? 'bricks__plate plate' : 'bricks__plate' })}>
+    ${raw(wide)}
+    ${raw(tall)}
+  </div>
+  ${cap ? html`<figcaption class="bricks__caption">${cap}</figcaption>` : null}
+</figure>`;
+}

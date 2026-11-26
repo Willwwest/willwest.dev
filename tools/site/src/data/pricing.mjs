@@ -8,13 +8,18 @@
 //
 // price.unit: 'one-time' | 'month' | 'quote'. Quote rows carry min/max null.
 // priceLabel uses an en dash and no spaces: '$15,000–$30,000', '$300–$900/mo'.
+//
+// leadDays: [min, max] calendar days from start to delivery, read from `timeline` (a week is 7,
+// half a day 0.5, prep not counted). null for monthly and quote rows. The home hero's service
+// scope plots each service's ENTRY row by it (ART-DIRECTION.md 12.1); validate.mjs checks that
+// it agrees with `timeline`.
 
 const usd = (n) => '$' + n.toLocaleString('en-US');
 
-function row(key, service, offer, min, max, unit, timeline, blurb, includes, status) {
+function row(key, service, offer, min, max, unit, timeline, blurb, includes, status, leadDays = null) {
   const priceLabel =
     unit === 'quote' ? 'Quoted on request' : `${usd(min)}–${usd(max)}${unit === 'month' ? '/mo' : ''}`;
-  return { key, service, offer, price: { min, max, unit }, priceLabel, timeline, blurb, includes, status };
+  return { key, service, offer, price: { min, max, unit }, priceLabel, timeline, leadDays, blurb, includes, status };
 }
 
 export const pricing = [
@@ -22,9 +27,9 @@ export const pricing = [
   row('launch-site', 'websites', 'Launch site', 4000, 8000, 'one-time', '2–3 weeks',
     'A custom site, written and built to turn visitors into booked calls.',
     ['Custom design and copy', 'Tested on phone, tablet and desktop', 'Search basics: titles, sitemap, speed', 'Launch on your domain'],
-    'proposed'),
+    'proposed', [14, 21]),
   row('managed-site', 'websites', 'Managed site', 300, 900, 'month', 'Billed monthly',
-    'We host it, update it and watch it, for one monthly fee.',
+    'Hosting, security updates and edits after launch, billed monthly.',
     ['Hosting and security updates', 'Content edits on request', 'Uptime monitoring', 'One point of contact'],
     'proposed'),
 
@@ -32,11 +37,11 @@ export const pricing = [
   row('idea-sprint', 'forward-deployed-engineering', 'Idea Sprint', 2000, 3000, 'one-time', '1 week',
     'A week to test whether the idea holds up on your real data.',
     ['A working prototype on your real data', 'The risks, in writing', 'A fixed quote for the build'],
-    'published'),
+    'published', [7, 7]),
   row('mvp-build', 'forward-deployed-engineering', 'MVP build', 15000, 30000, 'one-time', '2–4 weeks',
     'A production first version, built where your data already lives.',
     ['Built inside your environment', 'Through your security review', 'Handed to the team that will run it'],
-    'published'),
+    'published', [14, 28]),
   row('product-partner', 'forward-deployed-engineering', 'Product Partner', 6000, 10000, 'month', 'Billed monthly',
     'Ongoing building and enablement after launch.',
     ['A fixed monthly price, agreed up front', 'Enablement for your team', 'You talk to the person who writes the code'],
@@ -46,61 +51,66 @@ export const pricing = [
   row('workflow-audit', 'agentic-workflows', 'Workflow audit + 1 agent', 5000, 12000, 'one-time', '2–3 weeks',
     "Map one team's repeat work, then put the best target on an agent.",
     ["A map of one team's repeat work", 'Ranked automation targets', 'One agent in production', 'Human checkpoints on judgment calls'],
-    'proposed'),
+    'proposed', [14, 21]),
 
   // SaaS replacement (proposed)
   row('saas-replacement-app', 'saas-replacement', 'Custom SaaS replacement app', 10000, 40000, 'one-time', '3–6 weeks',
     'One custom app that does the job you rent a tool for today.',
     ['Audit of the tool you replace', 'Custom app on your data', 'Data migrated from the old tool', 'Code and data you own'],
-    'proposed'),
+    'proposed', [21, 42]),
 
   // AI training (proposed). Capacity: up to 200 people per session.
   row('training-team', 'ai-training', 'Team training, up to 25', 3500, 6000, 'one-time', 'Half or full day',
     'Hands-on training for one team, built on the tools it uses.',
     ['Up to 25 people', 'Hands-on, on your tools', 'A prompt and workflow playbook'],
-    'proposed'),
+    'proposed', [0.5, 1]),
   row('training-department', 'ai-training', 'Department training, up to 75', 7500, 12000, 'one-time', 'Full day',
     'A full day of hands-on training for a whole department.',
     ['Up to 75 people', 'Exercises built on your workflows', 'A prompt and workflow playbook', 'A shortlist of ideas worth building'],
-    'proposed'),
+    'proposed', [1, 1]),
   row('training-all-hands', 'ai-training', 'All-hands training, up to 200', 12000, 25000, 'one-time', 'Full day',
     'One day that gets the whole company working with AI.',
     ['Up to 200 people', 'Keynote plus hands-on labs', 'A prompt and workflow playbook', 'A shortlist of ideas worth building'],
-    'proposed'),
+    'proposed', [1, 1]),
 
   // Hackathons (proposed)
   row('hackathon', 'hackathons', 'Hosted hackathon', 15000, 40000, 'one-time', '1–2 days plus prep',
-    'Your teams build working prototypes on real data. We run the event.',
-    ['Prep with your leads', 'We run the room, the judging and the demos', 'Working prototypes your teams keep', 'A ranked shortlist to fund next'],
-    'proposed'),
+    'Your teams build working prototypes on real data. I run the event.',
+    ['Prep with your leads', 'Facilitation, judging and the demos', 'Working prototypes your teams keep', 'A ranked shortlist to fund next'],
+    'proposed', [1, 2]),
 
   // Consulting (proposed)
   row('strategy-sprint', 'consulting', 'AI strategy sprint', 5000, 10000, 'one-time', '2 weeks',
     'Two weeks to find where AI pays back in your business.',
     ['Interviews with leaders and the people doing the work', 'Ranked AI opportunities with costs', 'A written 90-day plan', 'Fixed quotes for the first builds'],
-    'proposed'),
+    'proposed', [14, 14]),
 
   // Partners (referral, quote only). Only the sentences allowed by REDESIGN.md section 1.
   row('blue-finch', 'partners', 'Card processing through Blue Finch', null, null, 'quote', 'On request',
-    'Credit card transaction processing we offer through Blue Finch.',
+    'Credit card transaction processing, offered through Blue Finch.',
     ['Credit card transaction processing', 'Offered through Blue Finch'],
     'referral'),
   row('go-ai', 'partners', 'Private inference through Go.AI', null, null, 'quote', 'On request',
-    'We sell local / private model inference through Go.AI.',
-    ['Local / private model inference', 'Sold through Go.AI'],
+    'Local or private model inference, sold through Go.AI.',
+    ['Local or private model inference', 'Sold through Go.AI'],
     'referral'),
   row('clearsquare', 'partners', 'BI and team builds with ClearSquare', null, null, 'quote', 'On request',
-    'Our partner for BI work and heavier builds that need a team on a shorter timeline.',
+    'ClearSquare is my partner for BI work and heavier builds that need a team on a shorter timeline.',
     ['BI work', 'Heavier builds that need a team on a shorter timeline'],
     'referral'),
 ];
 
-// Risk reversal, shown near every price (REDESIGN.md section 6). All from legacy-source:pricing/index.html.
+// Risk reversal, shown near every price. Canonical wording: COPY-V2.md B2 (legacy-source:pricing/index.html,
+// legacy-source:index.html "If it fits, I scope it in writing before either of us commits.").
 //
 // appliesTo: the services a guarantee covers (omitted = every service). The legacy page scopes the
 // Day-1 checkpoint to builds ("Every build starts with a Day-1 checkpoint"), so it is never shown
 // on training, hackathons or the consulting sprint until Will extends it. `scope` is the short
-// label a page shows where all three are listed together (the /services/ hub).
+// label a page shows where all three are listed together (the /services/ hub); a guarantee without
+// one holds for every service (site-wide blocks append " on <scope>" only when it is set).
+// variants: per-service wording. The websites checkpoint wording is the REDESIGN.md section 6
+// proposal and is PENDING Will (COPY-V2 F-3): the legacy body ("working software on your own data")
+// does not fit a website.
 // Read them through guaranteesFor(slug), never by index.
 export const BUILD_SERVICES = ['websites', 'forward-deployed-engineering', 'agentic-workflows', 'saas-replacement'];
 
@@ -108,26 +118,39 @@ export const guarantees = [
   {
     key: 'day-one',
     title: 'Day-1 refundable checkpoint',
-    body: 'After day one you see working software on your own data. If it is not the direction you want, stop and the first payment is refunded.',
+    body: "At the end of the first day you see working software on your own data. If it isn't the direction you want, you stop there and the first payment is refunded.",
     appliesTo: BUILD_SERVICES,
     scope: 'Every build',
+    variants: {
+      websites: {
+        body: "After day one you see real pages with your own copy. If it isn't the direction you want, you stop there and the first payment is refunded.",
+        pending: 'F-3',
+      },
+    },
   },
   {
     key: 'quote-24h',
-    title: 'Fixed quote within 24 hours',
-    body: 'Send a line about the project and get a written, fixed quote within 24 hours. Every message is read by the person who builds.',
+    title: 'A written, fixed quote within 24 hours',
+    body: 'Send a line about the project and you get a written, fixed quote within 24 hours. I read every message myself.',
   },
   {
     key: 'fixed-price',
     title: 'Price fixed before work starts',
-    body: 'Scope and price are agreed in writing before either side commits. No hourly meter.',
+    body: 'Scope and price are agreed in writing before either of us commits.',
   },
 ];
 
-// The guarantees that hold for one service (slug), in display order. Without a slug: only the
-// ones that hold for every service, for site-wide blocks that are not about one service.
+// The guarantees that hold for one service (slug), in display order, in that service's wording.
+// Without a slug: only the ones that hold for every service, for site-wide blocks that are not
+// about one service.
 export function guaranteesFor(slug = null) {
-  return guarantees.filter((g) => !g.appliesTo || (slug != null && g.appliesTo.includes(slug)));
+  return guarantees
+    .filter((g) => !g.appliesTo || (slug != null && g.appliesTo.includes(slug)))
+    .map((g) => {
+      const v = slug != null && g.variants && g.variants[slug];
+      const { variants, ...rest } = g;
+      return v ? { ...rest, ...v } : rest;
+    });
 }
 
 // Bundles group existing rows. No bundle discount is offered or implied.
