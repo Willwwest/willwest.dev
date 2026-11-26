@@ -23,7 +23,7 @@
 //     div.scope__frame
 //       div.scope__plate.plate
 //         svg.scope__svg.scope__svg--wide   (viewBox 0 0 960 540)
-//           g.sc-static: g.sc-rings (circle), g.sc-bundles (path[data-from][data-to]),
+//           g.sc-static: g.sc-rings (path: a ring, cut where a node sits on it), g.sc-bundles (path[data-from][data-to]),
 //                        g.sc-leaders (polyline.sc-leader[data-node]), g.sc-centre (rect)
 //           g.sc-live:   g.sc-svc[data-node] x7: line.sc-spoke, line.sc-range (when min < max), circle.sc-node
 //           g.sc-text:   g.sc-ringlabels (text)
@@ -162,6 +162,33 @@ function bundleArc(C, R, A, B) {
   return { d, samples };
 }
 
+// A ring as SVG path data, with a gap wherever a node sits on it. The node's plate-coloured disc
+// covers that stretch in the static drawing anyway; the gap matters while the scene is live,
+// because then the nodes are on the canvas UNDER the SVG and a ring would cross them.
+function ringPath(C, r, nodes) {
+  const gaps = [];
+  for (const n of nodes) {
+    if (Math.abs(n.r - r) >= NODE_R) continue;
+    const cos = (r * r + n.r * n.r - NODE_R * NODE_R) / (2 * r * n.r);
+    const half = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
+    gaps.push([n.brg - half, n.brg + half]);
+  }
+  const p = (deg) => { const q = at(C, deg, r); return `${round1(q.x)} ${round1(q.y)}`; };
+  // arcs of at most 120 degrees each, so the large-arc flag is always 0
+  const arc = (a, b) => `A${r} ${r} 0 0 1 ${p(b)}`;
+  if (!gaps.length) return `M${p(0)}${arc(0, 120)}${arc(120, 240)}${arc(240, 360)}Z`;
+  gaps.sort((a, b) => a[0] - b[0]);
+  let d = '';
+  for (let i = 0; i < gaps.length; i++) {
+    const from = gaps[i][1];
+    let to = i + 1 < gaps.length ? gaps[i + 1][0] : gaps[0][0] + 360;
+    if (to <= from) continue; // overlapping gaps
+    d += `M${p(from)}`;
+    for (let a = from; a < to - 1e-9; a += 120) d += arc(a, Math.min(to, a + 120));
+  }
+  return d;
+}
+
 // distance from point p to segment ab
 function segDist(p, a, b) {
   const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy || 1;
@@ -174,8 +201,14 @@ function segDist(p, a, b) {
 // a small preference for the spot straight out from the centre. NUM_BOX is the label's half size
 // in viewBox units at the smallest narrow drawing (60-fx.css sets the text at 12px rendered).
 const NUM_BOX = { w: 11, h: 7 };
-function placeNumbers(nodes, C, arcs) {
+// Ring labels as boxes: mono 11px is 8.25 units a character and about 10 units of cap height at
+// the smallest narrow drawing (320px for 400 units).
+const ringLabelBox = (r) => ({ x0: r.labelAt.x - 2, x1: r.labelAt.x + r.label.length * 8.25 + 2, y0: r.labelAt.y - 11, y1: r.labelAt.y + 3 });
+const boxDist = (q, b) => Math.hypot(Math.max(b.x0 - q.x, 0, q.x - b.x1), Math.max(b.y0 - q.y, 0, q.y - b.y1));
+
+function placeNumbers(nodes, C, arcs, rings) {
   const placed = [];
+  const labels = rings.map(ringLabelBox);
   const spokes = nodes.map((n) => [C, n.p]);
   const bars = nodes.map((n) => [n.q0, n.q1]);
   const pts = arcs.flatMap((a) => a.samples);
@@ -194,6 +227,7 @@ function placeNumbers(nodes, C, arcs) {
         for (const [a, b] of bars) clear = Math.min(clear, segDist(q, a, b) - 1.5);
         for (const m of nodes) clear = Math.min(clear, dist(q, m.p) - NODE_R);
         for (const s of pts) clear = Math.min(clear, dist(q, s));
+        for (const b of labels) clear = Math.min(clear, boxDist(q, b) - 1);
         for (const o of placed) clear = Math.min(clear, Math.max(Math.abs(q.x - o.x) - NUM_BOX.w, Math.abs(q.y - o.y) - NUM_BOX.h));
       }
       const out = Math.cos(rad(deg - n.brg)); // 1 = straight out from the centre
@@ -210,7 +244,7 @@ function placeNumbers(nodes, C, arcs) {
  * optionally { no, brg } (bearing defaults to BEARINGS[slug]). `bundles`: [[slugA, slugB], …].
  * Returns { kind, W, H, C, R, rings, nodes, bundles } (+ LX, RX for 'wide'); every coordinate is
  * in viewBox units, which are also the scene's world units (12.0).
- *   rings:   [{ days, label, r, labelAt: { x, y } }]
+ *   rings:   [{ days, label, r, labelAt: { x, y }, d }] d = SVG path data (gaps under nodes)
  *   nodes:   [{ slug, no, brg, lead, mid, r, p, q0, q1, side?, ly?, leader?, numberAt? }]
  *            r = distance from the centre, p = node centre, q0/q1 = range bar ends,
  *            leader = polyline from the node's edge to the label column (wide),
@@ -230,6 +264,7 @@ export function scopeLayout(kind, services, bundles = []) {
     const r = round1(radius(days, R));
     return { days, label, r, labelAt: { x: C.x + 4, y: round1(C.y - r - 4) } };
   });
+  for (const ring of rings) ring.d = ringPath(C, ring.r, list.map((s) => ({ brg: s.brg, r: radius((s.lead[0] + s.lead[1]) / 2, R) })));
   const right = list.filter((s) => s.brg < 180);
   const left = list.filter((s) => s.brg >= 180).reverse(); // top to bottom: 07, 06, 05
   const nodes = list.map((s) => {
@@ -259,7 +294,7 @@ export function scopeLayout(kind, services, bundles = []) {
     if (!by[a] || !by[b]) continue;
     arcs.push({ a, b, ...bundleArc(C, R, { brg: by[a].brg, r: radius(by[a].mid, R) }, { brg: by[b].brg, r: radius(by[b].mid, R) }) });
   }
-  if (kind === 'narrow') placeNumbers(nodes, C, arcs);
+  if (kind === 'narrow') placeNumbers(nodes, C, arcs, rings);
   const out = { kind, W, H, C, R, rings, nodes, bundles: arcs.map(({ a, b, d }) => ({ a, b, d })) };
   if (kind === 'wide') Object.assign(out, { LX: V.LX, RX: V.RX });
   return out;
@@ -280,7 +315,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 export function scopeSvg(L) {
   const { C } = L;
   let st = '<g class="sc-rings">';
-  for (const r of L.rings) st += `<circle cx="${C.x}" cy="${C.y}" r="${r.r}"/>`;
+  for (const r of L.rings) st += `<path d="${r.d}"/>`;
   st += '</g><g class="sc-bundles">';
   for (const b of L.bundles) st += `<path d="${b.d}" data-from="${esc(b.a)}" data-to="${esc(b.b)}"/>`;
   st += '</g>';

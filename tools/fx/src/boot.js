@@ -12,24 +12,32 @@
 //   destroy  frees the GPU at once and restores the static design, silently (pagehide).
 // mount may throw: that counts as 'error'.
 //
-// State classes (REDESIGN.md §5/§8, styles/60-fx.css):
+// State classes (ART-DIRECTION.md 12.0, styles/60-fx.css):
 //   html.fx          at least one scene on the page runs or is on its way
 //   html.no-fx       the page has scene hosts but none of them will run (any more)
-//   scope.is-static  this scope's scene will not run (any more): CSS gives its static design its
-//                    natural size back instead of the space reserved for the scene
-// A scene that loses its GPU context (phones and tablets drop it when a tab is backgrounded) is
-// started again, settled, once the page is visible; while that is pending its space stays
-// reserved, so the page does not jump twice. Only when it cannot come back is its scope released.
+//   .is-live         on a host and its [data-fx-scope] figure once the scene has drawn its first
+//                    frame (the scene adds it; CSS then hides the static parts the canvas draws)
+//   scope.is-static  this figure's scene will not run (any more); the static SVG is the design
+// Every figure keeps its own fixed aspect ratio whether or not a scene runs, so nothing is
+// reserved and nothing moves when a scene arrives, fails or goes away. A scene that loses its
+// GPU context (phones and tablets drop it when a tab is backgrounded) hands the drawing back to
+// the static SVG and is started again, settled, once the page is visible.
 // client/fxguard.js (the site bundle) covers the one case this file cannot: boot itself failing
 // to load.
 const scenes = {
   controlroom: () => import('./controlroom.js'),
   lost: () => import('./lost.js'),
+  room: () => import('./room.js'),
 };
-// Scenes that only make sense in motion are skipped under reduced motion, and scenes that sit
-// below the fold load as they approach the viewport. Both empty today: the hero and the 404
-// render a still frame for reduced-motion visitors and load after first paint.
-const motionOnly = new Set();
+// Every scene is a moment of motion over a static figure that is already the complete design
+// (ART-DIRECTION.md 11, 12.0), so with reduced motion none of them loads: the visitor gets the
+// static SVG with its CSS hover states.
+const motionOnly = new Set(['controlroom', 'lost', 'bricks', 'room']);
+// Scenes listed here would load only as their host approaches the viewport. None is: every scene
+// shares the one three.js chunk the page loads after first paint anyway, a scene module is 2-4 KB,
+// and a host that never starts would keep html.fx on a page whose other scenes failed (the
+// fallback contract wants html.no-fx then). A scene that runs below the fold sets itself up off
+// screen and plays when it is scrolled to (room.js).
 const onApproach = new Set();
 // a lost context is retried this many times per host before the scene gives up for the visit;
 // a retry whose GPU probe fails (the GPU is often not back the instant a tab returns) uses one

@@ -11,7 +11,8 @@
 const KEYS = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' };
 
 function wire(root) {
-  const tabs = [...root.querySelectorAll(':scope > .tabs__list > [role="tab"]')];
+  // tabs() wraps the list in .tabs__rail (it carries the baseline); older markup has no rail.
+  const tabs = [...root.querySelectorAll(':scope > .tabs__rail > .tabs__list > [role="tab"], :scope > .tabs__list > [role="tab"]')];
   const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
   if (!tabs.length || panels.some((p) => !p)) return null;
 

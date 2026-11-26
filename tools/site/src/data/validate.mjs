@@ -21,7 +21,6 @@ const SLUGS = ['websites', 'forward-deployed-engineering', 'agentic-workflows', 
 const URLS = SLUGS.map((s) => (s === 'consulting' ? '/consulting/' : `/services/${s}/`));
 // ART-DIRECTION.md 13.4: the figure each service page draws.
 const FIGURES = { websites: 'page-markup', 'forward-deployed-engineering': 'stack', 'agentic-workflows': 'workflow', 'saas-replacement': 'bricks', 'ai-training': 'seats', hackathons: 'judging-sheet', consulting: 'two-weeks' };
-const COLORS = { websites: 'sky', 'forward-deployed-engineering': 'teal', 'agentic-workflows': 'violet', 'saas-replacement': 'coral', 'ai-training': 'lime', hackathons: 'amber', consulting: 'orchid' };
 
 // ---------- site
 const { site } = D;
@@ -110,7 +109,7 @@ const { services } = D;
 if (services.map((s) => s.slug).join() !== SLUGS.join()) err('services order/slugs differ from REDESIGN.md section 1');
 services.forEach((s, i) => {
   if (s.url !== URLS[i]) err(`service ${s.slug}: url`);
-  if (s.color !== COLORS[s.slug]) err(`service ${s.slug}: color ${s.color} != ${COLORS[s.slug]}`);
+  if ('color' in s) err(`service ${s.slug}: color was removed at the Week 3 gate (no service colours, ART-DIRECTION.md 4)`);
   if (s.no !== String(i + 1).padStart(2, '0')) err(`service ${s.slug}: no "${s.no}" must be "${String(i + 1).padStart(2, '0')}" (numbers follow service order, rule 6)`);
   if (s.figure !== FIGURES[s.slug]) err(`service ${s.slug}: figure "${s.figure}" != "${FIGURES[s.slug]}" (ART-DIRECTION.md 13.4)`);
   for (const k of ['name', 'short', 'label', 'headline', 'subline', 'summary', 'line']) if (!isStr(s[k])) err(`service ${s.slug}: ${k}`);
@@ -234,7 +233,6 @@ const body = (where, s, { maxSentences = 2, maxWords = null } = {}) => {
   for (const x of ss) if (words(x) > 24) warn(`long sentence (${words(x)} words): ${where}: "${x}"`);
 };
 const item = (where, s, max = 12) => { if (words(s) > max) warn(`list item over ${max} words (${words(s)}): ${where}: "${s}"`); };
-head('site.hero', site.hero.headline); body('site.hero.subline', site.hero.subline);
 for (const s of services) {
   head(`service ${s.slug}`, s.headline);
   body(`service ${s.slug} subline`, s.subline, { maxWords: 32 });

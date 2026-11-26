@@ -15,7 +15,7 @@
 //     title, description,            title gets " — Will West" appended unless it already names Will West
 //     render(ctx) → SafeHtml,       the <main> content, built with html`` from src/lib/html.mjs
 //     scenes: ['controlroom'],       three.js scenes on the page (adds the fx boot script)
-//     noindex, bodyClass, opsMeter, section ('/services/' to light a nav item),
+//     noindex, bodyClass, section ('/services/' to light a nav item),
 //     stub }                         a placeholder for a page a later sprint builds (see below)
 //
 // Stubs (src/pages/stubs.mjs): every route the shell links to exists from Week 1, so links and

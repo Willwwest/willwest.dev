@@ -22,8 +22,7 @@
 //                                                partner's call (cta: 'book', the default)
 //   ctaBand({ title, lede, primary, secondary, salutation, id, service, omit })
 //                                                the closing letter (8.14), a whole <section>
-//   proofBand(stats, { caption, rows, className }) ledger rows (8.12) in a <table class="ledger">;
-//                                                rows: extra SafeHtml <tr>s after the figures (the ruler)
+//   proofBand(stats, { caption, className })     ledger rows (8.12) in a <table class="ledger">
 //   priceCards(rows, { level, className })       offer columns (8.8): "Start here", then "Next"
 //   photoBand(items, { sizes, className })       .photo-pair (8.22): photos side by side with captions
 //   relatedServices(services, { level, className })  the compact services index (.idx--compact)
@@ -72,13 +71,13 @@ function slugId(prefix, text) {
   return `${prefix}-${s || 'x'}`;
 }
 
-// '$15,000–$30,000' breaks only after the en dash, never inside a number; a trailing '/mo' is
-// set as a quieter mono unit (5.4).
+// A price range is never broken (5.4, 8.7: .price is nowrap, and Chrome still breaks at a <wbr>
+// inside nowrap, so there is none); a trailing '/mo' is set as a quieter mono unit.
 function priceMarkup(label) {
   const text = String(label);
   const mo = /\/mo$/.test(text);
   const core = mo ? text.slice(0, -3) : text;
-  return html`${core.split('–').map((p, i) => (i ? html`–<wbr>${p}` : p))}${mo ? html`<span class="price__unit">/mo</span>` : null}`;
+  return html`${core}${mo ? html`<span class="price__unit">/mo</span>` : null}`;
 }
 
 /**
@@ -247,7 +246,8 @@ function withEndMark(text) {
  * "or write to quotes@willwest.dev" beside it, the signature (headshot, name, Phoenix, the reply
  * note and, once client/folio.js has run, "It's 9:41 am here."), and two promises with red
  * numerals: the first two guarantees that hold for `service` (a slug) or, without one, the first
- * two with their scope named ("… on every build"). `omit` drops guarantees by key.
+ * two with their scope named ("… on every build"). `omit` drops guarantees by key. A `mailto:`
+ * secondary is dropped: the "or write to" line already gives the address.
  * ctaBand({ title, lede, primary: { label, href }, secondary: { label, href }, salutation, id,
  *           service, omit, eyebrow (ignored, Week 2) })
  */
@@ -268,7 +268,7 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
     ${lede ? html`<p class="lede letter__deck">${withEndMark(lede)}</p>` : null}
     <div class="letter__actions">
       ${button({ label: primary.label, href: primary.href, variant: 'primary', size: 'lg', className: 'letter__btn', attrs: { 'data-bottom-bar-yield': true } })}
-      ${secondary && secondary.href ? linkArrow({ label: secondary.label, href: secondary.href, className: 'letter__secondary' }) : null}
+      ${secondary && secondary.href && !/^mailto:/i.test(secondary.href) ? linkArrow({ label: secondary.label, href: secondary.href, className: 'letter__secondary' }) : null}
       <p class="meta letter__write">or write to <a class="letter__email" href="mailto:${email}">${email}</a></p>
     </div>
     <div class="letter__signature">
@@ -284,16 +284,15 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
 
 /**
  * Sourced figures as rows of a <table class="ledger"> (8.12): figure · what it counts · source
- * (a quiet text link when the stat has an href). `rows` appends ready-made <tr>s (the home ruler).
- * proofBand(stats, { caption = 'The record', rows, className })
+ * (a quiet text link when the stat has an href). Domo-era rows carry the Domo attribution as their
+ * source (C15). proofBand(stats, { caption = 'The record', className })
  */
-export function proofBand(stats, { caption: cap = 'The record', rows = null, className = null } = {}) {
+export function proofBand(stats, { caption: cap = 'The record', className = null } = {}) {
   return html`<table class="${cx('ledger', className)}">
   <caption class="visually-hidden">${cap}</caption>
   <thead class="visually-hidden"><tr><th scope="col">Figure</th><th scope="col">What it counts</th><th scope="col">Source</th></tr></thead>
   <tbody>
     ${(stats || []).map((s) => stat(s, { as: 'row' }))}
-    ${rows}
   </tbody>
 </table>`;
 }
@@ -359,18 +358,6 @@ function splitFrom(label) {
   return m ? ['from', m[1]] : [null, label];
 }
 
-// COPY-V2 C3 / D2 one-liners, used until services.mjs carries `line` (WS4, Phase 1). The data
-// field wins as soon as it exists; these strings must match it word for word.
-const LINES = {
-  websites: 'A custom site live in two to three weeks, then hosted and edited on a monthly plan.',
-  'forward-deployed-engineering': 'I build AI inside your systems, through your security review, and hand it to your team.',
-  'agentic-workflows': "I map one team's repeat work and put the best target on an agent.",
-  'saas-replacement': "Rebuild a per-seat tool as an app you own, or find out it's worth keeping.",
-  'ai-training': 'Hands-on sessions on your own tools, for teams of up to 25, 75 or 200.',
-  hackathons: 'Mixed teams build working prototypes on real data in one or two days.',
-  consulting: 'Two weeks to find where AI pays back, ending in a written 90-day plan.',
-};
-
 const IDX_VARIANTS = new Set(['home', 'sheet', 'compact']);
 
 /**
@@ -399,7 +386,7 @@ export function serviceIndex(ctx, { variant = 'home', slugs = null, level = null
     if (variant === 'compact') {
       return html`<li class="idx__item"><a ${attrs({ class: 'idx__row', href: s.url, 'data-node': s.slug })}><${h} class="idx__name">${s.name}</${h}>${price}</a></li>`;
     }
-    const line = s.line || LINES[s.slug] || s.subline;
+    const line = s.line || s.subline;
     const time = entry ? html`<span class="idx__time">${entry.timeline}</span>` : null;
     const sheet = variant === 'sheet';
     const items = sheet ? s.highlights || (s.deliverables || []).slice(0, 3) : [];

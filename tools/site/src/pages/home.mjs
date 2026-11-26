@@ -17,12 +17,12 @@
 // Layout: styles/50-home.css; shared parts: styles/55-sections.css.
 
 import { html, attrs, nobreak } from '../lib/html.mjs';
-import { sectionHead, logoStrip, linkArrow, button, meta } from '../components/ui.mjs';
+import { sectionHead, logoStrip, linkArrow, button, meta, notes, ruler } from '../components/ui.mjs';
 import { workCard, partnerCard, ctaBand, proofBand, photoBand, serviceIndex, printout, signoff, rateCard, caption } from '../components/sections.mjs';
 import { scopeFigure } from '../figs/scope.mjs';
 import { bricksFigure } from '../figs/bricks.mjs';
 import { seatsFigure } from '../figs/seats.mjs';
-import { record, ledger, ruler, printout as fixLog } from '../data/proof.mjs';
+import { record, ledger, ruler as rulerData, printout as fixLog } from '../data/proof.mjs';
 
 // --- copy (COPY-V2 C) ------------------------------------------------------------------------
 
@@ -151,48 +151,14 @@ function services(ctx) {
 
 // --- 4. The record ---------------------------------------------------------------------------
 
-// The ruler (8.16) for the record's last row: marks on a log scale from proof.mjs `ruler`
-// (positions computed, never placed by hand). SVG lengths in percent and no viewBox, so the type
-// stays at its CSS size at any width: horizontal from 48em, vertical (rule on the left) below.
-// Home-scoped classes (.hruler) until WS1's ruler() lands in ui.mjs.
-function rulerFigure(r) {
-  const [lo, hi] = r.span.map(Math.log10);
-  const at = (m) => Math.round(((Math.log10(m) - lo) / (hi - lo)) * 1000) / 10;
-  const marks = r.marks.map((m, i) => ({ ...m, a: at(m.minutes[0]), b: at(m.minutes[1]), last: i === r.marks.length - 1 }));
-  const ticks = Array.from({ length: 41 }, (_, i) => i * 2.5);
-  const pct = (n) => `${n}%`;
-  const wide = html`<svg class="hruler__svg hruler__svg--wide" width="100%" height="96" aria-hidden="true" focusable="false">
-    <line class="hruler__base" x1="0" x2="100%" y1="44" y2="44"/>
-    ${ticks.map((t) => html`<line class="hruler__tick" x1="${pct(t)}" x2="${pct(t)}" y1="${t % 25 === 0 ? 36 : 40}" y2="44"/>`)}
-    ${marks.map((m) => html`<g class="hruler__mark">
-      <line class="hruler__stem" x1="${pct(m.a)}" x2="${pct(m.a)}" y1="44" y2="56"/>
-      <line class="hruler__range" x1="${pct(m.a)}" x2="${pct(m.b)}" y1="44" y2="44"/>
-      <text class="hruler__value" x="${pct(m.last ? m.b : m.a)}" y="28" text-anchor="${m.last ? 'end' : 'start'}">${m.value}</text>
-      <text class="hruler__text" x="${pct(m.last ? m.b : m.a)}" y="74" text-anchor="${m.last ? 'end' : 'start'}">${m.label}</text>
-    </g>`)}
-  </svg>`;
-  const tall = html`<svg class="hruler__svg hruler__svg--tall" width="100%" height="320" aria-hidden="true" focusable="false">
-    <g class="hruler__frame">
-      <line class="hruler__base" x1="1" x2="1" y1="0" y2="100%"/>
-      ${ticks.map((t) => html`<line class="hruler__tick" x1="1" x2="${t % 25 === 0 ? 9 : 6}" y1="${pct(t)}" y2="${pct(t)}"/>`)}
-      ${marks.map((m) => html`<g class="hruler__mark">
-        <line class="hruler__stem" x1="1" x2="14" y1="${pct(m.a)}" y2="${pct(m.a)}"/>
-        <line class="hruler__range" x1="1" x2="1" y1="${pct(m.a)}" y2="${pct(m.b)}"/>
-        <text class="hruler__value" x="24" y="${pct(m.a)}" dy="8">${m.value}</text>
-        <text class="hruler__text" x="24" y="${pct(m.a)}" dy="27">${m.label}</text>
-      </g>`)}
-    </g>
-  </svg>`;
-  return html`<figure class="hruler">
-    <p class="meta hruler__label">${r.label}</p>
-    <div class="hruler__drawing">${wide}${tall}</div>
-    <ul class="visually-hidden">${marks.map((m) => html`<li>${m.value}: ${m.label}</li>`)}</ul>
-    <figcaption class="hruler__caption">${caption(r.caption, { lead: false })}</figcaption>
-  </figure>`;
-}
-
-function theRecord(ctx) {
-  const rulerRow = html`<tr class="ledger__row ledger__row--ruler"><td class="ledger__ruler" colspan="3">${rulerFigure(ruler)}</td></tr>`;
+// Opener C: the numeral stands on a 1px rule with its label and source under it, the h2 and
+// Will's background beside it. Row 2: the sourced ledger (8.12), then the ruler (8.16, ui.mjs) set
+// as its last row.
+// Integration gate (7.5 rule 6, "cut copy or rows"): home shows the first three ledger rows. The
+// keynote and audit rows ("5 agents", "25 fixes") restate the Work stories directly below, which
+// carry the same two links. proof.mjs keeps all five rows for /about/.
+const HOME_LEDGER_ROWS = 3;
+function theRecord() {
   return html`<section class="section section--tight home-record" id="record" aria-labelledby="record-title">
   <div class="container">
     <div class="record">
@@ -206,7 +172,10 @@ function theRecord(ctx) {
         <p class="record__link">${linkArrow(record.link)}</p>
       </div>
     </div>
-    ${proofBand(ledger, { caption: 'The record, with sources', rows: rulerRow, className: 'home-record__ledger' })}
+    <div class="record__ledger">
+      ${proofBand(ledger.slice(0, HOME_LEDGER_ROWS), { caption: 'The record, with sources' })}
+      ${ruler(rulerData.marks, { label: rulerData.label, caption: rulerData.caption, className: 'record__ruler' })}
+    </div>
   </div>
 </section>`;
 }
@@ -243,7 +212,9 @@ function work(ctx) {
     <div class="paper">
       ${workCard(lead, { variant: 'lead', image: findPhoto(ctx, 'podium-wide'), sizes: '(min-width: 64em) 62vw, 100vw', className: 'paper__lead' })}
       ${workCard(side, {
-        variant: 'readout',
+        // 'plain', not 'readout' (integration gate, 7.5 rule 6): the printout head right under the
+        // story already reads "25 fixes · 5 ETLs · 0 errors" (8.13), so the large readout said it twice.
+        variant: 'plain',
         className: 'paper__side',
         extra: printout(fixLog.rows, { prompt: fixLog.prompt, title: fixLog.title, tally: fixLog.tally, caption: fixLog.caption, className: 'paper__printout' }),
       })}
@@ -256,25 +227,22 @@ function work(ctx) {
 
 // --- 6. Replace SaaS (night band) ------------------------------------------------------------
 
+// Opener D: the ground changes and the h2 leads (the mono note follows it in reading order and
+// sits top right from 64em). The bricks figure (src/figs/bricks.mjs, WS5) carries its caption.
 function saas(ctx) {
   const c = COPY.saas;
   const row = (ctx.data.pricing || []).find((p) => p.key === 'saas-replacement-app');
   const keep = ctx.data.keepSaasWhen || [];
-  const fig = bricksFigure({ surface: 'night', caption: c.caption });
-  const figHasCaption = String(fig).includes('<figcaption');
   return html`<section class="section section--night home-saas" id="replace" aria-labelledby="saas-title">
   <div class="container home-saas__grid">
-    ${meta(c.note, { className: 'home-saas__note' })}
     <div class="home-saas__text">
       <h2 class="h2 home-saas__title" id="saas-title">${c.title}</h2>
       <p class="lede home-saas__lede">${c.lede}</p>
       ${row ? html`<p class="home-saas__price">A replacement app is <span class="nowrap">${row.priceLabel}</span>, built in ${nobreak(inWords(row.timeline))}.</p>` : null}
       <p class="home-saas__cta">${button({ label: 'Run your numbers', href: '/replace/', variant: 'night', attrs: { 'data-bottom-bar-yield': true } })}</p>
     </div>
-    <div class="home-saas__figure">
-      ${fig}
-      ${figHasCaption ? null : html`<p class="caption home-saas__caption">${caption(c.caption, { lead: false })}</p>`}
-    </div>
+    ${meta(c.note, { className: 'home-saas__note' })}
+    <div class="home-saas__figure">${bricksFigure({ surface: 'night', caption: c.caption })}</div>
     ${keep.length ? html`<div class="home-saas__keep">
       <h3 class="home-saas__keep-title">${c.keep}</h3>
       <ul class="home-saas__keep-list" role="list">${keep.map((k) => html`<li>${k}</li>`)}</ul>
@@ -285,29 +253,10 @@ function saas(ctx) {
 
 // --- 7. Training and hackathons --------------------------------------------------------------
 
-// The three tier rows (12.3) while the seats figure is still the Phase 0 stub (it renders no
-// tier rows); WS5's seatsFigure({ tiers: true }) draws them itself once it lands.
-function tierRows(ctx) {
-  const tiers = ctx.data.tiers || [];
-  const pricing = ctx.data.pricing || [];
-  return html`<ul class="tiers" role="list">${tiers.map((t) => {
-    const p = pricing.find((r) => r.key === t.pricingKey);
-    const size = String(t.size).replace(/ people$/, '').replace(/^Up/, 'up');
-    const from = p && p.price.min != null ? `from $${p.price.min.toLocaleString('en-US')}` : null;
-    return html`<li class="tiers__item"><a class="tiers__row" href="/services/ai-training/#cost" data-tier="${t.key}">
-      <span class="tiers__swatch" aria-hidden="true"></span>
-      <span class="tiers__name">${t.name}</span>
-      <span class="tiers__size">${size}</span>
-      ${from ? html`<span class="tiers__price">${from}</span>` : null}
-    </a></li>`;
-  })}</ul>`;
-}
-
+// Spread: h2 + deck beside the seats plate and its tier rows (src/figs/seats.mjs, WS5: the tier
+// rows link to the AI training cost block); then the photo pair beside Will's line.
 function training(ctx) {
   const c = COPY.training;
-  const fig = seatsFigure(ctx, { tiers: true, caption: c.seatsCaption });
-  const s = String(fig);
-  const stub = s.includes('data-stub=');
   const photos = ['workshop', 'logisteed'].map((k) => findPhoto(ctx, k)).filter(Boolean);
   return html`<section class="section home-train" id="training" aria-labelledby="training-title">
   <div class="container home-train__grid">
@@ -316,12 +265,8 @@ function training(ctx) {
       <h2 class="h2 home-train__title" id="training-title">${c.title}</h2>
       <p class="lede home-train__deck">${c.deck}</p>
     </div>
-    <div class="home-train__figure">
-      ${fig}
-      ${s.includes('<figcaption') ? null : html`<p class="caption home-train__caption">${caption(c.seatsCaption, { lead: false })}</p>`}
-      ${stub ? tierRows(ctx) : null}
-    </div>
-    ${photoBand(photos, { className: 'home-train__photos', sizes: '(min-width: 64em) 416px, (min-width: 48em) 33vw, 100vw' })}
+    <div class="home-train__figure">${seatsFigure(ctx, { tiers: true, caption: c.seatsCaption })}</div>
+    ${photoBand(photos, { className: 'home-train__photos', sizes: '(min-width: 64em) 416px, (min-width: 48em) 46vw, 100vw' })}
     <div class="home-train__aside">
       <p class="home-train__line">${c.line}</p>
       <p class="home-train__link">${linkArrow({ label: 'See training and hackathons', href: '/training/' })}</p>
@@ -352,7 +297,8 @@ function partners(ctx) {
 
 function prices(ctx) {
   const c = COPY.prices;
-  const notes = (ctx.data.guarantees || []).map((g) => ({
+  // C9 margin notes: B2 titles, scoped where the guarantee is ("…, on every build."), B2 bodies.
+  const margin = (ctx.data.guarantees || []).map((g) => ({
     title: g.scope ? `${g.title}, on ${g.scope.toLowerCase()}.` : `${g.title}.`,
     body: g.body,
   }));
@@ -368,7 +314,7 @@ function prices(ctx) {
       <p class="home-prices__all">${linkArrow({ label: 'See all prices', href: '/pricing/' })}</p>
     </div>
     <div class="home-side__foot">
-      <ol class="notes" role="list">${notes.map((n, i) => html`<li class="notes__item"><span class="notes__no" aria-hidden="true">${i + 1}</span><p class="notes__text"><strong class="notes__title">${n.title}</strong> ${n.body}</p></li>`)}</ol>
+      ${notes(margin, { className: 'home-prices__notes' })}
       <p class="home-prices__cta">${button({ label: ctx.data.callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', attrs: { 'data-bottom-bar-yield': true } })}</p>
     </div>
   </div>
@@ -394,10 +340,9 @@ export default {
   title: 'Will West — Applied AI & forward deployed engineering',
   description:
     'Will West builds AI agents and custom apps inside your systems and hands them to your team: 200+ AI applications in production across 100+ enterprises.',
-  // ART-DIRECTION.md 13.1 wants ['controlroom', 'bricks', 'room']. Held empty until WS5's rewrite
-  // lands (PHASE0.md: the Week 2 controlroom.js mounts into the wrong DOM, and boot.js does not
-  // know 'bricks' or 'room' yet). The static figures are the complete design without them.
-  scenes: [],
+  // ART-DIRECTION.md 13.1. boot.js mounts a scene only where its .fx-host is in the page: the
+  // scope carries controlroom's; the bricks and seats figures gain theirs with WS5's scenes.
+  scenes: ['controlroom', 'bricks', 'room'],
   bodyClass: 'page-home',
   render(ctx) {
     return html`${cover(ctx)}

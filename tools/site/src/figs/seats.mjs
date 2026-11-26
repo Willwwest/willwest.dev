@@ -16,13 +16,14 @@
 //   seatLayout(tierList?)              { ...SEAT_VIEW, stage, front, seats: [{ row, col, x, y, tier }], tiers }
 //   seatsFigure(ctx, { tiers, href, caption, id, className })   the static <figure class="seats">
 //
-// DOM (60-fx.css; room.js when it ships):
-//   figure.seats[data-tiers]
+// DOM (60-fx.css; tools/fx/src/room.js):
+//   figure.seats[data-tiers][data-fx-scope]
 //     div.seats__frame
 //       div.seats__plate.plate > div.seats__art
 //         svg.seats__svg (viewBox 0 0 400 160, aria-hidden)
 //           line.seats__stage · g.seats__band.seats__band--<signal|ink|ring>[data-tier] x3 > circle x25/50/125
 //         span.seats__front[aria-hidden] "Front" (on the stage rule)
+//         div.fx-host.seats__fx[data-fx="room"][aria-hidden] (the scene's canvas, under the SVG)
 //       ul.seats__tiers (tiers: true)
 //         li > a.seats-tier[href][data-tier]
 //           svg.seats-tier__swatch · span.seats-tier__name · span.seats-tier__size · span.seats-tier__price
@@ -116,12 +117,13 @@ export function seatsFigure(ctx, { tiers = true, href = '/services/ai-training/#
   }
   const L = seatLayout(list);
   const row = (t, i) => html`<li><a ${attrs({ class: 'seats-tier', href, 'data-tier': t.key })}>${swatch(styleOf(i))}<span class="seats-tier__name">${t.name}</span><span class="seats-tier__size">up to ${t.seats}</span>${t.price ? html`<span class="seats-tier__price"><span class="seats-tier__from">from</span> <span class="price">${t.price}</span></span>` : null}</a></li>`;
-  return html`<figure ${attrs({ class: ['seats', className].filter(Boolean).join(' '), id, 'data-tiers': tiers ? 'true' : null })}>
+  return html`<figure ${attrs({ class: ['seats', className].filter(Boolean).join(' '), id, 'data-tiers': tiers ? 'true' : null, 'data-fx-scope': true })}>
   <div class="seats__frame">
     <div class="seats__plate plate">
       <div class="seats__art">
         ${raw(seatsSvg(L))}
         <span class="seats__front" aria-hidden="true">Front</span>
+        <div class="fx-host seats__fx" data-fx="room" aria-hidden="true"></div>
       </div>
     </div>
     ${tiers ? html`<ul class="seats__tiers" role="list">${list.map(row)}</ul>` : null}

@@ -8,6 +8,8 @@ export {
   stats, headlineStats, logos, logosNote, industries, media, portrait, headshot, photos, career, skills,
   process, pointOfView,
 } from './proof.mjs';
+// The fix log rows for the consulting proof band (sections.mjs printout(); WS3 owns the data).
+export { printout as fixLog } from './proof.mjs';
 export { tiers, hackathon, trainingIntro } from './training.mjs';
 
 import { services } from './services.mjs';

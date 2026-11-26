@@ -2,8 +2,9 @@
 // src/pages/services.mjs for the six /services/<slug>/ pages and /consulting/. Every word comes
 // from src/data (services.mjs carries the COPY-V2 E copy); prices only from pricing.mjs rows.
 // Styles: tools/site/styles/51-services.css (prefix .svc-, figures .sfig). Shared blocks come from
-// sections.mjs (WS3: workCard, partnerCard, ctaBand, priceCards, serviceIndex, printout) and
-// ui.mjs (WS1: button, linkArrow, sectionHead, faq). Nothing here writes style="" or a handler.
+// ui.mjs (WS1: button, linkArrow, sectionHead, faq, notes, steps, ruler, priceText) and
+// sections.mjs (WS3: workCard, partnerCard, ctaBand, priceCards, serviceIndex, printout, caption,
+// photoBand). Nothing here writes style="" or a handler.
 //
 //   servicePage(ctx, service, { related: [slugs] })
 //
@@ -12,7 +13,7 @@
 //   [band]      photo            agentic page only (1b)
 //   #who        triptych     B   three statements split by hairlines, no numbers
 //   #get        sidebar      S   h2 + intro left (sticky from 64em), deliverables as ruled rows right
-//   #how        instructions B   numbered list cols 1–7, the duration note (FDE: the ruler) cols 9–12
+//   #how        instructions B   numbered list cols 1–7, the duration note cols 9–12 (FDE: + the ruler)
 //   #proof      band         D   inset --bg-1 band (SaaS: the night band with the playbook ledger)
 //   [#inside]   nameplates   B   consulting only, between the proof band (D) and the cost sidebar (S)
 //   #cost       sidebar      S   h2, lede, line, guarantees as numbered notes, primary; offer columns
@@ -23,8 +24,8 @@
 // step tracker, template headings shared across pages.
 
 import { html, attrs, nobreak } from '../lib/html.mjs';
-import { button, faq, sectionHead, linkArrow, cx } from './ui.mjs';
-import { workCard, partnerCard, ctaBand, priceCards, serviceIndex, printout } from './sections.mjs';
+import { button, faq, sectionHead, linkArrow, notes, steps, ruler, priceText, cx } from './ui.mjs';
+import { workCard, partnerCard, ctaBand, priceCards, serviceIndex, printout, photoBand, caption } from './sections.mjs';
 import { serviceFigure } from '../figs/service-figs.mjs';
 
 const QUOTE_VALUE = 'Written and fixed, within 24 hours';
@@ -36,16 +37,8 @@ function rowsFor(ctx, service) {
   return service.pricingKeys.map((k) => ctx.data.pricing.find((p) => p.key === k)).filter(Boolean);
 }
 
-// '$15,000–$30,000' may break only after the en dash; '/mo' is set as a mono unit (5.4).
-export function priceText(label) {
-  const text = String(label);
-  const mo = /\/mo$/.test(text);
-  const core = mo ? text.slice(0, -3) : text;
-  return html`${core.split('–').map((p, i) => (i ? html`–<wbr>${p}` : p))}${mo ? html`<span class="price__unit">/mo</span>` : null}`;
-}
-
-// A <picture> for a proof.mjs photo (AVIF srcset + JPEG), width/height always set.
-function picture(img, { className = null, sizes = null, eager = false } = {}) {
+// A <picture> for a proof.mjs photo (AVIF srcset + JPEG), width/height always set (CLS 0).
+function picture(img, { className = null, sizes = null } = {}) {
   if (!img || !img.src) return null;
   const avif = img.srcAvif
     ? img.srcAvifSmall && img.srcAvifSmallWidth
@@ -53,41 +46,40 @@ function picture(img, { className = null, sizes = null, eager = false } = {}) {
       : img.srcAvif
     : null;
   return html`<picture>${avif ? html`<source ${attrs({ type: 'image/avif', srcset: avif, sizes: avif.includes(' ') ? sizes : null })}>` : null}<img ${attrs({
-    class: className, src: img.src, alt: img.alt || '', width: img.width, height: img.height, loading: eager ? null : 'lazy', decoding: 'async',
+    class: className, src: img.src, alt: img.alt || '', width: img.width, height: img.height, loading: 'lazy', decoding: 'async',
   })}></picture>`;
 }
 
 const photo = (ctx, key) => (ctx.data.photos || []).find((p) => p.key === key) || null;
 
-// A captioned photo (8.17): the first phrase (place and date) in ink. Captions come from
-// proof.mjs; a caption written "Place · thing" sets the part before the middot as the lead.
-function captioned(img, { className, sizes, lead = null, text = null } = {}) {
+// A captioned photo (8.17): the caption in one shape through sections.mjs caption() (the first
+// phrase, place and date, in ink). `photo` names the photo for the size caps in 51-services.css
+// (9.2: phone shots never above 0.6 x their source width).
+function captioned(img, { className, sizes, text = null } = {}) {
   if (!img) return null;
-  let first = lead;
-  let rest = text;
-  if (!first && !rest && img.caption) {
-    const m = /^(.+?\.)\s+(.+)$/.exec(img.caption);
-    if (m) { first = m[1]; rest = m[2]; } else { first = img.caption; }
-  }
-  return html`<figure class="${cx('svc-photo', className)}">
+  const cap = text || img.caption || null;
+  const key = String(img.src).replace(/^.*\/([a-z-]+-\d+)\.[^/]*$/, '$1');
+  return html`<figure ${attrs({ class: cx('svc-photo', className), 'data-photo': key })}>
   <div class="svc-photo__frame">${picture(img, { className: 'svc-photo__img', sizes })}</div>
-  ${first || rest ? html`<figcaption class="svc-photo__caption">${first ? html`<span class="svc-photo__lead">${first}</span>` : null}${first && rest ? ' ' : null}${rest || null}</figcaption>` : null}
+  ${cap ? html`<figcaption class="svc-photo__caption">${caption(cap)}</figcaption>` : null}
 </figure>`;
 }
 
 // --- hero ----------------------------------------------------------------------------------------
 
+// "Services / 03" then the full name: one line from 48em, two lines by design below it (the name
+// drops to its own line, so "Services /" is never orphaned). The number is the service's (rule 6).
 function crumb(service) {
   return html`<nav class="svc-crumb" aria-label="Breadcrumb">
   <ol class="svc-crumb__list" role="list">
-    <li class="svc-crumb__item"><a class="svc-crumb__link" href="/services/">Services</a><span class="svc-crumb__sep" aria-hidden="true">/</span></li>
-    <li class="svc-crumb__item svc-crumb__item--here" aria-current="page"><span class="svc-crumb__no">${service.no}</span><span class="svc-crumb__dot" aria-hidden="true">·</span><span class="svc-crumb__name">${service.label || service.name}</span></li>
+    <li class="svc-crumb__item"><a class="svc-crumb__link" href="/services/">Services</a></li>
+    <li class="svc-crumb__item svc-crumb__item--here"><span class="svc-crumb__sep" aria-hidden="true">/</span> <span class="svc-crumb__here" aria-current="page"><span class="svc-crumb__no">${service.no}</span><span class="svc-crumb__dot" aria-hidden="true"> · </span><span class="svc-crumb__name">${service.label || service.name}</span></span></li>
   </ol>
 </nav>`;
 }
 
-// The spec block (13.3, E0): Start with · Price (full range) · Timeline · Quote. Read from the
-// entry row (pricingKeys[0]); websites adds its monthly row under the timeline ("then $300–$900/mo").
+// The spec block (13.3, E0): Start with · Price · Timeline · Quote. Read from the entry row
+// (pricingKeys[0]); websites adds its monthly row under the timeline ("then $300–$900/mo").
 function spec(ctx, service) {
   const rows = rowsFor(ctx, service);
   const entry = rows[0];
@@ -95,12 +87,12 @@ function spec(ctx, service) {
   const then = service.specThen ? rows.find((r) => r.key === service.specThen) : null;
   const cells = [
     { k: 'Start with', v: service.startWith || entry.offer, key: 'offer' },
-    { k: 'Price', v: html`<span class="price svc-spec__price">${priceText(entry.priceLabel)}</span>`, key: 'price' },
-    { k: 'Timeline', v: html`<span class="svc-spec__time">${entry.timeline}</span>${then ? html`<span class="svc-spec__then">then <span class="svc-spec__then-price">${priceText(then.priceLabel)}</span></span>` : null}`, key: 'time' },
+    { k: 'Price', v: priceText(entry.priceLabel, { className: 'svc-spec__price' }), key: 'price' },
+    { k: 'Timeline', v: html`<span class="svc-spec__time">${entry.timeline}</span>${then ? html`<span class="svc-spec__then">then ${priceText(then.priceLabel, { className: 'svc-spec__then-price' })}</span>` : null}`, key: 'time' },
     { k: 'Quote', v: QUOTE_VALUE, key: 'quote' },
   ];
   return html`<dl class="svc-spec">
-  ${cells.map((c) => html`<div class="svc-spec__cell" data-key="${c.key}"><dt class="svc-spec__k">${c.k}</dt><dd class="svc-spec__v">${c.v}</dd></div>`)}
+  ${cells.map((c) => html`<div class="svc-spec__cell svc-spec__cell--${c.key}"><dt class="svc-spec__k">${c.k}</dt><dd class="svc-spec__v">${c.v}</dd></div>`)}
 </dl>`;
 }
 
@@ -124,22 +116,15 @@ function hero(ctx, service) {
 }
 
 // 1b (agentic only): the podium photo across the content width, 21:9 from 48em, 16:9 on phones.
-// The 1400px file comes from proof.mjs photos when WS3 lists it, else from the career entry that
-// already names it (same file, same legacy alt).
-function photoBand(ctx, service) {
+function photoBandSection(ctx, service) {
   const band = service.band;
   if (!band) return null;
   const listed = (ctx.data.photos || []).find((p) => String(p.src).includes(`/${band.file}.`));
-  const career = (ctx.data.career || []).find((c) => c.photo && String(c.photo.fullSrc).includes(`/${band.file}.`));
-  const img = listed
-    ? { ...listed, alt: band.alt || listed.alt }
-    : career
-      ? { src: career.photo.fullSrc, width: career.photo.fullWidth, height: career.photo.fullHeight, alt: band.alt || career.photo.alt }
-      : null;
-  if (!img) return null;
-  return html`<section class="svc-band-photo" aria-label="${band.caption.lead.replace(/\.$/, '')}">
+  if (!listed) return null;
+  const img = { ...listed, alt: band.alt || listed.alt };
+  return html`<section class="svc-wide" aria-label="${band.caption.lead.replace(/[.,]$/, '')}">
   <div class="container">
-    ${captioned(img, { className: 'svc-band-photo__fig', sizes: '(min-width: 1440px) 1312px, 100vw', lead: band.caption.lead, text: band.caption.text })}
+    ${captioned(img, { className: 'svc-wide__fig', sizes: '(min-width: 1440px) 1312px, 100vw', text: `${band.caption.lead} ${band.caption.text}` })}
   </div>
 </section>`;
 }
@@ -161,77 +146,38 @@ function who(service) {
 
 function get(ctx, service) {
   const shot = service.get.photo ? photo(ctx, service.get.photo) : null;
-  return html`<section class="section svc-get" id="get" aria-labelledby="get-title">
+  return html`<section class="section section--tight svc-get" id="get" aria-labelledby="get-title">
   <div class="container svc-side">
     <div class="svc-side__head">
       <h2 class="h2 svc-side__title" id="get-title">${service.get.title}</h2>
       <p class="lede svc-side__lede">${service.get.intro}</p>
-      ${shot ? captioned(shot, { className: 'svc-get__photo', sizes: '(min-width: 1024px) 416px, (min-width: 768px) 40vw, 80vw' }) : null}
     </div>
     <div class="svc-side__body">
       <ul class="svc-rows" role="list">
         ${service.deliverables.map((d) => html`<li class="svc-rows__item">${d}</li>`)}
       </ul>
     </div>
+    ${shot ? html`<div class="svc-side__aside">${captioned(shot, { className: 'svc-get__photo', sizes: '(min-width: 1024px) 416px, (min-width: 768px) 440px, 88vw' })}</div>` : null}
   </div>
 </section>`;
 }
 
 // --- #how: instruction sheet, opener B -----------------------------------------------------------
 
-// 8.15: a numbered instruction sheet. The numeral hangs in its own column (aria-hidden: the <ol>
-// numbers the items for assistive tech), the title runs in, one plain verb and a full stop.
-// Items without a title (the hub's D3 steps) are plain sentences.
-export function steps(list, { className = null } = {}) {
-  return html`<ol class="${cx('svc-steps', className)}" role="list">
-  ${list.map((s, i) => html`<li class="svc-steps__item"><span class="svc-steps__no" aria-hidden="true">${i + 1}</span><p class="svc-steps__text">${s.title ? html`<strong class="svc-steps__title">${s.title}.</strong> ` : null}${s.body}</p></li>`)}
-</ol>`;
-}
-
-// 8.16 ruler, vertical (it sits in cols 9–12): a log scale from one minute to six weeks. The
-// SVG draws the baseline, minor ticks every 2.5% and each mark's range bar; the labels are HTML
-// at fixed positions (51-services.css .svc-ruler__mark--1…3), checked against the maths below.
-const RULER_MAX = 6 * 7 * 24 * 60; // six weeks, in minutes
-const RULER_POS = [14.6, 49.8, 83.7]; // % from the top: the start of each mark (CSS keeps these)
-const rpos = (min) => (Math.log10(Math.max(1, min)) / Math.log10(RULER_MAX)) * 100;
-const r1 = (n) => Math.round(n * 10) / 10;
-
-function ruler(r) {
-  if (!r) return null;
-  r.marks.forEach((m, i) => {
-    const at = r1(rpos(m.minutes[0]));
-    if (Math.abs(at - RULER_POS[i]) > 0.15) throw new Error(`ruler: mark ${i + 1} starts at ${at}%, 51-services.css has ${RULER_POS[i]}% (update both)`);
-  });
-  const ticks = [];
-  for (let t = 0; t <= 1000; t += 25) ticks.push(`M12 ${t}h${t % 250 === 0 ? 12 : 6}`);
-  const bars = r.marks.map((m) => {
-    const a = rpos(m.minutes[0]) * 10;
-    const b = rpos(m.minutes[1]) * 10;
-    return b - a < 6 ? `M8 ${r1(a - 3)}V${r1(a + 3)}` : `M8 ${r1(a)}V${r1(b)}`;
-  });
-  return html`<figure class="svc-ruler">
-  <div class="svc-ruler__scale">
-    <svg class="svc-ruler__svg" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="svc-ruler__base" d="M12 0V1000" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/><path class="svc-ruler__ticks" d="${ticks.join('')}" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/><path class="svc-ruler__bars" d="${bars.join('')}" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
-    <ol class="svc-ruler__marks" role="list">
-      ${r.marks.map((m, i) => html`<li class="svc-ruler__mark svc-ruler__mark--${i + 1}"><span class="svc-ruler__value">${m.value}</span> <span class="svc-ruler__label">${m.label}</span></li>`)}
-    </ol>
-  </div>
-  <figcaption class="svc-ruler__caption">${r.caption}</figcaption>
-</figure>`;
-}
-
+// The mono note beside the list is the page's lede (COPY-V2 E), which is the real duration on
+// every page but FDE, or, where the deck gives none (consulting), the entry offer and its timeline
+// from pricing.mjs. FDE carries the durations on its ruler (8.16, WS1's ruler()) under the list.
 function how(ctx, service) {
-  // The mono note beside the list is the real duration: the page's lede (COPY-V2 E), or, where the
-  // deck gives none (consulting), the entry offer and its timeline from pricing.mjs.
   const entry = rowsFor(ctx, service)[0];
-  const fdeRuler = service.ruler ? ruler(service.ruler) : null;
+  const r = service.ruler;
   const note = service.how.lede || (entry ? `${entry.offer} · ${entry.timeline}` : null);
   return html`<section class="section svc-how" id="how" aria-labelledby="how-title">
   <div class="container">
-    ${sectionHead({ type: 'titled', title: service.how.title, id: 'how-title', lede: fdeRuler ? service.how.lede : null, className: 'svc-how__head' })}
-    <div ${attrs({ class: cx('svc-how__grid', fdeRuler && 'svc-how__grid--ruler') })}>
-      ${steps(service.steps)}
-      ${fdeRuler ? html`<div class="svc-how__aside">${fdeRuler}</div>` : note ? html`<p class="svc-how__note">${nobreak(note)}</p>` : null}
+    ${sectionHead({ type: 'titled', title: service.how.title, id: 'how-title', className: 'svc-how__head' })}
+    <div class="svc-how__grid">
+      ${steps(service.steps, { className: 'svc-how__steps' })}
+      ${note ? html`<p class="svc-how__note">${nobreak(note)}</p>` : null}
+      ${r ? html`<div class="svc-how__ruler">${ruler(r.marks.map((m) => ({ value: m.value, label: m.label, span: m.minutes })), { label: 'How fast a build moves', caption: r.caption })}</div>` : null}
     </div>
   </div>
 </section>`;
@@ -257,44 +203,57 @@ function inside(service) {
 
 // --- #proof: inset band (D); SaaS: the night band ------------------------------------------------
 
-function proofFigure(ctx, service) {
+// The band's figure: the photograph, the fix log, or the photo pair (9.3). Returns
+// { main, aside }: `main` takes the right columns, `aside` sits under the text on the left.
+function proofFigures(ctx, service) {
   const pb = service.proofBlock;
   if (pb.printout) {
-    // consulting: the fix log (8.13) beside the keynote photo. The rows live in proof.mjs (WS3);
-    // until they land, the photo stands alone.
-    const rows = ctx.data.printout || ctx.data.fixLog || null;
-    const list = rows && (Array.isArray(rows) ? rows : rows.rows);
-    const sheet = list && list.length
-      ? printout(list, { prompt: rows.prompt || null, title: rows.title || 'Fix log, as shown on stage', tally: rows.tally || '25 fixes · 5 ETLs · 0 errors', caption: rows.caption || 'The fix log shown on stage after the five dataflows were saved.', className: 'svc-proof__printout' })
+    // consulting: the fix log (8.13, rows verbatim from proof.mjs) beside the keynote photo.
+    const log = ctx.data.fixLog;
+    const sheet = log && log.rows && log.rows.length
+      ? printout(log.rows, { prompt: log.prompt, title: log.title, tally: log.tally, caption: log.caption, className: 'svc-proof__printout' })
       : null;
-    return html`${sheet}${captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo', sizes: '(min-width: 1024px) 560px, 100vw' })}`;
+    return { main: sheet, aside: captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo', sizes: '(min-width: 1024px) 544px, (min-width: 768px) 640px, 100vw' }) };
   }
   if (pb.pair) {
+    // training: the enablement photo under the text, the Tokyo pair beside it (photoBand, WS3).
     const pair = pb.pair.map((k) => photo(ctx, k)).filter(Boolean);
-    return html`${captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo svc-proof__photo--lead', sizes: '(min-width: 768px) 432px, 100vw' })}
-    <div class="svc-pair">${pair.map((p) => captioned(p, { className: 'svc-pair__item', sizes: '(min-width: 768px) 300px, 50vw' }))}</div>`;
+    return {
+      main: pair.length ? photoBand(pair, { className: 'svc-proof__pair', sizes: '(min-width: 1024px) 304px, (min-width: 768px) 45vw, 100vw' }) : null,
+      aside: captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo', sizes: '(min-width: 768px) 432px, 100vw' }),
+    };
   }
-  if (pb.photo) return captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo', sizes: '(min-width: 1024px) 640px, 100vw' });
-  return null;
+  if (pb.photo) return { main: captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo', sizes: '(min-width: 1024px) 640px, 100vw' }), aside: null };
+  return { main: null, aside: null };
 }
 
 function proof(ctx, service) {
   const pb = service.proofBlock;
   if (service.slug === 'saas-replacement') return saasNight(ctx, service);
-  const items = ctx.data.proofForService(service.slug);
+  const items = pb.stories === false ? [] : ctx.data.proofForService(service.slug);
   const domo = items.some((w) => w.client === 'Domo') || /Domo/.test(pb.caption);
-  // Stories run without their photos here: the band's own figure carries the photograph, the
-  // Third Strand capture is already the hero figure, and the fix-log screenshot stays on the case
-  // study page (8.13). A case whose link is this very page shows without a link.
-  const stories = items.map((item) => workCard({ ...item, image: null }, { level: 3, link: item.href !== service.url }));
-  const fig = proofFigure(ctx, service);
-  return html`<section class="section section--band svc-proof" id="proof" aria-labelledby="proof-title">
-  <div ${attrs({ class: cx('container svc-band', !fig && 'svc-band--text') })}>
+  // The note beside the h2: the Domo attribution where Domo-era work is shown (C15), else the
+  // one case's own meta line ("Website build · Glendale, Arizona").
+  const own = ctx.data.proofForService(service.slug)[0];
+  const note = domo ? ctx.data.workNote : own && own.meta ? own.meta : null;
+  // Stories run without photos (the band's figure carries the photograph, the Third Strand
+  // capture is the hero figure, the fix-log screenshot stays on the case study, 8.13) and without
+  // their summaries: the band's caption already tells them. A page may give an item its own
+  // headline (COPY-V2 E2 "Third item"). A case whose link is this very page shows without a link.
+  const heads = pb.headlines || {};
+  const stories = items.map((item) => workCard({ ...item, image: null, summary: null, headline: heads[item.slug] || item.headline }, { level: 3, link: item.href !== service.url, className: 'svc-story' }));
+  const { main, aside } = proofFigures(ctx, service);
+  const kind = main ? 'figure' : stories.length ? 'stories' : 'text';
+  return html`<section class="section section--band svc-proof" id="proof" aria-labelledby="proof-title" data-band="${kind}">
+  <div class="container svc-band">
     <div class="svc-band__text">
-      <div class="svc-band__bar"><h2 class="h2 svc-band__title" id="proof-title">${pb.title}</h2>${domo ? html`<p class="meta svc-band__note">${ctx.data.workNote}</p>` : null}</div>
+      <h2 class="h2 svc-band__title" id="proof-title">${pb.title}</h2>
+      ${note ? html`<p class="meta svc-band__note">${note}</p>` : null}
       <p class="svc-band__caption">${pb.caption}</p>
+      ${pb.link ? html`<p class="svc-band__link">${linkArrow(pb.link)}</p>` : null}
     </div>
-    ${fig ? html`<div class="svc-band__figure">${fig}</div>` : null}
+    ${aside ? html`<div class="svc-band__aside">${aside}</div>` : null}
+    ${main ? html`<div class="svc-band__figure">${main}</div>` : null}
     ${stories.length ? html`<div class="svc-band__stories" data-count="${stories.length}">${stories}</div>` : null}
   </div>
 </section>`;
@@ -314,7 +273,7 @@ function saasNight(ctx, service) {
         <caption class="visually-hidden">Replacement playbooks: the sign to look for and what I'd build</caption>
         <thead><tr><th scope="col">Category</th><th scope="col">The sign</th><th scope="col">What I'd build</th></tr></thead>
         <tbody>
-          ${ctx.data.saasPlaybooks.map((p) => html`<tr><th scope="row">${p.category}</th><td>${p.signs}</td><td>${p.build}</td></tr>`)}
+          ${ctx.data.saasPlaybooks.map((p) => html`<tr><th scope="row">${p.category}</th><td class="svc-ledger__sign">${p.signs}</td><td class="svc-ledger__build">${p.build}</td></tr>`)}
         </tbody>
       </table>
     </div>
@@ -322,7 +281,7 @@ function saasNight(ctx, service) {
       <div class="svc-keep__head">
         <h3 class="svc-keep__title" id="keep-title">${pb.keepTitle}</h3>
         <p class="svc-keep__lede">${pb.keepLede}</p>
-        <p class="svc-keep__link">${linkArrow({ label: 'Run your numbers', href: '/replace/', className: 'svc-keep__cta' })}</p>
+        <p class="svc-keep__link">${linkArrow({ label: 'Run your numbers', href: '/replace/' })}</p>
       </div>
       <ul class="svc-keep__list" role="list" aria-labelledby="keep-title">
         ${ctx.data.keepSaasWhen.map((line) => html`<li class="svc-keep__item">${line}</li>`)}
@@ -334,26 +293,23 @@ function saasNight(ctx, service) {
 
 // --- #cost: sidebar, opener S --------------------------------------------------------------------
 
-export function terms(list, { scopes = false, className = null } = {}) {
-  return html`<ol class="${cx('svc-terms', className)}" role="list">
-  ${list.map((g, i) => html`<li class="svc-terms__item"><span class="svc-terms__no" aria-hidden="true">${i + 1}</span><div class="svc-terms__copy"><p class="svc-terms__title">${g.title}</p>${scopes ? html`<p class="svc-terms__scope">${g.scope || 'Every service'}</p>` : null}<p class="svc-terms__body">${g.body}</p></div></li>`)}
-</ol>`;
-}
-
 function cost(ctx, service) {
   const all = ctx.data.guaranteesFor(service.slug);
-  const shown = service.cost.guarantees ? all.filter((g) => service.cost.guarantees.includes(g.key)) : all;
+  // The scope labels ("Every build") belong to site-wide lists; on one service they say nothing.
+  const shown = (service.cost.guarantees ? all.filter((g) => service.cost.guarantees.includes(g.key)) : all).map((g) => ({ title: g.title, body: g.body }));
   return html`<section class="section svc-cost" id="cost" aria-labelledby="cost-title">
   <div class="container svc-side svc-side--cost">
     <div class="svc-side__head">
       <h2 class="h2 svc-side__title" id="cost-title">What it costs</h2>
       <p class="lede svc-side__lede">${COST_LEDE}</p>
-      <p class="svc-cost__line">${nobreak(service.cost.line)}</p>
-      ${terms(shown, { className: 'svc-cost__terms' })}
-      <p class="svc-cost__action">${button({ label: service.cta.label, href: service.cta.href, variant: 'primary', attrs: { 'data-bottom-bar-yield': true } })}</p>
     </div>
     <div class="svc-side__body svc-cost__offers">
       ${priceCards(rowsFor(ctx, service), { level: 3 })}
+      <p class="svc-cost__line">${nobreak(service.cost.line)}</p>
+    </div>
+    <div class="svc-side__foot">
+      ${notes(shown, { className: 'svc-cost__notes' })}
+      <p class="svc-cost__action">${button({ label: service.cta.label, href: service.cta.href, variant: 'primary', attrs: { 'data-bottom-bar-yield': true } })}</p>
     </div>
   </div>
 </section>`;
@@ -363,10 +319,10 @@ function cost(ctx, service) {
 
 function questions(ctx, service) {
   const email = ctx.site.email;
-  return html`<section class="section svc-faq" id="faq" aria-labelledby="faq-title">
+  return html`<section class="section section--tight svc-faq" id="faq" aria-labelledby="faq-title">
   <div class="container">
     ${sectionHead({ type: 'titled', title: 'Questions', note: FAQ_NOTE, id: 'faq-title', className: 'svc-faq__head' })}
-    ${faq(service.faq, { name: `faq-${service.slug}`, className: 'svc-faq__list' })}
+    ${faq(service.faq.slice(0, 4), { name: `faq-${service.slug}`, className: 'svc-faq__list' })}
     <div class="svc-faq__more">
       <p class="svc-faq__lede">Anything else, ask on the call or email <a class="svc-faq__mail" href="mailto:${email}">${email}</a>.</p>
       ${linkArrow({ label: 'Ask on a call', href: ctx.bookHref(service.slug) })}
@@ -381,7 +337,7 @@ function related(ctx, service, slugs = []) {
   const list = slugs.filter((s) => s !== service.slug && ctx.data.serviceBySlug(s)).slice(0, 3);
   const bench = service.partner ? service.partner.slugs.map((s) => ctx.data.partnerBySlug(s)).filter(Boolean) : [];
   if (!list.length && !bench.length) return null;
-  return html`<section class="section svc-related" id="related" aria-labelledby="related-title">
+  return html`<section class="section section--tight svc-related" id="related" aria-labelledby="related-title">
   <div class="container svc-side svc-side--related">
     <div class="svc-side__head">
       <h2 class="h2 svc-side__title" id="related-title">Related services</h2>
@@ -390,7 +346,7 @@ function related(ctx, service, slugs = []) {
       ${list.length ? serviceIndex(ctx, { variant: 'compact', slugs: list, level: 3, className: 'svc-related__idx' }) : null}
       ${bench.length ? html`<div class="svc-partner" id="partners">
         <h3 class="svc-partner__title">${service.partner.title}</h3>
-        <div class="svc-partner__plates">${bench.map((p) => partnerCard(p, { level: 4, cta: 'page' }))}</div>
+        <ul class="nameplates svc-partner__plates" role="list">${bench.map((p) => html`<li class="nameplates__item">${partnerCard(p, { level: 4, cta: 'page' })}</li>`)}</ul>
       </div>` : null}
     </div>
   </div>
@@ -401,6 +357,8 @@ function related(ctx, service, slugs = []) {
 
 function closing(ctx, service) {
   const c = service.closing;
+  // ctaBand() drops a mailto: secondary (the COPY-V2 "Email quotes@willwest.dev"): the letter's
+  // "or write to quotes@willwest.dev" line already is that action (8.14).
   return ctaBand({
     salutation: c.salutation,
     title: c.title,
@@ -418,7 +376,7 @@ export function servicePage(ctx, service, opts = {}) {
   if (!service) throw new Error('servicePage(): unknown service');
   return html`<div class="svc svc--${service.slug}" data-figure="${service.figure}">
 ${hero(ctx, service)}
-${photoBand(ctx, service)}
+${photoBandSection(ctx, service)}
 ${who(service)}
 ${get(ctx, service)}
 ${how(ctx, service)}

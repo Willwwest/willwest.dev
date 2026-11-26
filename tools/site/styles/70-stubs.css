@@ -31,6 +31,11 @@
   line-height: 1.5;
 }
 
+/* "Full page in progress" never breaks inside (it wraps whole after the dot). */
+.page-stub__status {
+  white-space: nowrap;
+}
+
 /* The salutation of a letter (/book/): italic Newsreader, the one place besides
    the closing letter where it appears. */
 .page-stub__salutation {
@@ -52,7 +57,10 @@
   margin-top: var(--space-6);
 }
 
+/* Stretched (the intro grid starts its items), so the phone button can run the
+   full column whatever the length of its label. */
 .page-stub__actions {
+  justify-self: stretch;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -168,6 +176,38 @@
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   line-height: 1.6;
+}
+
+/* /about/ on tablets (48-64em), as the home hero there (13.1): the dateline
+   and H1 run full width, then the lede, actions and sign-off take columns 1-7
+   beside the 4:5 portrait in 8-12, which bleeds into the right gutter. The
+   intro box steps out of the way (display: contents) so its children sit on
+   the page grid; their own margins keep the vertical rhythm. */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  /* Rows: dateline, H1, lede, actions, sign-off, then a 1fr row that takes
+     the portrait's extra height so the left pieces stay together (7.1). */
+  .page-stub--about .page-stub__head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto auto 1fr;
+    row-gap: 0;
+  }
+
+  .page-stub--about .page-stub__intro { display: contents; }
+  .page-stub--about .page-stub__dateline,
+  .page-stub--about .page-stub__title { grid-column: 1 / -1; }
+
+  .page-stub--about .page-stub__lede,
+  .page-stub--about .page-stub__actions,
+  .page-stub--about .page-stub__signoff { grid-column: 1 / 8; align-self: start; }
+
+  .page-stub--about .page-stub__aside {
+    grid-column: 8 / -1;
+    grid-row: 3 / -1;
+    margin-top: var(--space-6);
+    margin-right: calc(-1 * var(--gutter));
+  }
+
+  .page-stub--about .page-stub__photo figcaption { padding-right: var(--gutter); }
 }
 
 /* From 64em: intro in columns 1-7, the aside in 9-12. */

@@ -192,16 +192,6 @@
   color: var(--ink-1);
 }
 
-.stat__label {
-  color: var(--ink-2);
-}
-
-.stat__source {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--ink-3);
-}
-
 /* Deck / lede: serif, 20 / 22 / 24. */
 .lede {
   max-width: var(--measure-deck);
@@ -805,6 +795,7 @@
   letter-spacing: -0.005em;
   color: var(--ink-1);
   text-align: start;
+  text-wrap: balance;
 }
 
 /* With a Service column, the offer is a second, quieter line. */
@@ -999,26 +990,6 @@ td.price-table__offer {
   .logo-strip__cols { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
-/* Week 2 strip without industries (deprecated, removed at the gate): a plain wrapped row. */
-.logo-strip__viewport {
-  min-width: 0;
-}
-
-.logo-strip__track {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.logo-strip__track .logo-strip__logo {
-  width: auto;
-  height: 26px;
-}
-
 /* --------------------------------------------------------------------------
    Steps (8.15): an instruction sheet, never a tracker (V22). A Newsreader 40
    numeral hangs in a 64px column; a run-in bold title, then the body.
@@ -1197,8 +1168,14 @@ td.price-table__offer {
   min-width: 0;
 }
 
-/* The rail carries the 1px baseline. It pads 6px around the tabs (cancelled by the negative
-   margin) so the focus ring is never clipped by the scroll box. */
+/* The rail carries the 1px baseline across exactly the content width. The scrolling list inside
+   it pads 6px around the tabs (cancelled by its negative margin) so the focus ring is never
+   clipped by the scroll box; the baseline stays on the rail, so it never pokes into the gutter. */
+.tabs__rail {
+  min-width: 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
 .tabs__list {
   display: flex;
   gap: 28px;
@@ -1209,6 +1186,10 @@ td.price-table__offer {
   scroll-snap-type: x proximity;
   scroll-padding-inline: 6px;
   scrollbar-width: none;
+}
+
+/* markup without the rail (older pages) keeps the baseline on the list */
+.tabs > .tabs__list {
   border-bottom: 1px solid var(--line-2);
 }
 
@@ -1221,6 +1202,8 @@ td.price-table__offer {
   display: inline-flex;
   flex: none;
   align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
   min-height: var(--tap);
   padding: 4px 0 10px;
   color: var(--ink-3);
@@ -1416,8 +1399,9 @@ td.price-table__offer {
   align-items: center;
 }
 
+/* the slash trails its item (chips() in ui.mjs), so a wrapped row never starts with one */
 .chips__sep {
-  padding-inline: 6px;
+  padding-inline: 8px 10px;
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   color: var(--ink-3);
@@ -1426,7 +1410,7 @@ td.price-table__offer {
 .chip {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-width: var(--tap);
   min-height: var(--tap);
   padding: 0 2px;
@@ -1439,12 +1423,19 @@ td.price-table__offer {
   line-height: 1.2;
   letter-spacing: 0;
   white-space: nowrap;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-1) var(--ease-out);
+}
+
+/* The underline sits on the label only (the chip is a flex box, so a decoration on it would run
+   under the count as well). */
+.chip__label {
   text-decoration-line: underline;
   text-decoration-thickness: 1.5px;
   text-decoration-color: transparent;
   text-underline-offset: 6px;
-  -webkit-tap-highlight-color: transparent;
-  transition: color var(--dur-1) var(--ease-out), text-decoration-color var(--dur-1) var(--ease-out);
+  transition: text-decoration-color var(--dur-1) var(--ease-out);
 }
 
 a.chip,
@@ -1472,14 +1463,19 @@ button.chip {
 .chip[aria-pressed="true"],
 .chip[aria-current]:not([aria-current="false"]) {
   color: var(--ink-1);
+}
+
+.chip[aria-pressed="true"] .chip__label,
+.chip[aria-current]:not([aria-current="false"]) .chip__label {
   text-decoration-color: var(--signal);
 }
 
 .chip__count {
-  margin-left: 2px;
+  margin-left: 3px;
   font-size: .75em;
+  line-height: 1;
   color: var(--ink-3);
-  text-decoration: none;
+  vertical-align: super;
 }
 
 /* --------------------------------------------------------------------------
@@ -1575,6 +1571,19 @@ textarea.input {
 .input[aria-invalid="true"],
 .select[aria-invalid="true"] {
   border-bottom-color: var(--signal);
+}
+
+/* No native steppers on number fields: the type stays an underline, and the arrow keys still step. */
+.input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.input[type="number"]::-webkit-inner-spin-button,
+.input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .input:disabled,
@@ -1831,9 +1840,10 @@ textarea.input {
   color: var(--ink-3);
 }
 
+/* Disabled: the marker fades to a hairline on a tint (a dashed 18px box breaks up in WebKit). */
 .radio-card__input:disabled {
-  border-style: dashed;
-  border-color: var(--ink-3);
+  border-color: var(--line);
+  background-color: var(--bg-3);
   cursor: not-allowed;
 }
 
@@ -1886,17 +1896,24 @@ textarea.input {
    Style guide only (/styleguide/, 13.14). Swatch grounds are classes, so no
    colour is written into the page; the don't specimens sit inside
    [data-tells-ignore] (the one escape hatch tells.mjs allows, 3.3).
+   The scaffolding (block heads, specimen labels) never draws a rule of its
+   own, so every rule on the page belongs to the component being shown.
    -------------------------------------------------------------------------- */
 .sg-intro {
   display: grid;
   gap: 24px;
 }
 
+.sg-intro .lede {
+  max-width: 40ch;
+}
+
 .sg-contents {
   display: flex;
   flex-wrap: wrap;
   gap: 0 24px;
-  margin: 0;
+  max-width: 980px;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1904,28 +1921,36 @@ textarea.input {
 .sg-contents a {
   display: inline-flex;
   align-items: center;
+  min-width: var(--tap);
   min-height: var(--tap);
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   color: var(--ink-1);
+  text-decoration-color: var(--line);
+}
+
+@media (hover: hover) {
+  .sg-contents a:hover { text-decoration-color: var(--link-underline); }
 }
 
 .sg-block {
   scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
-.sg-block + .sg-block:not(.section--band, .section--night) {
+/* Paper blocks in a row share one gap (the previous block's bottom padding). */
+.sg-block:not(.section--band, .section--night) + .sg-block:not(.section--band, .section--night) {
   padding-top: 0;
 }
 
+/* A specimen: a label row (name left, mono note right), then the component at its real size. */
 .sg-sub {
   display: grid;
-  gap: 16px;
+  gap: 20px;
   min-width: 0;
 }
 
 .sg-sub + .sg-sub {
-  margin-top: clamp(40px, 5vw, 64px);
+  margin-top: clamp(56px, 6vw, 88px);
 }
 
 .sg-sub__head {
@@ -1934,8 +1959,6 @@ textarea.input {
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 24px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
 }
 
 .sg-sub__title {
@@ -1943,7 +1966,25 @@ textarea.input {
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.4;
+  letter-spacing: 0;
   color: var(--ink-1);
+}
+
+.sg-sub__note {
+  max-width: 96ch;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.sg-sub__body {
+  min-width: 0;
+}
+
+@media (max-width: 47.99em) {
+  .sg-sub__note { flex-basis: 100%; text-align: left; }
 }
 
 .sg-row {
@@ -1953,45 +1994,59 @@ textarea.input {
   gap: 16px 28px;
 }
 
-.sg-pair {
-  display: grid;
-  gap: 32px var(--grid-gap);
+.sg-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
-@media (min-width: 64em) {
-  .sg-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* The scope's wide drawing at any viewport: on narrow screens it scrolls sideways in its frame. */
+.sg-wide {
+  min-width: 760px;
 }
 
-.sg-note {
-  max-width: 62ch;
+.sg-narrow {
+  max-width: 440px;
 }
 
-/* Colour */
+.sg-figure-missing {
+  padding: 16px 0;
+}
+
+/* Colour ------------------------------------------------------------------ */
 .sg-swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px var(--grid-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+@media (min-width: 48em) {
+  .sg-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 80em) {
+  .sg-swatches { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
 .sg-swatch {
   display: grid;
   align-content: start;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
 
 .sg-swatch__chip {
-  height: 64px;
-  margin-bottom: 8px;
+  height: 72px;
+  margin-bottom: 10px;
   border: 1px solid var(--line);
 }
 
 .sg-swatch__name {
   font-family: var(--font-mono);
   font-size: var(--text-mono);
+  font-weight: 400;
   color: var(--ink-1);
 }
 
@@ -1999,83 +2054,217 @@ textarea.input {
 .sg-swatch__role {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--ink-3);
 }
 
-.sg-chip--bg-0 { background: var(--bg-0); }
-.sg-chip--bg-1 { background: var(--bg-1); }
-.sg-chip--bg-2 { background: var(--bg-2); }
-.sg-chip--bg-3 { background: var(--bg-3); }
-.sg-chip--bg-4 { background: var(--bg-4); }
-.sg-chip--night { background: var(--night); }
-.sg-chip--ink-1 { background: var(--ink-1); }
-.sg-chip--ink-2 { background: var(--ink-2); }
-.sg-chip--ink-3 { background: var(--ink-3); }
-.sg-chip--on-night-1 { background: var(--on-night-1); }
-.sg-chip--on-night-2 { background: var(--on-night-2); }
-.sg-chip--on-night-3 { background: var(--on-night-3); }
-.sg-chip--line { background: var(--bg-0); border-bottom: 4px solid var(--line); }
-.sg-chip--line-2 { background: var(--bg-0); border-bottom: 4px solid var(--line-2); }
-.sg-chip--line-field { background: var(--bg-0); border-bottom: 4px solid var(--line-field); }
-.sg-chip--line-night { background: var(--night); border-bottom: 4px solid var(--line-night); }
-.sg-chip--plate-edge { background: var(--bg-2); border: 1px solid var(--plate-edge); }
-.sg-chip--grid { border: 1px solid var(--plate-edge); }
-.sg-chip--signal { background: var(--signal); }
-.sg-chip--signal-hi { background: var(--signal-hi); }
-.sg-chip--on-signal { background: var(--on-signal); }
-.sg-chip--signal-night { background: var(--signal-night); }
-.sg-chip--signal-night-hi { background: var(--signal-night-hi); }
-.sg-chip--on-signal-night { background: var(--on-signal-night); }
+.sg-swatch__role {
+  margin-top: 4px;
+  max-width: 28ch;
+}
 
-/* Contrast table (4.2, read from contrast.mjs) */
+/* Swatch grounds, one class per token. */
+.sg-on--bg-0 { background: var(--bg-0); }
+.sg-on--bg-1 { background: var(--bg-1); }
+.sg-on--bg-2 { background: var(--bg-2); }
+.sg-on--bg-3 { background: var(--bg-3); }
+.sg-on--bg-4 { background: var(--bg-4); }
+.sg-on--night { background: var(--night); }
+.sg-on--ink-1 { background: var(--ink-1); }
+.sg-on--ink-2 { background: var(--ink-2); }
+.sg-on--ink-3 { background: var(--ink-3); }
+.sg-on--on-night-1 { background: var(--on-night-1); }
+.sg-on--on-night-2 { background: var(--on-night-2); }
+.sg-on--on-night-3 { background: var(--on-night-3); }
+.sg-on--signal { background: var(--signal); }
+.sg-on--signal-hi { background: var(--signal-hi); }
+.sg-on--on-signal { background: var(--on-signal); }
+.sg-on--signal-night { background: var(--signal-night); }
+.sg-on--signal-night-hi { background: var(--signal-night-hi); }
+.sg-on--on-signal-night { background: var(--on-signal-night); }
+.sg-on--line { background: var(--bg-0); border-bottom: 4px solid var(--line); }
+.sg-on--line-2 { background: var(--bg-0); border-bottom: 4px solid var(--line-2); }
+.sg-on--line-field { background: var(--bg-0); border-bottom: 4px solid var(--line-field); }
+.sg-on--line-night { background: var(--night); border-bottom: 4px solid var(--line-night); }
+.sg-on--plate-edge { background: var(--bg-2); border: 1px solid var(--plate-edge); }
+.sg-on--grid { border: 1px solid var(--plate-edge); }
+
+/* Text or mark colours for the contrast samples. --sg-fg lets a mark sample draw a rule or ring. */
+.sg-fg--ink-1 { --sg-fg: var(--ink-1); }
+.sg-fg--ink-2 { --sg-fg: var(--ink-2); }
+.sg-fg--ink-3 { --sg-fg: var(--ink-3); }
+.sg-fg--signal { --sg-fg: var(--signal); }
+.sg-fg--on-signal { --sg-fg: var(--on-signal); }
+.sg-fg--line-field { --sg-fg: var(--line-field); }
+.sg-fg--focus { --sg-fg: var(--focus); }
+.sg-fg--on-night-1 { --sg-fg: var(--on-night-1); }
+.sg-fg--on-night-2 { --sg-fg: var(--on-night-2); }
+.sg-fg--on-night-3 { --sg-fg: var(--on-night-3); }
+.sg-fg--signal-night { --sg-fg: var(--signal-night); }
+.sg-fg--on-signal-night { --sg-fg: var(--on-signal-night); }
+
+/* Contrast table (4.2, read from contrast.mjs at build time) */
 .sg-pairs {
   width: 100%;
   font-size: var(--text-sm);
 }
 
 .sg-pairs :is(th, td) {
-  padding: 10px 16px 10px 0;
+  padding: 8px 20px 8px 0;
   border-bottom: 1px solid var(--line);
+  text-align: start;
   vertical-align: baseline;
 }
 
+.sg-pairs td.sg-pairs__sample {
+  width: 84px;
+  vertical-align: middle;
+}
+
+.sg-pairs :is(th, td).sg-pairs__ratio {
+  text-align: end;
+}
+
+.sg-pairs :is(th, td):last-child {
+  padding-right: 0;
+}
+
 .sg-pairs thead th {
+  padding-block: 10px;
   border-bottom-color: var(--line-2);
   font-family: var(--font-mono);
   font-size: var(--text-mono);
+  font-weight: 400;
   color: var(--ink-3);
   white-space: nowrap;
 }
 
-.sg-pairs td:nth-child(1),
-.sg-pairs td:nth-child(2),
-.sg-pairs td:nth-child(3) {
+.sg-pairs thead th.sg-pairs__ratio {
+  text-align: end;
+}
+
+.sg-pairs__group th {
+  padding-top: 32px;
+  border-bottom-color: var(--line-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 400;
+  color: var(--ink-1);
+}
+
+.sg-pairs tbody tr:first-child.sg-pairs__group th {
+  padding-top: 16px;
+}
+
+.sg-pairs__pair,
+.sg-pairs__needs {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+  line-height: 1.4;
   white-space: nowrap;
   color: var(--ink-1);
 }
 
-.sg-pairs td:nth-child(3) {
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
-
-.sg-pairs td:last-child {
-  color: var(--ink-2);
-}
-
-.sg-pass {
+.sg-pairs__needs {
   color: var(--ink-3);
 }
 
-.sg-scroll {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
+.sg-pairs__ratio {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: end;
+  white-space: nowrap;
+  color: var(--ink-1);
 }
 
-/* Type specimens */
+.sg-pairs__use {
+  color: var(--ink-2);
+}
+
+.sg-pairs__fail {
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+.sg-sample {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 36px;
+  border: 1px solid var(--line);
+  color: var(--sg-fg);
+  font-family: var(--font-body);
+  font-size: .9375rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* marks (3:1): a field underline, a focus ring, a red square */
+.sg-sample__rule {
+  width: 60%;
+  border-bottom: 1.5px solid var(--sg-fg);
+}
+
+.sg-sample__ring {
+  width: 30px;
+  height: 18px;
+  outline: 2px solid var(--sg-fg);
+  outline-offset: 2px;
+}
+
+.sg-sample__mark {
+  width: 10px;
+  height: 10px;
+  background: var(--sg-fg);
+}
+
+@media (max-width: 47.99em) {
+  .sg-pairs,
+  .sg-pairs tbody {
+    display: block;
+  }
+
+  .sg-pairs thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sg-pairs tbody tr {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 2px 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sg-pairs tbody tr.sg-pairs__group {
+    display: block;
+    padding: 28px 0 8px;
+    border-bottom-color: var(--line-2);
+  }
+
+  .sg-pairs tbody :is(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .sg-pairs__group th { padding: 0; }
+  .sg-pairs__sample { grid-row: 1 / span 3; }
+  .sg-pairs__pair { grid-column: 2; grid-row: 1; white-space: normal; }
+  .sg-pairs__ratio { grid-column: 3; grid-row: 1; }
+  .sg-pairs__needs { grid-column: 2 / -1; grid-row: 2; }
+  .sg-pairs__use { grid-column: 2 / -1; grid-row: 3; }
+}
+
+/* Type specimens ------------------------------------------------------------ */
 .sg-specimens {
   display: grid;
   margin: 0;
@@ -2086,10 +2275,10 @@ textarea.input {
 
 .sg-specimen {
   display: grid;
-  gap: 10px 32px;
-  padding: 24px 0 28px;
-  border-bottom: 1px solid var(--line);
+  gap: 12px 32px;
   min-width: 0;
+  padding: 28px 0 32px;
+  border-bottom: 1px solid var(--line);
 }
 
 .sg-specimen__spec {
@@ -2102,8 +2291,17 @@ textarea.input {
   color: var(--ink-1);
 }
 
+.sg-specimen__sample {
+  min-width: 0;
+}
+
+/* The poster's 0.8 leading lets the figures rise above the line box: room so it clears the rule. */
+.sg-specimen .poster {
+  padding-top: .14em;
+}
+
 @media (min-width: 64em) {
-  .sg-specimen { grid-template-columns: 260px minmax(0, 1fr); }
+  .sg-specimen { grid-template-columns: 240px minmax(0, 1fr); }
 }
 
 /* Styles owned by other stylesheets, reproduced at the 5.4 values for the specimen only. */
@@ -2131,7 +2329,19 @@ textarea.input {
   color: var(--ink-1);
 }
 
-/* Space and rules */
+.sg-t-italic {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.sg-t-italic + .sg-t-italic {
+  color: var(--ink-1);
+}
+
+/* Space and rules ---------------------------------------------------------- */
 .sg-space {
   display: grid;
   gap: 6px;
@@ -2142,7 +2352,7 @@ textarea.input {
 
 .sg-space li {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
+  grid-template-columns: 148px minmax(0, 1fr);
   align-items: center;
   gap: 16px;
 }
@@ -2157,7 +2367,7 @@ textarea.input {
 
 .sg-rules {
   display: grid;
-  gap: 20px;
+  gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2165,7 +2375,7 @@ textarea.input {
 
 .sg-rules li {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .sg-rule--hair { border-top: 1px solid var(--line); }
@@ -2182,7 +2392,7 @@ textarea.input {
 .sg-radius__box {
   display: grid;
   place-items: center;
-  width: 160px;
+  width: 168px;
   height: 72px;
   border: 1.5px solid var(--line-field);
   background: var(--bg-2);
@@ -2192,37 +2402,54 @@ textarea.input {
   border-radius: var(--radius-1);
 }
 
-/* Openers C, D, E, S as anatomy specimens */
-.sg-opener {
+/* The bare plate (8.5) at a fixed ratio, so its graph paper reads on its own. */
+.sg-plate {
+  aspect-ratio: 4 / 1;
+}
+
+/* Openers C, D, E and S as anatomy specimens ---------------------------------- */
+.sg-poster {
+  display: grid;
+  gap: 24px var(--grid-gap);
   min-width: 0;
 }
 
-.sg-poster {
+.sg-poster__figure {
+  justify-self: start;
+}
+
+/* the numeral stands on a 1px rule, as on the home record */
+.sg-poster .poster {
+  padding-bottom: .06em;
+  border-bottom: 1px solid var(--line-2);
+  font-size: clamp(7.5rem, 4rem + 9vw, 12.5rem);
+}
+
+.sg-poster__text {
   display: grid;
-  gap: 16px var(--grid-gap);
-  padding-top: 0;
-  border-top: 1px solid var(--line-2);
+  gap: 16px;
+  align-content: end;
 }
 
 @media (min-width: 48em) {
-  .sg-poster { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
-}
-
-.sg-poster .poster {
-  font-size: clamp(6rem, 3rem + 9vw, 12rem);
-  margin-top: -.06em;
+  .sg-poster {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: end;
+  }
 }
 
 .sg-band-spec {
-  padding: clamp(24px, 4vw, 48px);
+  display: grid;
+  gap: 16px;
+  padding: clamp(32px, 5vw, 64px) clamp(20px, 4vw, 48px);
 }
 
 .sg-letter {
+  position: relative;
   max-width: var(--max-narrow);
   margin-inline: auto;
-  padding-top: 32px;
+  padding-top: 36px;
   border-top: 1px solid var(--line-2);
-  position: relative;
 }
 
 .sg-letter::before {
@@ -2243,43 +2470,40 @@ textarea.input {
 }
 
 .sg-letter .h2 {
+  max-width: 22ch;
   margin-top: 12px;
 }
 
+/* S: the label h2 in cols 1 to 4; the right column's own 2px top rule is the S rule. */
 .sg-sidebar {
   display: grid;
-  gap: 24px var(--grid-gap);
+  gap: 28px var(--grid-gap);
+  min-width: 0;
+}
+
+.sg-sidebar > * {
+  min-width: 0;
+}
+
+.sg-sidebar .lede {
+  margin-top: 16px;
 }
 
 @media (min-width: 64em) {
   .sg-sidebar { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
 }
 
-.sg-sidebar__body {
-  padding-top: 16px;
-  border-top: 2px solid var(--line-2);
-}
-
-/* Buttons on grounds */
-.sg-grounds {
-  display: grid;
-  gap: 0;
-}
-
+/* Grounds for buttons and forms */
 .sg-ground {
   display: grid;
-  gap: 16px;
-  padding: 24px clamp(16px, 3vw, 32px);
+  gap: 20px;
+  padding: clamp(24px, 4vw, 40px) clamp(20px, 3vw, 40px);
 }
 
-.sg-ground--paper { background: var(--bg-0); border: 1px solid var(--line); }
-.sg-ground--band { background: var(--bg-1); }
-
-/* Icons */
+/* Icons -------------------------------------------------------------------- */
 .sg-icons {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
-  gap: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2287,30 +2511,40 @@ textarea.input {
   border-left: 1px solid var(--line);
 }
 
+@media (min-width: 40em) {
+  .sg-icons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 80em) {
+  .sg-icons { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+
 .sg-icon {
   display: grid;
+  grid-template-rows: 32px auto auto;
   justify-items: start;
-  gap: 18px;
-  padding: 20px 16px 16px;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px 16px 18px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   color: var(--ink-1);
 }
 
-.sg-icon .icon {
+.sg-icon__big .icon {
   width: 24px;
   height: 24px;
 }
 
-.sg-icon .icon--menu {
+.sg-icon__big .icon--menu {
   width: 28px;
   height: 7px;
-  margin-block: 8.5px;
 }
 
-.sg-icon .live-node {
-  width: 24px;
-  height: 24px;
+.sg-icon__big .live-node {
+  width: 28px;
+  height: 28px;
 }
 
 .sg-icon__at {
@@ -2320,7 +2554,12 @@ textarea.input {
   font-size: 1rem;
 }
 
-/* Forms specimen */
+.sg-icon__at .live-node {
+  width: 14px;
+  height: 14px;
+}
+
+/* Forms specimen ----------------------------------------------------------- */
 .sg-form {
   display: grid;
   gap: 32px var(--grid-gap);
@@ -2331,39 +2570,39 @@ textarea.input {
   .sg-form > .sg-form__wide { grid-column: 1 / -1; }
 }
 
-/* Figures */
-.sg-narrow {
-  max-width: 440px;
-}
-
-.sg-figure-missing {
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
-}
-
-/* The AI-tell checklist and its do / don't thumbnails */
+/* The AI-tell checklist and its do / don't thumbnails ------------------------- */
 .sg-checks {
   width: 100%;
+  table-layout: fixed;
   font-size: var(--text-sm);
 }
 
+.sg-checks__no { width: 56px; }
+.sg-checks__pattern { width: 32%; }
+
 .sg-checks :is(th, td) {
-  padding: 12px 20px 12px 0;
+  padding: 12px 24px 12px 0;
   border-bottom: 1px solid var(--line);
   vertical-align: baseline;
   line-height: 1.5;
+}
+
+.sg-checks :is(th, td):last-child {
+  padding-right: 0;
 }
 
 .sg-checks thead th {
   border-bottom-color: var(--line-2);
   font-family: var(--font-mono);
   font-size: var(--text-mono);
+  font-weight: 400;
   color: var(--ink-3);
 }
 
 .sg-checks tbody th {
   font-family: var(--font-mono);
   font-size: var(--text-mono);
+  font-weight: 400;
   white-space: nowrap;
   color: var(--ink-1);
 }
@@ -2390,17 +2629,19 @@ textarea.input {
     display: block;
   }
 
+  .sg-checks colgroup,
   .sg-checks thead {
     display: none;
   }
 
   .sg-checks tr {
-    padding: 12px 0;
+    padding: 14px 0;
     border-bottom: 1px solid var(--line);
   }
 
   .sg-checks :is(th, td) {
     display: block;
+    width: auto;
     padding: 0;
     border: 0;
   }
@@ -2417,7 +2658,7 @@ textarea.input {
 
 .sg-tells {
   display: grid;
-  gap: 40px var(--grid-gap);
+  gap: 48px var(--grid-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2433,10 +2674,22 @@ textarea.input {
   min-width: 0;
 }
 
+.sg-tell__name {
+  color: var(--ink-3);
+}
+
+.sg-tell__name b {
+  font-weight: 400;
+  color: var(--ink-1);
+}
+
 .sg-tell__pair {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+@media (min-width: 40em) {
+  .sg-tell__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .sg-thumb {
@@ -2462,7 +2715,7 @@ textarea.input {
   display: grid;
   align-content: start;
   gap: 8px;
-  min-height: 150px;
+  min-height: 160px;
   padding: 14px 12px;
   overflow: hidden;
   background: var(--bg-0);
@@ -2552,8 +2805,10 @@ textarea.input {
 }
 
 .sg-mini-photo {
-  height: 56px;
-  background: var(--bg-4);
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+  object-position: 50% 30%;
 }
 
 /* Don't thumbnails: the banned patterns, drawn on purpose. Skipped by tells.mjs. */

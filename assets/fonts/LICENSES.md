@@ -3,8 +3,9 @@
 All four files are licensed under the **SIL Open Font License, Version 1.1** (full text below). They are
 self-hosted, latin subset only, and not sold on their own. None of the three families declares a
 Reserved Font Name, so the two instanced Newsreader files may keep the name "Newsreader" (OFL
-condition 3 applies only to Reserved Font Names). Copy these files to `/assets/fonts/` unchanged and
-replace `/assets/fonts/LICENSE.md` with this file at the integration gate (ART-DIRECTION.md 16.3).
+condition 3 applies only to Reserved Font Names). These four files are the only
+fonts in `/assets/fonts/`; the Week 3 integration gate removed Inter, Space Grotesk and their old
+`LICENSE.md` (ART-DIRECTION.md 16.3).
 
 | File | Family | Axes in file | KB | Licence | Copyright | Source | Modified? | SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

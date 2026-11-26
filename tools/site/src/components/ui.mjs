@@ -10,7 +10,7 @@
 //   sectionHead({ type: 'running'|'titled'|'credits', label, note, title, lede, level, id, className })
 //   meta(text, { as: 'p'|'span', className })
 //   icon(name, { className })       name: arrow, arrow-out, plus, minus, menu, close, chevron (section 10)
-//   stat({ value, unit, label, source, href, service }, { as: 'p'|'row' })
+//   stat({ value, unit, label, source, href })   a ledger row (8.12)
 //   faq(items, opts)  priceTable(rows, { caption, markBuilds, columns, labels, serviceNames })
 //   logoStrip(logos, { industries, label, note })
 //   tabs(), chip(), field(), selectField(), textareaField(), rangeField(), radioCards(): unchanged
@@ -22,9 +22,9 @@
 //   priceText(label, { lg, className })                    a price with its /mo unit in mono
 //   chips(chipList, { label, className })                  8.20 filter row with " / " separators
 //   liveNode({ className })                                section 10 live node mark
-// Deprecated, removed at the integration gate: serviceCard(), sectionHeader(), button variants
-// 'default' (= 'outline') and 'ghost' (use linkArrow), icon name 'external' (= 'arrow-out'),
-// logoStrip({ marquee }).
+// Removed at the Week 3 integration gate: serviceCard(), sectionHeader(), the button variants
+// 'default' and 'ghost', the icon alias 'external', stat()'s block readout and the Week 2 logo strip
+// (logoStrip() without `industries`, and its marquee).
 //
 // Ids passed to tabs() and the field helpers must be unique on the page (build.mjs fails on
 // duplicates) and must start with a letter: [A-Za-z][A-Za-z0-9_-]*.
@@ -86,9 +86,9 @@ const ICON_PATHS = {
 };
 export const ICON_NAMES = ['arrow', 'arrow-out', 'plus', 'minus', 'menu', 'close', 'chevron'];
 
-/** An inline SVG icon by name (section 10). Decorative: aria-hidden. 'external' is a deprecated alias of 'arrow-out'. */
+/** An inline SVG icon by name (section 10). Decorative: aria-hidden. */
 export function icon(name, { className = null } = {}) {
-  const key = name === 'external' ? 'arrow-out' : name;
+  const key = name;
   if (key === 'menu') {
     // the nav toggle: two 1.5px hairlines, 28 wide and 7 apart
     return html`<svg ${attrs({ class: cx('icon icon--menu', className), viewBox: '0 0 28 7', width: 28, height: 7, 'aria-hidden': 'true', focusable: 'false' })}><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
@@ -108,13 +108,11 @@ export function liveNode({ className = null } = {}) {
 // --- actions ---------------------------------------------------------------------------------
 
 // variant -> classes. 'outline' is the bare .btn (8.2: the outline secondary); 'night' is the
-// primary on the night band. 'default' and 'ghost' are the Week 2 names, kept until the gate.
+// primary on the night band.
 const BTN_VARIANTS = {
   primary: ['btn--primary'],
   outline: [],
   night: ['btn--primary', 'btn--night'],
-  default: [],
-  ghost: ['btn--ghost'],
 };
 const BTN_SIZES = new Set(['sm', 'md', 'lg']);
 
@@ -286,16 +284,23 @@ export function rulerSpan(value) {
  * Vertical below 48em with the rule on the left. Reused on home (record) and the FDE page.
  * ruler(marks, { label, caption, scale, className })
  *   marks: [{ value: '5–10 min', label: 'an agent on your live data', span?: [loMin, hiMin] }]
- *          (proof.mjs `process` rows work as they are; span is read from value when omitted)
+ *          (proof.mjs `process` rows work as they are; span is read from value when omitted;
+ *          `minutes` is accepted as another name for span)
  *   label: the mono row label ("How fast a build moves"); caption: COPY-V2 C4 ruler caption.
+ * ruler(proof.ruler) also works: { label, caption, span: [loMin, hiMin], marks } in one object.
  * Label positions come from colspan on a presentational 40-column table: no inline style.
  */
-export function ruler(marks, { label = null, caption: cap = null, scale = RULER_SCALE, className = null } = {}) {
+export function ruler(marks, opts = {}) {
+  if (marks && !Array.isArray(marks) && Array.isArray(marks.marks)) {
+    const { marks: list, label: l = null, caption: c = null, span = null } = marks;
+    return ruler(list, { label: l, caption: c, ...(span ? { scale: span } : {}), ...opts });
+  }
+  const { label = null, caption: cap = null, scale = RULER_SCALE, className = null } = opts;
   const [lo, hi] = scale;
   const N = RULER_COLS;
   const at = (min) => Math.min(N, Math.max(0, Math.round((Math.log(min / lo) / Math.log(hi / lo)) * N)));
   const placed = (marks || []).map((m) => {
-    const [a, b] = m.span || rulerSpan(m.value);
+    const [a, b] = m.span || m.minutes || rulerSpan(m.value);
     return { ...m, s: at(a), e: at(b) };
   });
   placed.sort((x, y) => x.s - y.s);
@@ -339,22 +344,6 @@ export function priceText(label, { lg = false, className = null } = {}) {
 // --- surfaces --------------------------------------------------------------------------------
 
 /**
- * Service card from a services.mjs entry. The whole card is one link (to service.url, named by
- * service.name); --accent comes from data-service.
- * serviceCard(service, { level = 3, priceLabel, className })  e.g. priceLabel: fromPrice(slug)
- */
-export function serviceCard(service, { level = 3, priceLabel = null, className = null } = {}) {
-  const h = headingTag(level, 'serviceCard()');
-  return html`<article ${attrs({ class: cx('card card--service', className), 'data-service': service.slug })}>
-  <p class="eyebrow card__eyebrow">${service.short || service.name}</p>
-  <${h} class="h3 card__title">${service.headline}</${h}>
-  <p class="card__text">${service.subline}</p>
-  ${priceLabel ? html`<p class="card__meta">${priceLabel}</p>` : null}
-  <a class="link-arrow card__link" href="${service.url}">${service.name}</a>
-</article>`;
-}
-
-/**
  * A filter (8.20, kept name .chip): mono text, not a pill. Pressed or current reads ink with a
  * 1.5px red underline; the rest --ink-3. item.count renders as a mono superscript.
  *   chip(service)                                   → <span> labelled service.short
@@ -367,7 +356,7 @@ export function chip(item, { as = 'span', href = null, pressed, current = false,
   const text = item.short || item.label || item.name;
   const service = item.url && item.slug ? item.slug : item.service || null;
   const base = { class: cx('chip', className), 'data-service': service };
-  const inner = html`${text}${item.count !== undefined && item.count !== null ? html`<sup class="chip__count">${item.count}</sup>` : null}`;
+  const inner = html`<span class="chip__label">${text}</span>${item.count !== undefined && item.count !== null ? html`<sup class="chip__count">${item.count}</sup>` : null}`;
   if (as === 'a') {
     if (!href) throw new Error('chip(): as "a" needs href');
     return html`<a ${mergeAttrs({ ...base, href, 'aria-current': current ? 'true' : null }, extra)}>${inner}</a>`;
@@ -382,57 +371,29 @@ export function chip(item, { as = 'span', href = null, pressed, current = false,
 /**
  * A row of filters (8.20): chips([chip(...), chip(...)], { label, className }) → a list whose
  * items are split by an aria-hidden " / ". `label` names the group (aria-label on the list).
+ * The slash trails its item, so a row that wraps on a phone never starts a line with one.
  */
 export function chips(list, { label = null, className = null } = {}) {
   const items = (list || []).filter(Boolean);
-  return html`<ul ${attrs({ class: cx('chips', className), role: 'list', 'aria-label': label })}>${items.map((c, i) => html`<li class="chips__item">${i ? html`<span class="chips__sep" aria-hidden="true">/</span>` : null}${c}</li>`)}</ul>`;
+  const last = items.length - 1;
+  return html`<ul ${attrs({ class: cx('chips', className), role: 'list', 'aria-label': label })}>${items.map((c, i) => html`<li class="chips__item">${c}${i < last ? html`<span class="chips__sep" aria-hidden="true">/</span>` : null}</li>`)}</ul>`;
 }
 
 /**
- * A sourced figure (8.12). stat({ value, unit, label, source, href, service }, { as })
- *   as: 'row'  a ledger row: <tr class="ledger__row"> figure (th) · what it counts · source
- *              (a quiet linkArrow when `href` is given). proofBand() wraps rows in <table class="ledger">.
- *   as: 'p'    (default) the Week 2 block readout, kept until proofBand() moves to the ledger.
+ * A sourced figure (8.12) as a ledger row. stat({ value, unit, label, source, href })
+ *   → <tr class="ledger__row"> figure (th) · what it counts · source (a quiet linkArrow when
+ *   `href` is given). proofBand() wraps rows in <table class="ledger">.
  * `unit` is set beside the figure in Newsreader at 0.4em, roman.
  */
-export function stat({ value, unit = null, label, source = null, href = null, service = null } = {}, { as = 'p' } = {}) {
+export function stat({ value, unit = null, label, source = null, href = null } = {}, { as = 'row' } = {}) {
+  if (as !== 'row') throw new Error(`stat(): only ledger rows are left (as: 'row'); the Week 2 block readout was removed at the gate`);
   const figure = html`<span class="stat__value">${value}</span>${unit ? html`<span class="stat__unit">${unit}</span>` : null}`;
-  if (as === 'row') {
-    const src = source ? (href ? linkArrow({ label: source, href, quiet: true }) : html`<span class="meta">${source}</span>`) : null;
-    return html`<tr class="ledger__row">
+  const src = source ? (href ? linkArrow({ label: source, href, quiet: true }) : html`<span class="meta">${source}</span>`) : null;
+  return html`<tr class="ledger__row">
   <th scope="row" class="ledger__figure">${figure}</th>
   <td class="ledger__label">${label}</td>
   <td class="ledger__source">${src}</td>
 </tr>`;
-  }
-  if (as !== 'p') throw new Error(`stat(): as must be 'p' or 'row'`);
-  return html`<p ${attrs({ class: 'stat', 'data-service': service })}>${figure} <span class="stat__label">${label}</span>${source ? html` <span class="stat__source">${href ? html`<a href="${href}">${source}</a>` : source}</span>` : null}</p>`;
-}
-
-/**
- * Eyebrow, heading and lede for the top of a section.
- * sectionHeader({ eyebrow, title, lede, level = 2, size: 'display'|'h1'|'h2'|'h3', align: 'start'|'center',
- *                 id, live, className })
- * `size` changes the look only; `level` sets the real heading element.
- */
-export function sectionHeader({
-  eyebrow = null,
-  title,
-  lede = null,
-  level = 2,
-  size = null,
-  align = 'start',
-  id = null,
-  live = false,
-  className = null,
-}) {
-  const h = headingTag(level, 'sectionHeader()');
-  const sizeClass = size || `h${Math.min(Math.max(Number(level), 1), 3)}`;
-  return html`<div class="${cx('section-header', align === 'center' && 'section-header--center', className)}">
-  ${eyebrow ? html`<p class="${cx('eyebrow', live && 'eyebrow--live')}">${eyebrow}</p>` : null}
-  <${h} ${attrs({ class: sizeClass, id: id ? checkId(id, 'sectionHeader()') : null })}>${title}</${h}>
-  ${lede ? html`<p class="lede">${lede}</p>` : null}
-</div>`;
 }
 
 // --- tabs ------------------------------------------------------------------------------------
@@ -464,7 +425,7 @@ export function tabs({ id, label, items, selected = 0, panelLevel = 3, className
   const sel = Math.min(Math.max(0, Number(selected) || 0), items.length - 1);
   const ids = items.map((item) => `${root}-${checkId(item.id, 'tabs() item')}`);
   return html`<div ${attrs({ class: cx('tabs', className), id: root, 'data-tabs': true })}>
-  <div class="tabs__list" role="tablist" aria-label="${label}">
+  <div class="tabs__rail"><div class="tabs__list" role="tablist" aria-label="${label}">
     ${items.map((item, i) => html`<a ${attrs({
       class: cx('tab', item.className),
       role: 'tab',
@@ -474,7 +435,7 @@ export function tabs({ id, label, items, selected = 0, panelLevel = 3, className
       'aria-selected': i === sel ? 'true' : 'false',
       'data-service': item.service || null,
     })}>${item.label}</a>`)}
-  </div>
+  </div></div>
   <div class="tabs__panels">
     ${items.map((item, i) => html`<section ${attrs({
       class: 'tab-panel',
@@ -569,9 +530,6 @@ export function priceTable(rows, { caption = 'Prices', markBuilds = false, colum
 
 // --- logo strip ------------------------------------------------------------------------------
 
-// Marks that read on navy without the keyline (measured on the legacy site, not a taste call).
-const LOGOS_WITHOUT_KEYLINE = new Set(['cisco', 'omnicom', 'regions', 'yum', 'cti', 'fwm']);
-
 // Optical balance for the credits (8.11): display height h = clamp(18, round(46 / sqrt(a)), 34)
 // for aspect a = width / height, written as the <img> width/height.
 export function logoSize(logo) {
@@ -583,40 +541,32 @@ export function logoSize(logo) {
 /**
  * Credits (8.11): logos grouped by industry like film credits.
  * logoStrip(logos, { industries, label, note, level = 2, id, className })
- * With `industries` (proof.mjs, in data order) it renders the credits: an opener F
- * (sectionHead credits) when `label` is given, then one column per industry with a mono head
- * and its logos stacked, sized by logoSize(). `note` (proof.mjs logosNote) must travel with the
- * logos: it sits in the opener, or under the columns without a label. A logo with `knock: true`
- * (white marks, proof.mjs) gets data-knock for the darker filter.
- *
- * Without `industries`: the Week 2 strip, deprecated (removed at the gate):
- * logoStrip(logos, { label, note, marquee, className })
- * Wrapped grid by default: label above, note below. marquee: true scrolls one row when motion
- * is allowed (the copy set is aria-hidden with empty alt), sets the label and note on one line
- * above it with a CSS-only pause toggle at the end of that line, and loads the logos eagerly
- * (in the clipped track a lazy logo is only fetched once it slides into view, so it popped in
- * late). Pass proof.mjs `logosNote` as `note`: it must travel with the logos.
+ * `industries` (proof.mjs, in data order) is required: an opener F (sectionHead credits) when
+ * `label` is given, then one column per industry with a mono head and its logos stacked, sized by
+ * logoSize(). `note` (proof.mjs logosNote) must travel with the logos: it sits in the opener, or
+ * under the columns without a label. A logo with `knock: true` (white marks, proof.mjs) gets
+ * data-knock for the darker filter.
  */
-export function logoStrip(logos, { industries = null, label = null, note = null, level = 2, id = null, marquee = false, className = null } = {}) {
-  if (Array.isArray(industries) && industries.length) {
-    const cols = industries
-      .map((ind) => ({ ind, list: logos.filter((l) => l.industry === ind.key) }))
-      .filter((c) => c.list.length);
-    const img = (logo) => {
-      const size = logoSize(logo);
-      return html`<li class="logo-strip__item"><img ${attrs({
-        class: 'logo-strip__logo',
-        src: logo.src,
-        alt: logo.name,
-        width: size.width,
-        height: size.height,
-        loading: 'lazy',
-        decoding: 'async',
-        'data-logo': logo.key || null,
-        'data-knock': logo.knock ? 'true' : null,
-      })}></li>`;
-    };
-    return html`<div class="${cx('logo-strip', 'logo-strip--credits', className)}">
+export function logoStrip(logos, { industries = null, label = null, note = null, level = 2, id = null, className = null } = {}) {
+  if (!Array.isArray(industries) || !industries.length) throw new Error('logoStrip(): pass proof.mjs `industries` (8.11 credits; the Week 2 strip and its marquee were removed at the gate)');
+  const cols = industries
+    .map((ind) => ({ ind, list: logos.filter((l) => l.industry === ind.key) }))
+    .filter((c) => c.list.length);
+  const img = (logo) => {
+    const size = logoSize(logo);
+    return html`<li class="logo-strip__item"><img ${attrs({
+      class: 'logo-strip__logo',
+      src: logo.src,
+      alt: logo.name,
+      width: size.width,
+      height: size.height,
+      loading: 'lazy',
+      decoding: 'async',
+      'data-logo': logo.key || null,
+      'data-knock': logo.knock ? 'true' : null,
+    })}></li>`;
+  };
+  return html`<div class="${cx('logo-strip', 'logo-strip--credits', className)}">
   ${label ? sectionHead({ type: 'credits', label, note, level, id }) : null}
   <div class="logo-strip__cols">
     ${cols.map(({ ind, list }) => html`<div class="logo-strip__col">
@@ -625,36 +575,6 @@ export function logoStrip(logos, { industries = null, label = null, note = null,
     </div>`)}
   </div>
   ${!label && note ? html`<p class="meta logo-strip__note">${note}</p>` : null}
-</div>`;
-  }
-  const item = (logo, copy) => html`<li class="logo-strip__item"><img ${attrs({
-    class: 'logo-strip__logo',
-    src: logo.src,
-    alt: copy ? '' : logo.name,
-    width: logo.width,
-    height: logo.height,
-    loading: marquee ? null : 'lazy',
-    decoding: 'async',
-    'data-logo': logo.key || null,
-    'data-keyline': logo.keyline ?? !LOGOS_WITHOUT_KEYLINE.has(logo.key),
-  })}></li>`;
-  const viewport = html`<div class="logo-strip__viewport">
-    <ul class="logo-strip__track" role="list">${logos.map((l) => item(l, false))}</ul>
-    ${marquee ? html`<ul class="logo-strip__track logo-strip__track--dup" role="list" aria-hidden="true">${logos.map((l) => item(l, true))}</ul>` : null}
-  </div>`;
-  if (marquee) {
-    return html`<div class="${cx('logo-strip', 'logo-strip--marquee', className)}">
-  ${label || note ? html`<div class="logo-strip__head">
-    <p class="logo-strip__intro">${label ? html`<span class="eyebrow logo-strip__label">${label}</span>` : null}${label && note ? html`<span class="logo-strip__sep" aria-hidden="true">·</span>` : null}${note ? html`<span class="logo-strip__note">${note}</span>` : null}</p>
-    <label class="logo-strip__pause"><input class="logo-strip__pause-input" type="checkbox"><span>Pause</span><span class="visually-hidden"> logo animation</span></label>
-  </div>` : html`<label class="logo-strip__pause"><input class="logo-strip__pause-input" type="checkbox"><span>Pause</span><span class="visually-hidden"> logo animation</span></label>`}
-  ${viewport}
-</div>`;
-  }
-  return html`<div class="${cx('logo-strip', className)}">
-  ${label ? html`<p class="eyebrow logo-strip__label">${label}</p>` : null}
-  ${viewport}
-  ${note ? html`<p class="logo-strip__note">${note}</p>` : null}
 </div>`;
 }
 

@@ -8,9 +8,12 @@
      and it is the scene's first frame. Nothing waits on a scene to look finished.
    - Strokes are set in CSS px (vector-effect: non-scaling-stroke), so a 1px rule stays 1px at
      any plate size. Type inside a drawing is counter-scaled to a fixed rendered size with a
-     per-drawing unit, --<fig>-u = viewBox width / rendered width (tan(atan2()) divides two
-     lengths); without container units it falls back to 1 and the narrow drawings are capped
-     in width, so their type never grows past 13px (12.1).
+     per-drawing unit, --<fig>-u = viewBox width / rendered width. Typed division (400px / 348px)
+     where the browser has it, else tan(atan2()) divides the two lengths. WebKit computes
+     tan(atan2(…, 100cqi)) as 0 in font-size (the scope and brick labels vanished in WebKit at the
+     Week 3 gate), so that branch is kept from WebKit (`font: -apple-system-body` is WebKit-only)
+     and the typed-division block comes last. Without either the unit is 1 and the text scales
+     with its drawing; the narrow drawings are capped in width, so it never grows past 13px (12.1).
    - Hover and focus states are pure CSS (:has()); the scenes mirror them while live.
    - Colours only from tokens (00-tokens.css); no shadows, glows or gradients (the graph paper
      is .plate's, 30-components.css).
@@ -81,14 +84,19 @@
   aspect-ratio: 400 / 412;
 }
 
-@supports (width: 1cqi) and (scale: tan(atan2(1px, 2px))) {
+@supports (width: 1cqi) and (scale: tan(atan2(1px, 2px))) and (not (font: -apple-system-body)) {
   .scope__svg--wide { --sc-u: tan(atan2(960px, 100cqi - 2px)); }
   .scope__svg--narrow { --sc-u: tan(atan2(400px, min(100cqi - 2px, 440px))); }
 }
 
+@supports (width: 1cqi) and (scale: calc(1px / 1px)) {
+  .scope__svg--wide { --sc-u: calc(960px / (100cqi - 2px)); }
+  .scope__svg--narrow { --sc-u: calc(400px / min(100cqi - 2px, 440px)); }
+}
+
 /* Drawing (12.1): rings 1px ink at 28%, bundles 1px dashed at 50%, spokes 1px at 70%, range
    bars 3px, nodes a 1.5px ring over plate, leaders 0.75px at 45%, the centre square ink. */
-.sc-rings circle {
+.sc-rings path {
   fill: none;
   stroke: var(--ink-1);
   stroke-width: 1px;
@@ -239,10 +247,11 @@
   }
 }
 
-/* Wide (a plate of 700px or more): the labels sit in two side columns over the plate, on a
+/* Wide (a plate of 680px or more): the labels sit in two side columns over the plate, on a
    12-row grid between y 56 and 484 of the 540-unit drawing (right items span 3 rows, left 4),
-   where scope.mjs ends each leader. */
-@container scope (min-width: 700px) {
+   where scope.mjs ends each leader. 12.1 said 700px; the Week 3 gate set 680 so a 768px portrait
+   tablet (a 691px plate) gets the wide drawing, as 14.2 asks. */
+@container scope (min-width: 680px) {
   .scope__svg--wide { display: block; }
   .scope__svg--narrow { display: none; }
 
@@ -287,8 +296,10 @@
   .scope-node:nth-child(7) { grid-row: 1 / span 4; }
 }
 
-/* the meta on one line ("2–3 wk · from $4,000") only when the columns are wide enough */
-@container scope (min-width: 900px) {
+/* The meta on one line ("2–3 wk · from $4,000") only when the columns are wide enough. 12.1 says
+   900px, but there the longest left-hand meta ("1–2 days · from $15,000") ends 2px from its
+   column and 15px from the frame; from 960px it keeps a clear margin. */
+@container scope (min-width: 960px) {
   .scope-node__meta { white-space: nowrap; }
   .scope-node__meta > span:not(.scope-node__sep),
   .scope-node__sep { display: inline; }
@@ -333,6 +344,12 @@
 
 .seats__art {
   position: relative;
+  isolation: isolate; /* the room scene's canvas (z -1) paints above the graph paper, below the SVG */
+}
+
+/* While the room scene is live it draws the seats; the stage rule and "Front" stay. */
+.seats.is-live .seats__band {
+  visibility: hidden;
 }
 
 .seats__svg {
@@ -535,11 +552,18 @@
   aspect-ratio: 340 / 460;
 }
 
-@supports (width: 1cqi) and (scale: tan(atan2(1px, 2px))) {
+@supports (width: 1cqi) and (scale: tan(atan2(1px, 2px))) and (not (font: -apple-system-body)) {
   .bricks--night .bricks__svg--wide { --bk-u: tan(atan2(640px, 100cqi)); }
   .bricks--night .bricks__svg--tall { --bk-u: tan(atan2(340px, min(100cqi, 400px))); }
   .bricks--paper .bricks__svg--wide { --bk-u: tan(atan2(640px, 100cqi - 2px - 2 * var(--bk-pad))); }
   .bricks--paper .bricks__svg--tall { --bk-u: tan(atan2(340px, min(100cqi - 2px - 2 * var(--bk-pad), 400px))); }
+}
+
+@supports (width: 1cqi) and (scale: calc(1px / 1px)) {
+  .bricks--night .bricks__svg--wide { --bk-u: calc(640px / 100cqi); }
+  .bricks--night .bricks__svg--tall { --bk-u: calc(340px / min(100cqi, 400px)); }
+  .bricks--paper .bricks__svg--wide { --bk-u: calc(640px / (100cqi - 2px - 2 * var(--bk-pad))); }
+  .bricks--paper .bricks__svg--tall { --bk-u: calc(340px / min(100cqi - 2px - 2 * var(--bk-pad), 400px)); }
 }
 
 @container bricks (min-width: 560px) {
@@ -677,7 +701,8 @@ body:has(a[data-place]:is(:hover, :focus-visible)) .lm-route--wander {
   display: none;
 }
 
-.lost.is-live .lm-routes {
+/* While the scene is live it draws the hot route itself, dash by dash; the wander stays SVG. */
+.lost.is-live .lm-route[data-to] {
   visibility: hidden;
 }
 
@@ -711,8 +736,9 @@ body:has(a[data-place]:is(:hover, :focus-visible)) .lm-route--wander {
   pointer-events: auto;
 }
 
-.lost-place--l { grid-column: 1; justify-self: end; }
-.lost-place--r { grid-column: 3; justify-self: start; }
+/* at least a 44px target; a short name ("Home") keeps its side of the marker */
+.lost-place--l { grid-column: 1; justify-self: end; justify-content: flex-end; min-width: var(--tap); }
+.lost-place--r { grid-column: 3; justify-self: start; min-width: var(--tap); }
 .lost-place[data-place="services"],
 .lost-place[data-place="call"] { grid-row: 1; }
 .lost-place[data-place="home"],

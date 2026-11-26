@@ -11,9 +11,9 @@
 // from src/data; prices only from pricing.mjs.
 
 import { html, nobreak } from '../lib/html.mjs';
-import { button, sectionHead, linkArrow, logoStrip } from '../components/ui.mjs';
+import { button, sectionHead, linkArrow, logoStrip, notes, steps } from '../components/ui.mjs';
 import { partnerCard, ctaBand, serviceIndex } from '../components/sections.mjs';
-import { servicePage, steps, terms } from '../components/service-page.mjs';
+import { servicePage } from '../components/service-page.mjs';
 import { figureScenes } from '../figs/service-figs.mjs';
 import { services, serviceBySlug, priceFor, callLabel, guarantees } from '../data/index.mjs';
 
@@ -67,7 +67,7 @@ const FROM = (slug) => {
 for (const [slug, p] of Object.entries(PAGES)) {
   if (!serviceBySlug(slug)) throw new Error(`services.mjs: unknown service "${slug}"`);
   if (p.description.length > 155) throw new Error(`services.mjs: ${slug} description is ${p.description.length} characters (max 155)`);
-  const figures = p.description.match(/\$[\d,]+/g) || [];
+  const figures = p.description.match(/\$\d{1,3}(?:,\d{3})*/g) || [];
   const allowed = new Set([FROM(slug), ...serviceBySlug(slug).pricingKeys.map((k) => '$' + priceFor(k).price.min.toLocaleString('en-US'))]);
   for (const f of figures) if (!allowed.has(f)) throw new Error(`services.mjs: ${slug} description names ${f}, not one of its pricing.mjs prices`);
 }
@@ -97,10 +97,12 @@ const HUB = {
 };
 
 function hubHero(ctx) {
-  // Terms: the three B2 guarantees with their scope labels (Every build · Every service · Every service).
+  // Right column: D5 "Terms on every service", the three B2 guarantees as numbered notes with
+  // their scope labels (Every build · Every service · Every service).
+  const scoped = guarantees.map((g) => ({ title: g.title, body: g.body, scope: g.scope || 'Every service' }));
   return html`<section class="svc-hero svc-hero--hub" aria-labelledby="hub-title">
   <div class="container svc-hub__grid">
-    <p class="svc-hub__dateline">${HUB.label}</p>
+    <p class="meta svc-hub__dateline">${HUB.label}</p>
     <div class="svc-hub__text">
       <h1 class="h1 svc-hub__title" id="hub-title">${HUB.title}</h1>
       <p class="lede svc-hub__lede">${HUB.lede}</p>
@@ -112,7 +114,7 @@ function hubHero(ctx) {
     <aside class="svc-hub__terms" aria-labelledby="terms-title">
       <h2 class="svc-hub__terms-title" id="terms-title">${HUB.terms.title}</h2>
       <p class="svc-hub__terms-lede">${HUB.terms.lede}</p>
-      ${terms(guarantees, { scopes: true, className: 'svc-hub__notes' })}
+      ${notes(scoped, { className: 'svc-hub__notes' })}
     </aside>
   </div>
 </section>`;
@@ -134,18 +136,19 @@ function hubStart(ctx) {
   const idea = priceFor('idea-sprint');
   const sprint = priceFor('strategy-sprint');
   const fde = serviceBySlug('forward-deployed-engineering');
+  const consulting = serviceBySlug('consulting');
   return html`<section class="section svc-start" aria-labelledby="start-title">
   <div class="container">
     ${sectionHead({ type: 'titled', title: HUB.start.title, id: 'start-title', className: 'svc-start__head' })}
     <div class="svc-start__paths">
       <p class="svc-start__path"><strong class="svc-start__if">If the question is whether an idea works on your data,</strong> start with a <a class="svc-start__link" href="${fde.url}">one-week Idea Sprint</a> (${nobreak(idea.priceLabel)}): a working prototype, the risks in writing and a fixed quote for the build.</p>
-      <p class="svc-start__path"><strong class="svc-start__if">If the question is where AI fits at all,</strong> start with the two-week strategy sprint (${nobreak(sprint.priceLabel)}).</p>
+      <p class="svc-start__path"><strong class="svc-start__if">If the question is where AI fits at all,</strong> start with the <a class="svc-start__link" href="${consulting.url}">two-week strategy sprint</a> (${nobreak(sprint.priceLabel)}).</p>
     </div>
     <div class="svc-start__then">
       ${steps(HUB.start.steps, { className: 'svc-start__steps' })}
       <div class="svc-start__actions">
         ${button({ label: callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', attrs: { 'data-bottom-bar-yield': true } })}
-        ${linkArrow({ label: 'Read about consulting', href: '/consulting/' })}
+        ${linkArrow({ label: 'Read about consulting', href: consulting.url })}
       </div>
     </div>
   </div>
@@ -170,7 +173,7 @@ function hubPartners(ctx) {
   return html`<section class="section svc-bench" aria-labelledby="bench-title">
   <div class="container">
     ${sectionHead({ type: 'titled', title: HUB.partners.title, lede: HUB.partners.lede, note: 'Each quoted on request', id: 'bench-title', className: 'svc-bench__head' })}
-    <div class="svc-bench__plates">${ctx.data.partners.map((p) => partnerCard(p, { level: 3, cta: 'page' }))}</div>
+    <ul class="nameplates svc-bench__plates" role="list">${ctx.data.partners.map((p) => html`<li class="nameplates__item">${partnerCard(p, { level: 3, cta: 'page' })}</li>`)}</ul>
   </div>
 </section>`;
 }

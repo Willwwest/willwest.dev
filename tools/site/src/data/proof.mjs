@@ -356,17 +356,18 @@ export const ledger = [
   },
 ];
 
-// The ruler (C4, 8.16): legacy "How I work" ("five minutes, sometimes ten; a usable prototype
-// takes an afternoon, and production runs one to four weeks"). `minutes` only places each mark on
-// the log scale; it is never printed. An afternoon is drawn at four hours.
+// The ruler (C4, 8.16; drawn by ui.mjs ruler()): legacy "How I work" ("five minutes, sometimes
+// ten; a usable prototype takes an afternoon, and production runs one to four weeks"). `span` is
+// each mark's range in minutes; it only places the mark on the log scale and is never printed. An
+// afternoon is drawn as three to five hours.
+const DAY = 24 * 60;
 export const ruler = {
   label: 'How fast a build moves',
   caption: 'Drawn to a log scale, minutes to weeks.',
-  span: [1, 6 * 7 * 24 * 60], // one minute to six weeks
   marks: [
-    { value: '5–10 min', label: 'an agent on your live data', minutes: [5, 10] },
-    { value: 'An afternoon', label: 'a usable prototype', minutes: [240, 240] },
-    { value: '1–4 weeks', label: 'production, for most scopes', minutes: [7 * 24 * 60, 28 * 24 * 60] },
+    { value: '5–10 min', label: 'an agent on your live data', span: [5, 10] },
+    { value: 'An afternoon', label: 'a usable prototype', span: [180, 300] },
+    { value: '1–4 weeks', label: 'production, for most scopes', span: [7 * DAY, 28 * DAY] },
   ],
 };
 

@@ -13,8 +13,10 @@
 //   startWith   the spec block's "Start with" when it differs from the entry offer's name (E4)
 //   specThen    a monthly pricing key shown as "then $…/mo" under the timeline (E0, websites only)
 //   who / forWho · get / deliverables · how / steps · proofBlock · cost · faq · partner · closing
+//   proofBlock  title, caption (the band's text), photo / pair / printout (the band's figure),
+//               stories: false (the caption already tells the one case), headlines: { workSlug:
+//               headline } (a page's own headline for a story, COPY-V2 E2 "Third item")
 //   cta         the hero and cost-block primary (label through callLabel() where it names a call)
-// color: Week 2 accent, kept until WS3 and WS5 remove every use, then deleted at the gate (C5).
 // summary: kept for the page stubs and older readers; it is the "What you get" intro.
 import { priceFor } from './pricing.mjs';
 import { bookHref, callLabel } from './site.mjs';
@@ -35,7 +37,6 @@ export const services = [
     short: 'Websites',
     label: 'Website build & management',
     url: '/services/websites/',
-    color: 'sky',
     headline: 'I build your website and keep it running.',
     subline:
       'A custom site, written to turn visitors into booked calls and live on your domain in two to three weeks. After launch, hosting, updates and edits are billed monthly.',
@@ -67,6 +68,8 @@ export const services = [
     ],
     proof: ['third-strand-coffee'],
     proofBlock: {
+      // The caption tells the one case (and the capture is the hero figure), so no story repeats it.
+      stories: false,
       title: 'A recent build',
       caption:
         'Third Strand Coffee Co. in Glendale, Arizona: signature drinks, the full menu board, order-ahead and directions on one page. The holiday theme switches on by date.',
@@ -109,7 +112,6 @@ export const services = [
     short: 'Engineering',
     label: 'Forward deployed engineering',
     url: '/services/forward-deployed-engineering/',
-    color: 'teal',
     headline: 'I build inside your systems, through your security review.',
     subline:
       'You see something running against your real data in the first week. Most scopes reach production in one to four weeks, and your team runs it from there.',
@@ -157,7 +159,9 @@ export const services = [
       title: 'Work on governed enterprise data',
       caption:
         "At Domopalooza 2026 I wired five agents to governed enterprise data with Claude Code, live and unrehearsed inside Domo's CEO keynote. The same keynote's pipeline audit logged 25 fixes across 5 ETLs, with zero errors.",
-      third: 'A 67-person delivery practice, built from zero at Domo inside a year.',
+      // COPY-V2 E2 "Third item" ("A 67-person delivery practice, built from zero at Domo inside a
+      // year."), set as that story's headline (headlines take no full stop, 8.22).
+      headlines: { 'domo-delivery-practice': 'A 67-person delivery practice, built from zero at Domo inside a year' },
       photo: 'keynote',
     },
     pricingKeys: ['idea-sprint', 'mvp-build', 'product-partner'],
@@ -193,7 +197,6 @@ export const services = [
     short: 'Agents',
     label: 'Agentic workflow optimization',
     url: '/services/agentic-workflows/',
-    color: 'violet',
     headline: 'I put agents on the work nobody documented.',
     subline:
       "I map one team's handoffs, approvals and copy-paste between systems, then put the best target on an agent. People keep the judgment calls.",
@@ -268,7 +271,6 @@ export const services = [
     short: 'Replace SaaS',
     label: 'SaaS replacement',
     url: '/services/saas-replacement/',
-    color: 'coral',
     headline: 'I replace rented software with an app you own.',
     subline:
       'Most core SaaS functions can now be rebuilt in-house, fitted to how your team works. The audit also tells you which tools to keep.',
@@ -334,7 +336,6 @@ export const services = [
     short: 'Training',
     label: 'AI training',
     url: '/services/ai-training/',
-    color: 'lime',
     headline: "The job is finished when your team doesn't need me.",
     subline:
       'Hands-on sessions on the tools your teams already use, for up to 200 people at a time. Each session comes with a prompt and workflow playbook to keep.',
@@ -404,7 +405,6 @@ export const services = [
     short: 'Hackathons',
     label: 'Hackathon hosting',
     url: '/services/hackathons/',
-    color: 'amber',
     headline: 'Hackathons work better than documentation.',
     subline:
       'Your teams spend one or two days building working prototypes on real data. I run the event, and your teams keep what they build.',
@@ -474,7 +474,6 @@ export const services = [
     short: 'Consulting',
     label: 'AI and business consulting',
     url: '/consulting/',
-    color: 'orchid',
     headline: 'You talk to the person who writes the code.',
     subline:
       'A two-week AI strategy sprint: interviews with your leaders and the people doing the work, ranked opportunities with costs, and a written 90-day plan.',
@@ -530,6 +529,8 @@ export const services = [
       title: 'A pipeline audit, live',
       caption:
         "Two mortgage dataflows ran without an error and still produced wrong numbers. I found why, live, with Claude Code and the Domo API: 25 fixes across 5 ETLs, zero errors. In another pipeline I'd look first for repeated conditions, filters that match no records and missing fallback values.",
+      // The printout carries the case (its tally and rows); #inside links to the write-up.
+      stories: false,
       photo: 'keynote',
       printout: true,
     },

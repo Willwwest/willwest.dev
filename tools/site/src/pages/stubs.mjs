@@ -77,23 +77,25 @@ function portraitFigure(ctx) {
   </figure>`;
 }
 
-// The page: dateline, H1, lede, actions and sign-off; beside them from 64em the aside (portrait,
-// notes) or, on pages without one, the ruled list. With both, the list follows the head.
-function stubPage(ctx, { label, status = STATUS, salutation = null, headline, lede, primary, secondary = null, aside = null, more = null, variant = null }) {
+// The page: dateline, H1, lede, actions and sign-off; beside them from 64em (from 48em for the
+// /about/ portrait, as the home hero) the aside (portrait, notes) or, on pages without one, the
+// ruled list. With both, the list follows the head. signoffLine replaces the sign-off's default
+// line where its Day-1 checkpoint does not apply (COPY-V2 B2).
+function stubPage(ctx, { label, status = STATUS, salutation = null, headline, lede, primary, secondary = null, aside = null, more = null, variant = null, signoffLine = null }) {
   return html`<section ${attrs({ class: variant ? `section page-stub page-stub--${variant}` : 'section page-stub', 'aria-labelledby': 'stub-title' })}>
   <div class="container">
     <div class="page-stub__head">
       <div class="page-stub__intro">
         ${salutation
           ? html`<p class="page-stub__salutation">${salutation}</p>`
-          : html`<p class="page-stub__dateline">${label}${status ? html`<span class="page-stub__status"> · ${status}</span>` : null}</p>`}
+          : html`<p class="page-stub__dateline">${label}${status ? html` · <span class="page-stub__status">${status}</span>` : null}</p>`}
         <h1 class="h1 page-stub__title" id="stub-title">${headline}</h1>
         ${lede ? html`<p class="lede page-stub__lede">${lede}</p>` : null}
         <div class="page-stub__actions">
           ${button({ variant: 'primary', ...primary, attrs: { 'data-bottom-bar-yield': true } })}
           ${secondary ? linkArrow(secondary) : null}
         </div>
-        ${signoff(ctx, { className: 'page-stub__signoff' })}
+        ${signoff(ctx, signoffLine ? { line: signoffLine, className: 'page-stub__signoff' } : { className: 'page-stub__signoff' })}
       </div>
       ${aside || more ? html`<div class="page-stub__aside">${aside || more}</div>` : null}
     </div>
@@ -103,6 +105,19 @@ function stubPage(ctx, { label, status = STATUS, salutation = null, headline, le
 }
 
 const stub = (path, title, description, render) => ({ path, title, description, noindex: true, stub: true, render });
+
+// The sign-off's default line names the Day-1 checkpoint "on every build" (COPY-V2 C1), which
+// suits site-wide pages. Training never shows the checkpoint (B2), so /training/ says only what
+// holds for it, built from guaranteesFor(); partner offerings are quoted on request, so their
+// pages promise no quote time and say when Will replies instead.
+function guaranteeLine(ctx, slug) {
+  const held = new Map(ctx.data.guaranteesFor(slug).map((g) => [g.key, g.title]));
+  const quote = held.get('quote-24h');
+  const fixed = held.get('fixed-price');
+  if (!quote || !fixed) return null;
+  return `${quote}, and the ${fixed.charAt(0).toLowerCase()}${fixed.slice(1)}.`;
+}
+const replyLine = (ctx) => `${ctx.site.replyNote}.`;
 const seePrices = { label: 'See prices', href: '/pricing/' };
 const call20 = (ctx) => ({ label: callLabel('a 20-minute call'), href: ctx.bookHref() });
 
@@ -160,6 +175,7 @@ const partnerStubs = (partners) =>
         headline: p.name,
         lede: copy.lede || p.subline,
         primary: { label: callLabel(copy.call || 'a call'), href: ctx.bookHref(p.slug) },
+        signoffLine: replyLine(ctx),
         more: list('Other partners', [
           ...ctx.data.partners.filter((o) => o.slug !== p.slug).map(partnerRow),
           row({ href: '/partners/', name: 'All partners', meta: 'Each quoted on request' }),
@@ -236,6 +252,7 @@ export default [
       lede: 'Sessions on the tools your teams already use, half or full day, on site or remote. Hackathons where mixed teams build working prototypes on real data.',
       primary: { label: callLabel('a training call'), href: ctx.bookHref('ai-training') },
       secondary: seePrices,
+      signoffLine: guaranteeLine(ctx, 'ai-training'),
       more: list('Related services', [
         serviceRow(ctx, 'ai-training', 'Hands-on sessions on your own tools, for teams of up to 25, 75 or 200.'),
         serviceRow(ctx, 'hackathons', 'Mixed teams build working prototypes on real data in one or two days.'),

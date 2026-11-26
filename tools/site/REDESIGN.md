@@ -8,10 +8,10 @@ your report.
 the design was redone as "Field Notes": light paper, cool ink, one signal red, Will's own first-person
 voice, and the Control Room graph redrawn as a service scope whose geometry comes from `pricing.mjs`.
 `tools/site/art-direction/ART-DIRECTION.md` (design, components, scenes, pages, migration plan) and
-`tools/site/art-direction/COPY-V2.md` (every word, voice rules, fact flags) **supersede section 3 and
-section 5 of this file, and the parts of sections 6 (CTA wording), 7 and 8 that conflict with them**;
-everything else here (facts policy, architecture, generator and CSP contracts, quality bar) still
-holds. Read those two files before building anything visual.
+`tools/site/art-direction/COPY-V2.md` (every word, voice rules, fact flags) **supersede section 3 of
+this file and the CTA wording in section 6**; sections 5, 7 and 8 now point to them. Everything else
+here (facts policy, architecture, generator and CSP contracts, quality bar) still holds. Read those
+two files before building anything visual.
 
 - Branch: `redesign/control-room`. Never commit to `main`, never push, never merge.
 - Rollback: tag `pre-redesign-2026-11-25` = what is live on main. Tag `legacy-source` = main plus the
@@ -121,14 +121,15 @@ tools/build.sh         fx build → site build → page_policy.py → check_sear
 - Forms: `form-action 'none'`, no backend. Contact and quote flows build a `mailto:` (as the legacy
   estimator does) to `quotes@willwest.dev`. `site.mjs` has `bookingUrl: null`; when null, every
   "Book a call" goes to `/book/`.
-- Fonts self-hosted in `/assets/fonts/` (woff2, latin subset): Space Grotesk (display, 500–700) and
-  Inter (body, 400–600). `font-display: swap`; preload the two primary files.
+- Fonts self-hosted in `/assets/fonts/` (woff2, latin subset): Newsreader (roman and italic, optical
+  size 48), Libre Franklin and IBM Plex Mono, per ART-DIRECTION.md 5.1; licences in
+  `assets/fonts/LICENSES.md`. `font-display: swap`; preload the Newsreader roman and Franklin files.
 
 Generator contract (week 1, `build.mjs` header has the full text):
 
 - Page module fields: `path` (only `'/dir/'` or `'/404.html'`), `title` (the generator appends
   " — Will West" unless the title already contains `site.name`), `description`, `render(ctx)` →
-  `html```, optional `scenes`, `noindex`, `bodyClass`, `opsMeter` (home only), `section` (the nav item
+  `html```, optional `scenes`, `noindex`, `bodyClass`, `section` (the nav item
   to light, e.g. `'/services/'`; `/consulting/`, `/training/` and every service URL already map to
   Services), `stub`.
 - `ctx = { page, site, data, origin, url(), bookHref(topic), pages, exists(path), assets {css, js, fx} }`;
@@ -160,160 +161,58 @@ Generator contract (week 1, `build.mjs` header has the full text):
   repository variable `PAGES_DEPLOY=actions`; until then Pages serves the branch as is, `tools/`
   included.
 
-## 5. Design system — "Control Room"
+## 5. Design system
 
-Dark only (`color-scheme: dark`). Deep navy base, electric teal = live data, warm amber = action.
+The design system is `tools/site/art-direction/ART-DIRECTION.md`: tokens (section 4, landed verbatim
+in `styles/00-tokens.css`), type (5), space (6), layout and section rhythm (7), components and the
+class contract (8), photography (9), icons (10) and motion (11), with the AI-tell checklist (3) as the
+review gate. Markup helpers and their signatures are contracts C2 to C4 in its section 16.2
+(`src/components/ui.mjs`, `src/components/sections.mjs`, `src/figs/*.mjs`); the helper files' header
+comments list what each one exports today. Run `node tools/site/scripts/contrast.mjs` after any colour
+edit and `node tools/site/scripts/tells.mjs` before any gate; both must exit 0.
 
-```
---bg-0 #070B16   page            --ink-1 #F4F6FF  headings
---bg-1 #0B1020   base sections   --ink-2 #B8C0DA  body
---bg-2 #121A33   cards           --ink-3 #8D96B8  meta (must pass 4.5:1 on --bg-2)
---bg-3 #1B2547   raised/hover    --line  rgba(148,163,255,.14)   --line-2 rgba(148,163,255,.24)
---teal  #2EE6C5  live, links, focus ring
---amber #FFB547  primary CTA fill (text on it #1A1200)
---violet #8B7CFF  --sky #5CC8FF  --coral #FF6B6B  --lime #7EE787  --orchid #C792EA
-added in week 1 (design system):
---bg-4 #222D55   hover on a raised control (.btn)
---amber-hi #FFC870  primary CTA hover fill        --on-amber #1A1200  text on amber
---line-field #6872A0  form-control boundary (3:1 on every surface; --line/--line-2 are decorative)
-```
+Behaviour contracts that the restyle kept (ART-DIRECTION.md section 15), stated here because the
+spec does not repeat their detail:
 
-`--logo-keyline` (week 1: a 1px outline drawn with four chained drop-shadows round dark-ink client
-logos) was removed in week 2: zoomed, it read as hollow, double-stroked text. Dark-ink marks
-(`data-keyline`) are now inverted to solid light-grey ink, `filter: grayscale(1) invert(1)
-brightness(.9)` (every logo PNG has alpha), and keep grayscale on hover (an inverted brand colour
-would be wrong); the light marks still turn to brand colour on hover.
+- Tabs (`client/tabs.js`): `tabs()` renders `[data-tabs]` with `role=tablist/tab/tabpanel`; tabs are
+  anchors to `#<panel id>` and work with no JS. The script sets `data-tabs-ready` on the root, `hidden`
+  on inactive panels, `aria-selected` and a roving `tabindex`, handles ←/→/Home/End, and selects the
+  panel named by `location.hash` on load. Until then CSS shows the `[data-tab-default]` panel and
+  switches by `:target`.
+- Range (`client/range.js`): keep `<output id="<id>-value">`, `aria-valuetext` and the CSS property
+  `--range-pct` (0%–100%, via `el.style.setProperty`) in step with each `.range` input. The readout
+  keeps the server's wording; `data-range-text="{value} seats"` on the input chooses it.
+- Shell state classes (`client/nav.js`): `html.js` once the bundle runs (until then `.nav-jump`, a
+  plain link to `#footer-nav`, stands in for the menu toggle below 64em); `html.is-menu-open` (page
+  inert, scroll locked on `html` only); `html.is-typing` (the bottom bar steps aside);
+  `html.is-cta-visible` while any `data-bottom-bar-yield` element is on screen, so a phone never shows
+  two call buttons at once (every in-page primary carries the attribute); `.site-header.is-stuck`.
+  nav.js nudges keyboard focus clear of the sticky header and the bottom bar. On a service page every
+  shell call link carries `?topic=<slug>` and the bottom bar's secondary is "See prices" → `#cost`.
+- Phoenix time (`client/folio.js`): fills every `[data-phoenix-time]` and unhides its
+  `[data-phoenix-clock]` on load, on `visibilitychange` and on a back/forward-cache restore, never on
+  a timer (ART-DIRECTION.md 8.9, 8.14).
+- Scene state classes: `.fx-host[data-fx="<scene>"][aria-hidden="true"]` inside a `[data-fx-scope]`;
+  `html.fx` while a scene runs or is on its way, `html.no-fx` when a page has a host but no scene will
+  run, `.is-live` on a scope while its canvas draws, `.is-static` on a scope whose scene will not run.
+  Set by `tools/fx/src/boot.js`; `client/fxguard.js` sets `no-fx`/`.is-static` if the boot file never
+  ran by `load`.
+- `nobreak(text)` (`src/lib/html.mjs`) keeps short compounds ('20-minute') and n–n ranges with their
+  unit ('2–3 weeks') on one line. Use it in decks and step bodies, never between two long words in
+  display type.
+- `.is-hover` / `.is-focus` mirror real states for `/styleguide/` specimens only.
 
-No contract colour changed: all 100 text/background and UI pairs the CSS uses pass WCAG AA (tightest:
-violet text on `--bg-3`, 4.58:1). `node tools/site/scripts/contrast.mjs` re-checks them from
-`styles/00-tokens.css`; run it after any colour edit.
-
-Token families in `styles/00-tokens.css` (use these, not literals): `--font-display/-body/-mono`;
-`--text-xs/sm/base/lg/xl/2xl/3xl/display/stat` (fluid 360→1280px); `--space-1…32` (4px steps);
-`--gutter`, `--section-y(-tight)`, `--grid-gap`, `--card-pad`, `--max`, `--max-narrow`, `--measure`,
-`--header-h`, `--tap` (44px); `--radius-1/2/3/pill`; `--shadow-1/2/3`, `--inset-hi`, `--glow-teal(-sm)`,
-`--glow-amber`, `--glow-accent`; `--z-below/base/raised/sticky/meter/header/bottom-bar/overlay/modal/toast/skip`;
-`--dur-1…4`, `--ease-out/in-out/spring`. Breakpoints (comment only): 640 / 768 / 1024 / 1280, mobile-first.
-A token that reads `--accent` must be re-declared on `[data-service], [data-color]` (see `--glow-accent`).
-
-Service colours (used for the node, chip, card accent and its scene colour): websites sky, FDE teal,
-agentic-workflows violet, saas-replacement coral, ai-training lime, hackathons amber, consulting orchid.
-
-Type: display Space Grotesk 600–700, tight tracking (-0.02em), fluid `clamp()`; body Inter 16–18px,
-line-height 1.6; small caps labels Space Grotesk 12–13px, uppercase, +0.12em. Radius 12 / 18 / 28.
-Spacing on a 4px grid. Max content width 1200px; gutter `clamp(16px, 4vw, 40px)`.
-
-Shared class contract (header/footer by the platform builder; everything else by the design system):
-
-- Layout: `.container`, `.section`, `.section--tight`, `.grid`, `.grid--2/3/4`, `.stack`, `.cluster`
-- Type: `.eyebrow`, `.display`, `.h1`, `.h2`, `.h3`, `.lede`, `.muted`, `.mono`
-- Actions: `.btn`, `.btn--primary` (amber), `.btn--ghost`, `.btn--sm`, `.link-arrow`
-- Surfaces: `.card`, `.card--service` (+ `data-service="<slug>"` sets `--accent`), `.chip`, `.stat`,
-  `.logo-strip`, `.price-table`, `.tabs` / `.tab` / `.tab-panel`, `.faq` (native `<details>`)
-- Forms: `.field`, `.input`, `.select`, `.range`, `.radio-card`, `.form-note`, `.form-error`
-- Shell: `.site-header`, `.site-nav`, `.nav-toggle`, `.mobile-menu`, `.bottom-bar`, `.site-footer`,
-  `.skip-link`, `.ops-meter`
-- Scenes: `.fx-host` (+ `data-fx="<scene>"`, `aria-hidden="true"`); `html.fx` while a scene runs or is
-  on its way, `html.no-fx` when a page has a scene host but no scene will run (any more), and
-  `.is-static` on a `[data-fx-scope]` whose scene will not run (failed, or lost its GPU context for
-  good). Set by `tools/fx/src/boot.js`; `client/fxguard.js` sets `no-fx`/`.is-static` if the boot
-  file itself never ran by `load`.
-- Design-system extras (week 1): `.section--band`, `.section-header(--center)`, `.eyebrow--live`,
-  `.prose`, `.btn--lg`, `.btn--block`, `.btn__icon`, `.card__eyebrow/__title/__text/__meta/__link/__foot`
-  (`.card__link` stretches over its card), `.chip` on `a`/`button`/`label` (44px, selected via
-  `aria-pressed`/`aria-current`/`:checked`), `.stat__value/__label`, `.logo-strip--marquee` (+ CSS-only
-  pause toggle), `.price-table__table`, `.tabs__list/__panels`, `.tab-panel__title`, `.faq__item/__q/__a`,
-  `.field__label/__req/__optional`, `.field--wide` (spans every column of a form grid: for selects
-  with long options), `.range-field`, `.radio-group(__options--2/3)`, `.radio-card__*`.
-  Utilities: `.visually-hidden(-focusable)`, `.container--narrow/--wide`, `.stack--xs/sm/lg/xl/2xl`,
-  `.cluster--xs/lg/center/end/between`, `.text-*`, `.hide-below-{sm,md,lg,xl}`, `.hide-{sm,md,lg,xl}-up`.
-  `.is-hover` / `.is-focus` are for `/styleguide/` only. Element margins are reset to 0: space with
-  `.stack`, `.grid`, `.cluster` or `.prose`.
-- Markup helpers: `src/components/ui.mjs` (`button`, `linkArrow`, `serviceCard`, `chip`, `stat`,
-  `sectionHeader`, `tabs`, `faq`, `priceTable`, `logoStrip`, `field`, `selectField`, `textareaField`,
-  `rangeField`, `radioCards`, `icon`). Use them rather than hand-writing component markup.
-- Motion (WCAG 2.2.2): anything that moves on its own stops within 5 s or has a pause control.
-  `.eyebrow--live` pulses twice (4.8 s) and holds; the logo marquee has its Pause toggle; the
-  service hero is a still graph. Never add an `infinite` animation without a pause control.
-- Colour restraint: section eyebrows on the home page (`.home-head`) and the hub's section headers
-  are `--ink-3`. Teal stays for what is live (`.eyebrow--live`, panel labels, the Ops meter),
-  links and focus; amber only for actions (no amber glows, step numbers or dashed amber borders).
-- `nobreak(text)` (`src/lib/html.mjs`) escapes text and keeps short hyphenated compounds
-  ('20-minute', 'per-seat', ≤ 12 characters) and n–n ranges with their unit ('2–3 weeks') on one
-  line (`<span class="nowrap">`). Use it for ledes, sublines and step bodies; not inside narrow
-  cells (panel facts), where a nowrap range can overflow at 200% text.
-- Shared page sections (week 2, `src/components/sections.mjs` + `styles/55-sections.css`; use them on
-  every page rather than re-styling a card): `fromPrice(service, pricing)` → `'From $2,000'` /
-  `'From $300/mo'` / `'Quoted'` / `null` (a plain string, first pricingKey only; the rule lives in
-  `data/index.mjs` `fromPrice()`, also `ctx.data.fromPrice(slug)`, so every page shows one entry price);
-  `workCard(item, { level, eager, sizes, link })` (`.work-card`, `--readout` when the item has no
-  photo: a leading figure in `result` ('67 people now run the work') is set at stat size in
-  `.work-card__readout-num` and the panel takes the row's spare height; the heading holds the title
-  only and the visible cue `#work-cue-<slug>` describes the link through `aria-describedby`;
-  `link: false` or no `href` renders `.work-card--static`, with no link and no cue, for a card on
-  the page its link points to);
-  `partnerCard(partner, { level, detail, cta })` (`.partner-card`: category, styled name, one line (the
-  headline, which never repeats the name; `detail: true` adds the §1 subline), CTA: the partner's
-  Book link, or with `cta: 'page'` "About <name>" → `/partners/<slug>/`, used on home and the hub so
-  they do not add three Book links). Lists of partner cards marked `.partner-rows` lay each card
-  out as a row (name | line + CTA) from 480 to 1023px;
-  `ctaBand({ title, lede, primary, secondary, eyebrow, id, service, omit })` (`.cta-band`, a whole
-  section, its primary carries `data-bottom-bar-yield`; the promises under it are the first two of
-  `guaranteesFor(service)` minus the keys in `omit`, e.g. `['quote-24h']` when the title says it;
-  after a plain `.section` it drops its own top padding so the two paddings never stack);
-  `proofBand(stats)` (`.proof-band`); `priceCards(rows, { level })` (`.price-cards`/`.price-card`,
-  `.price-tag`; a row's `status` is never rendered); `photoBand(items, { sizes })` (`.photo-band`,
-  `data-count`, `data-shape="landscape"`); `relatedServices(list, { level })` (`.related-services`).
-  Small parts: `.chip--sm` (non-interactive chip), `.tick` (check mark).
-- Service template (week 2, `src/components/service-page.mjs` + `styles/51-services.css`, prefix
-  `.svc-`): `servicePage(ctx, service, { eyebrow, related, partners, extra, faqExtra, photos })` and
-  the hub card `serviceTile(ctx, service, { level, index })`. Page anchors: `#who`, `#get`, `#how`,
-  `#proof`, `#cost` (the hero's "See pricing" target), `#faq`, `#related`, `#partners`.
-  Hero: eyebrow, h1 (the LCP element), subline, CTAs; `service.summary` leads "What you walk away
-  with." instead. The panel is `.svc-graph`, a still of the controlroom graph (WIDE layout, same
-  links) with this service's node lit and labelled (label ≥1024px), and facts that name the entry
-  offer ("Start with: Idea Sprint", price, timeline, quote) so they never read as the whole
-  service. Proof: "Work that shipped." + `workNote` only when a Domo item is shown; a case linking to
-  the page itself renders without its link. Cost: the amber Book button sits under the guarantees.
-  Closing band: build services "Your fixed quote, in 24 hours." (omit the 24-hour tick); training,
-  hackathons and consulting name their outcome and show both promises; one CTA (SaaS replacement
-  keeps "Run your numbers"). Hub tiles and home router cards carry the service name in their
-  heading (visually hidden before the slogan).
-- Fade-in contract (week 2, `client/home-reveal.js`, rules in `styles/50-home.css`): mark a block
-  `data-reveal` (fades as one), `data-reveal="stagger"` (its children fade in turn) or
-  `data-reveal="stagger-list"` (the children of its one child, for a component that renders its own
-  `<ul>`). Nothing is hidden unless the script set `html.reveal-ready`, which it does only when motion
-  is allowed; it adds `.is-revealed` on entry and `.is-instant` when keyboard focus lands inside.
-  Opacity and transform only (CLS 0). Today only the home page uses it.
-- Tabs behaviour contract (client JS): `tabs()` renders `[data-tabs]` with `role=tablist/tab/tabpanel`;
-  tabs are anchors to `#<panel id>` and work with no JS. The script sets `data-tabs-ready` on the root,
-  `hidden` on inactive panels, `aria-selected` and a roving `tabindex`, handles ←/→/Home/End, and
-  selects the panel named by `location.hash` on load. Until then CSS shows the `[data-tab-default]`
-  panel and switches by `:target`.
-- Range contract (client JS): keep `<output id="<id>-value">`, `aria-valuetext` and the CSS property
-  `--range-pct` (0%–100%, via `el.style.setProperty`) in step with each `.range` input.
-- Both are implemented (week 1 integration): `client/tabs.js` and `client/range.js`. The range readout
-  keeps the server's wording ("120 seats" → "125 seats"); set `data-range-text="{value} seats"` on the
-  input to choose it, or listen for `input` and write your own readout (a currency total, say).
-- Shell state classes (platform, `client/nav.js`): `html.js` once the bundle runs (until then, or
-  if it never runs, `.nav-jump` stands in for the menu toggle below 64em: the same icon, a plain link
-  to the footer navigation `#footer-nav`, which lists every page), `html.is-menu-open` while the mobile menu is open (page inert, scroll locked on
-  `html` only), `html.is-typing` while a text field has focus (bottom bar steps aside),
-  `html.is-cta-visible` while an element marked `data-bottom-bar-yield` (a page's own primary CTAs,
-  e.g. the home hero buttons) is on screen: the bottom bar stays hidden so a phone never shows two
-  "Book a call" buttons at once. Rule: every amber Book button inside `<main>` carries the
-  attribute, and so does the footer's Book button. On a service page every shell Book link (header,
-  menu, bottom bar, footer) carries the page's topic (`?topic=<slug>`), and the bottom bar's
-  secondary is "See pricing" → `#cost`,
-  `.site-header.is-stuck` after scrolling. nav.js also nudges keyboard focus clear of the sticky header
-  and the bottom bar. `.ops-meter` lives inside `.site-header` (track on the header's bottom edge,
-  readout from 1280px). Footer social links: LinkedIn, GitHub, "Keynote video" and "Podcast"
-  (`site.social.youtube`/`.spotify` are the keynote and the podcast episode, not channels).
+Removed at the Week 3 integration gate (they must not come back; `tells.mjs` flags several): the
+dark "Control Room" palette, service colours (`services[].color`, `[data-service]`/`[data-color]`
+accents) and the deprecated token aliases; Inter and Space Grotesk; `serviceCard()`,
+`sectionHeader()`, the `ghost`/`default` button variants, the `external` icon alias, `stat()`'s block
+readout, the logo marquee; `.ops-meter` and the `opsMeter` page field; `client/home-reveal.js` and
+every `data-reveal`; the `.svc-graph` wheel and the radar figure.
 
 ## 6. Navigation and conversion
 
 Header: wordmark (left) · Services · Work · Replace SaaS · Partners · Pricing · [Book a call] (amber).
-The nav breakpoint is `64em` (1024px at the default text size; the Ops meter readout `80em`): em in a
+The nav breakpoint is `64em` (1024px at the default text size): em in a
 media query follows the visitor's text size, so at 200% text the one-row header only shows where it
 fits and the hamburger serves every narrower width. `nav.js` matches the same `64em`.
 Below 64em: hamburger (`.nav-toggle`, `aria-expanded`, focus trap, Esc closes) opens `.mobile-menu`;
@@ -336,66 +235,45 @@ payment is refunded." Also pending: whether the site, content and code stay the 
 
 ## 7. Pages
 
-| Path | Page |
-| --- | --- |
-| `/` | Home: hero graph · logo strip · service router · proof numbers · featured work · Replace SaaS teaser · training & hackathons band · partner bench · pricing preview · final CTA |
-| `/services/` | Services hub |
-| `/services/<slug>/` ×6 and `/consulting/` | Service template: outcome headline · who it's for · what you get · how it works · proof · price range · FAQ · CTA |
-| `/work/` | Gallery, filter chips (Websites · Agents · Apps · Training · Hackathons · SaaS) |
-| `/work/domo-ai-pipeline-audit/` | Existing case study, restyled, content kept |
-| `/replace/` | SaaS replacement playbooks + calculator + "when to keep the SaaS" |
-| `/partners/` + 3 partner pages | Partner bench |
-| `/pricing/` | All services, tabbed; estimator (legacy logic) with a service picker first |
-| `/training/` | Training tiers (≤25, ≤75, ≤200) + hackathons |
-| `/about/` | Will, keynote, logos, point of view |
-| `/book/` | Booking / contact (mailto form, booking link when configured) |
-| `/404.html` | Lost scene restyled |
-| `/styleguide/` | Internal QA page, `noindex`, not in sitemap |
+URLs, anchors and nav order are fixed (section 1, ART-DIRECTION.md section 15). Composition, openers,
+figures, copy and phone/tablet behaviour for every page are in ART-DIRECTION.md section 13 (and 14);
+copy in COPY-V2.md.
 
-## 8. three.js — Concept A scenes
+| Path | Spec | Built |
+| --- | --- | --- |
+| `/` | 13.1 | Week 3 |
+| `/services/` | 13.2 | Week 3 |
+| `/services/<slug>/` ×6 and `/consulting/` | 13.3, figures 13.4 | Week 3 |
+| `/work/` | 13.5 | Week 4 (stub until then) |
+| `/work/domo-ai-pipeline-audit/` | 13.6 | Week 4 (legacy page until then) |
+| `/replace/` | 13.7 | Week 4 (stub) |
+| `/training/` | 13.10 | Week 4 (stub) |
+| `/pricing/` | 13.9 | Week 5 (legacy page until then) |
+| `/partners/` + 3 partner pages | 13.8 | Week 5 (stubs) |
+| `/about/` | 13.11 | Week 5 (stub) |
+| `/book/` | 13.12 | Week 5 (stub) |
+| `/404.html` | 13.13 | Week 5 (legacy page until then) |
+| `/styleguide/` | 13.14 | Week 3; internal, `noindex`, not in the sitemap |
 
-Scene module contract (`tools/fx/src/boot.js` owns the lifecycle): `mount(host, kind, { settled,
-onDown })` returns `{ destroy }`. A scene that stops on its own restores its static design and calls
-`onDown('lost' | 'error' | 'no-fit')`; boot.js restarts it (lost context) or releases its space.
-`destroy()` (pagehide) is silent; boot.js restarts scenes, settled, after a back/forward-cache restore.
+## 8. three.js scenes
 
-Rule: one scene moving at a time; every scene teaches or navigates. Budget: three.js + all scenes
-≤ 180 KB gzip, loaded after first paint by `boot.js`. Pause off-screen. Pixel ratio ≤ 1.5 (≤ 1.25 on
-phones). Particle counts scale down on touch / small screens. Without WebGL2, with Save-Data, or with
-reduced motion: a still frame or the static HTML design — never a blank hole. Canvas `aria-hidden`.
-Every interactive 3D target has a real HTML twin (link/button).
+The four scenes (`controlroom`, `bricks`, `room`, `lost`), their static SVG figures, DOM contracts,
+geometry and motion are specified in ART-DIRECTION.md section 12; the figure renderers are pure
+modules in `tools/site/src/figs/` shared by the page and the scene.
 
-1. `controlroom` (home hero): a living company graph. Seven service nodes, each in its service colour,
-   linked by flowing data pulses; tangled links straighten into clean paths as the scene settles. The
-   node labels are real `<a data-node="<slug>">` links in the hero; the scene projects each node and
-   moves its label with `el.style.transform`. Hover/focus/tap a label → that node lights up ("an agent
-   takes it"). Without WebGL the labels render as a tidy chip grid.
-   DOM contract (home.mjs ↔ 50-home.css ↔ 60-fx.css ↔ controlroom.js):
-   `.hero[data-fx-scope]` > `.hero__panel` > `.fx-host.hero-fx[data-fx="controlroom"][aria-hidden="true"]`
-   + `nav.hero-nodes` > `a.hero-node[data-node][data-service][data-color]` with `span.hero-node__dot` +
-   `span.hero-node__label`. The scene lays nodes out inside `.hero-nodes` and adds `is-live` to the scope
-   on its first frame; only `.is-live` rules turn the chips into absolutely positioned pills, and each
-   pill glides from its chip's place to its node (instantly under reduced motion), visible and
-   clickable throughout. CSS reserves the graph's height on `.hero-nodes` from first paint whenever
-   scripting is on (`@media (scripting: enabled)`), so going live never shifts the page (CLS 0, reduced
-   motion included); `html.no-fx` or `.is-static` on the scope release it whenever the scene will not
-   run: no WebGL2, Save-Data, no context, a module or the boot file failing to load, an error, or a
-   lost GPU context that cannot be recreated (boot.js retries a lost context twice, settled, once the
-   tab is visible, keeping the space while it does). `--fx-nodes-h` on `.hero` overrides that height;
-   `.is-hot` marks the label whose node has the pointer; `--node` is the label's service colour.
-2. `bricks` (`/replace/` + home teaser): floating SaaS bricks collapse into one custom block as the
-   calculator total updates (listens for a `saas:update` CustomEvent with `{tools, monthly}`).
-   Home slot (week 2): `.home-saas` > `.saas-teaser__visual[data-scene-slot="bricks"][data-reveal]`
-   (positioned, `isolation: isolate`) holds the CSS stand-in `.bricks` (`aria-hidden`), which is the
-   static design the scene must fall back to. Week 3 adds `'bricks'` to home.mjs `scenes`, a
-   `.fx-host[data-fx="bricks"]` inside the slot and a `[data-fx-scope]` on it, and may drop its
-   `data-reveal`.
-3. `room` (`/training/` + home band): 200 particles assemble into a room-sized grid of seats.
-   The home band has no slot yet (week 3 picks the host; `.home-training__photos` holds real photos
-   that must stay readable, so the scene belongs behind the copy column or in a new element).
-4. `lost` (404): existing scene, recoloured.
-5. Ops Health meter (`.ops-meter`, home only, HTML/CSS, not WebGL): climbs 42% → 98% with scroll
-   progress; static at 98% under reduced motion; never covers content or the bottom bar.
+The lifecycle contract is unchanged (ART-DIRECTION.md 12.0 and 15). `tools/fx/src/boot.js` owns it:
+`mount(host, kind, { settled, onDown })` returns `{ destroy }`. A scene that stops on its own restores
+its static design and calls `onDown('lost' | 'error' | 'no-fit')`; boot.js restarts it (a lost
+context, twice, settled, once the tab is visible) or releases it. `destroy()` (pagehide) is silent;
+boot.js restarts scenes, settled, after a back/forward-cache restore. One scene moves at a time;
+scenes pause off-screen; canvas pixel ratio ≤ 1.5 (≤ 1.25 on coarse pointers); canvases sit in
+`aria-hidden` hosts and every interactive target has an HTML twin. Budget: three.js plus every scene
+≤ 180 KB gzip, loaded after first paint. Without WebGL2, with Save-Data or under reduced motion no
+scene loads and the static SVG is the design: never a blank hole. Each plate's `aspect-ratio` is fixed
+in CSS, so a scene going live or failing never shifts the page (CLS 0).
+
+Build note: every scene module must import from `src/figs/` (and so `src/lib/html.mjs`), or none may;
+if only some do, esbuild emits an empty shared chunk that `check_search.py` rejects.
 
 ## 9. Quality bar
 

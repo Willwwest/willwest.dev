@@ -878,6 +878,8 @@ and `.tick` are **removed**.
 - `.range`: the ruler track (1px ink with ticks), a 16px `--signal` square thumb inside a 44px hit
   area; the `--range-pct` contract stays.
 - `.form-error`: `--signal` Franklin 15px with a mono "Fix:" prefix; `.form-note` mono 13px `--ink-3`.
+  On `--bg-1` (`.section--band`, where red text fails 4.5:1) the error text is `--ink-1` and a 2px
+  `--signal` left rule carries the red (Phase 0 ruling).
 - Form action stays mailto (CSP `form-action 'none'`).
 
 ### 8.22 Other shared parts (`sections.mjs`, names kept)
@@ -1031,14 +1033,14 @@ on each spoke shows the offer's range (e.g. 2–3 weeks). Dashed arcs join servi
 
 **Geometry** (`src/figs/scope.mjs`, start from `reference/v2/scope-geometry.mjs`):
 
-| | Wide (plate container ≥ 700px) | Narrow (< 700px) |
+| | Wide (plate container ≥ 680px; Week 3 gate ruling, was 700) | Narrow (< 680px) |
 | --- | --- | --- |
 | viewBox | 960 × 540 | 400 × 412 |
 | centre, outer radius R | (480, 270), 220 | (200, 206), 180 |
 | radius of a node | `R × sqrt(min(days, 42) / 42)`, at the midpoint of `leadDays` | same |
 | bearings (clockwise from north) | 01 Websites 38°, 02 Engineering 78°, 03 Agents 118°, 04 Replace SaaS 158°, 05 Training 218°, 06 Hackathons 268°, 07 Consulting 318° | same |
 | labels | HTML, in two side columns: right x 736–960 (01–04), left x 0–224 (07, 06, 05 top to bottom), inside a 12-row grid between y 56 and 484 (right items span 3 rows, left items span 4). Leaders: 0.75px polylines from the node to the column edge ∓ 18 at the row centre, then to the edge ∓ 4. | Mono numbers ("01") 9px outside each node in the SVG; the names, lead times and prices are a two-column HTML legend under the plate, in service order |
-| ring labels | mono 11px `--ink-3`, 4px right of the north axis, 4px above each ring | same |
+| ring labels | mono 11px `--ink-3`, 4px right of the north axis, 4px above each ring; SVG text is counter-scaled per container (`--sc-u` in `60-fx.css`) so it renders at 11px (numbers 12px) at every plate width (Phase 0 ruling) | same |
 
 Lead times (`pricing.mjs` new field `leadDays: [min, max]`): websites 14–21, engineering 7–7,
 agents 14–21, SaaS 21–42, training 0.5–1, hackathons 1–2 (prep not counted), consulting 14–14. Never
@@ -1071,11 +1073,12 @@ contract in REDESIGN section 8):
 ```
 
 - `.scope` is a size container (`container: scope / inline-size`). `@container scope (min-width:
-  700px)` shows the wide SVG and lays the nav absolutely over the frame (columns 21.8% / 1fr / 21.8%,
+  680px)` shows the wide SVG and lays the nav absolutely over the frame (columns 21.8% / 1fr / 21.8%,
   `inset: 10.37% 1.5%`, 12 rows); below it the narrow SVG shows and the nav is a two-column legend
   under the plate (one column below a 300px container), each link ≥ 48px with a `--line` top rule.
-  The node meta stays on one line only when the container is ≥ 900px; between 700 and 900 it wraps to
-  "2–3 wk" / "from $4,000".
+  The node meta stays on one line only when the container is ≥ 960px; between 680 and 960 it wraps to
+  "2–3 wk" / "from $4,000". (Week 3 gate ruling: 960, not 900; at 900–959px the longest left meta ends
+  2px inside its column.)
 - `.scope__svg--narrow { max-width: 440px; margin-inline: auto }` so a browser without container
   queries never scales the narrow drawing's text up (the Mission Ops 1024 bug).
 - Plate `aspect-ratio`: 960/540 wide, 400/412 narrow (set on `.scope__plate` in the same container
@@ -1176,11 +1179,11 @@ Visual target for rows 0–2: `reference/v2/hero-sketch.html`.
 | # | Section (anchor) | Composition | Opener | Content and notes | Copy |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Folio + masthead | shell | n/a | 8.9, 8.10. | B1 |
-| 1 | Cover `#top` (`.cover`) | `front` | dateline (mono `--ink-3`: "Will West · Applied AI and forward deployed engineering · Phoenix"; below 40em only "Will West · Phoenix") | **≥80em:** row 1 = dateline + H1 + proof line in cols 1–8, the offer rail (deck, actions, sign-off) in cols 9–12, bottom-aligned with the proof line; row 2 = portrait cols 1–4 (bleeds left) + scope cols 5–12, 16px below row 1's gap. **48–80em:** dateline and H1 full width; offer cols 1–7 beside the portrait cols 8–12 (bleeds right); proof full width; scope full width. **Phones:** dateline, H1, deck, primary button (`--block`), "See prices" link, sign-off, portrait 3:2 full-bleed, proof line, scope (narrow), caption. H1 is the LCP element. The proof line: Franklin 17px `--ink-2` with "200+" and "100+" in Newsreader 500 tabular at 1.25em `--ink-1`, a `--line` rule above, the attribution under it in mono. Primary button and the "See prices" link carry `data-bottom-bar-yield`. | C1 |
+| 1 | Cover `#top` (`.cover`) | `front` | dateline (mono `--ink-3`: "Will West · Applied AI and forward deployed engineering · Phoenix"; below 40em only "Will West · Phoenix") | **≥80em:** row 1 = dateline + H1 + proof line in cols 1–8, the offer rail (deck, actions, sign-off) in cols 9–12, bottom-aligned with the proof line; row 2 = portrait cols 1–4 (bleeds left) + scope cols 5–12, 16px below row 1's gap. **48–80em:** dateline and H1 full width; offer cols 1–7 beside the portrait cols 8–12 (bleeds right); the proof line under the offer in cols 1–7, beside the portrait (Week 3 gate ruling: full width it left a 150–250px void under the sign-off and pushed the scope out of the first screen at 820); scope full width. **Phones:** dateline, H1, deck, primary button (`--block`), "See prices" link, sign-off, portrait 3:2 full-bleed, proof line, scope (narrow), caption. H1 is the LCP element. The proof line: Franklin 17px `--ink-2` with "200+" and "100+" in Newsreader 500 tabular at 1.25em `--ink-1`, a `--line` rule above, the attribution under it in mono. Primary button and the "See prices" link carry `data-bottom-bar-yield`. | C1 |
 | 2 | Credits | `credits` | F | 8.11. Starts right after the hero (about 1,050px down at 1440: the first logo row is below the fold by design, the trade for the graph; see open question 11). | C2 |
-| 3 | Services `#services` | `sidebar` | A: label "Services", note "Prices fixed in writing before work starts" | Left cols 1–4 (sticky from 64em): h2 sentence, lede, link "All services". Right cols 5–12: the contents index (8.4), rows 01–07. | C3 |
-| 4 | The record `#record` | `poster` | C: the numeral "67" (Newsreader 300 `--text-poster`, `--ink-1`) on a 1px rule | Row 1: the numeral cols 1–5 with its label under it (Franklin 17px, max 28ch) and the source in mono; cols 6–12 the h2 "I came to engineering through sales." and the legacy paragraph (Franklin 17px, max 58ch). Row 2 (full width): the record ledger (8.12, 5 rows), then the ruler (8.16) as its last row "How fast a build moves". Section padding `--section-y-tight` on top (it continues the services argument). | C4 |
-| 5 | Work `#work` | `newspaper` | B: h2 "Recent work", note "Built at Domo and through independent consulting." | Lead story cols 1–8: `podium-1400` 3:2 + caption, mono meta, headline, paragraph, links (Watch the keynote, Source on GitHub). Side story cols 9–12 behind a 1px `--line` vertical rule: meta, the figures "25 fixes · 5 ETLs · 0 errors" in Newsreader 300 `--text-stat` with mono units, headline, paragraph, the printout (8.13, full column width), "Read the audit". Row 2 on a `--line-2` rule: Third Strand story (capture ≤ 480px left of its text, cols 1–7) and the podcast story (cols 8–12: italic episode title, paragraph, a 1px mono "tape" ruler 00:00 to 39:00 with ticks every 5 minutes, "Listen to the episode"). | C5 |
+| 3 | Services `#services` | `sidebar` | A: label "Services", note "Prices fixed in writing before work starts" | Left cols 1–4 (sticky from 64em): h2 sentence, lede, link "All services". Right cols 5–12: the contents index (8.4), rows 01–07. (Week 3 gate ruling: from 56em the head takes cols 1–5 and the index cols 6–12, so the h2 never leaves "price." alone on a line; the index keeps ≥ 520px.) | C3 |
+| 4 | The record `#record` | `poster` | C: the numeral "67" (Newsreader 300 `--text-poster`, `--ink-1`) on a 1px rule | Row 1: the numeral cols 1–5 with its label under it (Franklin 17px, max 28ch) and the source in mono; cols 6–12 the h2 "I came to engineering through sales." and the legacy paragraph (Franklin 17px, max 58ch). Row 2 (full width): the record ledger (8.12; on home the first 3 rows of COPY-V2 C4, by the Week 3 gate ruling under 7.5 rule 6: the "5 agents" and "25 fixes" rows restated the Work stories directly below), then the ruler (8.16) as its last row "How fast a build moves". Section padding `--section-y-tight` on top (it continues the services argument). | C4 |
+| 5 | Work `#work` | `newspaper` | B: h2 "Recent work", note "Built at Domo and through independent consulting." | Lead story cols 1–8: `podium-1400` 3:2 + caption, mono meta, headline, paragraph, links (Watch the keynote, Source on GitHub). Side story cols 9–12 behind a 1px `--line` vertical rule: meta, headline, paragraph, the printout (8.13, full column width), "Read the audit". (Week 3 gate ruling under 7.5 rule 6: the large "25 fixes · 5 ETLs · 0 errors" readout is dropped on home because the printout head under it says the same; the newspaper composition starts at 80em, and from 64em to 80em the lead photo sits beside its text 7/5 and the side story runs two-up, text cols 1–5 and printout cols 7–12, because cols 9–12 crushed the printout to 292px at 1024.) Row 2 on a `--line-2` rule: Third Strand story (capture ≤ 480px left of its text, cols 1–7) and the podcast story (cols 8–12: italic episode title, paragraph, a 1px mono "tape" ruler 00:00 to 39:00 with ticks every 5 minutes, "Listen to the episode"). | C5 |
 | 6 | Replace SaaS `#replace` | `band` (night) | D | Text cols 1–5: h2, lede, price line ("A replacement app is $10,000–$40,000, built in three to six weeks."), `.btn--night` "Run your numbers" → `/replace/`. Figure cols 7–12: the bricks plate (12.2, wide; tall below 560px). Under both, full width on a `--line-night` rule: "Keep the SaaS when" as four ruled rows in two columns (`keepSaasWhen`). Mono note top right: "No savings figures here. The calculator uses your numbers." | C6 |
 | 7 | Training and hackathons `#training` | `spread` | A: label "Training and hackathons", note "Up to 200 people a session" | Row 1: h2 (legacy) + deck cols 1–6; seats plate (12.3) + the three tier rows cols 7–12. Row 2: photo pair `field-workshop-880` cols 1–4 and `field-logisteed-880` cols 5–8 (captions under each); cols 9–12: Will's line set as a plain Newsreader 28px sentence (no quotation marks, no italic), then the link "See training and hackathons". | C7 |
 | 8 | Partners `#partners` | `nameplates` | B: h2 "Offered through partners", note "Each quoted on request" | Three rows (Blue Finch, Go.AI, ClearSquare), each: category mono cols 1–2, name Newsreader `--text-2xl` cols 3–7, the one allowed line Franklin 15px + "About <name>" link cols 8–12. Rows ≥ 96px, `--line` rules, 2px `--line-2` top. | C8 |
@@ -1270,7 +1273,8 @@ Links: Watch the keynote, Explore the keynote project on GitHub. Letter.
 
 Hero `split`: H1 + lede left, the static bricks plate right (on paper here, ink outlines). Then the
 **night band** = the calculator: inputs in night form styles (8.21 on night: `--on-night-1` text,
-`--line-night` underline, focus `--on-night-1`), results line in Newsreader `--text-price-lg`, the
+`--on-night-3` underline (6.61:1; `--line-night` is 1.83:1, below the 3:1 boundary minimum; Phase 0
+ruling), 2px `--on-night-1` on focus), results line in Newsreader `--text-price-lg`, the
 bricks scene reacting to `saas:update`, and the mailto action "Email me this estimate". Then the
 playbook ledger (category · the sign · what I'd build, `saasPlaybooks`), then "When to keep the SaaS"
 (sidebar), the price line with the guarantees, and the letter. No savings figure anywhere.
@@ -1362,8 +1366,8 @@ figures (scope wide and narrow, seats, bricks, lost map, one service figure); th
 
 - 12-column grid, gutter about 41px at 820, folio strip on, hamburger menu, no bottom bar.
 - Home hero: H1 full width (two lines at 820), offer cols 1–7 beside the 4:5 portrait cols 8–12
-  bleeding right, proof full width, the scope full width in its **wide** layout (container ≥ 700px)
-  with labels wrapping to two lines (700–900px containers).
+  bleeding right, proof full width, the scope full width in its **wide** layout (container ≥ 680px, so a
+  768px tablet's 691px plate qualifies) with labels wrapping to two lines (680–960px containers).
 - Sidebar compositions keep two columns from 48em only where the right column is ≥ 420px; otherwise
   they stack (services index, rate card stack below 56em).
 - Newspaper: lead story full width, side story and row 2 two-up.
@@ -1372,7 +1376,7 @@ figures (scope wide and narrow, seats, bricks, lost map, one service figure); th
 ### 14.3 1024 to 1279 (laptops, 1024×768, 1180×820, 1280×800)
 
 - Full nav from 64em. Compositions are desktop **except the home hero**, which keeps the tablet
-  arrangement until 80em so the scope plate stays ≥ 700px and in its wide layout (at 1024 the desktop
+  arrangement until 80em so the scope plate stays ≥ 680px and in its wide layout (at 1024 the desktop
   arrangement would give the plate 600px and force the narrow drawing).
 - 1024×768 is the viewport two prototypes failed (overflow, scaled-up SVG text): check it by eye at
   every gate.
@@ -1487,6 +1491,28 @@ requested through the contract owner.
 4. **Week 4:** WS3 `/work/` and the case study; WS4 `/replace/` and `/training/` (with WS5's bricks
    and room scenes). **Week 5:** WS4 `/pricing/`; WS3 `/partners/` + 3 and `/about/`; WS2 `/book/`
    and `/404.html` (with WS5's lost scene). Same gate each week.
+
+### 16.4 Rulings recorded at the Week 3 integration gate
+
+Each is also written into the section it changes, so a builder reading that section sees it.
+
+| Ruling | Where |
+| --- | --- |
+| Scope node meta on one line from a 960px container (not 900) | 12.1 |
+| Wide scope from a 680px container (not 700), so 768px tablets get it (14.2) | 12.1, 14.2 |
+| Scope SVG text counter-scaled per container, renders 11px (numbers 12px) | 12.1 |
+| `.form-error` on `--bg-1`: ink text, red 2px left rule | 8.21 |
+| Night form underline `--on-night-3`, 2px `--on-night-1` on focus | 13.7 |
+| Home cover 48–80em: proof line in cols 1–7 beside the portrait | 13.1 row 1 |
+| Home services sidebar from 56em: head cols 1–5, index cols 6–12 | 13.1 row 3 |
+| Home ledger shows 3 rows; the side story has no large readout (7.5 rule 6) | 13.1 rows 4, 5 |
+| Home newspaper from 80em; 64–80em lead photo beside its text, side story two-up | 13.1 row 5 |
+
+Still open after the gate: with every remaining 13.1 block kept, home measures 10,343px at 1440 and
+16,381px at 390 (budget 9,500 / 15,000; the judged prototype was 10,635 / 15,795). Closing the gap needs
+a whole block off the home page (partners -622/-691, which also puts two A openers side by side; the
+rate card about -490/-830; "Keep the SaaS when" -215/-307) or a new budget. Will or the lead decides
+before Week 4 closes.
 
 ---
 

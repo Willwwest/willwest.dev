@@ -418,11 +418,15 @@ html.is-menu-open .site-header .site-header__cta {
   border-bottom: 1px solid var(--line);
 }
 
+/* The row reaches 12px into the gutter on each side (the words stay on the
+   column edge), so the inset focus ring sits between the rules and clear of
+   the letters. */
 .mobile-menu__link {
   display: flex;
   align-items: center;
   min-height: 64px;
-  padding-block: var(--space-2);
+  margin-inline: -12px;
+  padding: var(--space-2) 12px;
   color: var(--ink-1);
   font-family: var(--font-display);
   font-size: 2.125rem;
@@ -430,6 +434,10 @@ html.is-menu-open .site-header .site-header__cta {
   letter-spacing: -0.02em;
   line-height: 1.1;
   text-decoration: none;
+}
+
+.mobile-menu__link:focus-visible {
+  outline-offset: -4px;
 }
 
 .mobile-menu__link[aria-current] {
@@ -743,13 +751,18 @@ html.is-menu-open {
 
 @media (min-width: 40em) {
   .site-footer__nav {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+    /* Company holds one short word per row; Start needs the address and
+       the 24-character mono reply note on one line (187px). */
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr) minmax(0, 1.2fr);
   }
 
   .site-footer__col--services { grid-column: auto; }
 }
 
-/* From 80em the brand sits beside the columns: cols 1-5 and 6-12. */
+/* From 80em the brand sits beside the columns: brand cols 1-5, the three
+   columns from col 7 (8.10). Between 80em and 90em col 6 joins them, so the
+   longest service name ("Agentic workflow optimization") and the address
+   still fit on one line at 1280. */
 @media (min-width: 80em) {
   .site-footer__inner {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -759,6 +772,10 @@ html.is-menu-open {
   .site-footer__brand { grid-column: 1 / 6; align-content: start; }
   .site-footer__nav { grid-column: 6 / -1; }
   .site-footer__base { grid-column: 1 / -1; }
+}
+
+@media (min-width: 90em) {
+  .site-footer__nav { grid-column: 7 / -1; }
 }
 
 /* Print: the shell's interactive parts stay off paper. ----------------------- */

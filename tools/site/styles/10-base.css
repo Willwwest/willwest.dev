@@ -131,7 +131,7 @@
 }
 
 /* Captions (8.17): mono 13/1.55 --ink-3, max 62ch, 10px under the image. The first phrase (place and
-   date) is set in <b> and reads --ink-1 at the same weight. caption() in ui.mjs writes it. */
+   date) is set in <b> and reads --ink-1 at the same weight. caption() in sections.mjs writes it. */
 :where(figcaption) {
   max-width: 62ch;
   margin-top: 10px;

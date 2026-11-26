@@ -11,6 +11,7 @@
 //   dashes(points, on, off)           a polyline cut into dash polylines, phase from its start
 //   cssColor(el, '--ink-1')           a token's colour, read at mount, as a THREE.Color
 //   bezier(x1, y1, x2, y2)            the CSS easing curve, for the --ease-* tokens
+//   rng(seed)                         seeded random in [0, 1)
 //   onceVisible(el, fn, ratio)        fn() once, when el is at least `ratio` visible
 //   animator(host, frame, opts)       requestAnimationFrame only while something moves, the host
 //                                     is on screen and the tab is visible; an exception in a frame
@@ -30,6 +31,16 @@ export const coarse = matchMedia('(pointer: coarse)').matches;
 export const DPR_CAP = coarse ? 1.25 : 1.5;
 
 export const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+
+// seeded random in [0, 1) (mulberry32): the same crowd or pile for every visitor
+export function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 export const lerp = (a, b, t) => a + (b - a) * t;
 
 // cubic-bezier(x1, y1, x2, y2) as a function of progress, like CSS
@@ -147,30 +158,34 @@ export function polyLength(p) {
   return L;
 }
 
-/** The polyline cut into dashes `on` long with `off` gaps, starting with a dash at p[0]; up to `upTo` length. */
+/** The stretch of polyline `p` between lengths `a` and `b` along it (`cum` = cumulative lengths). */
+function slice(p, cum, a, b) {
+  const at = (len) => {
+    let i = 1;
+    while (i < p.length - 1 && cum[i] < len) i++;
+    const seg = cum[i] - cum[i - 1] || 1, t = (len - cum[i - 1]) / seg;
+    return { i, q: { x: p[i - 1].x + (p[i].x - p[i - 1].x) * t, y: p[i - 1].y + (p[i].y - p[i - 1].y) * t } };
+  };
+  const s = at(a), e = at(b);
+  const out = [s.q];
+  for (let k = s.i; k < e.i; k++) out.push(p[k]);
+  out.push(e.q);
+  return out;
+}
+
+/**
+ * The polyline cut into dashes `on` long with `off` gaps, starting with a dash at p[0], up to
+ * `upTo` along it. Dash by dash over the cumulative length, so no floating-point remainder can
+ * stall it.
+ */
 export function dashes(p, on, off, upTo = Infinity) {
+  const cum = [0];
+  for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y));
+  const end = Math.min(cum[cum.length - 1], upTo);
   const out = [];
-  let cur = null, pos = 0; // pos: distance along the pattern
+  if (!(on > 0) || !(off >= 0) || !(end > 0)) return out;
   const period = on + off;
-  let done = 0;
-  for (let i = 1; i < p.length && done < upTo; i++) {
-    const a = p[i - 1], b = p[i];
-    const seg = Math.hypot(b.x - a.x, b.y - a.y);
-    let t = 0;
-    while (t < seg && done < upTo) {
-      const phase = pos % period;
-      const inDash = phase < on;
-      const step = Math.min(seg - t, (inDash ? on - phase : period - phase), upTo - done);
-      const q0 = { x: a.x + ((b.x - a.x) * t) / seg, y: a.y + ((b.y - a.y) * t) / seg };
-      const q1 = { x: a.x + ((b.x - a.x) * (t + step)) / seg, y: a.y + ((b.y - a.y) * (t + step)) / seg };
-      if (inDash) {
-        if (!cur) { cur = [q0]; out.push(cur); }
-        cur.push(q1);
-      } else cur = null;
-      t += step; pos += step; done += step;
-      if (pos % period === 0 || (pos % period) === on) cur = inDash && (pos % period) !== on ? cur : null;
-    }
-  }
+  for (let k = 0, a = 0; a < end; k++, a = k * period) out.push(slice(p, cum, a, Math.min(a + on, end)));
   return out;
 }
 
@@ -193,11 +208,15 @@ export function orthoStage(host, { fit = () => host.getBoundingClientRect(), wid
       const vw = typeof width === 'function' ? width() : width;
       if (!f || !f.width || !vw) return false;
       const s = f.width / vw;
-      // host edges in viewBox units; top < bottom keeps SVG's y-down coordinates
-      camera.left = (hr.left - f.left) / s;
-      camera.right = (hr.left + w - f.left) / s;
-      camera.top = (hr.top - f.top) / s;
-      camera.bottom = (hr.top + h - f.top) / s;
+      // Host edges in viewBox units; top < bottom keeps SVG's y-down coordinates. Chrome shows
+      // the canvas over its box snapped to whole CSS px, so the camera spans the snapped width
+      // and height from the box's true top-left (measured against the static SVG: this lines
+      // the first frame up with it at every width and pixel ratio we test).
+      const left = (hr.left - f.left) / s, top = (hr.top - f.top) / s;
+      camera.left = left;
+      camera.right = left + (Math.round(hr.right) - Math.round(hr.left)) / s;
+      camera.top = top;
+      camera.bottom = top + (Math.round(hr.bottom) - Math.round(hr.top)) / s;
       camera.updateProjectionMatrix();
       if (w !== st.w || h !== st.h) {
         renderer.setPixelRatio(Math.min(devicePixelRatio || 1, maxDpr));

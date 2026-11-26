@@ -121,7 +121,7 @@ export function mobileMenu(ctx) {
     <div class="mobile-menu__foot">
       ${button({ label: callLabel(), href: book, variant: 'primary', block: true, className: 'mobile-menu__cta' })}
       ${email ? html`<a class="mobile-menu__email" href="mailto:${email}">${email}</a>` : null}
-      <p class="mobile-menu__note">${replyNote(ctx)}<br>${phoenixClock(ctx, { cls: 'mobile-menu__where' })}</p>
+      <p class="mobile-menu__note">${phoenixClock(ctx, { cls: 'mobile-menu__where' })}<br>${replyNote(ctx)}</p>
     </div>
   </nav>
 </div>`;

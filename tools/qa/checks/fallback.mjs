@@ -13,10 +13,18 @@
 //
 // "Static design" means: html.no-fx (no scene runs on the page), html.fx gone, no visible
 // canvas, and each scope's .hero-nodes at its natural height (no reserved space left over).
+// The .hero-nodes reserve is the Week 2 contract (kept for fixtures/fxstuck and legacy markup); v2
+// plates (ART-DIRECTION.md 12.0) keep a fixed aspect-ratio whether or not a scene runs, so there is
+// no reserve to release and the html.fx / .no-fx / canvas tests are what apply to them.
 // With the boot file blocked only the site bundle (client/fxguard.js) can set the classes, and a
 // legacy page without that bundle has nothing to release, so there the visible part is checked:
 // no canvas and no reserved space left over.
 // "Comes back" means: html.fx, the host live again with a canvas.
+//
+// Under reduced motion (--motion reduce) no scene loads at all (ART-DIRECTION.md 11 and 12.0: the
+// static SVG is the design), so a lost context cannot happen. There the context-lost scenario
+// checks that contract instead: the page must settle static (html.no-fx, no canvas), and an error
+// `motion-scene` fires if a scene runs anyway. context-lost-final is skipped (same check).
 
 export const SCENARIOS = ['no-webgl2', 'no-context', 'chunk-blocked', 'boot-blocked', 'context-lost', 'context-lost-final'];
 // WebKit (iPhone/iPad Safari) runs the two that phones actually hit.
@@ -102,6 +110,15 @@ export async function checkFallback(browser, { url, vp, scenario, motion, add })
     await page.goto(url, { waitUntil: 'load', timeout: 30000 });
 
     let state;
+    if (motion === 'reduce' && scenario.startsWith('context-lost')) {
+      if (scenario === 'context-lost-final') return { state: null, skipped: true };
+      state = await waitFor(page, isStatic, 10000);
+      if (!isStatic(state)) {
+        add('error', 'fallback', 'motion-scene', scenario, `reduced motion: a scene runs or keeps its canvas (html${state.fx ? '.fx' : ''}${state.noFx ? '.no-fx' : ''}); with prefers-reduced-motion the static SVG is the design (ART-DIRECTION.md 11, 12.0)`, state);
+      }
+      for (const e of errors) add('error', 'fallback', 'uncaught', scenario, `${scenario}: uncaught exception: ${e}`);
+      return { state, skipped: false };
+    }
     if (scenario.startsWith('context-lost')) {
       const before = await waitFor(page, isLive, 12000);
       if (!isLive(before)) {

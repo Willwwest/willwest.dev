@@ -125,16 +125,6 @@
   --dur-ink: 1200ms;            /* scene inking, for CSS that must wait on it */
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
-
-  /* DEPRECATED aliases: migration only. Deleted at the integration gate (section 16.3). ----- */
-  --teal: var(--ink-1);
-  --amber: var(--signal);
-  --amber-hi: var(--signal-hi);
-  --on-amber: var(--on-signal);
-  --violet: var(--ink-1); --sky: var(--ink-1); --coral: var(--ink-1);
-  --lime: var(--ink-1); --orchid: var(--ink-1);
-  --shadow-1: none; --shadow-2: none; --shadow-3: none; --inset-hi: none;
-  --glow-teal: none; --glow-teal-sm: none; --glow-amber: none; --glow-accent: none;
 }
 
 @media (min-width: 48em) { :root { --folio-h: 28px; } }

@@ -38,15 +38,7 @@ export const site = {
   menuExtra: [{ label: 'About', href: '/about/' }],
   footerTagline: 'Applied AI and forward deployed engineering. Remote from Phoenix, on site when the work earns the trip.',
   replyNote: 'Usually replies same day',
-
-  // DEPRECATED: the Week 2 home hero copy. home.mjs (WS3) still merges it and validate.mjs (WS4)
-  // still checks it; both drop it in Week 3 (COPY-V2 C1 replaces it), then this block goes.
-  hero: {
-    headline: 'Your business, running itself.',
-    subline: 'Agents, apps and training that cut cost in weeks, not quarters.',
-    primary: { label: 'Book a 20-min call', href: '/book/' },
-    secondary: { label: 'See what it costs', href: '/pricing/' },
-  },
+  // The home hero's copy lives in src/pages/home.mjs (COPY-V2 C1); the Week 2 hero block is gone.
 };
 
 // The call link for a topic (a service or partner slug). Honors bookingUrl when set.

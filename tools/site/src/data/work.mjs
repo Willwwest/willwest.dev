@@ -112,6 +112,7 @@ export const work = [
       src: '/assets/domo-stc-720.a6fc8e7c.jpg',
       srcAvif: '/assets/domo-stc-720.10b36fa5.avif',
       alt: 'Presenting a Claude Code session at Domo, the welcome screen projected behind',
+      caption: 'Domo · Claude Code enablement session', // COPY-V2 B3
       width: 720,
       height: 480,
     },
@@ -162,7 +163,7 @@ export const work = [
       srcAvif: '/assets/third-strand-1024.56f8fdd6.avif',
       srcAvifSmall: '/assets/third-strand-512.5d99602d.avif',
       srcAvifSmallWidth: 512,
-      alt: 'Third Strand Coffee Co. home page: the headline “Poured with heart.” beside an iced latte, with Order ahead and See the menu buttons',
+      alt: 'Third Strand Coffee Co. home page: the headline "Poured with heart." beside an iced latte, with Order ahead and See the menu buttons',
       caption: 'Third Strand Coffee Co. · Glendale, Arizona', // never "launched" or "live" (F-13)
       capture: true,
       width: 1024,
@@ -186,7 +187,8 @@ export const work = [
     image: {
       src: '/assets/field-logisteed-880.41a44c78.jpg',
       srcAvif: '/assets/field-logisteed-880.34a741be.avif',
-      alt: 'With the LOGISTEED team, Tokyo',
+      alt: 'With the Logisteed team, Tokyo', // COPY-V2 B3; never "client" or "trained" (F-8)
+      caption: 'Logisteed · Tokyo',
       width: 880,
       height: 1100,
     },

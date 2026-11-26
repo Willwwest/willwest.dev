@@ -24,7 +24,8 @@
 //        conic-gradient anywhere; linear-gradient outside a `.plate` rule (the graph paper, 8.5);
 //        SVG blur/shadow filters and gradients in the pages.
 //   V3   border-radius above 2px; 50% / var(--radius-pill) only on a selector naming the headshot
-//        or a node (the two circles the spec allows); SVG <rect rx|ry> above 2.
+//        or a node (the two circles the spec allows) or a radio input (8.21's ring marker);
+//        SVG <rect rx|ry> above 2.
 //   V6   eyebrows: text-transform: uppercase, small caps, positive letter-spacing (buttons may use
 //        +0.005em, 5.4), and any `eyebrow` class or selector.
 //   V11  font-family values: outside 00-tokens.css only var(--font-display|body|mono), the three
@@ -39,6 +40,16 @@
 //   C11  a COPY-V2 A5 banned word or phrase in rendered text.
 //   C12  an em dash, an exclamation mark or an emoji in rendered text.
 //   G1   a typed →, ↗ or ▾ (not in the font subsets; draw them with icon(), section 5.1).
+// Added by WS1 in Phase 1 (the mechanical part of items section 3 judges by eye):
+//   V9   a check-mark glyph (✓ ✔ ☑ ✗ ✘) in rendered text or a CSS content value.
+//   V17  a drop cap (::first-letter, initial-letter), hanging-punctuation, "Fig. N" numbering or
+//        map coordinates ("33.45° N") in rendered text.
+//   V23  a badge or ribbon: an element whose whole text is "Popular", "Most popular",
+//        "Recommended", "Best value", "Best seller" or "New", or a badge/ribbon class.
+//   V24  an icon outside the seven of section 10: icon-font classes (fa-, bi-, material-icons…)
+//        or an .icon--<name> that icon() does not draw.
+//   C3   a heading (h1 to h6) ending with "?" outside an FAQ (an ancestor class containing faq).
+//   C18  an h1 over 10 words, or a button (.btn) label over 5 words.
 //
 // "Rendered text" is every text node in <body> (screen-reader-only text included), the <title>
 // (without the generator's " — Will West" separator, or a leading "Will West — "), the meta
@@ -80,6 +91,12 @@ export const RULES = {
   C11: 'COPY-V2 A5 banned word',
   C12: 'em dash, exclamation mark or emoji in copy',
   G1: 'typed arrow or chevron glyph (not in the font subsets; use icon())',
+  V9: 'check-mark glyph',
+  V17: 'editorial affectation (drop cap, hanging punctuation, Fig. N, coordinates)',
+  V23: 'badge or ribbon',
+  V24: 'icon outside the seven of section 10',
+  C3: 'rhetorical-question heading',
+  C18: 'too long: h1 over 10 words or a button over 5',
 };
 
 // Phrases a rule accepts. For the text rules (C11, C12, G1) the phrase is blanked out of the
@@ -131,7 +148,7 @@ function usage(problem) {
 // --- hits ------------------------------------------------------------------------------------
 
 const hits = [];
-const TEXT_RULES = new Set(['C11', 'C12', 'G1']);
+const TEXT_RULES = new Set(['C11', 'C12', 'G1', 'V9', 'V17']);
 let opts = { rules: null };
 
 function hit(rule, file, src, index, message, excerpt) {
@@ -185,10 +202,17 @@ const DEPRECATED_TOKENS = /var\(\s*--(teal|amber|amber-hi|on-amber|violet|sky|co
 
 // Classes section 8 removes. Eyebrows count as V6, the telemetry ones as V13.
 const REMOVED_CLASSES = ['section-header', 'section-header--center', 'btn--ghost', 'chip--sm', 'tick', 'card--service', 'logo-strip--marquee'];
+// The seven icons icon() draws (section 10); 'external' is its deprecated alias.
+const ICONS = new Set(['arrow', 'arrow-out', 'plus', 'minus', 'menu', 'close', 'chevron', 'external']);
+const ICON_FONT = /^(fa[srlbdt]?|fa-[\w-]+|bi|bi-[\w-]+|material-(icons|symbols)[\w-]*|lucide|lucide-[\w-]+|ph|ph-[\w-]+|ri-[\w-]+|glyphicon[\w-]*|ion-[\w-]+|feather|feather-[\w-]+)$/;
 const classRule = (cls) => {
   if (cls === 'eyebrow--live' || /ops-meter/.test(cls)) return ['V13', `.${cls} is fake telemetry (8.1, 8.9)`];
   if (/(^|[-_])eyebrow($|[-_])/.test(cls)) return ['V6', `.${cls} is an eyebrow (8.1: use .meta in an opener)`];
   if (REMOVED_CLASSES.includes(cls)) return ['R1', `.${cls} is removed (section 8)`];
+  if (/(^|[-_])(badge|ribbon)($|[-_])/.test(cls)) return ['V23', `.${cls} is a badge or ribbon (V23)`];
+  if (ICON_FONT.test(cls)) return ['V24', `.${cls} is an icon-font class (section 10 draws seven icons, no set)`];
+  const ic = /^icon--([\w-]+)$/.exec(cls);
+  if (ic && !ICONS.has(ic[1])) return ['V24', `.${cls} is not one of the seven icons (section 10)`];
   return null;
 };
 
@@ -324,6 +348,7 @@ function lintCss(file) {
       }
       for (const [rule, why] of byRule) hit(rule, file, src, ev.index, `selector uses ${why}`, ev.prelude);
       if (/\[data-reveal/.test(ev.prelude)) hit('V14', file, src, ev.index, 'selector targets data-reveal (scroll reveal is removed, section 11)', ev.prelude);
+      if (/::?first-letter\b/i.test(ev.prelude)) hit('V17', file, src, ev.index, '::first-letter (a drop cap, V17)', ev.prelude);
       continue;
     }
     const d = ev;
@@ -359,7 +384,7 @@ function lintCss(file) {
 
     // V3 radius
     if (/^border(-[a-z]+)*-radius$/.test(d.prop)) {
-      const circleOk = /headshot|node/i.test(d.selector);
+      const circleOk = /headshot|node|\[type=["']?radio/i.test(d.selector);
       const resolved = resolveVars(v, tokens);
       if (/var\(/.test(resolved)) hit('V3', file, src, d.index, 'radius from an unknown variable; use --radius-1 (2px) or 0', show);
       for (const n of resolved.matchAll(/(-?[\d.]+)(px|r?em|%)?/g)) {
@@ -389,6 +414,11 @@ function lintCss(file) {
     // V11 fonts
     if (d.prop === 'font-family' || d.prop === 'font' || (tokensFile && /^--font-/.test(d.prop))) checkFamilies(file, src, d, tokensFile);
     else if (isCustom && /^--font-/.test(d.prop) && !/^var\(--font-(display|body|mono)\)$/.test(d.raw.trim())) checkFamilies(file, src, { ...d, prop: 'font-family' }, false);
+
+    // V17 drop caps and hanging punctuation; V9 check marks drawn through content
+    if (d.prop === 'initial-letter' || d.prop === '-webkit-initial-letter') hit('V17', file, src, d.index, 'initial-letter (a drop cap, V17)', show);
+    if (d.prop === 'hanging-punctuation' && !none) hit('V17', file, src, d.index, 'hanging-punctuation (V17)', show);
+    if (d.prop === 'content' && /\\0*27(13|14|05|17|18)|[\u2713\u2714\u2705\u2717\u2718]/i.test(d.raw)) hit('V9', file, src, d.index, 'a check mark drawn through content (V9)', show);
 
     // M1 infinite animation
     if (/^(-webkit-)?animation(-iteration-count)?$/.test(d.prop) && /\binfinite\b/i.test(v)) hit('M1', file, src, d.index, 'infinite animation (motion runs once and holds)', show);
@@ -516,19 +546,54 @@ function checkText(file, doc, text, index, { inCode = false, source = 'text' } =
   plain = plainFor('G1');
   const glyph = /[\u2192\u2197\u25be]/.exec(plain);
   if (glyph) hit('G1', file, doc, index + Math.max(0, text.indexOf(glyph[0])), `typed ${glyph[0]} (not in the font subsets; draw it with icon())`, ctx(glyph.index));
+  plain = plainFor('V9');
+  const tick = /[\u2713\u2714\u2611\u2717\u2718]/.exec(plain);
+  if (tick) hit('V9', file, doc, index + Math.max(0, text.indexOf(tick[0])), `check mark ${tick[0]}${where} (lists use en dashes, never ticks)`, ctx(tick.index));
+  plain = plainFor('V17');
+  const fig = /\bFig(?:ure)?\.?\s+\d+\b/.exec(plain);
+  if (fig) hit('V17', file, doc, rawAt(/\bFig(?:ure)?\.?\s+\d/), `"${fig[0]}" numbering${where} (no Fig. N, 8.17)`, ctx(fig.index));
+  const coord = /\d{1,3}(?:\.\d+)?\s*\u00b0\s*[NSEW]\b/.exec(plain);
+  if (coord) hit('V17', file, doc, index, `map coordinates "${coord[0]}"${where} (V17)`, ctx(coord.index));
 }
+
+// V23: an element whose whole text is a badge word.
+const BADGE = /^(most popular|popular|recommended|best value|best seller|bestseller|new)$/i;
+const words = (t) => t.replace(/\s+/g, ' ').trim().split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w));
 
 function lintHtml(file) {
   const doc = readFileSync(file, 'utf8');
   const siteName = 'Will West';
   const stack = [];
+  const classes = []; // class attribute per open element, parallel to stack
   let ignoreDepth = -1; // stack depth at which a data-tells-ignore subtree started
   let inBody = false;
   let codeDepth = 0;
+  // Open collectors: a heading (C3, C18) or a button (C18) gathers its text until it closes.
+  // Every open element also counts its text for V23 (an element whose whole text is a badge).
+  const collectors = [];
+  const own = []; // { depth, text, index, hasChild } per open element, for V23
+  const finish = (c) => {
+    const text = c.text.replace(/\s+/g, ' ').trim();
+    if (c.kind === 'heading') {
+      if (/\?$/.test(text) && !c.inFaq) hit('C3', file, doc, c.index, `<${c.name}> asks a question outside an FAQ (C3)`, text);
+      if (c.name === 'h1' && words(text).length > 10) hit('C18', file, doc, c.index, `h1 has ${words(text).length} words (10 at most)`, text);
+    } else if (c.kind === 'button' && words(text).length > 5) {
+      hit('C18', file, doc, c.index, `button label has ${words(text).length} words (5 at most)`, text);
+    }
+  };
   for (const t of tokens(doc)) {
     if (t.type === 'start') {
       const ignoredHere = ignoreDepth >= 0;
-      if (!VOID.has(t.name) && !t.selfClosing) stack.push(t.name);
+      if (!VOID.has(t.name) && !t.selfClosing) {
+        stack.push(t.name);
+        classes.push(t.attr('class') || '');
+        if (inBody && !ignoredHere) {
+          if (own.length) own[own.length - 1].hasChild = true;
+          own.push({ depth: stack.length, text: '', index: t.index });
+          if (/^h[1-6]$/.test(t.name)) collectors.push({ kind: 'heading', name: t.name, depth: stack.length, text: '', index: t.index, inFaq: classes.some((c) => /faq/i.test(c)) });
+          else if ((t.name === 'a' || t.name === 'button') && /(^|\s)btn(\s|$)/.test(t.attr('class') || '')) collectors.push({ kind: 'button', name: t.name, depth: stack.length, text: '', index: t.index });
+        }
+      }
       if (t.name === 'body') inBody = true;
       if (!ignoredHere && t.attr('data-tells-ignore') !== null) { ignoreDepth = stack.length - (VOID.has(t.name) || t.selfClosing ? 0 : 1); continue; }
       if (ignoredHere) continue;
@@ -567,7 +632,13 @@ function lintHtml(file) {
       }
     } else if (t.type === 'end') {
       const k = stack.lastIndexOf(t.name);
-      if (k >= 0) stack.length = k;
+      if (k >= 0) { stack.length = k; classes.length = k; }
+      while (collectors.length && collectors[collectors.length - 1].depth > stack.length) finish(collectors.pop());
+      while (own.length && own[own.length - 1].depth > stack.length) {
+        const o = own.pop();
+        const txt = o.text.replace(/\s+/g, ' ').trim();
+        if (!o.hasChild && BADGE.test(txt)) hit('V23', file, doc, o.index, `"${txt}" reads as a badge (V23)`, txt);
+      }
       if (ignoreDepth >= 0 && stack.length <= ignoreDepth) { ignoreDepth = -1; continue; }
       if (ignoreDepth >= 0) continue;
       if ((t.name === 'code' || t.name === 'pre') && codeDepth) codeDepth--;
@@ -585,6 +656,9 @@ function lintHtml(file) {
     } else if (t.type === 'text') {
       if (!inBody || ignoreDepth >= 0) continue;
       checkText(file, doc, t.text, t.index, { inCode: codeDepth > 0 });
+      const dt = decode(t.text);
+      for (const c of collectors) c.text += dt;
+      if (own.length) own[own.length - 1].text += dt;
     }
   }
 }
