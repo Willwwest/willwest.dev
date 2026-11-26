@@ -38,10 +38,10 @@ const COPY = {
   },
   work: { title: 'Recent work' },
   saas: {
-    title: 'The build-versus-buy line moved.',
-    lede: 'Most core SaaS functions a company pays for every month can now be rebuilt, fitted to how your team works, and owned outright. Some tools are still worth keeping, and the calculator uses your numbers to show which.',
+    title: html`The <span class="nowrap">build-versus-buy</span> line moved.`,
+    lede: 'Most core SaaS functions a company pays for every month can now be rebuilt, fitted to how your team works and owned outright. Some tools are still worth keeping.',
     note: 'No savings figures here. The calculator uses your numbers.',
-    caption: 'Six rented tools and one app you own.',
+    caption: 'Six examples of tools to assess. The quote covers one replacement app.',
     keep: 'Keep the SaaS when',
   },
   training: {
@@ -86,6 +86,10 @@ function inWords(timeline) {
 
 const findPhoto = (ctx, key) => (ctx.data.photos || []).find((p) => p.key === key);
 
+// The generator lists its finished public pages here. The Week 3 calculator is a
+// noindex stub and the legacy pricing page covers only the engineering offers.
+const hasPublishedPage = (ctx, path) => ctx.pages.some((page) => page.path === path && !page.noindex);
+
 // --- 1. Cover --------------------------------------------------------------------------------
 
 function cover(ctx) {
@@ -100,7 +104,7 @@ function cover(ctx) {
       <p class="lede cover__deck">${COPY.deck}</p>
       <div class="cover__actions">
         ${button({ label: d.callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', className: 'cover__cta', attrs: { 'data-bottom-bar-yield': true } })}
-        ${linkArrow({ label: 'See prices', href: '/pricing/', attrs: { 'data-bottom-bar-yield': true } })}
+        ${linkArrow({ label: 'See prices', href: hasPublishedPage(ctx, '/pricing/') ? '/pricing/' : '#prices', attrs: { 'data-bottom-bar-yield': true } })}
       </div>
       ${signoff(ctx, { className: 'cover__signoff' })}
     </div>
@@ -233,15 +237,19 @@ function saas(ctx) {
   const c = COPY.saas;
   const row = (ctx.data.pricing || []).find((p) => p.key === 'saas-replacement-app');
   const keep = ctx.data.keepSaasWhen || [];
+  const calculatorReady = hasPublishedPage(ctx, '/replace/');
+  const action = calculatorReady
+    ? { label: 'Run your numbers', href: '/replace/' }
+    : { label: 'See replacement pricing', href: '/services/saas-replacement/#cost' };
   return html`<section class="section section--night home-saas" id="replace" aria-labelledby="saas-title">
   <div class="container home-saas__grid">
+    <h2 class="h2 home-saas__title" id="saas-title">${c.title}</h2>
     <div class="home-saas__text">
-      <h2 class="h2 home-saas__title" id="saas-title">${c.title}</h2>
       <p class="lede home-saas__lede">${c.lede}</p>
-      ${row ? html`<p class="home-saas__price">A replacement app is <span class="nowrap">${row.priceLabel}</span>, built in ${nobreak(inWords(row.timeline))}.</p>` : null}
-      <p class="home-saas__cta">${button({ label: 'Run your numbers', href: '/replace/', variant: 'night', attrs: { 'data-bottom-bar-yield': true } })}</p>
+      ${row ? html`<p class="home-saas__price">Replacing one tool costs <span class="nowrap">${row.priceLabel}</span> and takes ${nobreak(inWords(row.timeline))}.</p>` : null}
+      <p class="home-saas__cta">${button({ ...action, variant: 'night', attrs: { 'data-bottom-bar-yield': true } })}</p>
     </div>
-    ${meta(c.note, { className: 'home-saas__note' })}
+    ${calculatorReady ? meta(c.note, { className: 'home-saas__note' }) : null}
     <div class="home-saas__figure">${bricksFigure({ surface: 'night', caption: c.caption })}</div>
     ${keep.length ? html`<div class="home-saas__keep">
       <h3 class="home-saas__keep-title">${c.keep}</h3>
@@ -264,13 +272,14 @@ function training(ctx) {
     <div class="home-train__head">
       <h2 class="h2 home-train__title" id="training-title">${c.title}</h2>
       <p class="lede home-train__deck">${c.deck}</p>
-    </div>
-    <div class="home-train__figure">${seatsFigure(ctx, { tiers: true, caption: c.seatsCaption })}</div>
-    ${photoBand(photos, { className: 'home-train__photos', sizes: '(min-width: 64em) 416px, (min-width: 48em) 46vw, 100vw' })}
-    <div class="home-train__aside">
-      <p class="home-train__line">${c.line}</p>
       <p class="home-train__link">${linkArrow({ label: 'See training and hackathons', href: '/training/' })}</p>
     </div>
+    <div class="home-train__figure">${seatsFigure(ctx, { tiers: true, caption: c.seatsCaption })}</div>
+    ${photoBand(photos, {
+      className: 'home-train__photos',
+      sizes: '(min-width: 64em) 416px, (min-width: 48em) 46vw, 100vw',
+      captionNotes: { workshop: html`<span class="home-train__line">${c.line}</span>` },
+    })}
   </div>
 </section>`;
 }
@@ -311,7 +320,7 @@ function prices(ctx) {
     </div>
     <div class="home-side__main">
       ${rateCard(ctx, { caption: 'Every service’s starting offer, with time and price', className: 'home-prices__rates' })}
-      <p class="home-prices__all">${linkArrow({ label: 'See all prices', href: '/pricing/' })}</p>
+      ${hasPublishedPage(ctx, '/pricing/') ? html`<p class="home-prices__all">${linkArrow({ label: 'See all prices', href: '/pricing/' })}</p>` : null}
     </div>
     <div class="home-side__foot">
       ${notes(margin, { className: 'home-prices__notes' })}

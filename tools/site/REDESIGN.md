@@ -283,7 +283,7 @@ if only some do, esbuild emits an empty shared chunk that `check_search.py` reje
   touch layouts. Hover-only affordances have tap/focus equivalents. Tabs, menus, FAQ and filters are
   keyboard operable with visible focus. WCAG 2.2 AA contrast.
 - No console errors, no CSP violations, no 404s for assets, valid internal links.
-- LCP element is HTML text, never the canvas. Each page's CSS+JS (excluding three) ≤ 60 KB gzip.
+- LCP element is HTML text or an eagerly loaded hero image, never the canvas (ART-DIRECTION.md 12.0). Each page's CSS+JS (excluding three) ≤ 60 KB gzip.
 - `python3 .github/scripts/check_search.py` passes. `tools/qa` report is clean.
 - QA harness (`tools/qa`, see its README): `node tools/qa/run.mjs` audits every published page
   (stubs and noindex pages included, not just the sitemap) in Chrome and WebKit (the iPhone/iPad

@@ -121,9 +121,16 @@ export const label = (expr) =>
 
 export const SURFACES = ['bg-0', 'bg-1', 'bg-2', 'bg-3'];
 
-// The worst case for a label drawn over graph paper: the 80px major grid line composited over the
-// plate ground (.plate, ART-DIRECTION.md 8.5). The minor grid is lighter, so it never decides.
-export const PLATE_GRID = layer('grid-major', 'bg-2');
+// At an 80px crossing both major and both minor strokes coincide. Use the
+// CSS paint order so a translucent token change also gets tested at intersections.
+export const PLATE_GRID = layer('grid-major', 'grid-major', 'grid-minor', 'grid-minor', 'bg-2');
+const GRID_SURFACES = [
+  PLATE_GRID,
+  layer('grid-major', 'grid-minor', 'grid-minor', 'bg-2'),
+  layer('grid-major', 'grid-minor', 'bg-2'),
+  layer('grid-minor', 'grid-minor', 'bg-2'),
+  layer('grid-minor', 'bg-2'),
+];
 
 // Each pair: fg on bg, the minimum ratio, and where the CSS uses it. `group` lets the style guide
 // show the same list as swatches (paper, signal, night).
@@ -141,7 +148,8 @@ export function pairs() {
     for (const s of SURFACES) add(ink, s, 4.5, INK_USE[ink]);
   }
   add('ink-1', PLATE_GRID, 4.5, 'labels over graph paper');
-  add('ink-3', PLATE_GRID, 4.5, 'ring labels over graph paper');
+  add('ink-3', PLATE_GRID, 4.5, 'annotations over graph paper');
+  add('signal', PLATE_GRID, 4.5, 'hovered or focused link over graph paper', 'signal');
   add('ink-1', 'bg-4', 4.5, 'ink text on a hovered tinted control (--bg-4 is ink text only)');
 
   // Signal red: text at 4.5 on bg-0, bg-2, bg-3; marks only (3:1) on bg-1, never red text there.
@@ -170,8 +178,12 @@ export function pairs() {
 
 export function check(tokens = readTokens()) {
   return pairs().map((p) => {
-    const r = ratio(p.fg, p.bg, tokens);
-    return { ...p, ratio: r, pass: r >= p.min };
+    // The plate row reports the weakest actual contrast, including when a
+    // future minor stroke paints darker than the major stroke above it.
+    const surfaces = p.bg === PLATE_GRID ? GRID_SURFACES : [p.bg];
+    const [weakest] = surfaces.map((bg) => ({ bg, ratio: ratio(p.fg, bg, tokens) }))
+      .sort((a, b) => a.ratio - b.ratio);
+    return { ...p, ...weakest, pass: weakest.ratio >= p.min };
   });
 }
 

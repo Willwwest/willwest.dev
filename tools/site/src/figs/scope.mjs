@@ -109,6 +109,8 @@ export function scopeServices({ services, pricing, fromPrice = null }) {
       slug: s.slug,
       name: s.short,
       href: s.url,
+      offer: entry.offer,
+      timeline: entry.timeline,
       lead: [...entry.leadDays],
       leadLabel: leadLabel(entry.leadDays),
       price: from ? from.replace(/^From /, 'from ') : null,
@@ -117,18 +119,30 @@ export function scopeServices({ services, pricing, fromPrice = null }) {
   });
 }
 
-/** Services sold together: each bundle's rows mapped to their services, joined in order. */
-export function scopeBundles(bundles, pricing) {
+// A bundle may include more than one offer from a service. Keep every offer in the text
+// equivalent, and use each service only once when drawing the connections.
+function bundleOffers(bundles, pricing) {
+  return (bundles || []).map((bundle) => {
+    const rows = bundle.includes.map((key) => pricing.find((p) => p.key === key)).filter(Boolean);
+    return {
+      name: bundle.name,
+      offers: rows.map((row) => row.offer),
+      slugs: [...new Set(rows.map((row) => row.service))],
+    };
+  });
+}
+
+function bundlePairs(groups) {
   const pairs = [];
-  for (const b of bundles || []) {
-    const slugs = [];
-    for (const key of b.includes) {
-      const row = pricing.find((p) => p.key === key);
-      if (row && !slugs.includes(row.service)) slugs.push(row.service);
-    }
+  for (const { slugs } of groups) {
     for (let i = 1; i < slugs.length; i++) pairs.push([slugs[i - 1], slugs[i]]);
   }
   return pairs;
+}
+
+/** Services sold together: each bundle's rows mapped to their services, joined in order. */
+export function scopeBundles(bundles, pricing) {
+  return bundlePairs(bundleOffers(bundles, pricing));
 }
 
 // A dashed arc joining two services sold together. It runs around the centre the short way, its
@@ -334,11 +348,15 @@ export function scopeSvg(L) {
     live += '</g>';
   }
   let tx = '<g class="sc-ringlabels">';
-  for (const r of L.rings) tx += `<text x="${r.labelAt.x}" y="${r.labelAt.y}">${esc(r.label)}</text>`;
+  for (const r of L.rings) {
+    tx += html`<g transform="translate(${r.labelAt.x} ${r.labelAt.y})"><rect x="-.25ch" y="-.94em" width="${r.label.length + 0.5}ch" height="1.24em"/><text>${r.label}</text></g>`;
+  }
   tx += '</g>';
   if (L.kind === 'narrow') {
     tx += '<g class="sc-numbers">';
-    for (const n of L.nodes) tx += `<text class="sc-no" data-node="${esc(n.slug)}" x="${n.numberAt.x}" y="${n.numberAt.y}" text-anchor="middle" dominant-baseline="central">${esc(n.no)}</text>`;
+    for (const n of L.nodes) {
+      tx += html`<g transform="translate(${n.numberAt.x} ${n.numberAt.y})"><rect x="-1.25ch" y="-.6em" width="2.5ch" height="1.2em"/><text class="sc-no" data-node="${n.slug}" text-anchor="middle" dominant-baseline="central">${n.no}</text></g>`;
+    }
     tx += '</g>';
   }
   return `<svg class="scope__svg scope__svg--${L.kind}" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true" focusable="false"><g class="sc-static">${st}</g><g class="sc-live">${live}</g><g class="sc-text">${tx}</g></svg>`;
@@ -354,10 +372,19 @@ export function scopeSvg(L) {
 export function scopeFigure(ctx, { caption = SCOPE_CAPTION, id = null, className = null } = {}) {
   const data = (ctx && ctx.data) || ctx || {};
   const list = scopeServices({ services: data.services, pricing: data.pricing, fromPrice: data.fromPrice });
-  const pairs = scopeBundles(data.bundles, data.pricing);
+  const groups = bundleOffers(data.bundles, data.pricing);
+  const pairs = bundlePairs(groups);
   const wide = scopeSvg(scopeLayout('wide', list, pairs));
   const narrow = scopeSvg(scopeLayout('narrow', list, pairs));
-  const node = (s) => html`<a ${attrs({ class: 'scope-node', href: s.href, 'data-node': s.slug, 'data-lead': s.lead.join(','), 'data-bearing': s.brg })}><span class="scope-node__no">${s.no}</span><span class="scope-node__name">${s.name}</span><span class="scope-node__meta"><span>${s.leadLabel}</span>${s.price ? html`<span class="scope-node__sep"> · </span><span>${s.price}</span>` : null}</span></a>`;
+  const node = (s) => {
+    const price = s.price?.startsWith('from ')
+      ? html`from <span class="price">${s.price.slice(5)}</span>`
+      : s.price;
+    const bundles = groups.filter((group) => group.slugs.includes(s.slug))
+      .map((group) => `${group.name} (${group.offers.join(' · ')})`);
+    const title = [[s.offer, s.timeline].filter(Boolean).join(' · '), ...bundles].filter(Boolean).join('\n');
+    return html`<a ${attrs({ class: 'scope-node', href: s.href, title: title || null, 'data-node': s.slug, 'data-lead': s.lead.join(','), 'data-bearing': s.brg })}><span class="scope-node__no">${s.no}</span><span class="scope-node__name">${s.name}</span><span class="scope-node__meta"><span>${s.leadLabel}</span>${price ? html`<span class="scope-node__sep"> · </span><span>${price}</span>` : null}</span></a>`;
+  };
   return html`<figure ${attrs({ class: ['scope', className].filter(Boolean).join(' '), id, 'data-fx-scope': true, 'data-bundles': pairs.map((p) => p.join(' ')).join(';') || null })}>
   <div class="scope__frame">
     <div class="scope__plate plate">

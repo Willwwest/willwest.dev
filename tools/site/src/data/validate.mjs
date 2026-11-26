@@ -43,7 +43,7 @@ for (const p of pricing) {
   if (p.price.unit === 'quote') {
     if (p.price.min !== null || p.price.max !== null) err(`pricing ${p.key}: quote rows carry null min/max`);
   } else {
-    if (!(Number.isFinite(p.price.min) && Number.isFinite(p.price.max) && p.price.min < p.price.max)) err(`pricing ${p.key}: min/max`);
+    if (!(Number.isFinite(p.price.min) && Number.isFinite(p.price.max) && p.price.min >= 0 && p.price.min < p.price.max)) err(`pricing ${p.key}: min/max`);
     const want = `$${p.price.min.toLocaleString('en-US')}–$${p.price.max.toLocaleString('en-US')}${p.price.unit === 'month' ? '/mo' : ''}`;
     if (p.priceLabel !== want) err(`pricing ${p.key}: priceLabel "${p.priceLabel}" != "${want}"`);
   }
@@ -99,7 +99,7 @@ for (const w of work) {
   if (!arr(w.categories, 1, 3) || !w.categories.every((c) => workCategories.includes(c))) err(`work ${w.slug}: categories`);
   if (typeof w.external !== 'boolean' || typeof w.featured !== 'boolean') err(`work ${w.slug}: external/featured`);
   if (w.external !== /^https?:/.test(w.href)) err(`work ${w.slug}: external flag disagrees with href`);
-  if (w.image !== null) for (const k of ['src', 'srcAvif', 'alt']) if (!isStr(w.image[k])) err(`work ${w.slug}: image.${k}`);
+  if (w.image !== null) for (const k of ['src', 'srcAvif', 'alt']) if (!isStr(w.image?.[k])) err(`work ${w.slug}: image.${k}`);
 }
 const featured = work.filter((w) => w.featured).length;
 if (featured !== 3) err(`work: ${featured} featured, want 3`);
@@ -117,6 +117,15 @@ services.forEach((s, i) => {
   if (!arr(s.forWho, 3, 3)) err(`service ${s.slug}: forWho must be 3`);
   if (!arr(s.highlights, 3, 3) || !s.highlights.every(isStr)) err(`service ${s.slug}: highlights must be 3 (COPY-V2 D2)`);
   if (!arr(s.deliverables, 4, 6)) err(`service ${s.slug}: deliverables 4–6`);
+  else s.deliverables.forEach((text, index) => {
+    if (!isStr(text)) err(`service ${s.slug}: deliverables[${index}] must have text`);
+  });
+  if (s.figure === 'page-markup') {
+    const image = work.find((w) => w.slug === s.fig?.work)?.image;
+    if (!isStr(image?.src) || !isStr(image?.alt) || !(image.width > 0 && image.height > 0)) {
+      err(`service ${s.slug}: fig.work "${s.fig?.work}" must reference a work item with a sized image with alt text`);
+    }
+  }
   if (!arr(s.steps, 3, 4) || !s.steps.every((x) => isStr(x.title) && isStr(x.body))) err(`service ${s.slug}: steps 3–4`);
   // ART-DIRECTION.md 8.18: max 4 questions per page
   if (!arr(s.faq, 3, 4) || !s.faq.every((x) => isStr(x.q) && isStr(x.a))) err(`service ${s.slug}: faq 3–4`);
@@ -158,7 +167,12 @@ for (const s of services) for (const slug of s.partner?.slugs ?? []) if (!partne
 
 // ---------- training
 const { tiers, hackathon } = D;
+// Tier keys reach SVG ids and data attributes (seats.mjs): canonical lowercase slugs, unique.
+const tierKeys = new Set();
 for (const t of tiers) {
+  if (typeof t.key !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t.key)) err(`tier ${JSON.stringify(t.key)}: key must be a lowercase slug (a-z, 0-9, single hyphens)`);
+  else if (tierKeys.has(t.key)) err(`tier ${t.key}: duplicate key`);
+  tierKeys.add(t.key);
   if (!pkeys.has(t.pricingKey)) err(`tier ${t.key}: pricingKey`);
   if (!isStr(t.name) || !isStr(t.size) || !arr(t.formats, 1, 4) || !arr(t.outcomes, 1, 5)) err(`tier ${t.key}: fields`);
 }
@@ -223,6 +237,8 @@ const words = (s) => s.replace(/[—–]/g, ' ').trim().split(/\s+/).filter((w) 
 const sentences = (s) => s.split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/).filter(Boolean);
 const PRICE_RE = /\$\d/;
 const headlines = [];
+// COPY-V2 C10 is the approved verbatim exception for a closing letter (section 8.14).
+const legacyLetterTitle = "If this is the shape of the problem you have, I'd like to hear about it.";
 // H1 <= 10 words, H2 and guarantee titles <= 8 (verbatim legacy lines are exempt, COPY-V2 A3).
 const head = (where, s, max = 10) => { headlines.push([where, s, words(s), max]); if (words(s) > max) err(`heading > ${max} words: ${where}: "${s}"`); };
 // Ledes and bodies: <= 2 sentences; sentences over 20 words and ledes over 32 words warn.
@@ -240,8 +256,9 @@ for (const s of services) {
   // COPY-V2 A3 caps index lines at 16 words; C3's own websites line has 17, so this warns.
   if (words(s.line) > 16) warn(`index line over 16 words (${words(s.line)}): ${s.slug}: "${s.line}"`);
   for (const k of ['who', 'get', 'how', 'proofBlock']) if (s[k]?.title) head(`service ${s.slug} ${k}.title`, s[k].title, 8);
-  // the letter's h2 may run to 16 words (ART-DIRECTION.md 8.14)
-  if (s.closing?.title) head(`service ${s.slug} closing.title`, s.closing.title, 16);
+  if (s.closing?.title) {
+    head(`service ${s.slug} closing.title`, s.closing.title, s.closing.title === legacyLetterTitle ? 16 : 8);
+  }
   if (s.get?.intro) body(`service ${s.slug} get.intro`, s.get.intro, { maxWords: 32 });
   if (s.how?.lede) body(`service ${s.slug} how.lede`, s.how.lede, { maxWords: 32 });
   if (s.closing?.lede) body(`service ${s.slug} closing.lede`, s.closing.lede, { maxWords: 32 });
@@ -278,9 +295,26 @@ for (const [where, s] of strings) {
   if (/lower fees|cheaper than|save \d|saves? \$|\d+% (cheaper|savings?)/i.test(s)) err(`claim in ${where}: "${s}"`);
 }
 // Every dollar figure in services/training/partners copy must be a price from pricing.mjs.
-const labels = pricing.map((p) => p.priceLabel).join(' ');
+const allowedPrices = new Set();
+for (const { price, priceLabel } of pricing) {
+  if (price.unit === 'quote') continue;
+  const unit = price.unit === 'month' ? '/mo' : '';
+  allowedPrices.add(priceLabel);
+  for (const amount of [price.min, price.max]) {
+    allowedPrices.add(`$${amount.toLocaleString('en-US')}${unit}`);
+  }
+}
+// Consume the complete numeric token, including decimals or noncanonical grouping, before
+// looking it up. A sentence-ending comma or period belongs to the surrounding copy.
+const amount = /\$-?\d+(?:[,.]\d+)*[a-z]*/i.source;
+const rangeEnd = /\s*(?:[–—-]|to)\s*\$?\d+(?:[,.]\d+)*[a-z]*/i.source;
+const billing = /\s*\/[a-z]+|\s+per\s+[a-z]+|\s+a\s+(?:month|year|day|week|seat|hour)\b/i.source;
+const currency = new RegExp(`[-−]?${amount}(?:${rangeEnd})?(?:${billing})?`, 'gi');
 for (const [where, s] of strings.filter(([w]) => /^(services|partners|tiers|hackathon|saasPlaybooks)/.test(w))) {
-  for (const m of s.match(/\$\d{1,3}(?:,\d{3})*(?:–\$\d{1,3}(?:,\d{3})*)?(?:\/mo)?/g) ?? []) if (!labels.includes(m)) err(`price not from pricing.mjs in ${where}: ${m}`);
+  for (const [match] of s.matchAll(currency)) {
+    const label = match.replace(/ (?:a|per) month$/, '/mo');
+    if (!allowedPrices.has(label)) err(`price not from pricing.mjs in ${where}: ${match}`);
+  }
 }
 
 // ---------- report

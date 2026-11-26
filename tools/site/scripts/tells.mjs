@@ -49,7 +49,10 @@
 //   V24  an icon outside the seven of section 10: icon-font classes (fa-, bi-, material-icons…)
 //        or an .icon--<name> that icon() does not draw.
 //   C3   a heading (h1 to h6) ending with "?" outside an FAQ (an ancestor class containing faq).
-//   C18  an h1 over 10 words, or a button (.btn) label over 5 words.
+//   C18  an h1 over 10 words, an h2 over 8 (the verbatim legacy C10 letter heading and the A6 lines
+//        exempt), a .lede over 32 words or 2 sentences, or a button (.btn) label over 5 words.
+//        Sentences end at . ! ? before a space and a capital or digit, or at the end; an email
+//        address or "Co." is not a boundary.
 //
 // "Rendered text" is every text node in <body> (screen-reader-only text included), the <title>
 // (without the generator's " — Will West" separator, or a leading "Will West — "), the meta
@@ -96,7 +99,7 @@ export const RULES = {
   V23: 'badge or ribbon',
   V24: 'icon outside the seven of section 10',
   C3: 'rhetorical-question heading',
-  C18: 'too long: h1 over 10 words or a button over 5',
+  C18: 'too long: h1 over 10 words, h2 over 8, lede over 32 words or 2 sentences, button over 5',
 };
 
 // Phrases a rule accepts. For the text rules (C11, C12, G1) the phrase is blanked out of the
@@ -129,6 +132,7 @@ function parseArgs(argv) {
       default: usage(`unknown option ${argv[i]}`);
     }
   }
+  if (o.pages && (!o.pages.length || o.cssOnly)) usage('--pages requires page paths and HTML checks');
   if (o.cssOnly && o.htmlOnly) usage('--css-only and --html-only exclude each other');
   if (o.rules) for (const r of o.rules) if (!RULES[r]) usage(`unknown rule ${r} (known: ${Object.keys(RULES).join(', ')})`);
   // --pages alone checks only those pages; --css alone checks only those stylesheets.
@@ -522,21 +526,51 @@ const TEXT_ATTRS = ['alt', 'title', 'aria-label', 'placeholder', 'aria-descripti
 const COLOUR_ATTRS = new Set(['fill', 'stroke', 'stop-color', 'flood-color', 'lighting-color', 'color']);
 const SVG_TELLS = new Set(['fegaussianblur', 'fedropshadow', 'radialgradient', 'lineargradient']);
 
+// Block boundaries end a phrase. Inline tags contribute their text without adding a space.
+const COPY_BLOCK = new Set(('address article aside blockquote body button caption dd details dialog div dl dt fieldset ' +
+  'figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr label legend li main nav ol option p pre section ' +
+  'select summary svg table td textarea th tr ul').split(' '));
+
+function checkBanned(file, doc, text, offsetAt, where = '') {
+  const plain = ALLOW.filter((a) => a.rule === 'C11').reduce((s, a) => s.replace(a.re, (m) => ' '.repeat(m.length)), text);
+  for (const [re, word] of BANNED) {
+    const m = re.exec(plain);
+    if (m) hit('C11', file, doc, offsetAt(m.index), `banned word "${word}" (COPY-V2 A5)${where}`,
+      plain.slice(Math.max(0, m.index - 40), m.index + 40));
+  }
+}
+
+function checkCopyFlow(file, doc, parts) {
+  let plain = '';
+  const offsets = [];
+  for (const { text, index } of parts) {
+    for (const m of text.matchAll(/&(?:#x[0-9a-f]+|#[0-9]+|[a-z][a-z0-9]*);|\s+|[^\s&]+|&/gi)) {
+      const value = m[0].startsWith('&') ? decode(m[0]) : m[0];
+      if (/^\s+$/.test(value)) {
+        if (plain.endsWith(' ')) continue;
+        plain += ' ';
+        offsets.push(index + m.index);
+      } else {
+        plain += value;
+        for (let i = 0; i < value.length; i++) offsets.push(index + m.index + (value === m[0] ? i : 0));
+      }
+    }
+  }
+  if (plain.trim()) checkBanned(file, doc, plain, (i) => offsets[i]);
+}
+
 function checkText(file, doc, text, index, { inCode = false, source = 'text' } = {}) {
   if (!text || !/\S/.test(text)) return;
   const decoded = decode(text);
   const plainFor = (rule) => ALLOW.filter((a) => a.rule === rule).reduce((t, a) => t.replace(a.re, (m) => ' '.repeat(m.length)), decoded);
-  let plain = plainFor('C11');
+  let plain = plainFor('C12');
   // Offsets in `plain` drift from the source where entities decode, so a hit points at the raw
   // position of the match when it can be found, else at the start of the run.
   const rawAt = (re) => index + Math.max(0, text.search(re));
   const ctx = (k) => plain.slice(Math.max(0, k - 40), k + 40);
   const where = source === 'text' ? '' : ` in ${source}`;
-  for (const [re, word] of BANNED) {
-    const m = re.exec(plain);
-    if (m) hit('C11', file, doc, rawAt(re), `banned word "${word}" (COPY-V2 A5)${where}`, ctx(m.index));
-  }
-  plain = plainFor('C12');
+  // Body phrases are checked over a whole inline flow. Attributes and raw text stand alone.
+  if (source !== 'text') checkBanned(file, doc, decoded, (i) => index + i, where);
   let k = plain.indexOf('\u2014');
   if (k >= 0) hit('C12', file, doc, rawAt(/\u2014|&mdash;|&#8212;|&#x2014;/i), `em dash${where} (use a colon, comma or full stop)`, ctx(k));
   if (!inCode && (k = plain.indexOf('!')) >= 0) hit('C12', file, doc, rawAt(/!|&excl;|&#33;/i), `exclamation mark${where}`, ctx(k));
@@ -559,6 +593,23 @@ function checkText(file, doc, text, index, { inCode = false, source = 'text' } =
 // V23: an element whose whole text is a badge word.
 const BADGE = /^(most popular|popular|recommended|best value|best seller|bestseller|new)$/i;
 const words = (t) => t.replace(/\s+/g, ' ').trim().split(' ').filter((w) => /[\p{L}\p{N}]/u.test(w));
+// C18 sentences: a stop before whitespace and a capital/digit (or the end). "Co." and similar
+// abbreviations, and the dots inside quotes@willwest.dev, are not boundaries.
+const sentences = (t) => {
+  const s = t.replace(/\s+/g, ' ').trim();
+  if (!s) return 0;
+  const ends = s.match(/(?<!\b(?:Co|Inc|Ltd|Mr|Ms|Dr|St|vs|e\.g|i\.e))[.!?](?=\s+["'\u201c\u2018(]?[\p{Lu}\p{N}]|\s*$)/gu) || [];
+  return Math.max(1, ends.length + (/[.!?]["'\u201d\u2019)]?\s*$/.test(s) ? 0 : 1));
+};
+// C18 exemptions (COPY-V2 A6, C7 and C10): Will's verbatim legacy lines may run long.
+const C18_EXEMPT = [
+  "If this is the shape of the problem you have, I'd like to hear about it.",
+  "The job is finished when the team doesn't need you.",
+  'Hackathons work better than documentation.',
+  "Sitting with a customer's team in Japan beats shipping them a runbook.",
+  'I hit the connectors, sign-in, pipelines and access rules early instead of at the end.',
+].map((l) => l.replace(/[\u2018\u2019]/g, "'"));
+const c18Exempt = (text) => C18_EXEMPT.includes(text.replace(/[\u2018\u2019]/g, "'"));
 
 function lintHtml(file) {
   const doc = readFileSync(file, 'utf8');
@@ -577,11 +628,21 @@ function lintHtml(file) {
     if (c.kind === 'heading') {
       if (/\?$/.test(text) && !c.inFaq) hit('C3', file, doc, c.index, `<${c.name}> asks a question outside an FAQ (C3)`, text);
       if (c.name === 'h1' && words(text).length > 10) hit('C18', file, doc, c.index, `h1 has ${words(text).length} words (10 at most)`, text);
+      if (c.name === 'h2' && words(text).length > 8 && !c18Exempt(text)) hit('C18', file, doc, c.index, `h2 has ${words(text).length} words (8 at most)`, text);
+    } else if (c.kind === 'lede') {
+      const n = words(text).length;
+      const k = sentences(text);
+      if ((n > 32 || k > 2) && !c18Exempt(text)) hit('C18', file, doc, c.index, `lede has ${n} words and ${k} sentence${k === 1 ? '' : 's'} (32 words and 2 sentences at most)`, text);
     } else if (c.kind === 'button' && words(text).length > 5) {
       hit('C18', file, doc, c.index, `button label has ${words(text).length} words (5 at most)`, text);
     }
   };
+  let copyParts = [];
   for (const t of tokens(doc)) {
+    if (copyParts.length && (COPY_BLOCK.has(t.name) || (t.type === 'start' && t.attr('data-tells-ignore') !== null))) {
+      checkCopyFlow(file, doc, copyParts);
+      copyParts = [];
+    }
     if (t.type === 'start') {
       const ignoredHere = ignoreDepth >= 0;
       if (!VOID.has(t.name) && !t.selfClosing) {
@@ -592,11 +653,13 @@ function lintHtml(file) {
           own.push({ depth: stack.length, text: '', index: t.index });
           if (/^h[1-6]$/.test(t.name)) collectors.push({ kind: 'heading', name: t.name, depth: stack.length, text: '', index: t.index, inFaq: classes.some((c) => /faq/i.test(c)) });
           else if ((t.name === 'a' || t.name === 'button') && /(^|\s)btn(\s|$)/.test(t.attr('class') || '')) collectors.push({ kind: 'button', name: t.name, depth: stack.length, text: '', index: t.index });
+          else if (/(^|\s)lede(\s|$)/.test(t.attr('class') || '')) collectors.push({ kind: 'lede', name: t.name, depth: stack.length, text: '', index: t.index });
         }
       }
       if (t.name === 'body') inBody = true;
       if (!ignoredHere && t.attr('data-tells-ignore') !== null) { ignoreDepth = stack.length - (VOID.has(t.name) || t.selfClosing ? 0 : 1); continue; }
       if (ignoredHere) continue;
+      if (t.name === 'br' && inBody) copyParts.push({ text: ' ', index: t.index });
       if (t.name === 'code' || t.name === 'pre') codeDepth++;
 
       // the head: only the description is copy
@@ -656,11 +719,13 @@ function lintHtml(file) {
     } else if (t.type === 'text') {
       if (!inBody || ignoreDepth >= 0) continue;
       checkText(file, doc, t.text, t.index, { inCode: codeDepth > 0 });
+      copyParts.push(t);
       const dt = decode(t.text);
       for (const c of collectors) c.text += dt;
       if (own.length) own[own.length - 1].text += dt;
     }
   }
+  if (copyParts.length) checkCopyFlow(file, doc, copyParts);
 }
 
 // --- the page set --------------------------------------------------------------------------------
@@ -741,7 +806,7 @@ function main() {
     console.log(`  ${rule.padEnd(4)} ${String(list.length).padStart(4)}  ${RULES[rule]}${list.length ? `  (${files.size} file${files.size > 1 ? 's' : ''})` : ''}`);
   }
   for (const s of checked.skipped) console.log(`  skipped ${s}`);
-  if (!checked.css.length && !checked.pages.length) process.exit(2);
+  if (checked.skipped.length || (!checked.css.length && !checked.pages.length)) process.exit(2);
   process.exit(hits.length ? 1 : 0);
 }
 

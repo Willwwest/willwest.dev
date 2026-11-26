@@ -74,7 +74,7 @@ function pageMarkup(ctx, service) {
   const notes = f.callouts.map((n) => ({ ...n, k: n.key.toLowerCase(), edge: EDGE[n.key] || 'top' }));
   const body = html`<div class="mkup">
     <div class="mkup__frame">
-      ${picture(img, { className: 'mkup__img', sizes: '(min-width: 1440px) 590px, (min-width: 1024px) 42vw, (min-width: 768px) 88vw, 100vw' })}
+      ${picture(img, { className: 'mkup__img', sizes: '(min-width: 1440px) 590px, (min-width: 1024px) 42vw, (min-width: 768px) 640px, 90vw' })}
       ${notes.map((n) => html`<span ${attrs({ class: cls('mkup__box', `mkup__box--${n.k}`, n.red && 'is-red'), 'aria-hidden': 'true' })}><span class="mkup__pin">${n.key}</span></span><span ${attrs({ class: cls('mkup__lead', `mkup__lead--${n.k}`, `mkup__lead--${n.edge}`, n.red && 'is-red'), 'aria-hidden': 'true' })}></span>`)}
     </div>
     <ol class="mkup__notes" role="list">
@@ -132,7 +132,7 @@ function workflow(ctx, service) {
           ${no > 1 ? html`${ARROW_RIGHT}${ARROW_DOWN}` : null}
           ${run ? html`<span class="wf__run" aria-hidden="true"></span>` : null}
           <span class="wf__shape" aria-hidden="true">${decide ? DIAMOND : null}<span class="wf__no">${no}</span></span>
-          <span class="wf__label">${label}</span>
+          <span class="wf__label">${no === d + 1 ? html`<span class="wf__condition">${f.approvedLabel}</span> ` : null}${label}</span>
           ${decide ? html`<span class="wf__decide">${f.decideLabel}</span>` : null}
         </li>`;
       })}
@@ -154,7 +154,7 @@ function judgingSheet(ctx, service) {
     <div class="jsheet__paper">
       <p class="jsheet__head"><span class="jsheet__title">${head}</span><span class="jsheet__sub">Judging sheet</span></p>
       <!-- QA: on the narrowest phones the four columns may not fit; the sheet then scrolls inside the plate (data-qa-ignore), never the page. -->
-      <div class="jsheet__scroll" data-qa-ignore="overflow">
+      <div class="jsheet__scroll" role="region" aria-label="Judging sheet" tabindex="0" data-qa-ignore="overflow">
         <table class="jsheet__table">
           <caption class="visually-hidden">${head}: an example judging sheet with empty scores</caption>
           <thead><tr>${f.columns.map((c, i) => html`<th ${attrs({ scope: 'col', class: cls(i > 0 && 'jsheet__score', c === f.ring && 'is-ringed') })}>${c === f.ring ? html`<span class="jsheet__ringed">${c}${RING}</span>` : c}</th>`)}</tr></thead>
@@ -169,31 +169,30 @@ function judgingSheet(ctx, service) {
 }
 
 // --- 07 two weeks, drawn as a plan ---------------------------------------------------------------
-// Two weeks of five weekday cells. The four phases take equal widths (2.5 days each), so each week
-// holds exactly two: its bar track is split in halves. The final cell holds the two deliverables
-// and is outlined in red. Wide: two rows of five cells, each over its bar track. Tall (phones):
-// each week is a vertical list of its five days, the bars as left rules beside them.
-const DAYS = [['M', 'Mon'], ['T', 'Tue'], ['W', 'Wed'], ['T', 'Thu'], ['F', 'Fri']];
+// The weekday grid shows the sprint's extent and its final handoff. The phase key has
+// its own track so the drawing gives the order without assigning a duration to a phase.
+const DAYS = [['M', 'Monday'], ['T', 'Tuesday'], ['W', 'Wednesday'], ['T', 'Thursday'], ['F', 'Friday']];
 
 function twoWeeks(ctx, service) {
   const f = service.fig;
-  if (f.phases.length !== 4) throw new Error('service-figs: the two-week plan draws four phases, two per week');
-  const week = (w) => {
-    const phases = f.phases.slice((w - 1) * 2, w * 2);
-    return html`<div class="twk__week twk__week--${w}">
-      <p class="twk__wk">Week ${w}</p>
-      <ol class="twk__days" role="list">
-        ${DAYS.map(([ini, full], i) => {
-          const last = w === 2 && i === DAYS.length - 1;
-          return html`<li ${attrs({ class: cls('twk__day', last && 'is-last') })}><span class="twk__ini"><span class="twk__short" aria-hidden="true">${ini}</span><span class="twk__full">${full}</span></span>${last ? html`<ul class="twk__out" role="list">${f.out.map((o) => html`<li>${nobreak(o)}</li>`)}</ul>` : null}</li>`;
-        })}
-      </ol>
-      <ol class="twk__bars" role="list" start="${(w - 1) * 2 + 1}">
-        ${phases.map((p) => html`<li class="twk__bar"><span class="twk__phase">${p}</span></li>`)}
-      </ol>
-    </div>`;
-  };
-  const body = html`<div class="twk">${week(1)}${week(2)}</div>`;
+  const week = (number) => html`<div class="twk__week">
+    <p class="twk__wk">Week ${number}</p>
+    <ol class="twk__days" role="list" aria-label="Week ${number}">
+      ${DAYS.map(([initial, day], i) => {
+        const last = number === 2 && i === DAYS.length - 1;
+        return html`<li class="${cls('twk__day', last && 'is-last')}">
+          <span class="twk__short" aria-hidden="true">${initial}</span><span class="twk__full">${day}</span>
+          ${last ? html`<ul class="twk__out" role="list">${f.out.map((o) => html`<li>${nobreak(o)}</li>`)}</ul>` : null}
+        </li>`;
+      })}
+    </ol>
+  </div>`;
+  const body = html`<div class="twk">
+    <ol class="twk__bars" role="list" aria-label="Phases in order">
+      ${f.phases.map((phase) => html`<li class="twk__bar">${phase}</li>`)}
+    </ol>
+    <div class="twk__calendar">${week(1)}${week(2)}</div>
+  </div>`;
   return plate('weeks', body, f.caption);
 }
 

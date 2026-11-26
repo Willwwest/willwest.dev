@@ -21,55 +21,53 @@ import { services, serviceBySlug, priceFor, callLabel, guarantees } from '../dat
 // Titles get " — Will West" from the generator; COPY-V2 B4 keeps the Week 2 titles except AI
 // training. Descriptions are B4 verbatim (≤ 155 characters, checked below).
 
+function proseMinimum(key) {
+  const { price } = priceFor(key);
+  if (price.unit === 'quote') throw new Error(`Expected a numeric offer for ${key} in service metadata`);
+  return `$${price.min.toLocaleString('en-US')}${price.unit === 'month' ? ' a month' : ''}`;
+}
+
 const PAGES = {
   websites: {
     title: 'Website build and management',
-    description: 'A custom website from $4,000, live on your domain in two to three weeks, then hosted, updated and edited on a monthly plan from $300 a month.',
+    description: `A custom website from ${proseMinimum('launch-site')}, live on your domain in two to three weeks, then hosted, updated and edited on a monthly plan from ${proseMinimum('managed-site')}.`,
     related: ['agentic-workflows', 'saas-replacement', 'consulting'],
   },
   'forward-deployed-engineering': {
     title: 'Forward deployed engineering',
-    description: 'Will West builds AI inside your systems and through your security review: a one-week Idea Sprint from $2,000, production in one to four weeks.',
+    description: `Will West builds AI inside your systems and through your security review: a one-week Idea Sprint from ${proseMinimum('idea-sprint')}, production in one to four weeks.`,
     related: ['agentic-workflows', 'saas-replacement', 'ai-training'],
   },
   'agentic-workflows': {
     title: 'Agentic workflow optimization',
-    description: 'AI agents for the handoffs, approvals and copy-paste nobody documented: a workflow audit plus one agent in production, from $5,000 in two to three weeks.',
+    description: `AI agents for the handoffs, approvals and copy-paste nobody documented: a workflow audit plus one agent in production, from ${proseMinimum('workflow-audit')} in two to three weeks.`,
     related: ['forward-deployed-engineering', 'ai-training', 'consulting'],
   },
   'saas-replacement': {
     title: 'SaaS replacement: custom apps you own',
-    description: 'Replace a per-seat SaaS tool with a custom app you own, from $10,000 in three to six weeks, or learn from your own numbers that it is worth keeping.',
+    description: `Replace a per-seat SaaS tool with a custom app you own, from ${proseMinimum('saas-replacement-app')} in three to six weeks, or learn from your own numbers that it is worth keeping.`,
     related: ['forward-deployed-engineering', 'agentic-workflows', 'consulting'],
   },
   'ai-training': {
     title: 'AI training for teams of up to 200',
-    description: 'Hands-on AI training on your own tools for up to 200 people per session, half or full day, on site or remote, from $3,500 for a team of up to 25.',
+    description: `Hands-on AI training on your own tools for up to 200 people per session, half or full day, on site or remote, from ${proseMinimum('training-team')} for a team of up to 25.`,
     related: ['hackathons', 'agentic-workflows', 'consulting'],
   },
   hackathons: {
     title: 'AI hackathon hosting',
-    description: 'AI hackathons where your teams build working prototypes on real data in one or two days, hosted by Will West, from $15,000 including prep.',
+    description: `AI hackathons where your teams build working prototypes on real data in one or two days, hosted by Will West, from ${proseMinimum('hackathon')} including prep.`,
     related: ['ai-training', 'forward-deployed-engineering', 'agentic-workflows'],
   },
   consulting: {
     title: 'AI consulting: a fixed-price plan in two weeks',
-    description: 'AI consulting from the person who writes the code: a two-week strategy sprint from $5,000, with ranked opportunities, costs and a written 90-day plan.',
+    description: `AI consulting from the person who writes the code: a two-week strategy sprint from ${proseMinimum('strategy-sprint')}, with ranked opportunities, costs and a written 90-day plan.`,
     related: ['forward-deployed-engineering', 'agentic-workflows', 'saas-replacement'],
   },
 };
 
-// Every dollar figure in a description must be a service's entry price (pricing.mjs).
-const FROM = (slug) => {
-  const s = serviceBySlug(slug);
-  return '$' + priceFor(s.pricingKeys[0]).price.min.toLocaleString('en-US');
-};
 for (const [slug, p] of Object.entries(PAGES)) {
   if (!serviceBySlug(slug)) throw new Error(`services.mjs: unknown service "${slug}"`);
   if (p.description.length > 155) throw new Error(`services.mjs: ${slug} description is ${p.description.length} characters (max 155)`);
-  const figures = p.description.match(/\$\d{1,3}(?:,\d{3})*/g) || [];
-  const allowed = new Set([FROM(slug), ...serviceBySlug(slug).pricingKeys.map((k) => '$' + priceFor(k).price.min.toLocaleString('en-US'))]);
-  for (const f of figures) if (!allowed.has(f)) throw new Error(`services.mjs: ${slug} description names ${f}, not one of its pricing.mjs prices`);
 }
 
 // --- /services/ hub (ART-DIRECTION.md 13.2, COPY-V2 D) -------------------------------------------
@@ -77,8 +75,8 @@ for (const [slug, p] of Object.entries(PAGES)) {
 const HUB = {
   label: 'Services',
   title: 'Seven services, each with a published price',
-  lede: 'Every service starts with a fixed offer you can read before calling. Send a line about the project and you get a written, fixed quote within 24 hours; I read every message myself.',
-  terms: { title: 'Terms on every service', lede: 'Two terms cover everything. The Day-1 checkpoint covers builds.' },
+  lede: 'Every service starts with a fixed offer you can read before calling.',
+  terms: { title: 'Service terms', lede: 'Two terms cover everything. The Day-1 checkpoint covers builds.' },
   start: {
     title: "Where to start if you're not sure",
     steps: [
@@ -88,18 +86,22 @@ const HUB = {
     ],
   },
   credits: "Who I've built for",
-  partners: { title: 'Offered through partners', lede: 'Card processing, private model inference, and a team for BI and heavier builds.' },
+  partners: { title: 'Offered through partners', lede: 'Card processing, private model inference and a team for BI and heavier builds.' },
   letter: {
     salutation: 'To whoever owns the problem,',
-    title: 'Start with a 20-minute call.',
-    lede: 'Or send one line about the project to quotes@willwest.dev and get a written, fixed quote within 24 hours.',
+    title: 'Tell me about the workflow.',
+    lede: 'Send one line about the project and get a written, fixed quote within 24 hours.',
   },
 };
 
 function hubHero(ctx) {
-  // Right column: D5 "Terms on every service", the three B2 guarantees as numbered notes with
-  // their scope labels (Every build · Every service · Every service).
-  const scoped = guarantees.map((g) => ({ title: g.title, body: g.body, scope: g.scope || 'Every service' }));
+  // Keep the two universal terms together. The checkpoint has its own build-only scope.
+  const scoped = [...guarantees.filter((g) => !g.scope), ...guarantees.filter((g) => g.scope)]
+    .map((g) => ({
+      title: g.title,
+      body: g.key === 'quote-24h' ? 'Send a line about the project. I read every message myself.' : g.body,
+      scope: g.scope || 'Every service',
+    }));
   return html`<section class="svc-hero svc-hero--hub" aria-labelledby="hub-title">
   <div class="container svc-hub__grid">
     <p class="meta svc-hub__dateline">${HUB.label}</p>
@@ -108,7 +110,7 @@ function hubHero(ctx) {
       <p class="lede svc-hub__lede">${HUB.lede}</p>
       <div class="svc-hero__actions">
         ${button({ label: callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', className: 'svc-hero__cta', attrs: { 'data-bottom-bar-yield': true } })}
-        ${linkArrow({ label: 'See prices', href: '/pricing/', className: 'svc-hero__prices' })}
+        ${linkArrow({ label: 'See prices', href: '#all', className: 'svc-hero__prices' })}
       </div>
     </div>
     <aside class="svc-hub__terms" aria-labelledby="terms-title">
@@ -190,7 +192,6 @@ ${ctaBand({
     title: HUB.letter.title,
     lede: HUB.letter.lede,
     primary: { label: callLabel('a 20-minute call'), href: ctx.bookHref() },
-    secondary: { label: 'See prices', href: '/pricing/' },
     id: 'letter-title',
     // promises: Day-1 refundable checkpoint on every build · Price fixed before work starts (D7)
     omit: ['quote-24h'],

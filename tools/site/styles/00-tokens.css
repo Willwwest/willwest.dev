@@ -35,8 +35,9 @@
   --line-2: #14161A;                    /* rules: section rules, table heads, masthead edge */
   --line-field: #6B7078;                /* input underline, outline button border */
   --line-night: rgba(244, 244, 241, .2);/* hairlines on night */
-  --grid-major: rgba(20, 22, 26, .075); /* graph paper, every 80px (plates only) */
-  --grid-minor: rgba(20, 22, 26, .035); /* graph paper, every 16px (plates only) */
+  /* Opaque paper tones keep crossing strokes as light as the darkest single line. */
+  --grid-major: #EEEEEC; /* graph paper, every 80px (plates only) */
+  --grid-minor: #F3F3F1; /* graph paper, every 16px (plates only) */
   --plate-edge: rgba(20, 22, 26, .22);  /* the 1px frame of a figure plate */
 
   /* Signal: the only colour. Live, or do this next. ---------------------- */

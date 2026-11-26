@@ -34,6 +34,7 @@ import { readdir, readFile, writeFile, mkdir, rm, rmdir, rename } from 'node:fs/
 import { existsSync, statSync, lstatSync, accessSync, constants as fsConstants } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -350,6 +351,15 @@ function internalLinks(doc, pagePath) {
 
 async function main() {
   const started = performance.now();
+
+  // Data gate first (src/data/validate.mjs): bad pricing or service data stops the build before any
+  // bundle or page is written. Its report prints only when it fails.
+  const gate = spawnSync(process.execPath, [path.join(HERE, 'src/data/validate.mjs')], { encoding: 'utf8' });
+  if (gate.status !== 0) {
+    const out = `${gate.stdout || ''}${gate.stderr || ''}`;
+    const k = out.indexOf('ERRORS (');
+    fail(`data validation failed (node tools/site/src/data/validate.mjs):\n${(k >= 0 ? out.slice(k) : out).trim()}\nNothing was written.`);
+  }
 
   let data;
   try {

@@ -33,8 +33,9 @@ export const BRICK_VIEWS = { wide: { W: 640, H: 300 }, tall: { W: 340, H: 460 } 
 export const BRICK_LABELS = ['CRM', 'Tasks', 'Forms', 'Dashboards', 'Help desk', 'Booking'];
 export const BLOCK_NAME = 'Your app';
 export const BLOCK_LINES = ['your data', 'your workflow', 'your code'];
-// COPY-V2 C6 figure caption; it says "Six", so it is the default only for six bricks.
-export const BRICKS_CAPTION = 'Six rented tools and one app you own.';
+// COPY-V2 C6 figure caption; it says "Six", so it is the default only for six bricks. The six are
+// examples to assess; one replacement app covers one tool (pricing.mjs saas-replacement-app).
+export const BRICKS_CAPTION = 'Six examples of tools to assess. The quote covers one replacement app.';
 export const MAX_BRICKS = 12;
 
 // mulberry32: the same pile for every visitor and every build

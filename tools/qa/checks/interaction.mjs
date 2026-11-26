@@ -3,6 +3,10 @@
 //         Esc closes and returns focus to the toggle.
 //   tab:  Tab through the first N focusable elements: each one visible, with a focus indicator,
 //         not hidden under a fixed/sticky layer; the first stop should be the .skip-link.
+//   scrolled tab: on a fine-pointer screen that shows the folio email, scroll 800px first, then
+//         Tab from the document start through the skip link to .folio__mail: the link and its
+//         outline must fit inside the viewport, and the next stop must be the masthead wordmark.
+//         A pass that starts at scroll 0 cannot see this failure (Week 3, WS2).
 
 import { menuState, focusState, auditTapTargets } from './inpage.mjs';
 
@@ -137,4 +141,66 @@ export async function checkTabOrder(page, { keys, add, count = 15 }) {
     add('error', 'focus', 'no-tab-stops', 'body', 'Pressing Tab never focused anything');
   }
   return stops.map((s) => ({ sel: s.sel, text: s.text, indicator: s.indicator || s.weak || '', visible: s.visible }));
+}
+
+export async function checkScrolledTab(auditPage, { vp, keys, add }) {
+  if (vp.hasTouch) return false;
+  const shown = await auditPage.evaluate(() => {
+    const mail = document.querySelector('.folio__mail');
+    return Boolean(mail && mail.getClientRects().length && getComputedStyle(mail).display !== 'none');
+  });
+  if (!shown) return false;
+  // A fresh tab in the same context (same viewport, motion and QA hooks): the audit page has been
+  // scrolled, swept and tabbed already, which hides this failure.
+  const page = await auditPage.context().newPage();
+  try {
+    await page.goto(auditPage.url(), { waitUntil: 'load', timeout: 30000 });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await page.waitForTimeout(300);
+    return await scrolledTab(page, { keys, add });
+  } finally {
+    await page.close().catch(() => {});
+  }
+}
+
+async function scrolledTab(page, { keys, add }) {
+  // Nothing is focused in a fresh tab, so the first Tab starts from the document. (Focusing <body>
+  // as checkTabOrder does would wake nav.js's focus clearance, which scrolls back to the top.)
+  const ready = await page.evaluate(async () => {
+    const mail = document.querySelector('.folio__mail');
+    if (!mail || !mail.getClientRects().length || getComputedStyle(mail).display === 'none') return false;
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    window.scrollTo({ top: Math.min(800, document.documentElement.scrollHeight - innerHeight), left: 0, behavior: 'instant' });
+    await window.__wwqa.U.raf2();
+    return scrollY > 0;
+  });
+  if (!ready) return false;
+  const active = () => page.evaluate(() => {
+    const el = document.activeElement;
+    return el && el !== document.body ? (el.matches('.folio__mail') ? 'mail' : el.matches('.site-header .wordmark') ? 'wordmark' : window.__wwqa.U.sel(el)) : null;
+  });
+  let reached = false;
+  for (let i = 0; i < 4 && !reached; i++) {
+    await page.keyboard.press(keys.tab);
+    reached = (await active()) === 'mail';
+  }
+  if (!reached) {
+    add('error', 'focus', 'scrolled-start', '.folio__mail', 'From a scrolled start, Tab never reached the folio email within 4 stops');
+    return true;
+  }
+  const box = await page.evaluate(async () => {
+    const el = document.activeElement;
+    await window.__wwqa.U.settle(el, 2500, true);
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    const ring = s.outlineStyle !== 'none' ? (parseFloat(s.outlineWidth) || 0) + Math.max(0, parseFloat(s.outlineOffset) || 0) : 0;
+    return { top: r.top - ring, bottom: r.bottom + ring, vh: innerHeight, scrollY: Math.round(scrollY) };
+  });
+  if (box.top < -0.5 || box.bottom > box.vh + 0.5) {
+    add('error', 'focus', 'scrolled-start', '.folio__mail', `From a scrolled start, the focused folio email and its outline sit at ${box.top.toFixed(1)}–${box.bottom.toFixed(1)}px in a ${box.vh}px viewport (scrollY ${box.scrollY}); the ring is cut off`, box);
+  }
+  await page.keyboard.press(keys.tab);
+  const next = await active();
+  if (next !== 'wordmark') add('error', 'focus', 'scrolled-start', next || 'body', `After the folio email, Tab moved to ${next || 'nothing'} instead of the masthead wordmark`);
+  return true;
 }

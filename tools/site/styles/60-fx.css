@@ -146,24 +146,21 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* Type in the drawing: mono, fixed rendered size, knocked out of whatever line runs under it
-   (a plate-coloured stroke painted behind the glyphs, as a printed chart does). */
-.sc-text text {
+/* The label and its paper backing share the same rendered type size. The backing clears
+   even the spaces between letters, over both static linework and the live canvas. */
+.sc-text {
   font-family: var(--font-mono);
   fill: var(--ink-3);
-  paint-order: stroke;
-  stroke: var(--bg-2);
-  stroke-linejoin: round;
 }
 
-.sc-ringlabels text {
+.sc-text rect { fill: var(--bg-2); }
+
+.sc-ringlabels {
   font-size: calc(11px * var(--sc-u));
-  stroke-width: calc(4px * var(--sc-u));
 }
 
-.sc-no {
+.sc-numbers {
   font-size: calc(12px * var(--sc-u));
-  stroke-width: calc(4px * var(--sc-u));
 }
 
 /* While the scene draws spokes, ranges and nodes on its canvas. */
@@ -224,6 +221,11 @@
 
 .scope-node__meta > span:not(.scope-node__sep) {
   display: block;
+}
+
+/* Use the compact end of the price scale in the drawing's label columns. */
+.scope-node__meta .price {
+  font-size: 1.125rem;
 }
 
 .scope-node__sep {
@@ -301,8 +303,8 @@
    column and 15px from the frame; from 960px it keeps a clear margin. */
 @container scope (min-width: 960px) {
   .scope-node__meta { white-space: nowrap; }
-  .scope-node__meta > span:not(.scope-node__sep),
-  .scope-node__sep { display: inline; }
+  .scope-node__meta > span:not(.scope-node__sep) { display: inline; }
+  .scope-node__sep { display: inline-block; width: 1em; text-align: center; }
 }
 
 /* The hot state without JS (and under reduced motion): hover or focus a label and its spoke,

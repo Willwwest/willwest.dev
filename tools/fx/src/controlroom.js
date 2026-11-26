@@ -203,12 +203,21 @@ export function mount(host, kind, { settled = false, onDown = () => {} } = {}) {
 
   function goLive() {
     if (live || stopped) return;
+    // A keyboard user can reach a service while the scene chunk is still loading.
+    // Carry the static highlight into the first canvas frame synchronously.
+    const selected = links.find((a) => a.matches(':focus-visible')) || links.find((a) => a.matches(':hover'));
+    if (selected) {
+      const item = bySlug.get(selected.dataset.node);
+      item.h = 1;
+      item.over = selected.matches(':hover');
+      item.runDone = true;
+      enter(selected);
+    }
     if (!relayout()) return; // not laid out yet: the ResizeObserver brings us back
     live = true;
     // the first frame is on the canvas: swap in the same task, so no frame shows both or neither
     host.classList.add('is-live');
     scope.classList.add('is-live');
-    for (const a of links) if (a.matches(':hover')) enter(a);
     if (!settled) stopWatch = onceVisible(plate, startRun, 0.5);
   }
 

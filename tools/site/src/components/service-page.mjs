@@ -17,7 +17,7 @@
 //   #proof      band         D   inset --bg-1 band (SaaS: the night band with the playbook ledger)
 //   [#inside]   nameplates   B   consulting only, between the proof band (D) and the cost sidebar (S)
 //   #cost       sidebar      S   h2, lede, line, guarantees as numbered notes, primary; offer columns
-//   #faq        list         B   "Questions" + "Asked on most first calls", max 4
+//   #faq        list         B   "Questions", max 4
 //   #related    compact      S   compact index (+ #partners nameplates when the page names one)
 //   letter                   E   ctaBand() with the page's salutation
 // Removed (v2): the svc-graph wheel, the per-service accent colour, eyebrows, drop caps, the
@@ -30,7 +30,6 @@ import { serviceFigure } from '../figs/service-figs.mjs';
 
 const QUOTE_VALUE = 'Written and fixed, within 24 hours';
 const COST_LEDE = 'Published ranges. Your scope gets one fixed price, in writing, before work starts.';
-const FAQ_NOTE = 'Asked on most first calls';
 
 // The service's own price rows, in pricingKeys order.
 function rowsFor(ctx, service) {
@@ -281,7 +280,7 @@ function saasNight(ctx, service) {
       <div class="svc-keep__head">
         <h3 class="svc-keep__title" id="keep-title">${pb.keepTitle}</h3>
         <p class="svc-keep__lede">${pb.keepLede}</p>
-        <p class="svc-keep__link">${linkArrow({ label: 'Run your numbers', href: '/replace/' })}</p>
+        ${pb.keepLink ? html`<p class="svc-keep__link">${linkArrow(pb.keepLink)}</p>` : null}
       </div>
       <ul class="svc-keep__list" role="list" aria-labelledby="keep-title">
         ${ctx.data.keepSaasWhen.map((line) => html`<li class="svc-keep__item">${line}</li>`)}
@@ -321,11 +320,10 @@ function questions(ctx, service) {
   const email = ctx.site.email;
   return html`<section class="section section--tight svc-faq" id="faq" aria-labelledby="faq-title">
   <div class="container">
-    ${sectionHead({ type: 'titled', title: 'Questions', note: FAQ_NOTE, id: 'faq-title', className: 'svc-faq__head' })}
+    ${sectionHead({ type: 'titled', title: 'Questions', id: 'faq-title', className: 'svc-faq__head' })}
     ${faq(service.faq.slice(0, 4), { name: `faq-${service.slug}`, className: 'svc-faq__list' })}
     <div class="svc-faq__more">
-      <p class="svc-faq__lede">Anything else, ask on the call or email <a class="svc-faq__mail" href="mailto:${email}">${email}</a>.</p>
-      ${linkArrow({ label: 'Ask on a call', href: ctx.bookHref(service.slug) })}
+      <p class="svc-faq__lede">Anything else, <a href="${ctx.bookHref(service.slug)}">ask on the call</a> or email <a class="svc-faq__mail" href="mailto:${email}">${email}</a>.</p>
     </div>
   </div>
 </section>`;
@@ -372,8 +370,13 @@ function closing(ctx, service) {
 
 // --- page ----------------------------------------------------------------------------------------
 
+// A page the generator publishes (listed and indexable). /replace/ is a noindex stub until Week 4.
+const isPublished = (ctx, path) => (ctx.pages || []).some((p) => p.path === path && !p.noindex);
+
 export function servicePage(ctx, service, opts = {}) {
   if (!service) throw new Error('servicePage(): unknown service');
+  // Calculator promises wait for the calculator (services.mjs untilCalculator; C10).
+  if (service.untilCalculator && !isPublished(ctx, '/replace/')) service = { ...service, ...service.untilCalculator };
   return html`<div class="svc svc--${service.slug}" data-figure="${service.figure}">
 ${hero(ctx, service)}
 ${photoBandSection(ctx, service)}

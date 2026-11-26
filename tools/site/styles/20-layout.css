@@ -7,9 +7,8 @@
 
    Breakpoints (em, so they follow the visitor's text size):
      below 48em  phones: masthead 64px with "Menu", bottom bar on, no folio
-     48em        folio strip on (28px, scrolls away), bottom bar off, call
-                 button in the masthead beside "Menu"
-     64em        full nav (nav.js matches this), masthead 76px
+     48em        folio strip on (28px, scrolls away), bottom bar off
+     64em        full nav and call button (nav.js matches this), masthead 76px
      80em        the mono note beside the wordmark; footer brand beside its columns
    Loads before 30-components/40-utilities, so rules that adjust a design-system
    class (.btn, .container) use two classes to win regardless of order.
@@ -65,6 +64,11 @@
   z-index: var(--z-header);
   background: var(--bg-0);
   border-bottom: 1px solid var(--line-2);
+}
+
+/* Keep the folio link and its focus ring in view while tabbing on a scrolled page. */
+.site-header:has(.folio :focus) {
+  top: 0;
 }
 
 /* Anchor jumps clear the masthead. From 48em the header box at the top of the
@@ -263,25 +267,15 @@
   transform: scaleX(1);
 }
 
-/* The call button: in the masthead from 48em (tablets have no bottom bar);
-   the bottom bar carries it below. */
+/* The desktop nav carries the call button. The menu carries it below 64em. */
 .site-header .site-header__cta {
   display: none;
   flex: none;
   white-space: nowrap;
 }
 
-/* Tablets: the masthead's call button is inert while the menu is open (nav.js)
-   and the menu has its own, so it steps aside: one live call action. */
-html.is-menu-open .site-header .site-header__cta {
-  visibility: hidden;
-}
-
-@media (min-width: 48em) {
-  .site-header .site-header__cta { display: inline-flex; }
-}
-
 @media (min-width: 64em) {
+  .site-header .site-header__cta { display: inline-flex; }
   .site-nav { display: block; }
   .site-header__inner { gap: 28px; }
 }
@@ -353,6 +347,13 @@ html.is-menu-open .site-header .site-header__cta {
   width: 12px;
   height: 12px;
   margin-inline: 8px;
+}
+
+/* At narrow widths with enlarged text, keep the full Menu or Close label
+   and its tap target. The accompanying glyph would collide with the wordmark. */
+@media (max-width: 12em) {
+  .nav-toggle .nav-toggle__icon,
+  .nav-jump .nav-toggle__icon { display: none; }
 }
 
 @media (hover: hover) {
@@ -483,9 +484,8 @@ html.is-menu-open .site-header .site-header__cta {
   .mobile-menu__email:hover { text-decoration-color: var(--signal); }
 }
 
-/* Tablets: a contents page with a margin column. The rows take columns 1-8,
-   the call button, email and note sit beside them in 9-12 (the masthead's own
-   call button steps aside while the menu is open). */
+/* Tablets: a contents page with a margin column beside the navigation rows
+   for the call button, email and reply note. */
 @media (min-width: 48em) {
   .mobile-menu__inner {
     display: grid;

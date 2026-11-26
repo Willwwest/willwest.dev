@@ -196,7 +196,7 @@ export const photos = [
     srcAvif: '/assets/evidence-532.d9ecc35e.avif',
     srcAvifSmall: null,
     srcAvifSmallWidth: null,
-    alt: 'On-screen output: 25 fixes applied across all 5 ETLs, zero errors',
+    alt: 'On-screen output: 25 fixes applied across all 5 ETLs, zero errors applying the changes',
     caption: 'The fix log, as it appeared to the room',
     width: 532,
     height: 492,
@@ -350,7 +350,7 @@ export const ledger = [
   },
   {
     value: '25',
-    label: 'fixes across 5 ETLs with zero errors, in a live mortgage pipeline audit',
+    label: 'fixes across 5 ETLs in a live mortgage pipeline audit, with zero errors applying the changes',
     source: 'Read the audit',
     href: '/work/domo-ai-pipeline-audit/',
   },
@@ -358,15 +358,15 @@ export const ledger = [
 
 // The ruler (C4, 8.16; drawn by ui.mjs ruler()): legacy "How I work" ("five minutes, sometimes
 // ten; a usable prototype takes an afternoon, and production runs one to four weeks"). `span` is
-// each mark's range in minutes; it only places the mark on the log scale and is never printed. An
-// afternoon is drawn as three to five hours.
+// each numeric mark's range in minutes; it only places the mark on the log scale and is never
+// printed. "An afternoon" has no span: ruler() draws it as one approximate tick.
 const DAY = 24 * 60;
 export const ruler = {
   label: 'How fast a build moves',
   caption: 'Drawn to a log scale, minutes to weeks.',
   marks: [
     { value: '5–10 min', label: 'an agent on your live data', span: [5, 10] },
-    { value: 'An afternoon', label: 'a usable prototype', span: [180, 300] },
+    { value: 'An afternoon', label: 'a usable prototype' },
     { value: '1–4 weeks', label: 'production, for most scopes', span: [7 * DAY, 28 * DAY] },
   ],
 };

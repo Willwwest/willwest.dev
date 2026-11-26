@@ -29,7 +29,7 @@
 // Ids passed to tabs() and the field helpers must be unique on the page (build.mjs fails on
 // duplicates) and must start with a letter: [A-Za-z][A-Za-z0-9_-]*.
 
-import { html, raw, attrs, SafeHtml } from '../lib/html.mjs';
+import { html, raw, attrs, SafeHtml, nobreak } from '../lib/html.mjs';
 import { BUILD_SERVICES } from '../data/pricing.mjs';
 
 // --- small internals -------------------------------------------------------------------------
@@ -67,8 +67,8 @@ function mergeAttrs(ours, extra = {}) {
 // Text, an array of paragraphs, or ready-made SafeHtml.
 function richText(value) {
   if (value instanceof SafeHtml) return value;
-  if (Array.isArray(value)) return value.map((p) => (p instanceof SafeHtml ? p : html`<p>${p}</p>`));
-  return html`<p>${value}</p>`;
+  if (Array.isArray(value)) return value.map((p) => (p instanceof SafeHtml ? p : html`<p>${nobreak(p)}</p>`));
+  return html`<p>${nobreak(value)}</p>`;
 }
 
 // --- icons -----------------------------------------------------------------------------------
@@ -267,10 +267,12 @@ export const RULER_COLS = 40;
 export const RULER_SCALE = [1, 8 * 7 * 24 * 60]; // minutes: 1 min to 8 weeks
 const MINUTES = { min: 1, minute: 1, minutes: 1, h: 60, hr: 60, hrs: 60, hour: 60, hours: 60, day: 1440, days: 1440, wk: 10080, wks: 10080, week: 10080, weeks: 10080 };
 
-/** Minutes [lo, hi] read from a ruler value: '5–10 min', '1–4 wks', 'An afternoon' (3–5 hours). */
-export function rulerSpan(value) {
+/** Minutes [lo, hi] for a duration or the position of a milestone. */
+export function rulerSpan(value, span = null) {
   const s = String(value ?? '');
-  if (/afternoon/i.test(s)) return [180, 300];
+  // An afternoon is a qualitative milestone. Four hours locates its tick on the drawing.
+  if (/\bafternoon\b/i.test(s)) return [240, 240];
+  if (span) return span;
   if (/\bmorning\b/i.test(s)) return [120, 240];
   const m = /(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?\s*(minutes?|min|hours?|hrs?|h|days?|weeks?|wks?)\b/i.exec(s);
   if (!m) throw new Error(`ruler(): cannot read a duration from "${s}"; pass span: [loMinutes, hiMinutes]`);
@@ -300,8 +302,8 @@ export function ruler(marks, opts = {}) {
   const N = RULER_COLS;
   const at = (min) => Math.min(N, Math.max(0, Math.round((Math.log(min / lo) / Math.log(hi / lo)) * N)));
   const placed = (marks || []).map((m) => {
-    const [a, b] = m.span || m.minutes || rulerSpan(m.value);
-    return { ...m, s: at(a), e: at(b) };
+    const [a, b] = rulerSpan(m.value, m.span || m.minutes);
+    return { ...m, s: at(a), e: at(b), isRange: a < b };
   });
   placed.sort((x, y) => x.s - y.s);
   placed.forEach((m, i) => {
@@ -314,7 +316,7 @@ export function ruler(marks, opts = {}) {
   const svg = html`<svg class="ruler__scale" width="100%" height="16" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
     <line class="ruler__base" x1="0" x2="100%" y1="15.5" y2="15.5"/>
     ${minor}
-    ${placed.map((m) => html`<line class="ruler__major" x1="${pct(m.s)}" x2="${pct(m.s)}" y1="2" y2="16"/><rect class="ruler__range" x="${pct(m.s)}" y="13" width="${pct(m.e - m.s)}" height="3"/>`)}
+    ${placed.map((m) => html`<line class="ruler__major" x1="${pct(m.s)}" x2="${pct(m.s)}" y1="2" y2="16"/>${m.isRange ? html`<rect class="ruler__range" x="${pct(m.s)}" y="13" width="${pct(m.e - m.s)}" height="3"/>` : null}`)}
   </svg>`;
   const cells = [];
   if (placed.length && placed[0].s > 0) cells.push(html`<td class="ruler__gap" colspan="${placed[0].s}"></td>`);

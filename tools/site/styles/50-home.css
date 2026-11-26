@@ -214,6 +214,28 @@
   }
 }
 
+/* The portrait spans both rows. Put its extra height in the proof row, so on
+   laptops the proof follows the offer even when the photo is much taller. */
+@media (min-width: 64em) and (max-width: 79.99em) {
+  .cover { padding-top: 28px; }
+
+  .cover__grid {
+    grid-template-rows: auto auto max-content 1fr auto;
+    row-gap: 20px;
+  }
+
+  .cover__offer {
+    padding-top: 0;
+    gap: 16px;
+  }
+
+  .cover__proof {
+    align-self: start;
+    padding-top: 12px;
+  }
+  .cover__deck { max-width: 44ch; }
+}
+
 @media (min-width: 80em) {
   /* the offer rail spans rows 1-3 and is the taller side: its extra height
      goes to the proof row, so the dateline and H1 stay together at the top */
@@ -383,15 +405,26 @@
 /* line-height .8 lets the figures rise above the line box; the top padding
    keeps them clear of the services index above (the section opens tight) */
 .record__numeral {
+  position: relative;
   padding-top: .16em;
-  padding-bottom: .06em;
-  border-bottom: 1px solid var(--line-2);
+  padding-bottom: .03em;
+  text-box: trim-end cap alphabetic;
+  /* Allow room below the baseline for the rounded foot of the 6. */
+  overflow: clip;
+}
+
+.record__numeral::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: .03em;
+  border-top: 1px solid var(--line-2);
 }
 
 .record__label {
   display: block;
   max-width: 28ch;
-  margin-top: 16px;
+  margin-top: 8px;
   font-size: var(--text-base);
   line-height: 1.5;
   color: var(--ink-2);
@@ -650,11 +683,14 @@
 }
 
 .home-saas__title {
-  max-width: 14ch;
+  max-width: 21ch;
+  container: saas-title / inline-size;
 }
 
-.home-saas__lede {
-  margin-top: 24px;
+/* "build-versus-buy" (about 6.75em) stays on one line until the heading itself is narrower than
+   the compound, as with 200% text on a phone; then it may break at its hyphens (WCAG 1.4.4). */
+@container saas-title (max-width: 7em) {
+  .home-saas__title .nowrap { white-space: normal; }
 }
 
 .home-saas__price {
@@ -711,18 +747,23 @@
 @media (min-width: 64em) {
   .home-saas__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    row-gap: 40px;
+    row-gap: 24px;
+  }
+
+  .home-saas__title {
+    grid-column: 1 / 8;
+    grid-row: 1;
   }
 
   .home-saas__note {
-    grid-column: 7 / -1;
+    grid-column: 8 / -1;
     grid-row: 1;
     text-align: right;
   }
 
   .home-saas__text {
     grid-column: 1 / 6;
-    grid-row: 1 / 3;
+    grid-row: 2;
   }
 
   .home-saas__figure {
@@ -734,13 +775,14 @@
   .home-saas__keep {
     grid-column: 1 / -1;
     grid-row: 3;
+    margin-top: 16px;
   }
 }
 
 /* --------------------------------------------------------------------------
    7. Training and hackathons (spread): h2 + deck cols 1-6, the seats plate
-   and its tier rows cols 7-12; then the photo pair cols 1-8 and Will's line
-   cols 9-12.
+   and its tier rows cols 7-12; Will's customer line belongs to the workshop
+   caption. The separately captioned Logisteed photo closes the row.
    -------------------------------------------------------------------------- */
 .home-train__grid {
   display: grid;
@@ -772,13 +814,11 @@
   margin-top: 56px;
 }
 
-.home-train__aside {
-  margin-top: 40px;
-}
-
 /* Will's own line, set as a plain sentence: no quotation marks, no italic. */
 .home-train__line {
+  display: block;
   max-width: 20ch;
+  margin-top: 16px;
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 1.3889rem + .4938vw, 1.75rem);
   font-weight: 400;
@@ -811,17 +851,31 @@
   }
 
   .home-train__photos {
-    grid-column: 1 / 9;
+    grid-column: 1 / -1;
     grid-row: 3;
-    margin-top: 56px;
   }
 
-  .home-train__aside {
-    grid-column: 9 / -1;
-    grid-row: 3;
-    align-self: end;
-    margin-top: 0;
-    padding-bottom: 72px;
+  .home-train__photos.photo-pair[data-count="2"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-train__photos .photo-pair__item:first-child {
+    display: grid;
+    grid-column: span 2;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  /* Top-aligned, so its edge lines up with the second photo (whose caption sits below it). */
+  .home-train__photos .photo-pair__item:first-child .photo-pair__frame {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .home-train__photos .photo-pair__item:first-child figcaption {
+    grid-column: 1;
+    grid-row: 1;
   }
 }
 

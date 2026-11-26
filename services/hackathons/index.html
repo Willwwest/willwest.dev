@@ -21,8 +21,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23F4F4F1&#39;/%3E%3Ccircle cx=&#39;32&#39; cy=&#39;32&#39; r=&#39;22&#39; fill=&#39;none&#39; stroke=&#39;%2314161A&#39; stroke-width=&#39;1.5&#39;/%3E%3Ccircle cx=&#39;47.56&#39; cy=&#39;16.44&#39; r=&#39;7&#39; fill=&#39;%23CC2E1A&#39;/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/libre-franklin-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.be3e22cc76.css">
-<script type="module" src="/assets/site/site.5379a31351.js"></script>
+<link rel="stylesheet" href="/assets/site/site.c8fb082981.css">
+<script type="module" src="/assets/site/site.e1eb61288a.js"></script>
 </head>
 <body class="page-service">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -43,7 +43,7 @@
         <li><a class="site-nav__link" href="/services/" aria-current="true">Services</a></li><li><a class="site-nav__link" href="/work/">Work</a></li><li><a class="site-nav__link" href="/replace/">Replace SaaS</a></li><li><a class="site-nav__link" href="/partners/">Partners</a></li><li><a class="site-nav__link" href="/pricing/">Pricing</a></li>
       </ul>
     </nav>
-    <a href="/book/?topic=hackathons" class="btn btn--primary btn--sm site-header__cta"><span class="btn__label">Set up a call</span></a>
+    <a data-yield-primary href="/book/?topic=hackathons" class="btn btn--sm site-header__cta"><span class="btn__label">Set up a call</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="nav-toggle__face nav-toggle__face--closed"><span class="nav-toggle__label">Menu</span><svg class="icon icon--menu nav-toggle__icon" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="nav-toggle__face nav-toggle__face--open"><span class="nav-toggle__label">Close</span><svg class="icon icon--close nav-toggle__icon nav-toggle__icon--close" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span></button>
     <a class="nav-jump" href="#footer-nav"><span class="nav-toggle__face"><span class="nav-toggle__label">Menu</span><svg class="icon icon--menu nav-toggle__icon" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
   </div>
@@ -87,7 +87,7 @@
     <div class="jsheet__paper">
       <p class="jsheet__head"><span class="jsheet__title">Hosted hackathon · 1–2 days</span><span class="jsheet__sub">Judging sheet</span></p>
       <!-- QA: on the narrowest phones the four columns may not fit; the sheet then scrolls inside the plate (data-qa-ignore), never the page. -->
-      <div class="jsheet__scroll" data-qa-ignore="overflow">
+      <div class="jsheet__scroll" role="region" aria-label="Judging sheet" tabindex="0" data-qa-ignore="overflow">
         <table class="jsheet__table">
           <caption class="visually-hidden">Hosted hackathon · 1–2 days: an example judging sheet with empty scores</caption>
           <thead><tr><th scope="col" class="">Team</th><th scope="col" class="jsheet__score">Impact</th><th scope="col" class="jsheet__score">Feasibility</th><th scope="col" class="jsheet__score is-ringed"><span class="jsheet__ringed">Fund next<svg class="jsheet__ring" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><ellipse cx="50" cy="20" rx="48" ry="17" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></span></th></tr></thead>
@@ -176,7 +176,7 @@
     <ul class="offer__list" role="list" aria-label="What's included"><li>Prep with your leads</li><li>Facilitation, judging and the demos</li><li>Working prototypes your teams keep</li><li>A ranked shortlist to fund next</li></ul>
   </article>
 </div>
-      <p class="svc-cost__line">A hosted hackathon is $15,000–$40,000 for one or two days, including prep with your leads.</p>
+      <p class="svc-cost__line">Prep with your leads is included in the event price.</p>
     </div>
     <div class="svc-side__foot">
       <ol class="notes svc-cost__notes" role="list">
@@ -189,7 +189,7 @@
 <section class="section section--tight svc-faq" id="faq" aria-labelledby="faq-title">
   <div class="container">
     <div class="shead shead--titled svc-faq__head">
-  <div class="shead__bar"><h2 class="h2 shead__title" id="faq-title">Questions</h2><p class="meta shead__note">Asked on most first calls</p></div>
+  <div class="shead__bar"><h2 class="h2 shead__title" id="faq-title">Questions</h2></div>
   
 </div>
     <div class="faq svc-faq__list">
@@ -201,12 +201,11 @@
     <div class="faq__a"><p>The working prototypes your teams build, and a ranked shortlist of what to fund next.</p></div>
   </details><details class="faq__item" name="faq-hackathons">
     <summary class="faq__q"><span class="faq__q-text">What happens to the winning idea?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
-    <div class="faq__a"><p>It can become an MVP build, quoted in writing like any other: $15,000–$30,000 over two to four weeks.</p></div>
+    <div class="faq__a"><p>It can become an MVP build, quoted in writing like any other: <span class="nowrap">$15,000–$30,000</span> over two to four weeks.</p></div>
   </details>
 </div>
     <div class="svc-faq__more">
-      <p class="svc-faq__lede">Anything else, ask on the call or email <a class="svc-faq__mail" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a>.</p>
-      <a href="/book/?topic=hackathons" class="link-arrow"><span class="link-arrow__label">Ask on a call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+      <p class="svc-faq__lede">Anything else, <a href="/book/?topic=hackathons">ask on the call</a> or email <a class="svc-faq__mail" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a>.</p>
     </div>
   </div>
 </section>

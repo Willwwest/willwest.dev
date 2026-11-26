@@ -88,6 +88,7 @@ const toggleFace = html`<span class="nav-toggle__face nav-toggle__face--closed">
 export function header(ctx) {
   const book = pageBook(ctx);
   const note = ctx.site.mastNote;
+  const yieldPrimary = ctx.page.section === '/services/';
   return html`<header class="site-header" data-site-header>
   ${folio(ctx)}
   <div class="container site-header__inner">
@@ -100,7 +101,11 @@ export function header(ctx) {
         ${navItems(ctx).map((item) => html`<li>${navLink(item, ctx, 'site-nav__link')}</li>`)}
       </ul>
     </nav>
-    ${button({ label: callLabel(), href: book, variant: 'primary', size: 'sm', icon: null, className: 'site-header__cta', attrs: { 'aria-current': currentFor(book, ctx) } })}
+    ${button({
+      label: callLabel(), href: book, variant: yieldPrimary ? 'outline' : 'primary',
+      size: 'sm', icon: null, className: 'site-header__cta',
+      attrs: { 'aria-current': currentFor(book, ctx), 'data-yield-primary': yieldPrimary },
+    })}
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">${toggleFace}</button>
     <a class="nav-jump" href="#${FOOTER_NAV_ID}"><span class="nav-toggle__face"><span class="nav-toggle__label">Menu</span>${icon('menu', { className: 'nav-toggle__icon' })}</span></a>
   </div>

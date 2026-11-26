@@ -129,10 +129,12 @@
   .display { font-size: min(var(--text-hero), 6.75vw); }
 }
 
-/* Service H1: 41 / 57 / 80. */
+/* Service H1: 41 / 57 / 80 at the default text size. The viewport term
+   fits long words on enlarged phone layouts. The rem floor follows reader
+   settings even when the initial browser font size and the root size differ. */
 .h1 {
   max-width: 15ch;
-  font-size: var(--text-display);
+  font-size: clamp(1.375rem, 13.5vw, var(--text-display));
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
 }
@@ -747,16 +749,15 @@
   color: var(--ink-3);
 }
 
-.table .is-num {
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Rate card (.price-table): row heads in Newsreader 22, descriptions Franklin 15, time in mono 12,
    prices Newsreader 500 tabular right-aligned. Below 48em every row stacks: name and price on one
    line, then the description, then the time. */
 .price-table {
   min-width: 0;
+}
+
+.price-table:has(td.price-table__offer) {
+  container: rates / inline-size;
 }
 
 .price-table__table {
@@ -890,7 +891,11 @@ td.price-table__offer {
     grid-row: 1;
   }
 
+  /* Anchor the amount itself at the end. WebKit can retain the fallback
+     face's inline offset after the tabular Newsreader figures load. */
   .price-table__table tbody > tr > .price-table__price {
+    display: flex;
+    justify-content: flex-end;
     grid-column: 2;
     grid-row: 1;
     align-self: baseline;
@@ -925,6 +930,37 @@ td.price-table__offer {
 
   .price-table__time {
     white-space: nowrap;
+  }
+}
+
+/* Enlarged text on a phone (200%: the 288px column is about 9em of its own text): the range
+   cannot share a line with the service name, so it drops under it and may break after the
+   en dash. At normal sizes the column is 18em or more and nothing changes (WCAG 1.4.4). */
+@container rates (max-width: 12em) {
+  .price-table__table tbody > tr > .price-table__price {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-content: flex-start;
+  }
+
+  .price-table__price .price {
+    white-space: normal;
+  }
+}
+
+/* A four-column starting-offer table also lives in a narrow home sidebar.
+   Let time wrap there so the offer has room, even on a wide viewport. */
+
+@media (min-width: 48em) {
+  @container rates (max-width: 45rem) {
+    .price-table__table tbody th[scope="row"] {
+      width: 22%;
+    }
+
+    .price-table__time {
+      width: 7.5em;
+      white-space: normal;
+    }
   }
 }
 
@@ -988,6 +1024,20 @@ td.price-table__offer {
 
 @media (min-width: 64em) {
   .logo-strip__cols { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  .logo-strip__col {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 16px;
+  }
+
+  .logo-strip__head {
+    align-content: end;
+    margin-bottom: 0;
+  }
+
+  .logo-strip__list { align-self: start; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1120,10 +1170,12 @@ td.price-table__offer {
 }
 
 .ruler > figcaption {
+  display: none;
   margin-top: 16px;
 }
 
 @media (min-width: 48em) {
+  .ruler > figcaption,
   .ruler__scale {
     display: block;
   }
@@ -2008,10 +2060,6 @@ textarea.input {
   max-width: 440px;
 }
 
-.sg-figure-missing {
-  padding: 16px 0;
-}
-
 /* Colour ------------------------------------------------------------------ */
 .sg-swatches {
   display: grid;
@@ -2742,6 +2790,7 @@ textarea.input {
 
 .sg-mini-rows li {
   display: grid;
+  align-items: baseline;
   grid-template-columns: 22px minmax(0, 1fr) auto;
   gap: 6px;
   padding: 6px 0;

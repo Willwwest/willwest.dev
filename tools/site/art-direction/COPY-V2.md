@@ -288,7 +288,7 @@ rest is one sentence. Where the table gives a short caption, it is the whole cap
 | field-logisteed-880 | Logisteed · Tokyo | With the Logisteed team, Tokyo | Don't call Logisteed a client or a training customer (F-8) |
 | field-transit-880 | Between meetings · Tokyo. Building from the back seat between customer meetings in Tokyo. | Building from the back seat between customer meetings in Tokyo | Legacy. FDE page |
 | field-mainstage-1000 | Domopalooza mainstage | A Domopalooza mainstage hall filling before a session | Legacy |
-| evidence-532 | The fix log, as it appeared to the room | On-screen output: 25 fixes applied across all 5 ETLs, zero errors | Legacy |
+| evidence-532 | The fix log, as it appeared to the room | On-screen output: 25 fixes applied across all 5 ETLs, zero errors applying the changes | Legacy |
 | third-strand-1024 | Third Strand Coffee Co. · Glendale, Arizona | Third Strand Coffee Co. home page: the headline "Poured with heart." beside an iced latte, with Order ahead and See the menu buttons | Never "launched" or "live" (R§2) |
 | milwaukee-720/1400 | Milwaukee Tool · demo day | Will West with a customer and a cart stacked with Milwaukee tools at a demo day | About page only, with "I came to engineering through sales." |
 | headshot-384 | none | "" next to the name (sign-off, signature); "Will West" where it stands alone | |
@@ -355,7 +355,8 @@ in the browser for `America/Phoenix` (MST, UTC−7, no daylight saving), never t
 - **Deck:** Agents and custom apps, built inside your systems and through your security review, then
   handed to the team that will run them. Most scopes reach production in one to four weeks.
 - **Primary:** Set up a 20-minute call (becomes "Book a 20-minute call" once `site.bookingUrl` is set)
-- **Secondary link:** See prices
+- **Secondary link:** See prices (to `/pricing/` once the generated pricing page is public; until
+  then it jumps to the home rate card, `#prices`)
 - **Sign-off (beside the headshot):** **You talk to the person who writes the code.** A written, fixed
   quote within 24 hours, and a Day-1 refundable checkpoint on every build.
 - **Proof line:** 200+ AI applications in production across 100+ enterprises, from banks and insurers
@@ -408,7 +409,7 @@ proof.mjs `logos`, `industries`, `logosNote`.
 
 | No. | Name (from services.mjs) | Line | Price | Time |
 | --- | --- | --- | --- | --- |
-| 01 | Website build & management | A custom site live in two to three weeks, then hosted and edited on a monthly plan. | from $4,000 | 2–3 weeks |
+| 01 | Website build & management | A custom site in two to three weeks, then hosted and edited on a monthly plan. | from $4,000 | 2–3 weeks |
 | 02 | Forward deployed engineering | I build AI inside your systems, through your security review, and hand it to your team. | from $2,000 | 1 week |
 | 03 | Agentic workflow optimization | I map one team's repeat work and put the best target on an agent. | from $5,000 | 2–3 weeks |
 | 04 | SaaS replacement | Rebuild a per-seat tool as an app you own, or find out it's worth keeping. | from $10,000 | 3–6 weeks |
@@ -441,7 +442,7 @@ project and you get a written, fixed quote within 24 hours. I read every message
 | 12 | industries, from banking to higher education | Built at Domo and through independent consulting |
 | 100s | people trained across departments and inside customer organizations, through the training beneath the Domo practice | Domo |
 | 5 | agents built live and unrehearsed inside Domo's CEO keynote at Domopalooza 2026 | Watch the keynote (link) |
-| 25 | fixes across 5 ETLs with zero errors, in a live mortgage pipeline audit | Read the audit (link) |
+| 25 | fixes across 5 ETLs in a live mortgage pipeline audit, with zero errors applying the changes | Read the audit (link) |
 
 - **Ruler row, label:** How fast a build moves
 - **Marks:** 5–10 min · an agent on your live data / An afternoon · a usable prototype / 1–4 weeks ·
@@ -473,7 +474,8 @@ Never "I built 200+" (F-10), never "I trained hundreds" (F-11).
 
 **Side story**
 - **Meta:** Domo · Pipeline audit · 31 March 2026
-- **Figures:** 25 fixes · 5 ETLs · 0 errors
+- **Figures:** 25 fixes · 5 ETLs · 0 errors applying fixes (the zero counts errors applying the fixes,
+  as the case study says; the printout head below keeps the stage tally verbatim)
 - **Headline:** A misspelled filter, found live on stage
 - **Body:** Two mortgage dataflows ran without an error and still produced wrong numbers. Eleven
   branches of one rule tested the same value, and a filter written as "Prinicial residence" dropped
@@ -519,14 +521,16 @@ proof.mjs `media`; L-ts; R§2.
 
 - **H2:** The build-versus-buy line moved.
 - **Lede:** Most core SaaS functions a company pays for every month can now be rebuilt, fitted to how
-  your team works, and owned outright. Some tools are still worth keeping, and the calculator uses your
-  numbers to show which.
-- **Price line:** A replacement app is $10,000–$40,000, built in three to six weeks.
-- **CTA:** Run your numbers
-- **Note (mono):** No savings figures here. The calculator uses your numbers.
+  your team works and owned outright. Some tools are still worth keeping.
+- **Price line:** Replacing one tool costs $10,000–$40,000 and takes three to six weeks. (The row
+  covers one replacement app; the six outlines are examples to assess.)
+- **CTA:** Run your numbers → `/replace/`. Until the calculator page is public: "See replacement
+  pricing" → `/services/saas-replacement/#cost`, and no note. The generator switches back on its own.
+- **Note (mono, only while the calculator is public):** No savings figures here. The calculator uses
+  your numbers.
 - **Figure labels:** CRM · Tasks · Forms · Dashboards · Help desk · Booking → Your app · your data ·
   your workflow · your code. Under the pile: 6 renewals · per seat. Under the block: 1 build · owned.
-- **Figure caption:** Six rented tools and one app you own.
+- **Figure caption:** Six examples of tools to assess. The quote covers one replacement app.
 - **List heading:** Keep the SaaS when
 - **List:** `keepSaasWhen` as written (four items).
 
@@ -577,7 +581,8 @@ No logos, rates, URLs or fit claims. Partner pages use the detail sentences in E
   person who writes the code.
 - **Margin notes:** 1 Day-1 refundable checkpoint, on every build. / 2 A written, fixed quote within
   24 hours. / 3 Price fixed before work starts. (Bodies from B2.)
-- **Primary:** Set up a 20-minute call · **Link:** See all prices
+- **Primary:** Set up a 20-minute call · **Link:** See all prices (shown once the generated `/pricing/`
+  page is public; until then each service name in the table links to its page's `#cost` block)
 
 | Service | Starting offer | Time | Price |
 | --- | --- | --- | --- |
@@ -619,18 +624,19 @@ B2.
 
 - **Label:** Services
 - **H1:** Seven services, each with a published price
-- **Lede:** Every service starts with a fixed offer you can read before calling. Send a line about the
-  project and you get a written, fixed quote within 24 hours; I read every message myself.
+- **Lede:** Every service starts with a fixed offer you can read before calling.
 - **Primary:** Set up a 20-minute call
-- **Secondary:** See prices
-- **Hero notes (right column):** the three B2 guarantees with their scope labels (Every build · Every
-  service · Every service)
+- **Secondary:** See prices (jumps to the seven offers, `#all`)
+- **Hero notes (right column, D5):** heading "Service terms", lede "Two terms cover everything. The
+  Day-1 checkpoint covers builds." Then the two universal B2 guarantees, each scoped "Every service",
+  and the Day-1 checkpoint scoped "Every build". The quote row follows its canonical title with "Send
+  a line about the project. I read every message myself."
 
 ### D2. Service sheets (number, name, one line, three deliverables, entry offer)
 
 | Heading | Line | Three deliverables | Foot |
 | --- | --- | --- | --- |
-| Website build and management | A custom site live in two to three weeks, then hosted and edited on a monthly plan. | Custom design and copy · Tested on phone, tablet and desktop · Hosting, updates and edits after launch | Launch site $4,000–$8,000 · 2–3 weeks |
+| Website build and management | A custom site in two to three weeks, then hosted and edited on a monthly plan. | Custom design and copy · Tested on phone, tablet and desktop · Hosting, updates and edits after launch | Launch site $4,000–$8,000 · 2–3 weeks |
 | Forward deployed engineering | I build AI inside your systems, through your security review, and hand it to your team. | A working prototype on your real data · Connectors, pipelines and permissions underneath · Handoff to the team that will run it | Idea Sprint $2,000–$3,000 · 1 week |
 | Agentic workflow optimization | I map one team's repeat work and put the best target on an agent. | A map of one team's repeat work · Ranked targets, with the hours at stake · One agent in production, with human checkpoints | Workflow audit + 1 agent $5,000–$12,000 · 2–3 weeks |
 | SaaS replacement | Rebuild a per-seat tool as an app you own, or find out it's worth keeping. | A keep-or-replace call on each tool · One custom app on your data · Your data migrated from the old tool | Replacement app $10,000–$40,000 · 3–6 weeks |
@@ -658,23 +664,23 @@ B2.
 
 ### D5. Terms (replaces "Same rules, every time.")
 
-- **H2:** Terms on every service
-- **Lede:** Two terms cover everything. The Day-1 checkpoint covers builds.
-- **Items:** the three B2 guarantees, with their scope labels.
+Merged into the hero's right column (D1): **heading** Service terms · **lede** Two terms cover
+everything. The Day-1 checkpoint covers builds. · **items** the two universal B2 guarantees first,
+then the build-only checkpoint, with their scope labels.
 
 ### D6. Partner bench
 
 - **H2:** Offered through partners
-- **Lede:** Card processing, private model inference, and a team for BI and heavier builds.
+- **Lede:** Card processing, private model inference and a team for BI and heavier builds.
 - **Nameplates:** as in C8, with "About …" links.
 
 ### D7. Closing letter
 
 - **Salutation:** To whoever owns the problem,
-- **H2:** Start with a 20-minute call.
-- **Lede:** Or send one line about the project to quotes@willwest.dev and get a written, fixed quote
-  within 24 hours.
-- **Primary:** Set up a 20-minute call · **Secondary:** See prices
+- **H2:** Tell me about the workflow.
+- **Lede:** Send one line about the project and get a written, fixed quote within 24 hours.
+- **Primary:** Set up a 20-minute call · **Beside it:** the shared letter's linked
+  quotes@willwest.dev line (no second price link, no repeated address)
 - **Promises:** Day-1 refundable checkpoint on every build · Price fixed before work starts
 
 **Sources (D):** pricing.mjs (all prices, offers, timelines, includes); L-pricing ("A week to test
@@ -699,8 +705,8 @@ deliverables (offer); training.mjs (tracks, playbook); proof.mjs; R§1, R§6.
 | #get | per page | Lede = the page's "What you get" intro |
 | #how | per page | Step titles are single plain verbs, set as run-in titles in a numbered list (no tracker) |
 | #proof | per page | Domo items carry "Built at Domo and through independent consulting." |
-| #cost | What it costs | Lede: "Published ranges. Your scope gets one fixed price, in writing, before work starts." |
-| #faq | Questions | Lede: "Anything else, ask on the call or email quotes@willwest.dev." Link: Ask on a call |
+| #cost | What it costs | Lede: "Published ranges. Your scope gets one fixed price, in writing, before work starts." Offer amounts and timelines sit in the priced columns; the page's *Line* below is a footnote on what the quote includes, which offer to choose or how the work is delivered |
+| #faq | Questions | Lede: "Anything else, ask on the call or email quotes@willwest.dev." The words "ask on the call" and the address are the links; no separate "Ask on a call" link |
 | #related | Related services | Tile line = the index line from C3 |
 | #partners | per page | Lines from C8 only |
 | Hero figure caption | per page (below) | One sentence; examples are labelled as examples |
@@ -715,9 +721,9 @@ deliverables (offer); training.mjs (tracks, playbook); proof.mjs; R§1, R§6.
   to three weeks. After launch, hosting, updates and edits are billed monthly.
 - **CTAs:** Start your site · See prices
 - **Spec block:** Start with: Launch site · Price: $4,000–$8,000 · Timeline: 2–3 weeks, then $300–$900/mo
-- **Hero figure (a page, marked up), callouts:** A Menu board · B Order ahead · C Directions · D Holiday
-  theme, switched on by date. **Caption:** **Third Strand Coffee Co.** Glendale, Arizona: menu board,
-  order-ahead and directions on one page.
+- **Hero figure (a page, marked up), callouts:** A Menu link · B Order ahead (red) · C Directions · D
+  String lights. **Caption:** **Third Strand Coffee Co.** Glendale, Arizona. The order-ahead button
+  sits beside the menu link.
 - **Closing-letter salutation:** To whoever owns the website,
 
 **#who · Who I build sites for**
@@ -732,23 +738,22 @@ deliverables (offer); training.mjs (tracks, playbook); proof.mjs; R§1, R§6.
 - Search basics: titles, sitemap, speed
 - Booking, quote or order-ahead flows
 - Launch on your domain
-- Monthly plan: hosting and security updates, uptime monitoring, content edits on request, one point
-  of contact
+- Monthly plan: hosting, security updates, monitoring and edits on request
 
 **#how · How a site gets built** (*lede:* Two to three weeks from the quote to launch.)
 1. **Scope.** Send a line about the business and what the site has to do. A written, fixed quote
    comes back within 24 hours.
 2. **Draft.** You review real pages with your own copy on them, early.
-3. **Launch.** I build it, test it on phone, tablet and desktop, and launch on your domain.
+3. **Launch.** I build it, test it on phone, tablet and desktop, then launch it on your domain.
 4. **Run.** After launch I host it, keep it updated and make your edits, on the monthly plan.
 
 **#proof · A recent build**
-- *Caption:* Third Strand Coffee Co. in Glendale, Arizona: signature drinks, the full menu board,
-  order-ahead and directions on one page. The holiday theme switches on by date.
+- *Caption:* I built the Third Strand Coffee Co. preview for a Glendale coffee shop. From November 20
+  through January 6, holiday bulbs replace the warm globe lights. (F-13: a private preview; the
+  Arizona-date selection and both light themes are in it.)
 
 **#cost · What it costs**
-- *Line:* A launch site is $4,000–$8,000 and takes two to three weeks. Management after launch is
-  $300–$900 a month.
+- *Line:* Your written quote states the launch price and monthly management separately.
 - *Guarantees:* Day-1 checkpoint (websites wording, pending, F-3) · Price fixed before work starts
 
 **#faq · Questions**
@@ -790,7 +795,7 @@ pending; ownership FAQ removed); B2.
 
 **#who · When to bring me in**
 - Your AI pilot demoed well and then couldn't be deployed
-- You're in banking, insurance, health or education, with a real security review ahead
+- You're in banking, insurance, health or education, with a security review ahead
 - Someone on your team owns a workflow that's ready to change
 
 **#get · What the build delivers**
@@ -815,16 +820,15 @@ own data moving.)
 **#proof · Work on governed enterprise data**
 - *Caption:* At Domopalooza 2026 I wired five agents to governed enterprise data with Claude Code, live
   and unrehearsed inside Domo's CEO keynote. The same keynote's pipeline audit logged 25 fixes across
-  5 ETLs, with zero errors. Built at Domo and through independent consulting.
+  5 ETLs, with zero errors applying the changes. Built at Domo and through independent consulting.
 - *Third item:* A 67-person delivery practice, built from zero at Domo inside a year.
 
 **#cost · What it costs**
-- *Line:* An Idea Sprint is $2,000–$3,000 for one week. An MVP build is $15,000–$30,000 over two to
-  four weeks, and Product Partner is $6,000–$10,000 a month after launch.
+- *Line:* The Idea Sprint tests the idea on your data before you commit to a build.
 - *Guarantees:* all three (B2).
 
 **#faq · Questions**
-1. **Do you work inside our environment?** Yes. The build happens in your systems, so your reviewers
+1. **Do you work inside our environment?** Yes, the build happens in your systems, so your reviewers
    judge working software in your own environment. I hit the connectors, sign-in, pipelines and
    access rules early instead of at the end.
 2. **What if the first day isn't the direction we want?** You stop, and the first payment is refunded.
@@ -864,12 +868,13 @@ L-home keynote card; L-audit; work.mjs; R§1 (ClearSquare, Go.AI).
 
 - **Hero H1:** I put agents on the work nobody documented.
 - **Subline:** I map one team's handoffs, approvals and copy-paste between systems, then put the best
-  target on an agent. People keep the judgment calls.
+  target on an agent.
 - **CTAs:** Set up a workflow call · See prices
 - **Spec block:** Start with: Workflow audit + 1 agent · Price: $5,000–$12,000 · Timeline: 2–3 weeks ·
   Quote: Written and fixed, within 24 hours
 - **Hero figure (an example workflow, marked up):** 1 Request arrives by email · 2 Retyped into the CRM
-  · 3 Checked against the policy sheet · 4 Approve? · 5 Filed, customer notified. **Red bracket:**
+  · 3 Checked against the policy sheet · 4 Approve? · 5 Filed, customer notified (on the branch labelled
+  "If approved" after the decision). **Red bracket:**
   Agent takes these. **Diamond label:** A person decides. **Caption:** An example, not a client
   workflow. The agent takes the repeat steps; a person keeps the approval.
 
@@ -879,8 +884,8 @@ L-home keynote card; L-audit; work.mjs; R§1 (ClearSquare, Go.AI).
 - A manager signs off the same request type every day
 
 **#get · What the workflow audit delivers**
-- *Intro:* Agents with human checkpoints take the mechanical parts. Your people keep the decisions
-  that need judgment.
+- *Intro:* I estimate the hours at stake and the risk for each task. You choose which one I build
+  first.
 - A map of one team's repeat work
 - Ranked automation targets, with the hours at stake
 - One agent in production on your systems
@@ -892,18 +897,17 @@ agent in production.)
 1. **Sit in.** I sit with the team and log the repeat work: handoffs, approvals, copy-paste between
    systems.
 2. **Rank.** Each task gets an hours-at-stake estimate and a risk call. You pick the first target.
-3. **Build.** One agent goes into production, with a person approving the judgment calls.
+3. **Build.** I build the agent for the workflow you chose and put it into production on your systems.
 4. **Reuse.** The patterns and checklists from the first agent carry over to the next one.
 
 **#proof · Agents built in public**
-- *Caption:* On Domo's podcast with CMO Mark Boothe, I built a human-resources agentic app live:
-  human-in-the-loop workflows, role-level security and pro-code App Studio builds, in 39 minutes. At
-  Domopalooza 2026 I built five more agents live in the CEO keynote. Built at Domo and through
-  independent consulting.
+- *Caption:* At Domopalooza 2026 I built five agents live in the CEO keynote. In a 39-minute podcast
+  episode with Domo CMO Mark Boothe, I built a human-resources app live. (39 minutes is the episode
+  runtime in the legacy source; the March keynote preceded the July episode.) Built at Domo and
+  through independent consulting.
 
 **#cost · What it costs**
-- *Line:* A workflow audit plus one agent is $5,000–$12,000 over two to three weeks. Larger builds are
-  priced as an MVP build, $15,000–$30,000.
+- *Line:* Larger workflows are scoped as an MVP build.
 - *Guarantees:* all three (B2).
 
 **#faq · Questions**
@@ -912,8 +916,8 @@ agent in production.)
    them.
 2. **Does the agent make the judgment calls?** No. Agents take the mechanical parts, and human
    checkpoints sit wherever a person has to decide.
-3. **Do running costs keep growing?** They come down. As the reusable parts get tighter, token use
-   falls and the model tier each task needs comes down with it.
+3. **Do running costs keep growing?** As the reusable parts improve, a task can use fewer tokens or
+   run on a smaller model.
 
 **#partners · Private inference through Go.AI** (*line:* Local or private model inference, sold through
 Go.AI.)
@@ -943,6 +947,12 @@ pricing.mjs `workflow-audit` (proposed), `mvp-build`; services.mjs `agentic-work
 - **Subline:** Most core SaaS functions can now be rebuilt in-house, fitted to how your team works.
   The audit also tells you which tools to keep.
 - **CTAs:** Run your numbers · See prices
+- **Until `/replace/` is public** (services.mjs `untilCalculator`, swapped in by the generator): the
+  primary is "Set up a 20-minute call"; the Decide step reads "Keep the SaaS wherever it still does the
+  job better. The audit says which tools those are."; the keep-list lede is "The audit says so
+  plainly." with no calculator link; the cost line is "What you save depends on your seats and
+  renewals, so I don't quote a savings figure."; FAQ 1 drops its calculator sentence; the letter lede
+  is "Send a line about it. A written, fixed quote comes back within 24 hours." with no secondary.
 - **Spec block:** Start with: Custom replacement app · Price: $10,000–$40,000 · Timeline: 3–6 weeks ·
   Quote: Written and fixed, within 24 hours
 - **Hero figure:** the bricks (C6 labels and caption).
@@ -980,8 +990,7 @@ pricing.mjs `workflow-audit` (proposed), `mvp-build`; services.mjs `agentic-work
   ("same ten" is an unsourced number).
 
 **#cost · What it costs**
-- *Line:* A replacement app is $10,000–$40,000 over three to six weeks. What you save depends on your
-  seats and renewals, so the calculator runs on your numbers.
+- *Line:* What you save depends on your seats and renewals, so the calculator runs on your numbers.
 - *Guarantees:* all three (B2).
 
 **#faq · Questions**
@@ -993,7 +1002,7 @@ pricing.mjs `workflow-audit` (proposed), `mvp-build`; services.mjs `agentic-work
    Product Partner at $6,000–$10,000 a month.
 
 **Closing letter** (salutation "To whoever owns the problem," unless given)
-- **H2:** Start with the tool you'd most like to cancel.
+- **H2:** Start with the tool you'd cancel first.
 - **Lede:** Run your own numbers first, or send a line about it for a written, fixed quote within 24
   hours.
 - **Primary:** Run your numbers · **Secondary:** Set up a 20-minute call
@@ -1054,8 +1063,7 @@ migrated from the old tool", "Code and data you own"), `product-partner`; servic
   have come through the training beneath it, across departments and inside customer organizations.
 
 **#cost · What it costs**
-- *Line:* From $3,500–$6,000 for a team of up to 25 to $12,000–$25,000 for an all-hands day of up to
-  200.
+- *Line:* I can run the session on site or remotely.
 - *Guarantees:* A written, fixed quote within 24 hours · Price fixed before work starts (no Day-1
   checkpoint).
 
@@ -1068,7 +1076,7 @@ migrated from the old tool", "Code and data you own"), `product-partner`; servic
    customer sessions have taken me as far as Tokyo.
 
 **Closing letter** (salutation "To whoever owns the problem," unless given)
-- **H2:** Send the headcount and the tools your teams use.
+- **H2:** Send your headcount and the tools you use.
 - **Lede:** A written, fixed quote comes back within 24 hours.
 - **Primary:** Set up a training call · **Secondary:** Email quotes@willwest.dev
 - **Promises:** A written, fixed quote within 24 hours · Price fixed before work starts
@@ -1120,7 +1128,7 @@ services.mjs FAQ (Claude Code for builders) (offer); L-home skills (Claude Code)
   practice built from zero at Domo, and hundreds trained across departments and customer teams.
 
 **#cost · What it costs**
-- *Line:* A hosted hackathon is $15,000–$40,000 for one or two days, including prep with your leads.
+- *Line:* Prep with your leads is included in the event price.
 - *Guarantees:* A written, fixed quote within 24 hours · Price fixed before work starts.
 
 **#faq · Questions**
@@ -1148,7 +1156,7 @@ your teams keep", "A ranked shortlist to fund next"), `mvp-build`; services.mjs 
 - **Hero label:** AI and business consulting
 - **Hero H1:** You talk to the person who writes the code.
 - **Subline:** A two-week AI strategy sprint: interviews with your leaders and the people doing the
-  work, ranked opportunities with costs, and a written 90-day plan.
+  work, ranked opportunities with costs and a written 90-day plan.
 - **CTAs:** Start a strategy sprint · See prices
 - **Spec block:** Start with: AI strategy sprint · Price: $5,000–$10,000 · Timeline: 2 weeks · Quote:
   Written and fixed, within 24 hours
@@ -1179,7 +1187,7 @@ your teams keep", "A ranked shortlist to fund next"), `mvp-build`; services.mjs 
 - **Bring one workflow.** Start with a workflow someone on your team owns: an analyst checking
   dataflows for errors, or an operations team classifying and routing records. *Link:* Read the
   pipeline audit
-- **Data and security people in the first session.** We trace where the records sit, which permissions
+- **Data and security people in the first session** (a label, no full stop). We trace where the records sit, which permissions
   the workflow needs and what blocked earlier attempts.
 - **Reviewers see working software.** Building against those constraints gives your reviewers working
   software to evaluate in your own environment.
@@ -1188,13 +1196,14 @@ your teams keep", "A ranked shortlist to fund next"), `mvp-build`; services.mjs 
 
 **#proof · A pipeline audit, live**
 - *Caption:* Two mortgage dataflows ran without an error and still produced wrong numbers. I found
-  why, live, with Claude Code and the Domo API: 25 fixes across 5 ETLs, zero errors. In another
+  why, live, with Claude Code and the Domo API: 25 fixes across 5 ETLs, with zero errors applying the
+  changes. In another
   pipeline I'd look first for repeated conditions, filters that match no records and missing fallback
   values. Built at Domo and through independent consulting.
 
 **#cost · What it costs**
-- *Line:* A two-week strategy sprint is $5,000–$10,000. If you then build with me, a one-week Idea
-  Sprint at $2,000–$3,000 is the smallest first step.
+- *Line:* If you want to test an idea from the plan, the one-week Idea Sprint is the smallest first
+  build.
 - *Guarantees:* A written, fixed quote within 24 hours · Price fixed before work starts.
 
 **#faq · Questions**
@@ -1235,7 +1244,7 @@ the facts policy; these headings are fixed now so the layouts can be built.
 
 | Page | Opener / label | H1 | First line (lede) | Primary |
 | --- | --- | --- | --- | --- |
-| `/work/` | Work | Recent work | Five agents built live in the Domopalooza 2026 CEO keynote, a live mortgage pipeline audit and a website for a coffee shop in Glendale. Each piece links to the video, the source code or the write-up. | Set up a 20-minute call (letter) |
+| `/work/` | Work | Recent work | Five agents built live in the Domopalooza 2026 CEO keynote, a live mortgage pipeline audit and a website for a coffee shop in Glendale. Each links to its video, source or write-up. | Set up a 20-minute call (letter) |
 | `/work/domo-ai-pipeline-audit/` | Will West · Domopalooza keynote · 31 March 2026 | How I audited Domo mortgage dataflows with Claude Code (legacy) | the legacy first paragraph, unchanged | Set up a 20-minute call (letter) |
 | `/replace/` | Replace SaaS | The build-versus-buy line moved. | Most core SaaS functions a company pays for every month can now be rebuilt and owned outright. Run your own numbers to see which tools to replace and which to keep. | Run your numbers |
 | `/partners/` | Partners | Offered through partners | Three offerings that come through partners, each quoted on request. | About Blue Finch (per row) |

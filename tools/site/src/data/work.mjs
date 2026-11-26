@@ -70,7 +70,7 @@ export const work = [
     figures: [
       { value: '25', unit: 'fixes' },
       { value: '5', unit: 'ETLs' },
-      { value: '0', unit: 'errors' },
+      { value: '0', unit: 'errors applying fixes' },
     ],
     client: 'Domo',
     year: 2026,
@@ -79,13 +79,13 @@ export const work = [
     // "eleven branches of a purchaser_type rule checked the same value".
     summary:
       'Two mortgage dataflows ran without an error and still produced wrong numbers. Eleven branches of one rule tested the same value, and a filter written as "Prinicial residence" dropped every matching record.',
-    result: '25 fixes, 5 ETLs, zero errors',
+    result: '25 fixes across 5 ETLs, zero errors applying the changes',
     href: '/work/domo-ai-pipeline-audit/',
     external: false,
     image: {
       src: '/assets/evidence-532.225fce4e.jpg',
       srcAvif: '/assets/evidence-532.d9ecc35e.avif',
-      alt: 'On-screen output: 25 fixes applied across all 5 ETLs, zero errors',
+      alt: 'On-screen output: 25 fixes applied across all 5 ETLs, zero errors applying the changes',
       caption: 'The fix log, as it appeared to the room',
       width: 532,
       height: 492,
@@ -173,28 +173,8 @@ export const work = [
     context: 'Website build · Glendale, Arizona',
     links: [{ label: 'See website builds', href: '/services/websites/', external: false }],
   },
-  {
-    slug: 'logisteed-tokyo',
-    title: 'On site with Logisteed in Tokyo',
-    client: 'Logisteed',
-    year: null, // Not dated on the legacy site.
-    categories: ['training'],
-    summary:
-      "With the Logisteed team in Tokyo. Sitting with a customer's team in Japan beats shipping them a runbook.",
-    result: 'On site with the Logisteed team in Tokyo',
-    href: '/about/',
-    external: false,
-    image: {
-      src: '/assets/field-logisteed-880.41a44c78.jpg',
-      srcAvif: '/assets/field-logisteed-880.34a741be.avif',
-      alt: 'With the Logisteed team, Tokyo', // COPY-V2 B3; never "client" or "trained" (F-8)
-      caption: 'Logisteed · Tokyo',
-      width: 880,
-      height: 1100,
-    },
-    featured: false,
-    context: 'Customer session · Tokyo',
-  },
+  // F-8: the Logisteed group photograph lives in proof.mjs. The legacy
+  // caption documents a visit, with no verified engagement for this ledger.
   {
     slug: 'domo-delivery-practice',
     title: 'A 67-person practice, from zero',

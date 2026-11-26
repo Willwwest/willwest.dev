@@ -228,7 +228,7 @@ export default [
     stubPage(ctx, {
       label: 'Work',
       headline: 'Recent work',
-      lede: 'Five agents built live in the Domopalooza 2026 CEO keynote, a live mortgage pipeline audit and a website for a coffee shop in Glendale. Each piece links to the video, the source code or the write-up.',
+      lede: 'Five agents built live in the Domopalooza 2026 CEO keynote, a live mortgage pipeline audit and a website for a coffee shop in Glendale. Each links to its video, source or write-up.',
       primary: call20(ctx),
       secondary: { label: 'All services', href: '/services/' },
       more: list('Links to the work', workRows(ctx), { note: ctx.data.workNote || 'Built at Domo and through independent consulting.' }),

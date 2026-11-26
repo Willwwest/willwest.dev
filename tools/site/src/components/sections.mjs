@@ -23,8 +23,8 @@
 //   ctaBand({ title, lede, primary, secondary, salutation, id, service, omit })
 //                                                the closing letter (8.14), a whole <section>
 //   proofBand(stats, { caption, className })     ledger rows (8.12) in a <table class="ledger">
-//   priceCards(rows, { level, className })       offer columns (8.8): "Start here", then "Next"
-//   photoBand(items, { sizes, className })       .photo-pair (8.22): photos side by side with captions
+//   priceCards(rows, { level, className })       offer columns (8.8), labelled by their relationship
+//   photoBand(items, { sizes, className, captionNotes })   .photo-pair (8.22) with per-photo captions
 //   relatedServices(services, { level, className })  the compact services index (.idx--compact)
 //   serviceIndex(ctx, { variant: 'home'|'sheet'|'compact', slugs, level, className })
 //                                                the services contents index (8.4)
@@ -264,7 +264,7 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
   return html`<section class="section letter" aria-labelledby="${hid}">
   <div class="container container--narrow letter__inner">
     ${salutation ? html`<p class="letter__salutation">${salutation}</p>` : null}
-    <h2 class="h2 letter__title" id="${hid}">${title}</h2>
+    <h2 class="h2 letter__title" id="${hid}">${nobreak(title)}</h2>
     ${lede ? html`<p class="lede letter__deck">${withEndMark(lede)}</p>` : null}
     <div class="letter__actions">
       ${button({ label: primary.label, href: primary.href, variant: 'primary', size: 'lg', className: 'letter__btn', attrs: { 'data-bottom-bar-yield': true } })}
@@ -300,23 +300,36 @@ export function proofBand(stats, { caption: cap = 'The record', className = null
 // --- priceCards: offer columns (8.8) ---------------------------------------------------------
 
 /**
- * pricing.mjs rows as offer columns (8.8): a mono kicker ("Start here" in red on the entry offer,
- * "Next" on the rest), the offer name, the range (nowrap, breaking only after the dash), the
- * timeline in mono and an en-dash list of what is included. No box, no footer price. A row's
- * `status` is internal and never rendered.
+ * pricing.mjs rows as offer columns (8.8): a mono kicker for entry and follow-on offers,
+ * the offer name, the unbroken range, the timeline in mono and an en-dash list of what is
+ * included. A row's `status` is internal and never rendered.
  * priceCards(rows, { level = 3, className })
  */
 export function priceCards(rows, { level = 3, className = null } = {}) {
   const h = headingTag(level, 'priceCards()');
   const list = rows || [];
+  const entry = list[0];
+  function kicker(row) {
+    // Each training tier already names its group size. None requires another tier.
+    if (row.service === 'ai-training') return null;
+    if (row.key === 'managed-site') return 'After launch';
+    if (row.key === 'product-partner') return 'Ongoing after launch';
+    if (row === entry) return 'Start here';
+    if (entry.key === 'strategy-sprint' && row.key === 'idea-sprint') return 'If you build';
+    if (entry.key === 'workflow-audit' && row.key === 'mvp-build') return 'For larger builds';
+    return 'Next';
+  }
   return html`<div ${attrs({ class: cx('offers', className), 'data-count': list.length })}>
-  ${list.map((r, i) => html`<article ${attrs({ class: 'offer', 'data-pricing-key': r.key })}>
-    <p ${attrs({ class: cx('meta offer__kicker', i === 0 && 'offer__kicker--start') })}>${i === 0 ? 'Start here' : 'Next'}</p>
+  ${list.map((r) => {
+    const label = kicker(r);
+    return html`<article ${attrs({ class: 'offer', 'data-pricing-key': r.key })}>
+    ${label ? html`<p class="${cx('meta offer__kicker', label === 'Start here' && 'offer__kicker--start')}">${label}</p>` : null}
     <${h} class="offer__name">${r.offer}</${h}>
     <p class="price price--lg offer__price">${priceMarkup(r.priceLabel)}</p>
     ${r.timeline ? html`<p class="meta offer__time"><span class="visually-hidden">Timeline: </span>${r.timeline}</p>` : null}
     ${r.includes && r.includes.length ? html`<ul class="offer__list" role="list" aria-label="What's included">${r.includes.map((x) => html`<li>${x}</li>`)}</ul>` : null}
-  </article>`)}
+  </article>`;
+  })}
 </div>`;
 }
 
@@ -326,14 +339,15 @@ export function priceCards(rows, { level = 3, className = null } = {}) {
  * Real photos with their real captions, side by side at 4:5 (8.22 .photo-pair); phones stack them
  * with the second at 78% width, right-aligned. items: proof.mjs `photos` entries (or the same
  * shape). Phone shots keep their sharpness cap (data-cap).
- * photoBand(items, { sizes, className })
+ * captionNotes: optional additional caption content keyed by photo, so a note stays with its source.
+ * photoBand(items, { sizes, className, captionNotes })
  */
-export function photoBand(items, { className = null, sizes = '(min-width: 64em) 416px, (min-width: 48em) 40vw, 100vw' } = {}) {
+export function photoBand(items, { className = null, sizes = '(min-width: 64em) 416px, (min-width: 48em) 40vw, 100vw', captionNotes = {} } = {}) {
   const list = items || [];
   return html`<div ${attrs({ class: cx('photo-pair', className), 'data-count': list.length })}>
   ${list.map((p) => html`<figure ${attrs({ class: 'photo-pair__item', 'data-cap': softCap(p) })}>
     <div class="photo-pair__frame">${picture(p, { className: 'photo-pair__img', sizes })}</div>
-    ${p.caption ? html`<figcaption class="caption photo-pair__caption">${caption(p.caption)}</figcaption>` : null}
+    ${p.caption ? html`<figcaption class="caption photo-pair__caption">${caption(p.caption)}${captionNotes[p.key]}</figcaption>` : null}
   </figure>`)}
 </div>`;
 }
@@ -359,6 +373,8 @@ function splitFrom(label) {
 }
 
 const IDX_VARIANTS = new Set(['home', 'sheet', 'compact']);
+// D2 shortens these two commercial offer names only on the hub sheet.
+const SHEET_OFFERS = { 'saas-replacement-app': 'Replacement app', 'training-team': 'Team training' };
 
 /**
  * The services contents index (ART-DIRECTION.md 8.4; D2 for the hub's sheet variant): an <ol> of
@@ -389,12 +405,13 @@ export function serviceIndex(ctx, { variant = 'home', slugs = null, level = null
     const line = s.line || s.subline;
     const time = entry ? html`<span class="idx__time">${entry.timeline}</span>` : null;
     const sheet = variant === 'sheet';
+    const name = sheet && s.slug === 'websites' ? 'Website build and management' : s.name;
     const items = sheet ? s.highlights || (s.deliverables || []).slice(0, 3) : [];
     return html`<li ${attrs({ class: 'idx__item', id: sheet ? s.slug : null })}><a ${attrs({ class: 'idx__row', href: s.url, 'data-node': s.slug })}>
   <span class="idx__no">${s.no}</span>
-  <span class="idx__main"><${h} class="idx__name">${s.name}</${h}>${line ? html`<span class="idx__line">${line}</span>` : null}</span>
+  <span class="idx__main"><${h} class="idx__name">${name}</${h}>${line ? html`<span class="idx__line">${line}</span>` : null}</span>
   ${sheet && items.length ? html`<ul class="idx__list" role="list">${items.map((x) => html`<li>${x}</li>`)}</ul>` : null}
-  <span class="idx__offer">${sheet && entry ? html`<span class="idx__offer-name">${entry.offer}</span> <span class="price">${priceMarkup(entry.priceLabel)}</span>` : price}${time}</span>
+  <span class="idx__offer">${sheet && entry ? html`<span class="idx__offer-name">${SHEET_OFFERS[entry.key] || entry.offer}</span> <span class="price">${priceMarkup(entry.priceLabel)}</span>` : price}${time}</span>
 </a></li>`;
   });
   return html`<ol class="${cx('idx', `idx--${variant}`, className)}" role="list">
@@ -437,6 +454,13 @@ export function rateCard(ctx, { slugs = null, caption: cap = 'Starting offers, w
 
 // --- printout (8.13) -------------------------------------------------------------------------
 
+// Group only the arrows and numeric ranges. Every character of the transcription,
+// including the surrounding spaces and spelling, passes through html() unchanged.
+function fixTokens(text) {
+  return String(text ?? '').split(/(\S+->\S+|\(\d+-\d+,?)/g).map((part, i) =>
+    i % 2 ? html`<span class="nowrap">${part}</span>` : part);
+}
+
 /**
  * The fix log rebuilt as a printed HTML table (8.13): a straight <figure class="printout">.
  * printout(rows, { prompt, title, tally, caption, className })
@@ -454,7 +478,7 @@ export function printout(rows, { prompt = null, title = null, tally = null, capt
       <caption class="visually-hidden">${title || 'Fix log'}</caption>
       <thead><tr><th scope="col">Dataflow</th><th scope="col">ID</th><th scope="col">Fixes applied</th></tr></thead>
       <tbody>
-        ${(rows || []).map((r) => html`<tr><th scope="row">${r.dataflow}</th><td class="printout__id">${r.id}</td><td>${r.fixes}</td></tr>`)}
+        ${(rows || []).map((r) => html`<tr><th scope="row">${r.dataflow}</th><td class="printout__id">${r.id}</td><td>${fixTokens(r.fixes)}</td></tr>`)}
       </tbody>
     </table>
   </div>

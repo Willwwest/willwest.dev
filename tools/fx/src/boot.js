@@ -32,7 +32,6 @@ const scenes = {
 // Every scene is a moment of motion over a static figure that is already the complete design
 // (ART-DIRECTION.md 11, 12.0), so with reduced motion none of them loads: the visitor gets the
 // static SVG with its CSS hover states.
-const motionOnly = new Set(['controlroom', 'lost', 'bricks', 'room']);
 // Scenes listed here would load only as their host approaches the viewport. None is: every scene
 // shares the one three.js chunk the page loads after first paint anyway, a scene module is 2-4 KB,
 // and a host that never starts would keep html.fx on a page whose other scenes failed (the
@@ -45,12 +44,14 @@ const onApproach = new Set();
 const RETRIES = 2;
 const PROBE_WAIT = 1000;
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const conn = navigator.connection;
 const root = document.documentElement.classList;
 const hosts = [...document.querySelectorAll('[data-fx]')];
 const active = new Set();   // hosts whose scene runs or is on its way
 const mounted = new Map();  // host -> the running scene's handle
+const eligible = new Set(); // compatible figure markup, excluding hosts that permanently failed
+let cached = false;
 // host -> generation: every start, release and pagehide moves it on, so a module that arrives
 // late or a retry that was waiting for the tab to come back can never mount a second scene
 const gens = new Map();
@@ -65,6 +66,8 @@ function sync() {
 function release(host, why) {
   bump(host);
   active.delete(host);
+  if (why) eligible.delete(host);
+  mounted.get(host)?.destroy();
   mounted.delete(host);
   host.replaceChildren(); // a canvas left by a mount that threw halfway
   host.classList.remove('is-live');
@@ -101,6 +104,7 @@ function retry(host, tries, delay = 0) {
 }
 
 function start(host, { settled = false, tries = 0 } = {}) {
+  if (cached || motion.matches || !active.has(host)) return;
   const kind = host.dataset.fx;
   if (!canRender()) {
     if (tries > 0 && tries < RETRIES) return retry(host, tries + 1, PROBE_WAIT);
@@ -111,7 +115,7 @@ function start(host, { settled = false, tries = 0 } = {}) {
   sync();
   scenes[kind]()
     .then((m) => {
-      if (gens.get(host) !== g) return; // released, restarted or the page went away meanwhile
+      if (gens.get(host) !== g || motion.matches || cached) return;
       let down = false;
       const onDown = (reason) => {
         if (down || gens.get(host) !== g) return;
@@ -120,7 +124,8 @@ function start(host, { settled = false, tries = 0 } = {}) {
         if (reason === 'lost' && tries < RETRIES) retry(host, tries + 1);
         else release(host, reason);
       };
-      mounted.set(host, m.mount(host, kind, { settled, onDown }));
+      const handle = m.mount(host, kind, { settled, onDown });
+      if (!down) mounted.set(host, handle);
     })
     .catch((err) => { if (gens.get(host) === g) release(host, err); });
 }
@@ -160,26 +165,32 @@ if (hosts.length) {
   const able = 'WebGL2RenderingContext' in window && !(conn && conn.saveData);
   for (const host of hosts) {
     const kind = host.dataset.fx;
-    if (able && scenes[kind] && !(reduce && motionOnly.has(kind))) active.add(host);
-    else release(host, able && !scenes[kind] ? `unknown scene "${kind}"` : null);
+    // The legacy 404 has a lost host but no map. Only the rebuilt figure can draw a route.
+    const map = kind === 'lost' && host.closest('.lost');
+    const hasDrawing = kind !== 'lost' || (map?.querySelector('.lost__svg') && map.querySelector('.lost-place[data-place]'));
+    if (able && Object.hasOwn(scenes, kind) && hasDrawing) eligible.add(host);
+    else release(host, able && !Object.hasOwn(scenes, kind) ? `unknown scene "${kind}"` : null);
   }
-  // decided at once, before first paint where possible: html.fx keeps the reserved space,
-  // html.no-fx gives it back (styles/60-fx.css)
-  sync();
-  for (const host of active) schedule(host, false);
-
-  // Free the GPU when the page goes away; back from the back/forward cache, start again
-  // already settled (no second intro). The classes stay as they are in the cached page.
-  let paused = [];
+  function refresh(settled) {
+    for (const host of eligible) {
+      if (cached || motion.matches) release(host);
+      else if (!active.has(host)) {
+        host.closest('[data-fx-scope]')?.classList.remove('is-static');
+        active.add(host);
+        schedule(host, settled);
+      }
+    }
+    sync();
+  }
+  refresh(false);
+  motion.addEventListener('change', () => refresh(true));
   addEventListener('pagehide', () => {
-    paused = [...active];
-    for (const host of paused) bump(host);
-    for (const [, scene] of mounted) scene.destroy();
-    mounted.clear();
+    cached = true;
+    refresh(true);
   });
   addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
-    for (const host of paused) if (active.has(host)) schedule(host, true);
-    paused = [];
+    cached = false;
+    refresh(true);
   });
 }

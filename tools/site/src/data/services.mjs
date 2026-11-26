@@ -40,7 +40,7 @@ export const services = [
     headline: 'I build your website and keep it running.',
     subline:
       'A custom site, written to turn visitors into booked calls and live on your domain in two to three weeks. After launch, hosting, updates and edits are billed monthly.',
-    line: 'A custom site live in two to three weeks, then hosted and edited on a monthly plan.',
+    line: 'A custom site in two to three weeks, then hosted and edited on a monthly plan.',
     highlights: ['Custom design and copy', 'Tested on phone, tablet and desktop', 'Hosting, updates and edits after launch'],
     specThen: 'managed-site',
     summary: 'I design it, write it and build it, then keep it current after launch.',
@@ -57,13 +57,13 @@ export const services = [
       'Search basics: titles, sitemap, speed',
       'Booking, quote or order-ahead flows',
       'Launch on your domain',
-      'Monthly plan: hosting and security updates, uptime monitoring, content edits on request, one point of contact',
+      'Monthly plan: hosting, security updates, monitoring and edits on request',
     ],
     how: { title: 'How a site gets built', lede: 'Two to three weeks from the quote to launch.' },
     steps: [
       { title: 'Scope', body: 'Send a line about the business and what the site has to do. A written, fixed quote comes back within 24 hours.' },
       { title: 'Draft', body: 'You review real pages with your own copy on them, early.' },
-      { title: 'Launch', body: 'I build it, test it on phone, tablet and desktop, and launch on your domain.' },
+      { title: 'Launch', body: 'I build it, test it on phone, tablet and desktop, then launch it on your domain.' },
       { title: 'Run', body: 'After launch I host it, keep it updated and make your edits, on the monthly plan.' },
     ],
     proof: ['third-strand-coffee'],
@@ -72,11 +72,11 @@ export const services = [
       stories: false,
       title: 'A recent build',
       caption:
-        'Third Strand Coffee Co. in Glendale, Arizona: signature drinks, the full menu board, order-ahead and directions on one page. The holiday theme switches on by date.',
+        'I built the Third Strand Coffee Co. preview for a Glendale coffee shop. From November 20 through January 6, holiday bulbs replace the warm globe lights.',
     },
     pricingKeys: ['launch-site', 'managed-site'],
     cost: {
-      line: `A launch site is ${price('launch-site')} and takes two to three weeks. Management after launch is ${range('managed-site')} a month.`,
+      line: 'Your written quote states the launch price and monthly management separately.',
       guarantees: ['day-one', 'fixed-price'],
     },
     faq: [
@@ -95,12 +95,12 @@ export const services = [
     fig: {
       work: 'third-strand-coffee',
       callouts: [
-        { key: 'A', label: 'Menu board' },
+        { key: 'A', label: 'Menu link' },
         { key: 'B', label: 'Order ahead', red: true },
         { key: 'C', label: 'Directions' },
-        { key: 'D', label: 'Holiday theme, switched on by date' },
+        { key: 'D', label: 'String lights' },
       ],
-      caption: { lead: 'Third Strand Coffee Co.', text: 'Glendale, Arizona: menu board, order-ahead and directions on one page.' },
+      caption: { lead: 'Third Strand Coffee Co.', text: 'Glendale, Arizona. The order-ahead button sits beside the menu link.' },
     },
     cta: { label: 'Start your site', href: bookHref('websites') },
   },
@@ -121,7 +121,7 @@ export const services = [
     who: { title: 'When to bring me in' },
     forWho: [
       "Your AI pilot demoed well and then couldn't be deployed",
-      "You're in banking, insurance, health or education, with a real security review ahead",
+      "You're in banking, insurance, health or education, with a security review ahead",
       "Someone on your team owns a workflow that's ready to change",
     ],
     get: {
@@ -145,12 +145,12 @@ export const services = [
     ],
     // ART-DIRECTION.md 8.16 ruler (legacy-source:index.html How I work: "five minutes, sometimes ten",
     // "a usable prototype takes an afternoon", "production in one to four weeks for most scopes").
-    // minutes: [low, high] on the log scale the ruler draws.
+    // minutes: [low, high] on the log scale the ruler draws; "an afternoon" is one approximate tick.
     ruler: {
       caption: 'Drawn to a log scale, minutes to weeks.',
       marks: [
         { value: '5–10 min', label: 'an agent on your live data', minutes: [5, 10] },
-        { value: 'an afternoon', label: 'a usable prototype', minutes: [240, 240] },
+        { value: 'an afternoon', label: 'a usable prototype' },
         { value: '1–4 weeks', label: 'production, for most scopes', minutes: [10080, 40320] },
       ],
     },
@@ -158,7 +158,7 @@ export const services = [
     proofBlock: {
       title: 'Work on governed enterprise data',
       caption:
-        "At Domopalooza 2026 I wired five agents to governed enterprise data with Claude Code, live and unrehearsed inside Domo's CEO keynote. The same keynote's pipeline audit logged 25 fixes across 5 ETLs, with zero errors.",
+        "At Domopalooza 2026 I wired five agents to governed enterprise data with Claude Code, live and unrehearsed inside Domo's CEO keynote. The same keynote's pipeline audit logged 25 fixes across 5 ETLs, with zero errors applying the changes.",
       // COPY-V2 E2 "Third item" ("A 67-person delivery practice, built from zero at Domo inside a
       // year."), set as that story's headline (headlines take no full stop, 8.22).
       headlines: { 'domo-delivery-practice': 'A 67-person delivery practice, built from zero at Domo inside a year' },
@@ -166,10 +166,10 @@ export const services = [
     },
     pricingKeys: ['idea-sprint', 'mvp-build', 'product-partner'],
     cost: {
-      line: `An Idea Sprint is ${price('idea-sprint')} for one week. An MVP build is ${price('mvp-build')} over two to four weeks, and Product Partner is ${range('product-partner')} a month after launch.`,
+      line: 'The Idea Sprint tests the idea on your data before you commit to a build.',
     },
     faq: [
-      { q: 'Do you work inside our environment?', a: 'Yes. The build happens in your systems, so your reviewers judge working software in your own environment. I hit the connectors, sign-in, pipelines and access rules early instead of at the end.' },
+      { q: 'Do you work inside our environment?', a: 'Yes, the build happens in your systems, so your reviewers judge working software in your own environment. I hit the connectors, sign-in, pipelines and access rules early instead of at the end.' },
       { q: "What if the first day isn't the direction we want?", a: "You stop, and the first payment is refunded. At the end of day one you see working software on your own data, so you're judging something real." },
       { q: 'Who runs it after launch?', a: `Your team. During discovery we name who will own the workflow, and the handoff centers on what they need to operate it. For ongoing help, Product Partner is ${range('product-partner')} a month.` },
     ],
@@ -199,17 +199,17 @@ export const services = [
     url: '/services/agentic-workflows/',
     headline: 'I put agents on the work nobody documented.',
     subline:
-      "I map one team's handoffs, approvals and copy-paste between systems, then put the best target on an agent. People keep the judgment calls.",
+      "I map one team's handoffs, approvals and copy-paste between systems, then put the best target on an agent.",
     line: "I map one team's repeat work and put the best target on an agent.",
     highlights: ["A map of one team's repeat work", 'Ranked targets, with the hours at stake', 'One agent in production, with human checkpoints'],
-    summary: 'Agents with human checkpoints take the mechanical parts. Your people keep the decisions that need judgment.',
+    summary: 'I estimate the hours at stake and the risk for each task. You choose which one I build first.',
     who: { title: 'Where an agent helps' },
     forWho: [
       'A team retypes records from one system into another',
       'People classify, route or check the same kind of record every week',
       'A manager signs off the same request type every day',
     ],
-    get: { title: 'What the workflow audit delivers', intro: 'Agents with human checkpoints take the mechanical parts. Your people keep the decisions that need judgment.' },
+    get: { title: 'What the workflow audit delivers', intro: 'I estimate the hours at stake and the risk for each task. You choose which one I build first.' },
     deliverables: [
       "A map of one team's repeat work",
       'Ranked automation targets, with the hours at stake',
@@ -221,14 +221,14 @@ export const services = [
     steps: [
       { title: 'Sit in', body: 'I sit with the team and log the repeat work: handoffs, approvals, copy-paste between systems.' },
       { title: 'Rank', body: 'Each task gets an hours-at-stake estimate and a risk call. You pick the first target.' },
-      { title: 'Build', body: 'One agent goes into production, with a person approving the judgment calls.' },
+      { title: 'Build', body: 'I build the agent for the workflow you chose and put it into production on your systems.' },
       { title: 'Reuse', body: 'The patterns and checklists from the first agent carry over to the next one.' },
     ],
     proof: ['domopalooza-keynote-build', 'governed-agents-podcast', 'domo-ai-pipeline-audit'],
     proofBlock: {
       title: 'Agents built in public',
       caption:
-        "On Domo's podcast with CMO Mark Boothe, I built a human-resources agentic app live: human-in-the-loop workflows, role-level security and pro-code App Studio builds, in 39 minutes. At Domopalooza 2026 I built five more agents live in the CEO keynote.",
+        "At Domopalooza 2026 I built five agents live in the CEO keynote. In a 39-minute podcast episode with Domo CMO Mark Boothe, I built a human-resources app live.",
     },
     // ART-DIRECTION.md 13.3 row 1b and 9.3: the podium-1400 photo band under the hero (this page
     // only). Caption and alt: COPY-V2 B3 (legacy alt, verbatim).
@@ -239,12 +239,12 @@ export const services = [
     },
     pricingKeys: ['workflow-audit', 'mvp-build'],
     cost: {
-      line: `A workflow audit plus one agent is ${price('workflow-audit')} over two to three weeks. Larger builds are priced as an MVP build, ${price('mvp-build')}.`,
+      line: 'Larger workflows are scoped as an MVP build.',
     },
     faq: [
       { q: 'Which work suits an agent?', a: 'Classification, extraction, routing and retrieval make up most of the volume. They run below frontier capability, which is why local models keep taking more of them.' },
       { q: 'Does the agent make the judgment calls?', a: 'No. Agents take the mechanical parts, and human checkpoints sit wherever a person has to decide.' },
-      { q: 'Do running costs keep growing?', a: 'They come down. As the reusable parts get tighter, token use falls and the model tier each task needs comes down with it.' },
+      { q: 'Do running costs keep growing?', a: 'As the reusable parts improve, a task can use fewer tokens or run on a smaller model.' },
     ],
     partner: { title: 'Private inference through Go.AI', slugs: ['go-ai'] },
     closing: {
@@ -258,6 +258,7 @@ export const services = [
       steps: ['Request arrives by email', 'Retyped into the CRM', 'Checked against the policy sheet', 'Approve?', 'Filed, customer notified'],
       decide: 4,
       decideLabel: 'A person decides',
+      approvedLabel: 'If approved',
       agentLabel: 'Agent takes these',
       caption: 'An example, not a client workflow. The agent takes the repeat steps; a person keeps the approval.',
     },
@@ -307,10 +308,11 @@ export const services = [
         "No replacement case study is published yet. Below are the six categories I'd look at first, the signs to look for, and the cases where a tool is worth keeping.",
       keepTitle: 'When to keep the SaaS',
       keepLede: 'The audit says so plainly. Run your own numbers before you decide.',
+      keepLink: { label: 'Run your numbers', href: '/replace/' },
     },
     pricingKeys: ['saas-replacement-app', 'product-partner'],
     cost: {
-      line: `A replacement app is ${price('saas-replacement-app')} over three to six weeks. What you save depends on your seats and renewals, so the calculator runs on your numbers.`,
+      line: 'What you save depends on your seats and renewals, so the calculator runs on your numbers.',
     },
     faq: [
       { q: 'How much will we save?', a: "It depends on your seats, prices and renewal dates, so I don't quote a savings figure. The calculator on the Replace SaaS page runs on your numbers." },
@@ -320,12 +322,12 @@ export const services = [
     partner: null,
     closing: {
       salutation: PROBLEM,
-      title: "Start with the tool you'd most like to cancel.",
+      title: "Start with the tool you'd cancel first.",
       lede: 'Run your own numbers first, or send a line about it for a written, fixed quote within 24 hours.',
       secondary: { label: callLabel('a 20-minute call'), href: bookHref('saas-replacement') },
     },
     // Figure 13.4 (04): the bricks (src/figs/bricks.mjs, WS5) on a night plate; caption COPY-V2 C6.
-    fig: { caption: 'Six rented tools and one app you own.' },
+    fig: { caption: 'Six examples of tools to assess. The quote covers one replacement app.' },
     cta: { label: 'Run your numbers', href: '/replace/' },
   },
   {
@@ -378,9 +380,7 @@ export const services = [
       pair: ['workshop', 'logisteed'],
     },
     pricingKeys: ['training-team', 'training-department', 'training-all-hands'],
-    cost: {
-      line: `From ${price('training-team')} for a team of up to 25 to ${price('training-all-hands')} for an all-hands day of up to 200.`,
-    },
+    cost: { line: 'I can run the session on site or remotely.' },
     faq: [
       { q: 'How many people per session?', a: 'Up to 200. Team sessions take up to 25 people and department sessions up to 75.' },
       { q: 'Is it hands-on?', a: 'Yes. The exercises are built on your own tools and workflows, and the all-hands day pairs a keynote with hands-on labs.' },
@@ -389,7 +389,7 @@ export const services = [
     partner: null,
     closing: {
       salutation: PROBLEM,
-      title: 'Send the headcount and the tools your teams use.',
+      title: 'Send your headcount and the tools you use.',
       lede: 'A written, fixed quote comes back within 24 hours.',
       secondary: EMAIL,
     },
@@ -442,9 +442,7 @@ export const services = [
       photo: 'mainstage',
     },
     pricingKeys: ['hackathon'],
-    cost: {
-      line: `A hosted hackathon is ${price('hackathon')} for one or two days, including prep with your leads.`,
-    },
+    cost: { line: 'Prep with your leads is included in the event price.' },
     faq: [
       { q: 'Do people need to code?', a: 'No. Mixed teams pair builders with the people closest to the problem.' },
       { q: 'What do we keep?', a: 'The working prototypes your teams build, and a ranked shortlist of what to fund next.' },
@@ -476,7 +474,7 @@ export const services = [
     url: '/consulting/',
     headline: 'You talk to the person who writes the code.',
     subline:
-      'A two-week AI strategy sprint: interviews with your leaders and the people doing the work, ranked opportunities with costs, and a written 90-day plan.',
+      'A two-week AI strategy sprint: interviews with your leaders and the people doing the work, ranked opportunities with costs and a written 90-day plan.',
     line: 'Two weeks to find where AI pays back, ending in a written 90-day plan.',
     highlights: ['Interviews with leaders and the people doing the work', 'Ranked opportunities, with costs', 'Fixed quotes for the first builds'],
     summary: 'Two weeks to find where AI pays back in your business. Build with me or without me.',
@@ -511,7 +509,7 @@ export const services = [
           link: { label: 'Read the pipeline audit', href: '/work/domo-ai-pipeline-audit/' },
         },
         {
-          title: 'Data and security people in the first session.',
+          title: 'Data and security people in the first session',
           body: 'We trace where the records sit, which permissions the workflow needs and what blocked earlier attempts.',
         },
         {
@@ -528,7 +526,7 @@ export const services = [
     proofBlock: {
       title: 'A pipeline audit, live',
       caption:
-        "Two mortgage dataflows ran without an error and still produced wrong numbers. I found why, live, with Claude Code and the Domo API: 25 fixes across 5 ETLs, zero errors. In another pipeline I'd look first for repeated conditions, filters that match no records and missing fallback values.",
+        "Two mortgage dataflows ran without an error and still produced wrong numbers. I found why, live, with Claude Code and the Domo API: 25 fixes across 5 ETLs, with zero errors applying the changes. In another pipeline I'd look first for repeated conditions, filters that match no records and missing fallback values.",
       // The printout carries the case (its tally and rows); #inside links to the write-up.
       stories: false,
       photo: 'keynote',
@@ -536,7 +534,7 @@ export const services = [
     },
     pricingKeys: ['strategy-sprint', 'idea-sprint'],
     cost: {
-      line: `A two-week strategy sprint is ${price('strategy-sprint')}. If you then build with me, a one-week Idea Sprint at ${price('idea-sprint')} is the smallest first step.`,
+      line: 'If you want to test an idea from the plan, the one-week Idea Sprint is the smallest first build.',
     },
     faq: [
       { q: 'What should we bring?', a: 'A workflow someone on your team owns, such as an analyst checking dataflows for errors or an ops team classifying and routing records.' },
@@ -560,6 +558,21 @@ export const services = [
     cta: { label: 'Start a strategy sprint', href: bookHref('consulting') },
   },
 ];
+
+// SaaS replacement until /replace/ is a public page (Week 4): the page promises no calculator
+// (C10). service-page.mjs swaps these in while the generator lists /replace/ as a noindex stub, and
+// the calculator lines above return on their own once it is published. Same rule as home C6.
+{
+  const saas = services.find((s) => s.slug === 'saas-replacement');
+  saas.untilCalculator = {
+    cta: { label: callLabel('a 20-minute call'), href: bookHref('saas-replacement') },
+    steps: saas.steps.map((st) => (st.title === 'Decide' ? { ...st, body: 'Keep the SaaS wherever it still does the job better. The audit says which tools those are.' } : st)),
+    proofBlock: { ...saas.proofBlock, keepLede: 'The audit says so plainly.', keepLink: null },
+    cost: { ...saas.cost, line: "What you save depends on your seats and renewals, so I don't quote a savings figure." },
+    faq: saas.faq.map((f, i) => (i === 0 ? { ...f, a: "It depends on your seats, prices and renewal dates, so I don't quote a savings figure." } : f)),
+    closing: { ...saas.closing, lede: 'Send a line about it. A written, fixed quote comes back within 24 hours.', secondary: null },
+  };
+}
 
 export function serviceBySlug(slug) {
   return services.find((s) => s.slug === slug);

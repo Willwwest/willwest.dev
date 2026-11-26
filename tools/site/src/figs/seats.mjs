@@ -76,10 +76,13 @@ export function seatLayout(tierList = withRows(DEFAULT_TIERS)) {
   const { cols, rows, pitch, W, H, size } = SEAT_VIEW;
   const x0 = (W - (cols - 1) * pitch) / 2;       // 8: seat centres 8 … 392
   const y0 = H - (rows - 1) * pitch - 12;        // 36: rows at 36 … 148
-  const tierOf = (row) => (tierList.find((t) => row >= t.rows[0] && row <= t.rows[1]) || tierList[tierList.length - 1]).key;
   const seats = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) seats.push({ row: r + 1, col: c + 1, x: x0 + c * pitch, y: y0 + r * pitch, tier: tierOf(r + 1) });
+  for (const tier of tierList) {
+    for (let row = tier.rows[0]; row <= tier.rows[1]; row++) {
+      for (let col = 1; col <= cols; col++) {
+        seats.push({ row, col, x: x0 + (col - 1) * pitch, y: y0 + (row - 1) * pitch, tier: tier.key });
+      }
+    }
   }
   const stageY = y0 - 14;
   return { ...SEAT_VIEW, stage: { x1: x0 - size / 2, x2: W - x0 + size / 2, y: stageY }, front: { x: W / 2, y: stageY - 6 }, seats, tiers: tierList };
@@ -90,16 +93,14 @@ const STYLE = ['signal', 'ink', 'ring'];
 const styleOf = (i) => STYLE[Math.min(i, STYLE.length - 1)];
 
 function seatsSvg(L) {
-  let s = `<svg class="seats__svg" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true" focusable="false">`;
-  s += `<line class="seats__stage" x1="${L.stage.x1}" y1="${L.stage.y}" x2="${L.stage.x2}" y2="${L.stage.y}"/>`;
-  L.tiers.forEach((t, i) => {
+  const bands = L.tiers.map((t, i) => {
     const kind = styleOf(i);
     const r = kind === 'ring' ? L.size / 2 - 0.5 : L.size / 2; // a ring's 1px stroke keeps it 6px across
-    s += `<g class="seats__band seats__band--${kind}" data-tier="${t.key}">`;
-    for (const seat of L.seats) if (seat.tier === t.key) s += `<circle cx="${seat.x}" cy="${seat.y}" r="${r}"/>`;
-    s += '</g>';
+    const circles = L.seats.filter((seat) => seat.tier === t.key)
+      .map((seat) => html`<circle cx="${seat.x}" cy="${seat.y}" r="${r}"/>`);
+    return html`<g ${attrs({ class: `seats__band seats__band--${kind}`, 'data-tier': t.key })}>${circles}</g>`;
   });
-  return `${s}</svg>`;
+  return html`<svg class="seats__svg" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true" focusable="false"><line class="seats__stage" x1="${L.stage.x1}" y1="${L.stage.y}" x2="${L.stage.x2}" y2="${L.stage.y}"/>${bands}</svg>`;
 }
 
 const swatch = (kind) => raw(`<svg class="seats-tier__swatch seats-tier__swatch--${kind}" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="${kind === 'ring' ? 4.5 : 5}"/></svg>`);
@@ -121,7 +122,7 @@ export function seatsFigure(ctx, { tiers = true, href = '/services/ai-training/#
   <div class="seats__frame">
     <div class="seats__plate plate">
       <div class="seats__art">
-        ${raw(seatsSvg(L))}
+        ${seatsSvg(L)}
         <span class="seats__front" aria-hidden="true">Front</span>
         <div class="fx-host seats__fx" data-fx="room" aria-hidden="true"></div>
       </div>

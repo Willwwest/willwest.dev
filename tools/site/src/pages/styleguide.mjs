@@ -5,9 +5,8 @@
 // figures, and the AI-tell checklist of section 3 with do and don't thumbnails.
 //
 // Colours, sizes and ratios are read at build time from 00-tokens.css (through scripts/contrast.mjs)
-// and the checklist from ART-DIRECTION.md, so this page cannot disagree with what ships. Parts owned
-// by other workstreams (sections.mjs, src/figs, proof.mjs) are called through safe(), so a helper
-// that is mid-rewrite shows a note here instead of breaking the build.
+// and the checklist from ART-DIRECTION.md, so this page cannot disagree with what ships. Required
+// renderers propagate named diagnostics to the build.
 //
 // State classes (.is-hover, .is-focus) exist only for this page. The "don't" thumbnails sit inside
 // [data-tells-ignore], the one escape hatch tells.mjs allows (section 3.3), and so do the two
@@ -44,6 +43,7 @@ import {
 } from '../components/ui.mjs';
 import * as sections from '../components/sections.mjs';
 import * as proof from '../data/proof.mjs';
+import { estimator, fromPrice, priceFor } from '../data/index.mjs';
 import { readTokens, check, label as pairLabel } from '../../scripts/contrast.mjs';
 import { scopeFigure } from '../figs/scope.mjs';
 import { seatsFigure } from '../figs/seats.mjs';
@@ -56,15 +56,16 @@ const SPEC = path.resolve(HERE, '../../art-direction/ART-DIRECTION.md');
 
 // --- helpers -----------------------------------------------------------------------------------
 
-// Call a helper another workstream owns. A throw, or a WS5 stub (data-stub), becomes a mono note.
-function safe(name, fn) {
+// Required specimens fail the build with the renderer name and its diagnostic.
+function specimen(name, render) {
   try {
-    const out = fn();
-    if (!out) return html`<p class="meta sg-figure-missing">${name}: renders nothing yet.</p>`;
-    if (/data-stub=/.test(String(out))) return html`<p class="meta sg-figure-missing">${name}: still a stub in src/figs.</p>`;
+    const out = render();
+    if (!out || !String(out).trim() || /data-stub=/.test(String(out))) {
+      throw new Error('expected a complete specimen');
+    }
     return out;
   } catch (error) {
-    return html`<p class="meta sg-figure-missing">${name}: not rendered (${String(error.message || error).slice(0, 120)}).</p>`;
+    throw new Error(`Style guide ${name}: ${error.message ?? error}`, { cause: error });
   }
 }
 
@@ -149,7 +150,7 @@ function checklist(prefix) {
 const COLOURS = [
   {
     title: 'Paper',
-    note: 'Opaque grounds. The only alpha on the site is hairlines and graph paper.',
+    note: 'Opaque grounds for pages, bands and figure plates.',
     tokens: [
       ['bg-0', 'paper: the page ground'],
       ['bg-1', 'paper-2: footer, inset bands'],
@@ -269,8 +270,8 @@ const TYPE = [
   { name: 'h3, FAQ question', cls: '.h3', token: '--text-xl', spec: 'Newsreader 400 · 1.15 · −0.01em', sample: () => html`<p class="h3">What does a website cost?</p>` },
   { name: 'Index name', cls: '.idx__name', token: null, px: '22 / 23 / 24px', spec: 'Newsreader 400 · 1.15 · −0.01em (55-sections.css)', sample: () => html`<p class="sg-t-index">Website build &amp; management</p>` },
   { name: 'Deck, lede', cls: '.lede', token: '--text-deck', spec: 'Newsreader 400 · 1.4 · --ink-2 · max 36ch', sample: () => html`<p class="lede">${HOME_DECK}</p>` },
-  { name: 'Price', cls: '.price', token: '--text-price', spec: 'Newsreader 500 tabular · nowrap · /mo in mono 12', sample: () => html`<p class="sg-row">${priceText('$4,000–$8,000')}${priceText('$300–$900/mo')}</p>` },
-  { name: 'Large price', cls: '.price--lg', token: '--text-price-lg', spec: 'Newsreader 400 tabular · 1.05 · the cost block only', sample: () => html`<p>${priceText('$15,000–$30,000', { lg: true })}</p>` },
+  { name: 'Price', cls: '.price', token: '--text-price', spec: 'Newsreader 500 tabular · nowrap · /mo in mono 12', sample: () => html`<p class="sg-row">${priceText(priceFor('launch-site').priceLabel)}${priceText(priceFor('managed-site').priceLabel)}</p>` },
+  { name: 'Large price', cls: '.price--lg', token: '--text-price-lg', spec: 'Newsreader 400 tabular · 1.05 · the cost block only', sample: () => html`<p>${priceText(priceFor('mvp-build').priceLabel, { lg: true })}</p>` },
   { name: 'Body', cls: 'body', token: '--text-base', spec: 'Libre Franklin 400 · 1.6 · --ink-2 · max 62ch', sample: () => html`<p class="measure">Discovery, executive rooms and carrying a number are where I started, and why I'm useful in the room before anyone opens an editor. <strong>Emphasis in body is Franklin 600.</strong> An inline link reads <a href="#sg-type">like this</a>.</p>` },
   { name: 'Long-form body', cls: '.prose', token: '--text-lg', spec: 'Libre Franklin 400 · 1.65 · 62ch', sample: () => html`<div class="prose"><p>Two mortgage dataflows ran without an error and still produced wrong numbers. Eleven branches of one rule tested the same value, and a filter written as "Prinicial residence" dropped every matching record.</p></div>` },
   { name: 'Small body, list rows', cls: '.small', token: '--text-sm', spec: 'Libre Franklin 400 · 1.5', sample: () => html`<p class="small">Tested on phone, tablet and desktop</p>` },
@@ -454,8 +455,8 @@ export default {
     const sheets = block('sheets', 'Steps, ruler, captions', 'Sections 8.15 to 8.17', [
       sub('Steps', steps(web.steps || []), 'steps(items): an instruction sheet, never circles on a line (V22)'),
       sub('Ruler', ruler(rulerData), 'ruler(proof.ruler): a log scale, ticks every 2.5% · vertical below 48em'),
-      podium ? sub('Caption', html`<figure class="sg-narrow"><img src="${podium.src}" alt="${podium.alt}" width="${podium.width}" height="${podium.height}" loading="lazy" decoding="async"><figcaption>${safe('caption', () => sections.caption(podium.caption))}</figcaption></figure>`, 'figcaption: mono 13, the first phrase in ink, 10px under the image, no "Fig. N"') : null,
-      sub('Photo pair', safe('photoBand', () => sections.photoBand(photos.filter((p) => p.key === 'workshop' || p.key === 'logisteed'))), 'photoBand() · 4:5 side by side; phones put the second at 78%, right-aligned'),
+      podium ? sub('Caption', html`<figure class="sg-narrow"><img src="${podium.src}" alt="${podium.alt}" width="${podium.width}" height="${podium.height}" loading="lazy" decoding="async"><figcaption>${specimen('caption', () => sections.caption(podium.caption))}</figcaption></figure>`, 'figcaption: mono 13, the first phrase in ink, 10px under the image, no "Fig. N"') : null,
+      sub('Photo pair', specimen('photoBand', () => sections.photoBand(photos.filter((p) => p.key === 'workshop' || p.key === 'logisteed'))), 'photoBand() · 4:5 side by side; phones put the second at 78%, right-aligned'),
     ]);
 
     // FAQ, tabs, filters (8.18 to 8.20) ------------------------------------------------------
@@ -490,6 +491,7 @@ export default {
 
     // Forms (8.21) -------------------------------------------------------------------------------
     const topics = services.map((s) => ({ value: s.slug, label: s.name }));
+    const securityAddon = (key) => priceText(`+$${estimator.security[key].toLocaleString('en-US')}`);
     const managed = byKey('managed-site');
     const forms = block('forms', 'Forms', 'Section 8.21 · an underline, a mono label, no box', [
       sub('Fields', html`<div class="sg-form">
@@ -511,9 +513,9 @@ export default {
     columns: 3,
     required: true,
     options: [
-      { value: 'light', title: 'Light', meta: '+$0', checked: true },
-      { value: 'standard', title: 'Standard', meta: '+$2,500', className: 'is-hover' },
-      { value: 'regulated', title: 'Regulated', text: 'Banking, insurance, health or education', meta: '+$6,000', className: 'is-focus' },
+      { value: 'light', title: 'Light', meta: securityAddon('light'), checked: true },
+      { value: 'standard', title: 'Standard', meta: securityAddon('standard'), className: 'is-hover' },
+      { value: 'regulated', title: 'Regulated', text: 'Banking, insurance, health or education', meta: securityAddon('regulated'), className: 'is-focus' },
     ],
     note: 'Checked, hover and focus, left to right.',
   })}</div>
@@ -556,39 +558,39 @@ export default {
   ${field({ id: 'sg-night-error', label: 'Monthly cost per seat', value: 'forty', error: 'Enter a number of dollars.' })}
   ${rangeField({ id: 'sg-night-seats', label: 'Seats you pay for', min: 0, max: 500, step: 5, value: 80, valueText: '80 seats', scale: ['0', '500'] })}
 </div>`, 'Underline --on-night-3 (6.61:1) · focus --on-night-1')}
-    ${sub('Figure on night', safe('bricksFigure', () => bricksFigure({ surface: 'night' })), '12.2 · the home SaaS band and the SaaS service page')}
+    ${sub('Figure on night', specimen('bricksFigure', () => bricksFigure({ surface: 'night' })), '12.2 · the home SaaS band and the SaaS service page')}
   </div>
 </section>`;
 
     // Shared sections (sections.mjs, WS3) -----------------------------------------------------
-    const nameplates = (data.partners || []).map((p) => html`<li>${safe('partnerCard', () => sections.partnerCard(p, { cta: 'page' }))}</li>`);
+    const nameplates = (data.partners || []).map((p) => html`<li>${specimen('partnerCard', () => sections.partnerCard(p, { cta: 'page' }))}</li>`);
     const firstWork = (data.work || [])[0];
     const fixLog = proof.printout;
     const ledgerRows = Array.isArray(proof.ledger) && proof.ledger.length ? proof.ledger : (data.stats || []).slice(0, 4);
     const sectionsBlock = block('sections', 'Shared sections', 'sections.mjs (WS3) · 8.4, 8.6, 8.8, 8.12, 8.13, 8.22', [
-      sub('Contents index', safe('serviceIndex', () => sections.serviceIndex(ctx, { variant: 'home' })), '8.4 · .idx--home · one link per row'),
-      sub('Index row states', html`<div class="sg-states">${safe('serviceIndex', () => withStates(sections.serviceIndex(ctx, { variant: 'home', slugs: ['websites', 'forward-deployed-engineering', 'agentic-workflows'] }), 'idx__row', [null, 'is-hover', 'is-focus']))}</div>`, 'Rest, hover and keyboard focus: --bg-3, the number turns red, the name gets a red underline'),
-      sub('Contents index, sheet', safe('serviceIndex', () => sections.serviceIndex(ctx, { variant: 'sheet', slugs: ['websites', 'consulting'] })), '.idx--sheet · the services hub'),
-      sub('Contents index, compact', safe('relatedServices', () => sections.relatedServices(['agentic-workflows', 'saas-replacement'])), '.idx--compact · related services'),
-      sub('Sign-off', safe('signoff', () => sections.signoff(ctx)), '8.6 · under the hero CTA'),
-      sub('Offer columns', safe('priceCards', () => sections.priceCards(rowsFor('forward-deployed-engineering').slice(0, 2))), '8.8 · the service cost block'),
-      sub('Ledger', safe('proofBand', () => sections.proofBand(ledgerRows)), "8.12 · stat({ as: 'row' }) rows: figure, what it counts, source"),
-      sub('Printout', safe('printout', () => (fixLog && fixLog.rows
+      sub('Contents index', specimen('serviceIndex', () => sections.serviceIndex(ctx, { variant: 'home' })), '8.4 · .idx--home · one link per row'),
+      sub('Index row states', html`<div class="sg-states">${specimen('serviceIndex', () => withStates(sections.serviceIndex(ctx, { variant: 'home', slugs: ['websites', 'forward-deployed-engineering', 'agentic-workflows'] }), 'idx__row', [null, 'is-hover', 'is-focus']))}</div>`, 'Rest, hover and keyboard focus: --bg-3, the number turns red, the name gets a red underline'),
+      sub('Contents index, sheet', specimen('serviceIndex', () => sections.serviceIndex(ctx, { variant: 'sheet', slugs: ['websites', 'consulting'] })), '.idx--sheet · the services hub'),
+      sub('Contents index, compact', specimen('relatedServices', () => sections.relatedServices(['agentic-workflows', 'saas-replacement'])), '.idx--compact · related services'),
+      sub('Sign-off', specimen('signoff', () => sections.signoff(ctx)), '8.6 · under the hero CTA'),
+      sub('Offer columns', specimen('priceCards', () => sections.priceCards(rowsFor('forward-deployed-engineering').slice(0, 2))), '8.8 · the service cost block'),
+      sub('Ledger', specimen('proofBand', () => sections.proofBand(ledgerRows)), "8.12 · stat({ as: 'row' }) rows: figure, what it counts, source"),
+      sub('Printout', specimen('printout', () => (fixLog && fixLog.rows
         ? sections.printout(fixLog.rows, { prompt: fixLog.prompt, title: fixLog.title, tally: fixLog.tally, caption: fixLog.caption })
         : null)), '8.13 · the fix log, transcribed verbatim, typos included'),
-      firstWork ? sub('Story', safe('workCard', () => sections.workCard(firstWork, { variant: 'plain' })), '8.22 · workCard()') : null,
+      firstWork ? sub('Story', specimen('workCard', () => sections.workCard(firstWork, { variant: 'plain' })), '8.22 · workCard()') : null,
       nameplates.length ? sub('Nameplates', html`<ul class="nameplates" role="list">${nameplates}</ul>`, '8.22 · partnerCard() · never a logo') : null,
     ]);
 
     // Figures (8.5, section 12, 13.4) ----------------------------------------------------------
     const consulting = services.find((s) => s.slug === 'consulting');
     const figures = block('figures', 'Figures', 'Section 12 · each drawing on a .plate', [
-      sub('Service scope, wide', html`<div class="sg-scroll" data-qa-ignore="overflow"><div class="sg-wide">${safe('scopeFigure', () => scopeFigure(ctx))}</div></div>`, 'Containers 680px and up · on a phone it scrolls sideways inside its frame'),
-      sub('Service scope, narrow', html`<div class="sg-narrow">${safe('scopeFigure', () => scopeFigure(ctx))}</div>`, 'Containers under 680px · the numbered legend sits under the plate'),
-      sub('200 seats', safe('seatsFigure', () => seatsFigure(ctx)), '12.3 · hover a tier and the other seats dim'),
-      sub('Bricks on paper', safe('bricksFigure', () => bricksFigure({ surface: 'paper' })), '12.2 · the /replace/ hero'),
-      sub('Lost map', safe('lostMap', () => lostMap(ctx)), '12.4 · the 404 page'),
-      consulting ? sub('A service figure', safe('serviceFigure', () => serviceFigure(ctx, consulting)), '13.4 · consulting, two weeks') : null,
+      sub('Service scope, wide', html`<div class="sg-scroll" data-qa-ignore="overflow"><div class="sg-wide">${specimen('scopeFigure', () => scopeFigure(ctx))}</div></div>`, 'Containers 680px and up · on a phone it scrolls sideways inside its frame'),
+      sub('Service scope, narrow', html`<div class="sg-narrow">${specimen('scopeFigure', () => scopeFigure(ctx))}</div>`, 'Containers under 680px · the numbered legend sits under the plate'),
+      sub('200 seats', specimen('seatsFigure', () => seatsFigure(ctx)), '12.3 · hover a tier and the other seats dim'),
+      sub('Bricks on paper', specimen('bricksFigure', () => bricksFigure({ surface: 'paper' })), '12.2 · the /replace/ hero'),
+      sub('Lost map', specimen('lostMap', () => lostMap(ctx)), '12.4 · the 404 page'),
+      consulting ? sub('A service figure', specimen('serviceFigure', () => serviceFigure(ctx, consulting)), '13.4 · consulting, two weeks') : null,
     ]);
 
     // The AI-tell checklist (section 3) -------------------------------------------------------
@@ -602,7 +604,10 @@ export default {
 </table>`;
     const thumb = (kind, body) => html`<div class="${`sg-thumb sg-thumb--${kind}`}"${kind === 'dont' ? raw(' data-tells-ignore') : null}><p class="sg-thumb__tag">${kind === 'do' ? 'Do' : "Don't"}</p><div class="sg-thumb__body">${body}</div></div>`;
     const tell = (no, title, doBody, dontBody) => html`<li class="sg-tell"><p class="meta sg-tell__name"><b>${no}</b> · ${title}</p><div class="sg-tell__pair">${thumb('do', doBody)}${thumb('dont', dontBody)}</div></li>`;
-    const miniRows = html`<ol class="sg-mini-rows" role="list"><li><span class="unit">01</span><span>Websites</span><span class="unit">from $4,000</span></li><li><span class="unit">02</span><span>Engineering</span><span class="unit">from $2,000</span></li><li><span class="unit">03</span><span>Agents</span><span class="unit">from $5,000</span></li></ol>`;
+    const miniRows = html`<ol class="sg-mini-rows" role="list">${services.slice(0, 3).map((service) => {
+      const entry = fromPrice(service, pricing);
+      return html`<li><span class="unit">${service.no}</span><span>${service.short}</span><span>${entry?.startsWith('From ') ? html`<span class="unit">from</span> ${priceText(entry.slice(5))}` : entry}</span></li>`;
+    })}</ol>`;
     const miniPhoto = podium
       ? html`<img class="sg-mini-photo" src="${podium.src}" alt="" width="${podium.width}" height="${podium.height}" loading="lazy" decoding="async"><p class="sg-mini-cap"><b>Domopalooza 2026.</b> The CEO keynote.</p>`
       : html`<p class="sg-mini-cap"><b>Domopalooza 2026.</b> The CEO keynote.</p>`;
@@ -619,7 +624,7 @@ export default {
 </ul>`, "Miniatures · the don'ts are drawn on purpose and skipped by the lint"),
     ]);
 
-    const letter = safe('ctaBand', () => sections.ctaBand({
+    const letter = specimen('ctaBand', () => sections.ctaBand({
       salutation: 'To whoever owns the problem,',
       title: "If this is the shape of the problem you have, I'd like to hear about it.",
       lede: 'A short call about what you are trying to build and what has blocked it so far. If it fits, I scope it in writing before either of us commits.',

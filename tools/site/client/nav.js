@@ -15,7 +15,7 @@ if (header) initHeader(header);
 if (toggle && menu) initMenu(toggle, menu, header);
 const bar = document.querySelector('.bottom-bar');
 if (bar) initTyping();
-if (bar) initBarYield();
+if (bar) initActionYield();
 initFocusClearance(bar, header);
 
 // ---------------------------------------------------------------------------------------------
@@ -57,7 +57,7 @@ function initMenu(button, panel, headerEl) {
     panel.style.setProperty('--menu-top', `${bottom}px`);
   };
   // Everything a screen reader could reach outside the toggle and the panel, including the
-  // header's own links (folio email, wordmark, desktop nav, the call button on tablets).
+  // header's own links (folio email, wordmark and desktop navigation).
   const outside = () => document.querySelectorAll(
     'body > main, body > .site-footer, body > .bottom-bar, body > .skip-link, [data-site-header] a[href]',
   );
@@ -257,21 +257,32 @@ function initFocusClearance(barEl, headerEl) {
 // scrolls away or slips under the sticky header. The bar stays while it holds keyboard focus
 // (CSS :focus-within). Without JS (or IntersectionObserver) the bar simply stays.
 
-function initBarYield() {
+function initActionYield() {
   const marks = document.querySelectorAll('[data-bottom-bar-yield]');
   if (!marks.length || !('IntersectionObserver' in window)) return;
-  const headerH = header ? Math.round(header.getBoundingClientRect().height) : 0;
-  const seen = new Set();
-  // Decide before the first paint where possible, so the bar does not flash in and slide away.
-  const onScreen = (m) => {
-    const r = m.getBoundingClientRect();
-    return r.bottom > headerH && r.top < window.innerHeight && r.width > 0;
+  // Service pages start with an outline masthead action, including without JS.
+  // Promote it only while the page's own actions are out of view.
+  const mastAction = header?.querySelector('[data-yield-primary]');
+  const update = (visible) => {
+    root.classList.toggle('is-cta-visible', visible);
+    mastAction?.classList.toggle('btn--primary', !visible);
   };
-  marks.forEach((m) => onScreen(m) && seen.add(m));
-  root.classList.toggle('is-cta-visible', seen.size > 0);
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
-    root.classList.toggle('is-cta-visible', seen.size > 0);
-  }, { rootMargin: `-${headerH}px 0px 0px 0px` });
-  marks.forEach((m) => io.observe(m));
+  let io;
+  function observe() {
+    io?.disconnect();
+    // Only the masthead and its bottom rule stay pinned after the folio scrolls away.
+    const headerH = header ? header.offsetHeight - (header.querySelector('.folio')?.offsetHeight || 0) : 0;
+    const seen = new Set([...marks].filter((mark) => {
+      const r = mark.getBoundingClientRect();
+      return r.bottom > headerH && r.top < innerHeight && r.width > 0;
+    }));
+    update(seen.size > 0);
+    io = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      update(seen.size > 0);
+    }, { rootMargin: `-${headerH}px 0px 0px 0px` });
+    marks.forEach((m) => io.observe(m));
+  }
+  observe();
+  matchMedia(DESKTOP_NAV).addEventListener('change', observe);
 }

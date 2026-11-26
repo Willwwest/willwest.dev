@@ -18,7 +18,7 @@ import { launchChrome, launchWebKit } from './checks/browsers.mjs';
 import { installQa, passiveMetrics, scrollPass, auditLayout, auditTapTargets, auditFixed } from './checks/inpage.mjs';
 import { attachNetwork, networkIssues, assetSizes } from './checks/network.mjs';
 import { runAxe, axeIssues } from './checks/axe.mjs';
-import { checkMenu, checkTabOrder } from './checks/interaction.mjs';
+import { checkMenu, checkTabOrder, checkScrolledTab } from './checks/interaction.mjs';
 import { checkHtml, checkUnique } from './checks/html.mjs';
 import { checkLinks } from './checks/links.mjs';
 import { sweepPage } from './checks/sweep.mjs';
@@ -450,6 +450,7 @@ async function main() {
       }
       if (!opts.skip.has('tab')) {
         result.tabStops = await checkTabOrder(page, { keys: { tab: b.tabKey, shiftTab: b.shiftTabKey }, add, count: 15 });
+        result.scrolledTab = await checkScrolledTab(page, { vp, keys: { tab: b.tabKey, shiftTab: b.shiftTabKey }, add });
         mark('tab');
       }
 
