@@ -13,8 +13,8 @@
 // one or two lines from the data and a real next step (book, price, or a page that exists).
 
 import { html } from '../lib/html.mjs';
-import { button, serviceCard } from '../components/ui.mjs';
-import { services, partners } from '../data/index.mjs';
+import { button } from '../components/ui.mjs';
+import { partners } from '../data/index.mjs';
 
 // intro: extra lines under the lede (narrow column). body: wide content such as a card grid.
 function shell(ctx, { eyebrow, headline, lede, intro = null, body = null, primary, secondary = null }) {
@@ -39,23 +39,6 @@ function shell(ctx, { eyebrow, headline, lede, intro = null, body = null, primar
 const stub = (path, title, description, render) => ({ path, title, description, noindex: true, stub: true, render });
 const pricingLink = { label: 'See what it costs', href: '/pricing/' };
 
-const serviceStubs = (services) =>
-  services
-    .filter((s) => s.url.startsWith('/services/'))
-    .map((s) =>
-      stub(s.url, s.name, `${s.headline} ${s.subline}`, (ctx) => {
-        const from = ctx.data.fromPrice(s.slug);
-        return shell(ctx, {
-          eyebrow: s.name,
-          headline: s.headline,
-          lede: s.subline,
-          intro: html`<p class="page-stub__text">${s.summary}</p>${from ? html`<p class="page-stub__meta">${from}</p>` : null}`,
-          primary: { label: s.cta.label, href: s.cta.href },
-          secondary: pricingLink,
-        });
-      }),
-    );
-
 const partnerStubs = (partners) =>
   partners.map((p) =>
     stub(`/partners/${p.slug}/`, `${p.name} partnership`, p.subline, (ctx) =>
@@ -70,17 +53,7 @@ const partnerStubs = (partners) =>
   );
 
 export default [
-  stub('/services/', 'Services', 'Seven services, each with a fixed quote within 24 hours.', (ctx) =>
-    shell(ctx, {
-      eyebrow: 'Services',
-      headline: 'Pick the work. Get a quote.',
-      lede: 'Seven services. A written, fixed quote within 24 hours.',
-      body: html`<div class="grid grid--3 page-stub__grid">${ctx.data.services.map((s) => serviceCard(s, { level: 2, priceLabel: ctx.data.fromPrice(s.slug) }))}</div>`,
-      primary: { label: 'Book a call', href: ctx.bookHref() },
-      secondary: pricingLink,
-    }),
-  ),
-  ...serviceStubs(services),
+  // /services/, the six /services/<slug>/ pages and /consulting/ are real pages: src/pages/services.mjs.
   stub('/replace/', 'Replace SaaS', 'Replace per-seat SaaS with one custom app you own.', (ctx) => {
     const s = ctx.data.serviceBySlug('saas-replacement');
     return shell(ctx, {

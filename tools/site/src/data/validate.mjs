@@ -54,6 +54,10 @@ for (const [k, [lo, hi, unit]] of Object.entries(LEGACY)) {
 }
 for (const p of pricing) if (p.status === 'published' && !LEGACY[p.key]) err(`pricing ${p.key}: only the three legacy offers may be 'published'`);
 if (!arr(guarantees, 2, 4) || !guarantees.every((g) => isStr(g.title) && isStr(g.body))) err('guarantees');
+for (const g of guarantees) {
+  if (g.appliesTo && !(Array.isArray(g.appliesTo) && g.appliesTo.every((s) => SLUGS.includes(s)) && isStr(g.scope))) err(`guarantee ${g.title}: appliesTo must list service slugs and carry a scope label`);
+}
+for (const s of SLUGS) if (!D.guaranteesFor(s).some((g) => /24 hours/.test(g.title))) err(`guarantees: ${s} has no 24-hour quote promise near its price`);
 for (const b of bundles) for (const k of b.includes) if (!pkeys.has(k)) err(`bundle ${b.key}: unknown pricingKey ${k}`);
 if (estimator.base !== 15000 || estimator.cap !== 30000) err('estimator base/cap must equal the MVP build range');
 

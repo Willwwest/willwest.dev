@@ -296,9 +296,11 @@ const LOGOS_WITHOUT_KEYLINE = new Set(['cisco', 'omnicom', 'regions', 'yum', 'ct
 
 /**
  * Client logos from proof.mjs. logoStrip(logos, { label, note, marquee, className })
- * Wrapped grid by default. marquee: true scrolls one row when motion is allowed (the copy set is
- * aria-hidden with empty alt) and adds a CSS-only pause toggle. Pass proof.mjs `logosNote` as
- * `note`: it must travel with the logos.
+ * Wrapped grid by default: label above, note below. marquee: true scrolls one row when motion
+ * is allowed (the copy set is aria-hidden with empty alt), sets the label and note on one line
+ * above it with a CSS-only pause toggle at the end of that line, and loads the logos eagerly
+ * (in the clipped track a lazy logo is only fetched once it slides into view, so it popped in
+ * late). Pass proof.mjs `logosNote` as `note`: it must travel with the logos.
  */
 export function logoStrip(logos, { label = null, note = null, marquee = false, className = null } = {}) {
   const item = (logo, copy) => html`<li class="logo-strip__item"><img ${attrs({
@@ -307,18 +309,27 @@ export function logoStrip(logos, { label = null, note = null, marquee = false, c
     alt: copy ? '' : logo.name,
     width: logo.width,
     height: logo.height,
-    loading: 'lazy',
+    loading: marquee ? null : 'lazy',
     decoding: 'async',
     'data-logo': logo.key || null,
     'data-keyline': logo.keyline ?? !LOGOS_WITHOUT_KEYLINE.has(logo.key),
   })}></li>`;
-  return html`<div class="${cx('logo-strip', marquee && 'logo-strip--marquee', className)}">
-  ${label ? html`<p class="eyebrow logo-strip__label">${label}</p>` : null}
-  <div class="logo-strip__viewport">
+  const viewport = html`<div class="logo-strip__viewport">
     <ul class="logo-strip__track" role="list">${logos.map((l) => item(l, false))}</ul>
     ${marquee ? html`<ul class="logo-strip__track logo-strip__track--dup" role="list" aria-hidden="true">${logos.map((l) => item(l, true))}</ul>` : null}
-  </div>
-  ${marquee ? html`<label class="logo-strip__pause"><input class="logo-strip__pause-input" type="checkbox"><span>Pause</span><span class="visually-hidden"> logo animation</span></label>` : null}
+  </div>`;
+  if (marquee) {
+    return html`<div class="${cx('logo-strip', 'logo-strip--marquee', className)}">
+  ${label || note ? html`<div class="logo-strip__head">
+    <p class="logo-strip__intro">${label ? html`<span class="eyebrow logo-strip__label">${label}</span>` : null}${label && note ? html`<span class="logo-strip__sep" aria-hidden="true">·</span>` : null}${note ? html`<span class="logo-strip__note">${note}</span>` : null}</p>
+    <label class="logo-strip__pause"><input class="logo-strip__pause-input" type="checkbox"><span>Pause</span><span class="visually-hidden"> logo animation</span></label>
+  </div>` : html`<label class="logo-strip__pause"><input class="logo-strip__pause-input" type="checkbox"><span>Pause</span><span class="visually-hidden"> logo animation</span></label>`}
+  ${viewport}
+</div>`;
+  }
+  return html`<div class="${cx('logo-strip', className)}">
+  ${label ? html`<p class="eyebrow logo-strip__label">${label}</p>` : null}
+  ${viewport}
   ${note ? html`<p class="logo-strip__note">${note}</p>` : null}
 </div>`;
 }

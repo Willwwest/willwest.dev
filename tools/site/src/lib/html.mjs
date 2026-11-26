@@ -36,6 +36,26 @@ export function raw(markup) {
   return new SafeHtml(markup);
 }
 
+// Text that must not break inside short compounds and ranges: '20-minute', 'per-seat', '2–3',
+// '1–4 weeks' never split at the hyphen or en dash ('20-/minute' at 390px). Escapes the text and
+// wraps each short hyphenated compound (≤ 12 characters, so a long one can still wrap on a
+// narrow screen) and each n–n range with its unit in <span class="nowrap">.
+const NOBREAK = /\b(?:\d+–\d+(?:\s(?:days?|weeks?|wks|hours?|hrs|minutes?|min))?|[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)\b/g;
+
+export function nobreak(text) {
+  if (text instanceof SafeHtml) return text;
+  if (text === null || text === undefined || text === false) return new SafeHtml('');
+  const s = String(text);
+  let out = '';
+  let last = 0;
+  for (const m of s.matchAll(NOBREAK)) {
+    if (/-/.test(m[0]) && m[0].length > 12) continue;
+    out += escape(s.slice(last, m.index)) + `<span class="nowrap">${escape(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return new SafeHtml(out + escape(s.slice(last)));
+}
+
 // Attribute list from an object. true → bare attribute, false/null/undefined → omitted.
 // Refuses style and on* attributes: the Content Security Policy blocks both.
 export function attrs(obj) {

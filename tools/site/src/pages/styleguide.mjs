@@ -88,7 +88,6 @@ const COLOR_GROUPS = [
       ['line', 'hairlines, card borders'],
       ['line-2', 'stronger dividers, ghost buttons'],
       ['line-field', 'input, select boundary'],
-      ['logo-keyline', 'outline on dark-ink client logos'],
     ],
     checks: (t) => (t === 'line-field' ? SURFACES.map((s) => [t, s, 3]) : []),
   },

@@ -607,21 +607,29 @@ main:has(> .section--band:last-child) + .site-footer {
   list-style: none;
 }
 
-/* A service name that wraps stays one visual item: rows get a small gap. */
+/* A service name that wraps stays one visual item: rows get a small gap. An explicit
+   minmax(0, 1fr) track and overflow-wrap keep a long name inside a narrow column (200% text). */
 .site-footer__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   row-gap: var(--space-1);
+}
+
+.site-footer__list > li {
+  min-width: 0;
 }
 
 .site-footer__list a,
 .site-footer__social a {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   min-width: var(--tap);
   min-height: var(--tap);
   color: var(--ink-2);
   line-height: 1.3;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 @media (hover: hover) {

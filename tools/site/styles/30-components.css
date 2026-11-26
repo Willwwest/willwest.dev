@@ -87,7 +87,8 @@
   color: var(--accent);
 }
 
-/* A pulsing teal status dot: "this is live". */
+/* A teal status dot: "this is live". It pulses twice on load (4.8 s), then holds still: WCAG
+   2.2.2 allows motion that starts on its own only when it stops within 5 s. */
 .eyebrow--live::before {
   content: '';
   flex: none;
@@ -100,7 +101,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .eyebrow--live::before {
-    animation: live-pulse 2.4s var(--ease-in-out) infinite;
+    animation: live-pulse 2.4s var(--ease-in-out) 2;
   }
 }
 
@@ -682,8 +683,9 @@ label.chip > input {
    Logo strip. Default: a wrapped, centred grid. With .logo-strip--marquee and
    motion allowed: one scrolling row (duplicated set is aria-hidden), paused on
    hover, focus or by the checkbox toggle (WCAG 2.2.2 needs a way to stop it).
-   Dark-ink marks carry the legacy 1px keyline (data-keyline) so they stay
-   visible on navy. Grayscale at rest, brand colour on hover.
+   Dark-ink marks (data-keyline) are inverted to solid light-grey ink so they
+   read on navy (every logo PNG has alpha). Grayscale at rest; brand colour on
+   hover for the light marks only (an inverted brand colour would be wrong).
    -------------------------------------------------------------------------- */
 .logo-strip {
   --logo-gap: clamp(28px, 4vw, 48px);
@@ -742,19 +744,18 @@ label.chip > input {
   transition: filter var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out);
 }
 
-/* Four chained 0.75px drop-shadows trace a keyline round the mark's own shape. */
 .logo-strip__logo[data-keyline] {
-  --keyline:
-    drop-shadow(.75px 0 0 var(--logo-keyline))
-    drop-shadow(-.75px 0 0 var(--logo-keyline))
-    drop-shadow(0 .75px 0 var(--logo-keyline))
-    drop-shadow(0 -.75px 0 var(--logo-keyline));
+  --keyline: invert(1) brightness(.9);
 }
 
 @media (hover: hover) {
   .logo-strip__logo:hover {
     opacity: 1;
     filter: grayscale(0) var(--keyline);
+  }
+
+  .logo-strip__logo[data-keyline]:hover {
+    filter: grayscale(1) var(--keyline);
   }
 }
 
@@ -787,6 +788,56 @@ label.chip > input {
   color: var(--ink-3);
 }
 
+/* Marquee: label · note on one line above the row (stacked below 768px), the pause toggle at
+   its end. Centred while the toggle is hidden (reduced motion: the logos sit still in a
+   centred grid). */
+.logo-strip__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+.logo-strip__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  text-align: center;
+}
+
+.logo-strip__intro .logo-strip__label,
+.logo-strip__intro .logo-strip__note {
+  max-width: none;
+  min-width: 0;
+  text-align: inherit;
+  overflow-wrap: anywhere;
+}
+
+.logo-strip__sep {
+  display: none;
+  color: var(--ink-3);
+}
+
+.logo-strip__head .logo-strip__pause {
+  flex: none;
+}
+
+@media (min-width: 768px) {
+  .logo-strip__intro {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .logo-strip__sep {
+    display: inline;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .logo-strip--marquee .logo-strip__viewport {
     justify-content: flex-start;
@@ -808,6 +859,22 @@ label.chip > input {
 
   .logo-strip--marquee .logo-strip__pause {
     display: inline-flex;
+  }
+
+  .logo-strip--marquee .logo-strip__head {
+    justify-content: space-between;
+  }
+
+  .logo-strip--marquee .logo-strip__intro {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  @media (min-width: 768px) {
+    .logo-strip--marquee .logo-strip__intro {
+      align-items: baseline;
+    }
   }
 
   .logo-strip--marquee .logo-strip__viewport:hover .logo-strip__track,

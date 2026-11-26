@@ -20,6 +20,10 @@ const navItems = (ctx) => (ctx.site.nav && ctx.site.nav.length ? ctx.site.nav : 
 const services = (ctx) => ctx.data.services || [];
 const partners = (ctx) => ctx.data.partners || [];
 const partnerHref = (p) => `/partners/${p.slug}/`;
+// The service a page is about (its own URL), so every Book link on it carries the topic the
+// hero and the closing band already pass (?topic=websites); null elsewhere.
+const pageService = (ctx) => services(ctx).find((s) => s.url === ctx.page.path) || null;
+const pageBook = (ctx) => ctx.bookHref(pageService(ctx)?.slug);
 
 // aria-current: "page" on the exact page, "true" on the section a page belongs to.
 export function currentFor(href, ctx) {
@@ -62,7 +66,7 @@ export function opsMeter() {
 const FOOTER_NAV_ID = 'footer-nav';
 
 export function header(ctx, { withOpsMeter = false } = {}) {
-  const book = ctx.bookHref();
+  const book = pageBook(ctx);
   return html`<header class="site-header" data-site-header>
   <div class="container site-header__inner">
     ${wordmark(ctx)}
@@ -84,7 +88,7 @@ export function header(ctx, { withOpsMeter = false } = {}) {
 }
 
 export function mobileMenu(ctx) {
-  const book = ctx.bookHref();
+  const book = pageBook(ctx);
   const email = ctx.site.email;
   return html`<div class="mobile-menu" id="mobile-menu" hidden>
   <nav class="container mobile-menu__inner" aria-label="Menu">
@@ -105,12 +109,14 @@ export function mobileMenu(ctx) {
 </div>`;
 }
 
-// Fixed under 768px. Hidden while the menu is open or a text field has focus (nav.js).
+// Fixed under 768px. Hidden while the menu is open or a text field has focus (nav.js). On a
+// service page the prices are on the page itself (#cost), so the secondary stays on it.
 export function bottomBar(ctx) {
-  const pricing = '/pricing/';
+  const service = pageService(ctx);
+  const pricing = service ? { href: '#cost', label: 'See pricing' } : { href: '/pricing/', label: 'Pricing' };
   return html`<nav class="bottom-bar" aria-label="Quick actions">
-  <a class="btn btn--primary bottom-bar__btn" href="${ctx.bookHref()}">Book a call</a>
-  <a ${attrs({ class: 'btn btn--ghost bottom-bar__btn', href: pricing, 'aria-current': currentFor(pricing, ctx) })}>Pricing</a>
+  <a class="btn btn--primary bottom-bar__btn" href="${pageBook(ctx)}">Book a call</a>
+  <a ${attrs({ class: 'btn btn--ghost bottom-bar__btn', href: pricing.href, 'aria-current': service ? false : currentFor(pricing.href, ctx) })}>${pricing.label}</a>
 </nav>`;
 }
 
@@ -125,7 +131,7 @@ const SOCIAL = [
 
 export function footer(ctx) {
   const site = ctx.site;
-  const book = ctx.bookHref();
+  const book = pageBook(ctx);
   const year = new Date().getFullYear();
   const company = [
     { label: 'Work', href: '/work/' },
@@ -147,7 +153,7 @@ export function footer(ctx) {
       ${wordmark(ctx, 'wordmark site-footer__wordmark')}
       ${site.footerTagline ? html`<p class="site-footer__tagline">${site.footerTagline}</p>` : ''}
       <div class="site-footer__contact">
-        <a class="btn btn--primary btn--sm" href="${book}">Book a call</a>
+        <a class="btn btn--primary btn--sm" href="${book}" data-bottom-bar-yield>Book a call</a>
         ${site.email ? html`<a class="site-footer__email" href="mailto:${site.email}">${site.email}</a>` : ''}
       </div>
     </div>

@@ -1,0 +1,1330 @@
+/* ==========================================================================
+   51-services.css: /services/ hub, the six service pages and /consulting/
+   (services builder). Markup: src/components/service-page.mjs and
+   src/pages/services.mjs. Every class here starts with .svc.
+   The page wrapper .svc[data-service] sets --accent for the whole page, so
+   eyebrows, ticks and step nodes take the service colour; the hero graph
+   lights this service's node in it.
+   Loads after 30-components/40-utilities and before 55-sections: rules that
+   adjust a shared class use two classes.
+   Mobile-first; breakpoints 640 / 768 / 1024 / 1280.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Hero: copy + "at a glance" panel: a still of the home company graph with
+   this service lit, and the entry offer's facts.
+   -------------------------------------------------------------------------- */
+.svc-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-top: clamp(var(--space-10), 1.75rem + 3vw, var(--space-16));
+  padding-bottom: clamp(var(--space-12), 2.25rem + 4vw, var(--space-20));
+}
+
+/* Accent light behind the panel side. Decorative; closest-side ellipses fade
+   out before the box edge, so the clip never shows a seam. */
+.svc-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -12%;
+  bottom: 0;
+  z-index: -1;
+  width: min(900px, 110vw);
+  background:
+    radial-gradient(closest-side at 60% 42%, color-mix(in srgb, var(--accent) 13%, transparent), transparent),
+    radial-gradient(closest-side at 78% 70%, rgba(139, 124, 255, .07), transparent);
+  pointer-events: none;
+}
+
+.svc-hero__inner {
+  display: grid;
+  gap: clamp(var(--space-8), 1rem + 3vw, var(--space-16));
+  align-items: center;
+}
+
+.svc-hero__copy {
+  min-width: 0;
+}
+
+/* Eyebrow with a service-coloured node. */
+.svc-hero .svc-hero__eyebrow::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 12px var(--accent);
+}
+
+.svc-hero .svc-hero__eyebrow.eyebrow--live::before {
+  background: var(--teal);
+  box-shadow: var(--glow-teal-sm);
+}
+
+.svc-hero .svc-hero__title {
+  max-width: 13ch;
+  margin-top: var(--space-4);
+  font-size: clamp(2.375rem, 1.55rem + 3.4vw, 4.5rem);
+  letter-spacing: -0.03em;
+}
+
+.svc-hero .svc-hero__lede {
+  margin-top: var(--space-5);
+  color: var(--ink-1);
+}
+
+.svc-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+/* Phones: full-width, stacked CTAs, as in the home hero. */
+@media (max-width: 479.98px) {
+  .svc-hero .svc-hero__cta {
+    flex: 1 1 100%;
+  }
+}
+
+/* Panel ------------------------------------------------------------------- */
+.svc-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+  min-width: 0;
+  padding: clamp(var(--space-4), 0.75rem + 1.5vw, var(--space-8));
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line-2));
+  border-radius: var(--radius-3);
+  background:
+    linear-gradient(rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(110% 80% at 50% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%),
+    linear-gradient(180deg, rgba(18, 26, 51, .92), rgba(11, 16, 32, .92));
+  box-shadow: var(--shadow-2), var(--inset-hi);
+}
+
+.svc-panel .svc-panel__label {
+  grid-column: 1 / -1;
+  color: var(--ink-3);
+}
+
+.svc-panel__facts {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.svc-panel__fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  min-width: 0;
+}
+
+.svc-panel__fact :is(dt, dd) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.svc-panel__fact dt {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.svc-panel__fact dd {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.svc-panel__fact[data-key="price"] dd {
+  font-size: var(--text-xl);
+  color: var(--accent);
+}
+
+/* Readout rows (label left, value right) once the panel has the width. */
+@media (min-width: 640px) {
+  .svc-panel {
+    grid-template-columns: 168px minmax(0, 1fr);
+    column-gap: var(--space-8);
+  }
+
+  .svc-panel__facts {
+    gap: 0;
+  }
+
+  .svc-panel__fact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+
+  .svc-panel__fact:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .svc-panel__fact dd {
+    margin-left: auto;
+    text-align: end;
+  }
+}
+
+@media (min-width: 1024px) {
+  .svc-hero__inner {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .svc-panel {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+
+  .svc-panel .svc-panel__graph {
+    justify-self: center;
+    width: min(100%, 300px);
+    margin-block: var(--space-2);
+  }
+}
+
+/* The graph: a still of the home hero's company graph (service-page.mjs serviceGraph()). The
+   lit node and its links take the page's accent; the six others are dimmed to 35%. Static. */
+.svc-panel__graph {
+  min-width: 0;
+}
+
+.svc-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.svc-graph__link {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.25;
+}
+
+.svc-graph__link.is-lit {
+  stroke: var(--accent);
+  stroke-opacity: .7;
+  stroke-width: 1.5;
+}
+
+.svc-graph__node {
+  fill: var(--accent);
+  opacity: .35;
+}
+
+.svc-graph__node.is-lit {
+  opacity: 1;
+}
+
+.svc-graph__halo {
+  fill: var(--accent);
+  opacity: .16;
+}
+
+.svc-graph__ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: .55;
+  stroke-width: 1.25;
+}
+
+/* The label only where the graph is drawn large enough to read it (≥1024px). */
+.svc-graph__label {
+  display: none;
+  fill: var(--ink-1);
+  stroke: var(--bg-1);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+
+@media (min-width: 1024px) {
+  .svc-graph__label {
+    display: inline;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Who it's for · What you get
+   -------------------------------------------------------------------------- */
+/* The hero has its own bottom padding: a tight top keeps the gap even. */
+.svc .svc-fit {
+  padding-top: var(--section-y-tight);
+}
+
+.svc-fit__grid {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.svc-fit__col {
+  min-width: 0;
+}
+
+.svc-fit .svc-fit__header {
+  margin-bottom: var(--space-6);
+}
+
+.svc-who {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.svc-who__item {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-1);
+  background: var(--bg-2);
+  box-shadow: var(--inset-hi);
+}
+
+.svc-who__num {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--accent);
+}
+
+.svc-who__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  color: var(--ink-1);
+}
+
+.svc-get {
+  display: grid;
+  column-gap: var(--space-8);
+}
+
+.svc-get__item {
+  display: flex;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line);
+  color: var(--ink-1);
+}
+
+/* Round accent tick (also used in the hub tiles). */
+.svc-get__tick {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: .1em;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.svc-get__tick::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 8px;
+  height: 4.5px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+}
+
+@media (min-width: 640px) {
+  .svc-get {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .svc-fit__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-20);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   How it works: a numbered timeline. Vertical rail on phones and tablets,
+   one horizontal row from 1024px.
+   -------------------------------------------------------------------------- */
+.svc-steps {
+  display: grid;
+  max-width: 46rem;
+}
+
+.svc-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  column-gap: var(--space-5);
+  row-gap: var(--space-2);
+  padding-bottom: var(--space-8);
+}
+
+.svc-step::before {
+  content: '';
+  position: absolute;
+  top: 52px;
+  bottom: 4px;
+  left: 23.5px;
+  width: 1px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 60%, transparent), var(--line-2));
+}
+
+.svc-step:last-child {
+  padding-bottom: 0;
+}
+
+.svc-step:last-child::before {
+  display: none;
+}
+
+.svc-step__num {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-1));
+  box-shadow: 0 0 18px -4px color-mix(in srgb, var(--accent) 60%, transparent);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.svc-step .svc-step__title {
+  align-self: center;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.svc-step__body {
+  grid-column: 2;
+  max-width: 32rem;
+  color: var(--ink-2);
+}
+
+@media (min-width: 1024px) {
+  .svc-steps {
+    max-width: none;
+    grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .svc-steps[data-count="3"] { --steps: 3; }
+  .svc-steps[data-count="5"] { --steps: 5; }
+
+  .svc-step {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    row-gap: var(--space-3);
+    padding: 0;
+  }
+
+  .svc-step::before {
+    top: 23.5px;
+    bottom: auto;
+    left: 64px;
+    right: calc(var(--grid-gap) * -1 + 16px);
+    width: auto;
+    height: 1px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, transparent), var(--line-2));
+  }
+
+  .svc-step__num {
+    grid-row: auto;
+    margin-bottom: var(--space-2);
+  }
+
+  .svc-step .svc-step__title {
+    min-height: 0;
+  }
+
+  .svc-step__body {
+    grid-column: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Proof
+   -------------------------------------------------------------------------- */
+/* After an extra plain section (playbooks, inside your environment) the two
+   paddings would stack into one wide hole: the proof section starts tight. */
+.svc .svc-playbooks + .svc-proof,
+.svc .svc-inside + .svc-proof {
+  padding-top: var(--section-y-tight);
+}
+
+.svc-proof__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+}
+
+.svc-proof__grid > * {
+  min-width: 0;
+}
+
+/* One case (or the odd third on tablets): media beside the body. */
+@media (min-width: 640px) {
+  .svc-proof__grid[data-count="2"],
+  .svc-proof__grid[data-count="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .svc-proof__grid[data-count="3"] > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A lone case (any width from 768px) or the odd third on tablets (768–1023px): media beside
+   the body. A photo keeps its own 16:10 box, centred against the body. */
+@media (min-width: 768px) {
+  .svc-proof__grid[data-count="1"] > .work-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  /* aspect-ratio: auto, or the 16:10 box would turn a tall stretched row (200% text) into a
+     minimum width wider than the card. */
+  .svc-proof__grid[data-count="1"] > .work-card .work-card__media {
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-width: 0;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+    border-radius: calc(var(--radius-2) - 1px) 0 0 calc(var(--radius-2) - 1px);
+  }
+
+  .svc-proof__grid[data-count="1"] > .work-card:not(.work-card--readout) .work-card__media {
+    display: flex;
+    align-items: center;
+  }
+
+  .svc-proof__grid[data-count="1"] > .work-card:not(.work-card--readout) .work-card__media > picture {
+    height: auto;
+    width: 100%;
+  }
+
+  .svc-proof__grid[data-count="1"] > .work-card .work-card__body {
+    justify-content: center;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .svc-proof__grid[data-count="3"] > .work-card:last-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .svc-proof__grid[data-count="3"] > .work-card:last-child .work-card__media {
+    aspect-ratio: auto;
+    min-height: 260px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+    border-radius: calc(var(--radius-2) - 1px) 0 0 calc(var(--radius-2) - 1px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .svc-proof__grid[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.svc-proof__photos,
+.svc-proof__logos {
+  margin-top: var(--space-12);
+}
+
+.svc-proof__logos {
+  padding-top: var(--space-10);
+  border-top: 1px solid var(--line);
+}
+
+.svc-proof__more {
+  margin-top: var(--space-6);
+}
+
+/* --------------------------------------------------------------------------
+   What it costs: price cards (sections.mjs) + the guarantees
+   -------------------------------------------------------------------------- */
+.svc-guarantees {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-10);
+}
+
+.svc-guarantee {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: color-mix(in srgb, var(--teal) 4%, var(--bg-0));
+}
+
+/* A shield-ish badge: teal ring with a tick. */
+.svc-guarantee__icon {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--teal) 55%, transparent);
+  border-radius: 12px 12px 18px 18px;
+  background: color-mix(in srgb, var(--teal) 12%, transparent);
+  box-shadow: 0 0 16px -4px rgba(46, 230, 197, .5);
+}
+
+.svc-guarantee__icon::after {
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  width: 12px;
+  height: 6px;
+  border-left: 2px solid var(--teal);
+  border-bottom: 2px solid var(--teal);
+  transform: rotate(-45deg);
+}
+
+.svc-guarantee__copy {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.svc-guarantee .svc-guarantee__title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
+}
+
+.svc-guarantee__body {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+/* "Every build:" in front of a guarantee that holds for builds only (the hub). */
+.svc-guarantee__scope {
+  font-weight: 600;
+  color: var(--teal);
+}
+
+@media (min-width: 1024px) {
+  .svc-guarantees {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  /* Training, hackathons and consulting: the Day-1 checkpoint is scoped to builds, so two. */
+  .svc-guarantees[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The amber CTA right under the guarantees: peak purchase intent. */
+.svc-cost__more {
+  align-items: center;
+  margin-top: var(--space-8);
+}
+
+@media (max-width: 479.98px) {
+  .svc-cost__more .svc-cost__cta {
+    flex: 1 1 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   FAQ: heading column + native details list
+   -------------------------------------------------------------------------- */
+.svc-faq__grid {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.svc-faq__head {
+  min-width: 0;
+}
+
+.svc-faq .section-header {
+  margin-bottom: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .svc-faq__grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-16);
+    align-items: start;
+  }
+
+  .svc-faq__head {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-8));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Related services + partner tie-in. Sits between two plain sections (FAQ and
+   the CTA band): a tight top after the FAQ; its full bottom padding is the
+   one gap before the CTA band (which drops its own top after a plain section).
+   -------------------------------------------------------------------------- */
+.svc .svc-more {
+  padding-top: var(--section-y-tight);
+}
+
+.svc-related .section-header {
+  margin-bottom: var(--space-6);
+}
+
+.svc-partners {
+  display: grid;
+  gap: var(--space-8);
+  padding: clamp(var(--space-5), 0.5rem + 3vw, var(--space-12));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3);
+  background:
+    radial-gradient(70% 90% at 0% 0%, rgba(141, 150, 184, .08), transparent 60%),
+    var(--bg-1);
+}
+
+.svc-partners__copy {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.svc-partners .svc-partners__eyebrow {
+  color: var(--ink-3);
+}
+
+.svc-partners__lede {
+  max-width: 34rem;
+  color: var(--ink-2);
+}
+
+.svc-partners__cards {
+  display: grid;
+  gap: var(--grid-gap);
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .svc-partners[data-count="2"] .svc-partners__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .svc-partners[data-count="1"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-16);
+  }
+
+  .svc-partners[data-count="2"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+    column-gap: var(--space-12);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   SaaS replacement: playbooks + "keep the SaaS when"
+   -------------------------------------------------------------------------- */
+.svc-playbooks__grid {
+  display: grid;
+  gap: var(--grid-gap);
+}
+
+.svc-playbook {
+  gap: var(--space-4);
+}
+
+.svc-playbook__rows {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.svc-playbook__row {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.svc-playbook__row dt {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.svc-playbook__row + .svc-playbook__row dt {
+  color: var(--accent);
+}
+
+.svc-playbook__row dd {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.svc-playbook__row + .svc-playbook__row dd {
+  color: var(--ink-1);
+}
+
+@media (min-width: 640px) {
+  .svc-playbooks__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .svc-playbooks__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.svc-keep {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-12);
+  padding: var(--card-pad);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-2);
+  background: var(--bg-1);
+}
+
+.svc-keep__copy {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.svc-keep__lede {
+  color: var(--ink-2);
+}
+
+.svc-keep__list li {
+  display: flex;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-1);
+}
+
+/* A small "pin": keep this one. */
+.svc-keep__mark {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: .5em;
+  border: 2px solid var(--teal);
+  border-radius: 3px;
+}
+
+@media (min-width: 1024px) {
+  .svc-keep {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-12);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Consulting: "Inside your environment" (legacy answers)
+   -------------------------------------------------------------------------- */
+.svc-inside__grid {
+  display: grid;
+  gap: var(--grid-gap);
+}
+
+.svc-inside__item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--card-pad);
+  border: 1px solid var(--line);
+  border-top: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--inset-hi);
+}
+
+.svc-inside__num {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--accent);
+}
+
+.svc-inside__body {
+  max-width: 34rem;
+  color: var(--ink-2);
+}
+
+@media (min-width: 640px) {
+  .svc-inside__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A link that wraps keeps its chevron after the last word (as .card__link). */
+.svc-inside .link-arrow {
+  display: inline-block;
+  padding-block: 10px;
+  line-height: 1.4;
+}
+
+.svc-inside .link-arrow::after {
+  display: inline-block;
+  margin-left: .45em;
+  vertical-align: .08em;
+}
+
+/* --------------------------------------------------------------------------
+   /services/ hub
+   -------------------------------------------------------------------------- */
+/* 'Pick the outcome. / We build it.' on two lines on tablets and desktop. */
+.svc-hub .svc-hub__title {
+  max-width: 17ch;
+}
+
+/* Section eyebrows are quiet labels; teal stays for what is live, links and focus. */
+.svc-hub .section-header .eyebrow {
+  color: var(--ink-3);
+}
+
+/* Service board: the seven services with their entry price, as jump links to
+   the tiles below. Two-up tiles on phones and tablets, a readout column in a
+   panel beside the copy from 1024px. */
+.svc-board {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: clamp(var(--space-4), 0.75rem + 1.5vw, var(--space-8));
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-3);
+  background:
+    linear-gradient(rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 32px 32px,
+    radial-gradient(110% 80% at 50% 0%, rgba(46, 230, 197, .07), transparent 62%),
+    linear-gradient(180deg, rgba(18, 26, 51, .92), rgba(11, 16, 32, .92));
+  box-shadow: var(--shadow-2), var(--inset-hi);
+}
+
+.svc-board .svc-board__label {
+  color: var(--ink-3);
+}
+
+.svc-board__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.svc-board__list > li {
+  display: flex;
+  min-width: 0;
+}
+
+.svc-board__list > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.svc-board__row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: var(--space-3);
+  row-gap: 2px;
+  min-width: 0;
+  min-height: 60px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: var(--radius-1);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-2));
+  color: var(--ink-1);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+
+.svc-board__row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* On hover the price steps up to --ink-2: --ink-3 on the 15% accent mix fell to 4.2:1. */
+@media (hover: hover) {
+  .svc-board__row:hover {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 15%, var(--bg-2));
+  }
+
+  .svc-board__row:hover .svc-board__price {
+    color: var(--ink-2);
+  }
+}
+
+.svc-board__dot {
+  grid-row: 1 / span 2;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 12px var(--accent);
+}
+
+.svc-board__name {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.svc-board__price {
+  grid-column: 2;
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 640px) {
+  .svc-board__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 52px;
+  }
+
+  .svc-board__dot { grid-row: auto; }
+  .svc-board__price { grid-column: auto; font-size: var(--text-sm); }
+}
+
+@media (min-width: 1024px) {
+  .svc-hub__inner {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .svc-board__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .svc-board__row {
+    min-height: 48px;
+  }
+}
+
+.svc-hub__grid {
+  display: grid;
+  gap: var(--grid-gap);
+}
+
+.svc-hub__cell {
+  display: flex;
+  min-width: 0;
+}
+
+.svc-hub__cell > * {
+  flex: 1;
+}
+
+.svc-tile {
+  gap: var(--space-3);
+  scroll-margin-top: calc(var(--header-h) + var(--space-6));
+}
+
+.svc-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.svc-tile__num {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.svc-tile .svc-tile__title {
+  font-size: var(--text-2xl);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* Three ~240px columns at 1024–1279: a calmer size, so a headline sets on two even lines. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .svc-tile .svc-tile__title {
+    font-size: var(--text-xl);
+  }
+}
+
+/* Phones: each service page lists the deliverables, and the board above already lists every
+   service and price, so the tile keeps headline, subline, price and link. */
+@media (max-width: 639.98px) {
+  .svc-tile__list {
+    display: none;
+  }
+}
+
+.svc-tile__list {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.svc-tile__list li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.svc-tile__list .svc-get__tick {
+  width: 18px;
+  height: 18px;
+  margin-top: .05em;
+}
+
+.svc-tile__list .svc-get__tick::after {
+  top: 4.5px;
+  left: 4.5px;
+  width: 7px;
+  height: 4px;
+}
+
+.svc-tile__foot {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+/* Price over timeline in every tile, so footers line up across a row. */
+.svc-tile__price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.svc-tile__amount {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.svc-tile__time {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* "Not sure where to start?" tile */
+.svc-ask {
+  justify-content: center;
+  gap: var(--space-8);
+  padding: clamp(var(--space-6), 1rem + 2vw, var(--space-10));
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+}
+
+.svc-ask__copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.svc-ask .svc-ask__eyebrow {
+  color: var(--ink-3);
+}
+
+.svc-ask .svc-ask__title {
+  max-width: 14ch;
+}
+
+.svc-ask__text {
+  max-width: 30rem;
+  color: var(--ink-2);
+}
+
+.svc-ask__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-2);
+}
+
+.svc-ask__steps {
+  display: grid;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+
+.svc-ask__steps li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-1);
+}
+
+.svc-ask__num {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--teal);
+}
+
+@media (max-width: 479.98px) {
+  .svc-ask__actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Two-up tablets: the tile shares a row with the consulting card, so the
+   three-step list (a recap of the copy) steps aside to keep the row even. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .svc-ask__steps {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .svc-hub__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .svc-hub__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* 7 services + this tile: the last row closes square. */
+  .svc-hub__cell--ask {
+    grid-column: span 2;
+  }
+
+  .svc-ask {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-12);
+  }
+}
+
+.svc-guarantees--hub {
+  margin-top: 0;
+}
+
+.svc-hub__bench-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 var(--space-8);
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.svc-hub__bench-head .section-header {
+  margin-bottom: 0;
+}
+
+.svc-hub__bench-link {
+  margin-top: var(--space-3);
+}
+
+.svc-hub__partner {
+  display: flex;
+  min-width: 0;
+}
+
+.svc-hub__partner > * {
+  flex: 1;
+}
+
+/* Tablets: three partners in a two-column grid left ClearSquare alone on its own row. One card
+   per row instead, the name beside its line (.partner-rows, 55-sections.css, from 480px). */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .svc-hub__partners {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Proof under the service grid: the two headline claims and the client logos (static grid). */
+.svc-hub__proof {
+  border-top: 1px solid var(--line);
+}
+
+.svc-hub__proof .svc-hub__stats {
+  max-width: 48rem;
+  margin: 0 auto var(--space-10);
+}
+
+@media (min-width: 1024px) {
+  .svc-hub__proof .proof-band.svc-hub__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

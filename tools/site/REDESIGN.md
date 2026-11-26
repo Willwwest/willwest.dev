@@ -44,6 +44,10 @@ three partner offerings to SMB owners, mid-market ops/IT leaders and enterprise 
   this file. Never invent clients, results, testimonials, quotes, logos, stats, partner rates, partner
   website URLs or partner claims ("lower fees" is a claim — do not make it).
 - No partner logos (we have none). Partner names are set as styled text.
+- `third-strand/preview.html` is a private client preview (its own header: "not linked from
+  willwest.dev, not in the sitemap"; noindex). Facts from it may be used, but no page links to it
+  and nothing calls it shipped. The work card shows a capture of it
+  (`assets/third-strand-1024.*`) and links to `/services/websites/`.
 - Prices come only from `tools/site/src/data/pricing.mjs`. Rows with `status: 'proposed'` are not yet
   confirmed by Will; they render normally but the data keeps the flag. The flag is internal: it is
   never written into the public HTML. All proposed rows must be confirmed before launch.
@@ -163,8 +167,13 @@ added in week 1 (design system):
 --bg-4 #222D55   hover on a raised control (.btn)
 --amber-hi #FFC870  primary CTA hover fill        --on-amber #1A1200  text on amber
 --line-field #6872A0  form-control boundary (3:1 on every surface; --line/--line-2 are decorative)
---logo-keyline #CFD2D8  legacy 1px outline on dark-ink client logos
 ```
+
+`--logo-keyline` (week 1: a 1px outline drawn with four chained drop-shadows round dark-ink client
+logos) was removed in week 2: zoomed, it read as hollow, double-stroked text. Dark-ink marks
+(`data-keyline`) are now inverted to solid light-grey ink, `filter: grayscale(1) invert(1)
+brightness(.9)` (every logo PNG has alpha), and keep grayscale on hover (an inverted brand colour
+would be wrong); the light marks still turn to brand colour on hover.
 
 No contract colour changed: all 100 text/background and UI pairs the CSS uses pass WCAG AA (tightest:
 violet text on `--bg-3`, 4.58:1). `node tools/site/scripts/contrast.mjs` re-checks them from
@@ -214,6 +223,59 @@ Shared class contract (header/footer by the platform builder; everything else by
 - Markup helpers: `src/components/ui.mjs` (`button`, `linkArrow`, `serviceCard`, `chip`, `stat`,
   `sectionHeader`, `tabs`, `faq`, `priceTable`, `logoStrip`, `field`, `selectField`, `textareaField`,
   `rangeField`, `radioCards`, `icon`). Use them rather than hand-writing component markup.
+- Motion (WCAG 2.2.2): anything that moves on its own stops within 5 s or has a pause control.
+  `.eyebrow--live` pulses twice (4.8 s) and holds; the logo marquee has its Pause toggle; the
+  service hero is a still graph. Never add an `infinite` animation without a pause control.
+- Colour restraint: section eyebrows on the home page (`.home-head`) and the hub's section headers
+  are `--ink-3`. Teal stays for what is live (`.eyebrow--live`, panel labels, the Ops meter),
+  links and focus; amber only for actions (no amber glows, step numbers or dashed amber borders).
+- `nobreak(text)` (`src/lib/html.mjs`) escapes text and keeps short hyphenated compounds
+  ('20-minute', 'per-seat', ≤ 12 characters) and n–n ranges with their unit ('2–3 weeks') on one
+  line (`<span class="nowrap">`). Use it for ledes, sublines and step bodies; not inside narrow
+  cells (panel facts), where a nowrap range can overflow at 200% text.
+- Shared page sections (week 2, `src/components/sections.mjs` + `styles/55-sections.css`; use them on
+  every page rather than re-styling a card): `fromPrice(service, pricing)` → `'From $2,000'` /
+  `'From $300/mo'` / `'Quoted'` / `null` (a plain string, first pricingKey only; the rule lives in
+  `data/index.mjs` `fromPrice()`, also `ctx.data.fromPrice(slug)`, so every page shows one entry price);
+  `workCard(item, { level, eager, sizes, link })` (`.work-card`, `--readout` when the item has no
+  photo: a leading figure in `result` ('67 people now run the work') is set at stat size in
+  `.work-card__readout-num` and the panel takes the row's spare height; the heading holds the title
+  only and the visible cue `#work-cue-<slug>` describes the link through `aria-describedby`;
+  `link: false` or no `href` renders `.work-card--static`, with no link and no cue, for a card on
+  the page its link points to);
+  `partnerCard(partner, { level, detail, cta })` (`.partner-card`: category, styled name, one line (the
+  headline, which never repeats the name; `detail: true` adds the §1 subline), CTA: the partner's
+  Book link, or with `cta: 'page'` "About <name>" → `/partners/<slug>/`, used on home and the hub so
+  they do not add three Book links). Lists of partner cards marked `.partner-rows` lay each card
+  out as a row (name | line + CTA) from 480 to 1023px;
+  `ctaBand({ title, lede, primary, secondary, eyebrow, id, service, omit })` (`.cta-band`, a whole
+  section, its primary carries `data-bottom-bar-yield`; the promises under it are the first two of
+  `guaranteesFor(service)` minus the keys in `omit`, e.g. `['quote-24h']` when the title says it;
+  after a plain `.section` it drops its own top padding so the two paddings never stack);
+  `proofBand(stats)` (`.proof-band`); `priceCards(rows, { level })` (`.price-cards`/`.price-card`,
+  `.price-tag`; a row's `status` is never rendered); `photoBand(items, { sizes })` (`.photo-band`,
+  `data-count`, `data-shape="landscape"`); `relatedServices(list, { level })` (`.related-services`).
+  Small parts: `.chip--sm` (non-interactive chip), `.tick` (check mark).
+- Service template (week 2, `src/components/service-page.mjs` + `styles/51-services.css`, prefix
+  `.svc-`): `servicePage(ctx, service, { eyebrow, related, partners, extra, faqExtra, photos })` and
+  the hub card `serviceTile(ctx, service, { level, index })`. Page anchors: `#who`, `#get`, `#how`,
+  `#proof`, `#cost` (the hero's "See pricing" target), `#faq`, `#related`, `#partners`.
+  Hero: eyebrow, h1 (the LCP element), subline, CTAs; `service.summary` leads "What you walk away
+  with." instead. The panel is `.svc-graph`, a still of the controlroom graph (WIDE layout, same
+  links) with this service's node lit and labelled (label ≥1024px), and facts that name the entry
+  offer ("Start with: Idea Sprint", price, timeline, quote) so they never read as the whole
+  service. Proof: "Work that shipped." + `workNote` only when a Domo item is shown; a case linking to
+  the page itself renders without its link. Cost: the amber Book button sits under the guarantees.
+  Closing band: build services "Your fixed quote, in 24 hours." (omit the 24-hour tick); training,
+  hackathons and consulting name their outcome and show both promises; one CTA (SaaS replacement
+  keeps "Run your numbers"). Hub tiles and home router cards carry the service name in their
+  heading (visually hidden before the slogan).
+- Fade-in contract (week 2, `client/home-reveal.js`, rules in `styles/50-home.css`): mark a block
+  `data-reveal` (fades as one), `data-reveal="stagger"` (its children fade in turn) or
+  `data-reveal="stagger-list"` (the children of its one child, for a component that renders its own
+  `<ul>`). Nothing is hidden unless the script set `html.reveal-ready`, which it does only when motion
+  is allowed; it adds `.is-revealed` on entry and `.is-instant` when keyboard focus lands inside.
+  Opacity and transform only (CLS 0). Today only the home page uses it.
 - Tabs behaviour contract (client JS): `tabs()` renders `[data-tabs]` with `role=tablist/tab/tabpanel`;
   tabs are anchors to `#<panel id>` and work with no JS. The script sets `data-tabs-ready` on the root,
   `hidden` on inactive panels, `aria-selected` and a roving `tabindex`, handles ←/→/Home/End, and
@@ -230,7 +292,10 @@ Shared class contract (header/footer by the platform builder; everything else by
   `html` only), `html.is-typing` while a text field has focus (bottom bar steps aside),
   `html.is-cta-visible` while an element marked `data-bottom-bar-yield` (a page's own primary CTAs,
   e.g. the home hero buttons) is on screen: the bottom bar stays hidden so a phone never shows two
-  "Book a call" buttons at once,
+  "Book a call" buttons at once. Rule: every amber Book button inside `<main>` carries the
+  attribute, and so does the footer's Book button. On a service page every shell Book link (header,
+  menu, bottom bar, footer) carries the page's topic (`?topic=<slug>`), and the bottom bar's
+  secondary is "See pricing" → `#cost`,
   `.site-header.is-stuck` after scrolling. nav.js also nudges keyboard focus clear of the sticky header
   and the bottom bar. `.ops-meter` lives inside `.site-header` (track on the header's bottom edge,
   readout from 1280px). Footer social links: LinkedIn, GitHub, "Keynote video" and "Podcast"
@@ -249,6 +314,16 @@ hidden while the menu is open, page gets bottom padding so nothing is covered).
 Three ways in: hot (Book a call → `/book/`), warm (estimator on `/pricing/`, SaaS calculator on
 `/replace/` → mailto quote), cool (none at launch beyond footer email). Risk reversal near every price:
 Day-1 refundable checkpoint and a written fixed quote within 24 hours (both from the legacy pricing page).
+The legacy page scopes the checkpoint to builds ("Every build starts with a Day-1 checkpoint"), so
+`pricing.mjs` gives it `appliesTo` (websites, FDE, agentic workflows, SaaS replacement) and pages read
+guarantees through `guaranteesFor(slug)`: training, hackathons and consulting show the 24-hour quote
+and the fixed price only, and site-wide blocks with no service (home and hub closing bands) name the
+scope ("Day-1 refundable checkpoint on every build"). Extending it to more services is Will's call.
+Pending Will (week 2 review): the checkpoint's body says "working software on your own data", which
+does not describe a website build. Proposed per-service wording for websites, not applied: "After
+day one you see real pages with your copy. If it is not the direction you want, stop and the first
+payment is refunded." Also pending: whether the site, content and code stay the client's
+(the Websites FAQ answer was removed until confirmed). `/book/` must read `?topic=` to prefill.
 
 ## 7. Pages
 
@@ -301,7 +376,14 @@ Every interactive 3D target has a real HTML twin (link/button).
    `.is-hot` marks the label whose node has the pointer; `--node` is the label's service colour.
 2. `bricks` (`/replace/` + home teaser): floating SaaS bricks collapse into one custom block as the
    calculator total updates (listens for a `saas:update` CustomEvent with `{tools, monthly}`).
+   Home slot (week 2): `.home-saas` > `.saas-teaser__visual[data-scene-slot="bricks"][data-reveal]`
+   (positioned, `isolation: isolate`) holds the CSS stand-in `.bricks` (`aria-hidden`), which is the
+   static design the scene must fall back to. Week 3 adds `'bricks'` to home.mjs `scenes`, a
+   `.fx-host[data-fx="bricks"]` inside the slot and a `[data-fx-scope]` on it, and may drop its
+   `data-reveal`.
 3. `room` (`/training/` + home band): 200 particles assemble into a room-sized grid of seats.
+   The home band has no slot yet (week 3 picks the host; `.home-training__photos` holds real photos
+   that must stay readable, so the scene belongs behind the copy column or in a new element).
 4. `lost` (404): existing scene, recoloured.
 5. Ops Health meter (`.ops-meter`, home only, HTML/CSS, not WebGL): climbs 42% → 98% with scroll
    progress; static at 98% under reduced motion; never covers content or the bottom bar.

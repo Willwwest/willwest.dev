@@ -1,7 +1,7 @@
 // One import for every page module:  import { site, services, pricing, ... } from '../data/index.mjs';
 export { site, bookHref } from './site.mjs';
 export { services, serviceBySlug, saasPlaybooks, keepSaasWhen } from './services.mjs';
-export { pricing, guarantees, bundles, estimator, priceFor } from './pricing.mjs';
+export { pricing, guarantees, guaranteesFor, BUILD_SERVICES, bundles, estimator, priceFor } from './pricing.mjs';
 export { workCategories, workCategoryLabels, work, workBySlug, workNote } from './work.mjs';
 export { partners, partnerBySlug } from './partners.mjs';
 export {
@@ -28,12 +28,19 @@ export function proofForService(slug) {
   return s.proof.map((w) => work.find((x) => x.slug === w)).filter(Boolean);
 }
 
-// Lowest one-time price for a service, e.g. 'From $4,000'. Null when it has none (quote-only).
-export function fromPrice(slug) {
-  const rows = pricingForService(slug).filter((p) => p.price.unit === 'one-time' && p.price.min != null);
-  if (!rows.length) return null;
-  const min = Math.min(...rows.map((p) => p.price.min));
-  return `From $${min.toLocaleString('en-US')}`;
+// A service's entry price, read from its FIRST pricingKey only (a later key can be another
+// service's offer listed as a next step, e.g. consulting -> Idea Sprint): 'From $4,000',
+// 'From $300/mo' for a monthly row, 'Quoted' for a quote-only row, null when nothing is priced.
+// `service` is a slug or a services.mjs entry; `table` defaults to pricing.mjs. This is the one
+// rule: components/sections.mjs fromPrice() delegates here.
+export function fromPrice(service, table = pricing) {
+  const s = typeof service === 'string' ? services.find((x) => x.slug === service) : service;
+  const key = s && Array.isArray(s.pricingKeys) ? s.pricingKeys[0] : null;
+  const row = key && Array.isArray(table) ? table.find((p) => p.key === key) : null;
+  if (!row || !row.price) return null;
+  if (row.price.unit === 'quote') return 'Quoted';
+  if (row.price.min == null) return null;
+  return `From $${Number(row.price.min).toLocaleString('en-US')}${row.price.unit === 'month' ? '/mo' : ''}`;
 }
 
 // Work categories with at least one item, in filter order. Use it to hide empty chips (e.g. 'saas').

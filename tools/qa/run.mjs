@@ -169,6 +169,12 @@ async function screenshot(page, file, fullPage, net) {
       await page.screenshot({ path: file, ...opts });
     } else {
       for (let y = 0, n = 1; y < size.h; y += SHOT_PART, n++) {
+        // Re-measure before each later part: a page can legitimately get shorter while the first
+        // part is captured (a scene that loses its GPU context under load hands back its reserved
+        // height), and a part clipped below the new end fails with "Clipped area is either empty
+        // or outside the resulting image". scrollHeight also rounds up, so a sub-2px rest is noise.
+        if (n > 1) size.h = await page.evaluate(() => document.documentElement.scrollHeight);
+        if (n > 1 && size.h - y < 2) break;
         const part = n === 1 ? file : file.replace(/\.jpg$/, `--part${n}.jpg`);
         await page.screenshot({ path: part, ...opts, clip: { x: 0, y, width: size.w, height: Math.min(SHOT_PART, size.h - y) } });
       }

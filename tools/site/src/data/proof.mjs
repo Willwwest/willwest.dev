@@ -42,7 +42,7 @@ export const logosNote = 'Built at Domo and through independent consulting.';
 
 // Legacy "Who I've built for" groups.
 export const industries = [
-  { key: 'financial', name: 'Financial services', blurb: 'Agent deployments inside RBAC-governed environments, through security review.' },
+  { key: 'financial', name: 'Financial services', blurb: 'Agent deployments inside environments with role-based access, through security review.' },
   { key: 'enterprise', name: 'Global enterprise', blurb: 'Custom applications and API connectors wiring source systems into analytics.' },
   { key: 'consumer', name: 'Consumer & hospitality', blurb: 'Operational dashboards and agent workflows across distributed sites.' },
   { key: 'healthcare', name: 'Healthcare & industrial', blurb: 'Pipelines and reporting under regulated data handling.' },

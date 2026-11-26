@@ -34,7 +34,6 @@
   --line: rgba(148, 163, 255, .14);
   --line-2: rgba(148, 163, 255, .24);
   --line-field: #6872A0;
-  --logo-keyline: #CFD2D8;      /* legacy 1px outline that keeps dark-ink client logos visible */
 
   /* Signal colours ------------------------------------------------------- */
   --teal: #2EE6C5;              /* live data, links, focus ring */

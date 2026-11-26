@@ -5,8 +5,9 @@
    live, styles/60-fx.css (fx builder) takes over label positioning. Nothing
    here styles live/.is-live states.
    The <h1> is the LCP element; nothing above it waits on JS or images.
-   Loads before 30-components, so rules that adjust a design-system class
-   (.display, .lede, .btn, .eyebrow) use two classes.
+   Loads after 30-components and 40-utilities (styles concatenate in filename
+   order). Rules that adjust a design-system class (.display, .lede, .btn,
+   .eyebrow) still use two classes, so they never depend on that order.
    ========================================================================== */
 
 .hero {
@@ -78,6 +79,43 @@
     flex: 1 1 100%;
     justify-content: center;
   }
+}
+
+/* The two legacy headline claims under the CTAs: proof in the first screen.
+   Text only, so the <h1> stays the LCP element. */
+.hero .hero__proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) 0;
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.hero__proof-item {
+  min-width: 0;
+}
+
+.hero__proof-sep {
+  padding-inline: var(--space-2);
+}
+
+/* Phones: one claim per line, no separator left hanging at a line end. */
+@media (max-width: 479.98px) {
+  .hero .hero__proof {
+    flex-direction: column;
+  }
+
+  .hero__proof-sep {
+    display: none;
+  }
+}
+
+.hero .hero__proof-v {
+  font-weight: 600;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The control panel ------------------------------------------------------- */
@@ -199,4 +237,999 @@
 
 @media (min-width: 1280px) {
   .hero__panel { min-height: 500px; }
+}
+
+/* ==========================================================================
+   Week 2: the sections below the hero (home builder). Markup: src/pages/home.mjs.
+   Shared blocks (work, partner, price cards, proof band, photo band, CTA band)
+   are styled in 55-sections.css. Rhythm: plain sections on --bg-0 alternate
+   with .section--band ones on --bg-1; accents stay inside cards and eyebrows.
+   ========================================================================== */
+
+/* Section head: header left, "See all" link right from 1024px. Eyebrows are
+   quiet labels (meta ink): teal is kept for what is live, links and focus. */
+.home-head .eyebrow {
+  color: var(--ink-3);
+}
+
+.home-head {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+
+.home-head .home-head__text {
+  margin-bottom: 0;
+}
+
+.home-head__link {
+  display: flex;
+}
+
+.home-head__link .link-arrow {
+  margin-block: calc(var(--space-2) * -1);
+}
+
+@media (min-width: 1024px) {
+  .home-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: var(--space-12);
+  }
+
+  .home-head__link .link-arrow {
+    margin-block: 0;
+  }
+}
+
+/* 1. Logo strip ----------------------------------------------------------- */
+.home-logos {
+  position: relative;
+  padding-block: var(--space-8);
+  border-block: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(11, 16, 32, .6), rgba(11, 16, 32, .2));
+}
+
+.home-logos .logo-strip {
+  gap: var(--space-3);
+}
+
+/* 2. Service router --------------------------------------------------------
+   Phones: one column of compact cards. 640px: two columns. 1024px: three.
+   The featured card (forward deployed engineering) always spans the full row,
+   so every layout closes square: 1 + 6 cards = 1 + 3×2 = 1 + 2×3. */
+.router {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.router__item {
+  display: flex;
+  min-width: 0;
+}
+
+.router__item--featured {
+  grid-column: 1 / -1;
+}
+
+.router-card.card {
+  flex: 1;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.router-card__main {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.router-card .router-card__name {
+  margin-bottom: 0;
+}
+
+.router-card .router-card__title {
+  font-size: var(--text-lg);
+  line-height: 1.25;
+}
+
+/* Phones: name, outcome and price only; the subline returns from 640px. The
+   featured card always shows it. */
+.router-card__text {
+  display: none;
+  font-size: var(--text-sm);
+}
+
+.router-card--featured .router-card__text {
+  display: block;
+}
+
+.router-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.router-card__price {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The round "go" control: the card's one link, stretched over the card by
+   .card__link::before (design system). */
+.router-card .router-card__link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-left: auto;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-2));
+  color: var(--accent);
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out);
+}
+
+.router-card__go {
+  width: 18px;
+  height: 18px;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .router-card:hover .router-card__link {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg-0);
+  }
+
+  .router-card:hover .router-card__go {
+    transform: translateX(2px);
+  }
+}
+
+.router-card:focus-within .router-card__link {
+  border-color: var(--accent);
+}
+
+.router-card__process {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.router-card__process li {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.router-card__process-v {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.router-card__process-l {
+  min-width: 0;
+}
+
+/* Phones: the values form one column (subgrid), so the labels line up whatever a value's
+   width; a long value wraps instead of pushing the card wider. */
+@media (max-width: 639.98px) {
+  .router-card__process {
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    column-gap: var(--space-3);
+  }
+
+  .router-card__process li {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+}
+
+.router-card__process-l {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+/* The featured card: more air, a lit corner, a bigger headline. */
+.router-card--featured.card {
+  padding: var(--card-pad);
+  background:
+    radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 60%),
+    linear-gradient(180deg, rgba(148, 163, 255, .05), rgba(148, 163, 255, 0) 45%),
+    var(--bg-2);
+}
+
+.router-card--featured .router-card__main {
+  gap: var(--space-3);
+}
+
+.router-card--featured .router-card__title {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-heading);
+}
+
+.router-card--featured .router-card__text {
+  max-width: 32rem;
+  font-size: var(--text-base);
+}
+
+/* Phones: each regular card is one compact row, the go control beside the
+   name, outcome and price (no divider line). */
+@media (max-width: 639.98px) {
+  .router-card:not(.router-card--featured).card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'main go' 'price go';
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  }
+
+  .router-card:not(.router-card--featured) .router-card__main { grid-area: main; }
+  .router-card:not(.router-card--featured) .router-card__foot { display: contents; }
+  .router-card:not(.router-card--featured) .router-card__price { grid-area: price; font-size: var(--text-sm); color: var(--ink-2); }
+  .router-card:not(.router-card--featured) .router-card__link { grid-area: go; }
+}
+
+@media (min-width: 640px) {
+  .router {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .router-card.card {
+    padding: var(--card-pad);
+  }
+
+  .router-card__text {
+    display: block;
+  }
+
+  .router-card__process {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .router-card__process li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+
+@media (min-width: 1024px) {
+  .router {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Featured: copy left, the three "how fast" readouts right. */
+  .router-card--featured.card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas: 'main proc' 'foot proc';
+    grid-template-rows: 1fr auto;
+    column-gap: clamp(var(--space-10), 4vw, var(--space-16));
+  }
+
+  .router-card--featured .router-card__main { grid-area: main; }
+  .router-card--featured .router-card__foot { grid-area: foot; }
+
+  .router-card--featured .router-card__process {
+    grid-area: proc;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 0;
+    padding: 0 0 0 clamp(var(--space-8), 3vw, var(--space-12));
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .router-card--featured .router-card__process li {
+    grid-template-columns: minmax(8rem, auto) minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+  }
+
+  .router-card--featured .router-card__process li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .router-card--featured .router-card__process-v {
+    font-size: var(--text-xl);
+  }
+}
+
+/* 3. Proof numbers --------------------------------------------------------- */
+.home-proof .proof-band .stat__value {
+  font-size: clamp(2.5rem, 1.85rem + 2.9vw, 4.25rem);
+}
+
+/* 4. Featured work --------------------------------------------------------- */
+.home-work__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+}
+
+.home-work__item {
+  display: flex;
+  min-width: 0;
+}
+
+.home-work__item > .work-card {
+  flex: 1;
+}
+
+/* Tablets: the lead piece runs full width, photo beside the text. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .home-work__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-work__item:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .home-work__item:first-child .work-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .home-work__item:first-child .work-card__media {
+    aspect-ratio: auto;
+    min-height: 100%;
+    border-radius: calc(var(--radius-2) - 1px) 0 0 calc(var(--radius-2) - 1px);
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .home-work__item:first-child .work-card__media picture {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-work__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 5. Replace SaaS teaser --------------------------------------------------- */
+.home-saas {
+  overflow: hidden;
+}
+
+/* A faint coral wash behind the visual side only. */
+.home-saas::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(50% 60% at 78% 50%, rgba(255, 107, 107, .07), transparent 70%);
+  pointer-events: none;
+}
+
+.saas-teaser {
+  display: grid;
+  gap: clamp(var(--space-10), 1.5rem + 3vw, var(--space-16));
+  align-items: center;
+}
+
+.saas-teaser__copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.saas-teaser .saas-teaser__title {
+  max-width: 12ch;
+  letter-spacing: -0.03em;
+}
+
+.saas-teaser__cta {
+  margin-top: var(--space-4);
+}
+
+.saas-teaser__visual {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .saas-teaser {
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  }
+}
+
+/* The CSS bricks: rented tools above, one owned block below. */
+.bricks {
+  display: grid;
+  gap: var(--space-4);
+  padding: clamp(var(--space-5), 0.75rem + 2.5vw, var(--space-10));
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-3);
+  background:
+    linear-gradient(rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(148, 163, 255, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(90% 60% at 50% 100%, rgba(255, 107, 107, .12), transparent 70%),
+    linear-gradient(180deg, rgba(18, 26, 51, .95), rgba(11, 16, 32, .95));
+  box-shadow: var(--shadow-2), var(--inset-hi);
+}
+
+.bricks__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.bricks__label-meta {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.bricks__stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (min-width: 480px) {
+  .bricks__stack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.brick {
+  --r: 0deg;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-1);
+  background: linear-gradient(180deg, var(--bg-3), var(--bg-2));
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .7), var(--inset-hi);
+  transform: rotate(var(--r));
+  transition: transform var(--dur-4) var(--ease-out), opacity var(--dur-4) var(--ease-out);
+}
+
+.brick[data-brick="1"] { --r: -.6deg; }
+.brick[data-brick="2"] { --r: .5deg; }
+.brick[data-brick="3"] { --r: -.4deg; }
+.brick[data-brick="4"] { --r: .6deg; }
+.brick[data-brick="5"] { --r: -.5deg; }
+.brick[data-brick="6"] { --r: .4deg; }
+
+.brick__name {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-1);
+}
+
+.brick__tag {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--ink-3);
+}
+
+/* Funnel from the bricks into the block. */
+.bricks__merge {
+  position: relative;
+  height: 44px;
+}
+
+.bricks__merge::before {
+  content: '';
+  position: absolute;
+  inset: 0 12%;
+  clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%);
+  background: linear-gradient(180deg, rgba(255, 107, 107, .16), rgba(255, 107, 107, .04));
+}
+
+.bricks__merge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, transparent, var(--coral));
+  opacity: .7;
+}
+
+.bricks__pulse {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 12px var(--coral);
+  opacity: 0;
+}
+
+.bricks__block {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid color-mix(in srgb, var(--coral) 55%, transparent);
+  border-radius: var(--radius-2);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 107, 107, .2), transparent 60%),
+    var(--bg-2);
+  box-shadow: 0 0 0 1px rgba(255, 107, 107, .12), 0 18px 48px -18px rgba(255, 107, 107, .5);
+  transition: transform var(--dur-4) var(--ease-out), opacity var(--dur-4) var(--ease-out);
+}
+
+.bricks__block-name {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink-1);
+}
+
+.bricks__block-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.bricks__block-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* A drawn check (two borders), coral like the block. */
+.bricks__tick {
+  flex: none;
+  width: 9px;
+  height: 5px;
+  margin-top: -3px;
+  border-left: 2px solid var(--coral);
+  border-bottom: 2px solid var(--coral);
+  transform: rotate(-45deg);
+}
+
+/* 6. Training & hackathons -------------------------------------------------
+   Phones/tablets: copy, facts, photos, CTA in one column. From 1024px the
+   copy, facts and CTA sit left and the photos form a 2×2 wall on the right. */
+.home-training__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'copy' 'photos' 'cta';
+  row-gap: clamp(var(--space-8), 1.5rem + 2vw, var(--space-12));
+}
+
+.home-training__copy {
+  grid-area: copy;
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.home-training__copy .home-head {
+  margin-bottom: 0;
+}
+
+.home-training__photos {
+  grid-area: photos;
+  min-width: 0;
+}
+
+.home-training__cta {
+  grid-area: cta;
+  display: flex;
+  align-items: flex-start;
+}
+
+.home-training__facts {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.home-training__fact {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-2);
+}
+
+.home-training__fact::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 24px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.home-training__fact-v,
+.home-training__fact-l {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.home-training__fact-v {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink-1);
+}
+
+.home-training__fact-l {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+@media (min-width: 640px) {
+  .home-training__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* The copy starts level with the top of the photo wall (eyebrow on the photos' top edge);
+     the CTA follows the copy and the last 1fr row takes up any height the photos add. */
+  .home-training__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'copy photos' 'cta photos' '. photos';
+    column-gap: clamp(var(--space-12), 5vw, var(--space-20));
+    row-gap: 0;
+  }
+
+  .home-training__cta {
+    margin-top: var(--space-10);
+  }
+
+  .home-training__copy {
+    gap: var(--space-10);
+  }
+
+  .home-training__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .home-training .photo-band[data-count] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479.98px) {
+  .home-training__cta .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* 7. Partner bench --------------------------------------------------------- */
+.home-partners__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+}
+
+.home-partners__item {
+  display: flex;
+  min-width: 0;
+}
+
+.home-partners__item > .partner-card {
+  flex: 1;
+}
+
+/* 480–1023px: one card per row, the name beside the copy (.partner-rows, 55-sections.css). */
+
+@media (min-width: 1024px) {
+  .home-partners__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 8. Pricing preview -------------------------------------------------------
+   A price board: one row per service (its entry offer), each a link to that
+   service's #cost. Phones: service + price on top, offer + timeline under it.
+   768px: four columns. */
+.price-board {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.price-board__item {
+  display: flex;
+  min-width: 0;
+}
+
+.price-board__row {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) fit-content(50%);
+  grid-template-areas: 'service price' 'offer time';
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--radius-1);
+  background: var(--bg-2);
+  color: var(--ink-1);
+  text-decoration: none;
+  transition: border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+
+.price-board__row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .price-board__row:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    border-left-color: var(--accent);
+    background: var(--bg-3);
+  }
+}
+
+.price-board__service {
+  grid-area: service;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.price-board__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.price-board__offer {
+  grid-area: offer;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.price-board__price {
+  grid-area: price;
+  justify-self: end;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-board__time {
+  grid-area: time;
+  justify-self: end;
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  text-align: end;
+}
+
+@media (min-width: 768px) {
+  .price-board__row {
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) minmax(0, auto) minmax(0, 9.5rem);
+    grid-template-areas: 'service offer price time';
+    align-items: center;
+    column-gap: var(--space-6);
+  }
+
+  .price-board__price {
+    font-size: var(--text-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .price-board__row {
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) minmax(0, 12rem) minmax(0, 11rem);
+    padding-inline: var(--space-6);
+  }
+
+  .price-board__price {
+    justify-self: start;
+    text-align: start;
+  }
+}
+
+.home-pricing__promises {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.home-promise {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: rgba(18, 26, 51, .55);
+}
+
+.home-promise__icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--teal);
+}
+
+.home-promise__text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.home-promise__title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-1);
+}
+
+.home-promise__body {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+@media (min-width: 768px) {
+  .home-pricing__promises {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+}
+
+/* Reveal on scroll ---------------------------------------------------------
+   client/home-reveal.js adds html.reveal-ready only when motion is allowed and
+   IntersectionObserver exists, after marking whatever is already on screen.
+   Without it (no JS, reduced motion, old browser) nothing below applies and
+   every block is visible. Opacity and transform only: no layout shift. */
+@media (prefers-reduced-motion: no-preference) {
+  html.reveal-ready [data-reveal]:not([data-reveal^="stagger"]),
+  html.reveal-ready [data-reveal="stagger"] > *,
+  html.reveal-ready [data-reveal="stagger-list"] > * > * {
+    transition:
+      opacity 700ms var(--ease-out),
+      transform 700ms var(--ease-out);
+  }
+
+  html.reveal-ready [data-reveal]:not([data-reveal^="stagger"]):not(.is-revealed),
+  html.reveal-ready [data-reveal="stagger"]:not(.is-revealed) > *,
+  html.reveal-ready [data-reveal="stagger-list"]:not(.is-revealed) > * > * {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  html.reveal-ready [data-reveal="stagger"] > :nth-child(2),
+  html.reveal-ready [data-reveal="stagger-list"] > * > :nth-child(2) { transition-delay: 70ms; }
+  html.reveal-ready [data-reveal="stagger"] > :nth-child(3),
+  html.reveal-ready [data-reveal="stagger-list"] > * > :nth-child(3) { transition-delay: 140ms; }
+  html.reveal-ready [data-reveal="stagger"] > :nth-child(4),
+  html.reveal-ready [data-reveal="stagger-list"] > * > :nth-child(4) { transition-delay: 210ms; }
+  html.reveal-ready [data-reveal="stagger"] > :nth-child(5) { transition-delay: 280ms; }
+  html.reveal-ready [data-reveal="stagger"] > :nth-child(6) { transition-delay: 350ms; }
+  html.reveal-ready [data-reveal="stagger"] > :nth-child(n + 7) { transition-delay: 420ms; }
+
+  /* Keyboard focus never lands on something still faded: home-reveal.js adds
+     .is-instant on focus, and transition: none cancels a fade in progress. */
+  html.reveal-ready [data-reveal]:focus-within,
+  html.reveal-ready [data-reveal] > :focus-within,
+  html.reveal-ready [data-reveal] > * > :focus-within {
+    opacity: 1;
+    transform: none;
+  }
+
+  html.reveal-ready [data-reveal].is-instant,
+  html.reveal-ready [data-reveal].is-instant > *,
+  html.reveal-ready [data-reveal].is-instant > * > *,
+  html.reveal-ready .saas-teaser__visual.is-instant :is(.brick, .bricks__block) {
+    transition: none;
+  }
+
+  /* The bricks settle into place once their panel is revealed. */
+  html.reveal-ready .saas-teaser__visual:not(.is-revealed) .brick {
+    opacity: 0;
+    transform: translateY(-14px) rotate(calc(var(--r) * 4));
+  }
+
+  html.reveal-ready .saas-teaser__visual:not(.is-revealed) .bricks__block {
+    opacity: .4;
+    transform: scale(.97);
+  }
+
+  html.reveal-ready .saas-teaser__visual .brick[data-brick="2"] { transition-delay: 60ms; }
+  html.reveal-ready .saas-teaser__visual .brick[data-brick="3"] { transition-delay: 120ms; }
+  html.reveal-ready .saas-teaser__visual .brick[data-brick="4"] { transition-delay: 180ms; }
+  html.reveal-ready .saas-teaser__visual .brick[data-brick="5"] { transition-delay: 240ms; }
+  html.reveal-ready .saas-teaser__visual .brick[data-brick="6"] { transition-delay: 300ms; }
+  html.reveal-ready .saas-teaser__visual .bricks__block { transition-delay: 450ms; }
+
+  /* Three pulses down the funnel after the reveal, then still (under 5 s). */
+  .saas-teaser__visual.is-revealed .bricks__pulse {
+    animation: bricks-pulse 1.4s var(--ease-in-out) 700ms 3 both;
+  }
+}
+
+@keyframes bricks-pulse {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(36px); }
 }

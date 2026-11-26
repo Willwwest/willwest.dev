@@ -1,6 +1,7 @@
 // Real work only (REDESIGN.md section 2). Every item and number below comes from
 // legacy-source:index.html, legacy-source:work/domo-ai-pipeline-audit/index.html or
-// legacy-source:third-strand/preview.html. Image dimensions are the real pixel sizes of the files.
+// legacy-source:third-strand/preview.html (the Third Strand image is a capture of that page).
+// Image dimensions are the real pixel sizes of the files.
 //
 // Filter order for /work/. 'saas' has no real item yet: render an empty-safe filter (hide the chip
 // or show "Playbooks on /replace/") rather than inventing one.
@@ -91,7 +92,7 @@ export const work = [
       width: 720,
       height: 480,
     },
-    featured: true,
+    featured: false,
     context: 'Built at Domo',
   },
   {
@@ -121,11 +122,24 @@ export const work = [
     summary:
       'A site for a Glendale, Arizona coffee shop: signature drinks, the full menu board, order-ahead and directions. The holiday theme switches on by date.',
     result: 'Menu, order-ahead and directions on one page',
-    href: '/third-strand/preview.html',
+    // The site itself (/third-strand/preview.html) is a private client preview: its own header
+    // says it is not linked from willwest.dev and it is noindex. So the card never links to it.
+    // It points at the Websites service instead, and the image is a capture of that page
+    // (1280×800 at 2x, ?season=none so it does not date, resized to 1024 wide).
+    href: '/services/websites/',
     external: false,
-    image: null, // No screenshot exists yet; see open issues.
-    featured: false,
-    context: 'Website build',
+    image: {
+      src: '/assets/third-strand-1024.d68c26bb.jpg',
+      srcAvif: '/assets/third-strand-1024.56f8fdd6.avif',
+      srcAvifSmall: '/assets/third-strand-512.5d99602d.avif',
+      srcAvifSmallWidth: 512,
+      alt: 'Third Strand Coffee Co. home page: the headline “Poured with heart.” beside an iced latte, with Order ahead and See the menu buttons',
+      width: 1024,
+      height: 640,
+    },
+    featured: true,
+    context: 'Website build · Glendale, Arizona',
+    links: [{ label: 'See website builds', href: '/services/websites/', external: false }],
   },
   {
     slug: 'logisteed-tokyo',

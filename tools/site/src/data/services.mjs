@@ -16,7 +16,7 @@ export const services = [
     color: 'sky',
     // The bible's line ("A site that sells while you sleep.") is 7 words; trimmed to 6.
     headline: 'Your site sells while you sleep.',
-    subline: 'Live in 3 weeks. Managed for one monthly fee.',
+    subline: 'Live in 3 weeks. Then managed for one monthly fee.',
     summary:
       'We design, write and build a fast site that turns visitors into booked calls. Then we host it and keep it current.',
     forWho: [
@@ -26,24 +26,23 @@ export const services = [
     ],
     deliverables: [
       'Custom design and copy, written to convert',
-      'Tested at 11 screen sizes, phone to desktop',
+      'Tested on phone, tablet and desktop',
       'Search basics: titles, sitemap and speed',
       'Booking, quote or order-ahead flows',
       'Hosting, updates and monitoring every month',
     ],
     steps: [
       { title: 'Call', body: 'Twenty minutes on what the site must sell. A fixed quote follows within 24 hours.' },
-      { title: 'Design', body: 'Real pages with real copy in week one. No placeholder text.' },
+      { title: 'Design', body: 'You review real pages with real copy. No placeholder text.' },
       { title: 'Launch', body: 'We build, test and launch on your domain in 2–3 weeks.' },
-      { title: 'Manage', body: 'We host it, update it and watch it. One monthly fee covers it.' },
+      { title: 'Manage', body: 'After launch we host it, update it and watch it, for one monthly fee.' },
     ],
     proof: ['third-strand-coffee'],
     pricingKeys: ['launch-site', 'managed-site'],
     faq: [
       { q: 'What does a site cost?', a: `A launch site is ${price('launch-site')}. Management is ${price('managed-site')}.` },
-      { q: 'How fast can it launch?', a: 'Two to three weeks for a launch site. You see real pages in week one.' },
-      { q: 'Do I own the site?', a: 'Yes. The domain, the content and the code stay yours if you leave.' },
-      { q: 'Can you rebuild my current site?', a: 'Yes. We keep what works, move the content and redirect old links so search traffic carries over.' },
+      { q: 'How fast can it launch?', a: 'Two to three weeks for a launch site. You review real pages before it goes live.' },
+      { q: 'Can you rebuild my current site?', a: 'Yes. We keep what works, move the content and redirect old links to help preserve search visibility.' },
       { q: 'What does management cover?', a: 'Hosting, security updates, content edits and uptime monitoring. Send a change and we ship it.' },
     ],
     cta: { label: 'Start your site', href: bookHref('websites') },
@@ -74,7 +73,7 @@ export const services = [
     steps: [
       { title: 'Discover', body: 'First sessions are with your data and security people. We map permissions, data and past blockers.' },
       { title: 'Prototype', body: 'An agent on your live data in five to ten minutes. A usable prototype in an afternoon.' },
-      { title: 'Ship', body: 'Production in one to four weeks, inside your systems. Auth, pipelines and RBAC get handled early.' },
+      { title: 'Ship', body: 'Production in one to four weeks, inside your systems. Sign-in, data connections and permissions get handled early.' },
       { title: 'Hand off', body: 'Your team runs it. You keep the patterns, playbooks and checklists for the next build.' },
     ],
     proof: ['domopalooza-keynote-build', 'domo-ai-pipeline-audit', 'domo-delivery-practice'],
@@ -109,7 +108,7 @@ export const services = [
       'Ranked automation targets, with the hours at stake',
       'One agent in production on your systems',
       'Human-in-the-loop checkpoints where judgment matters',
-      'A log of what each agent did, and why',
+      'Role-level security on governed data',
     ],
     steps: [
       { title: 'Shadow', body: 'We sit with the team and log every repeat task, from handoffs to copy-paste.' },
@@ -120,13 +119,13 @@ export const services = [
     proof: ['domopalooza-keynote-build', 'governed-agents-podcast', 'domo-ai-pipeline-audit'],
     pricingKeys: ['workflow-audit', 'mvp-build'],
     faq: [
-      { q: 'Which workflows suit agents?', a: 'Classification, extraction, routing and retrieval. They are most of the volume and rarely need a frontier model.' },
+      { q: 'Which workflows suit agents?', a: 'Classification, extraction, routing and retrieval. They are most of the volume and rarely need the most expensive model.' },
       { q: 'Will agents replace my team?', a: 'Agents take the mechanical work. People keep the judgment calls and approve what matters.' },
-      { q: 'Is our data safe?', a: 'Agents run on governed data with role-level security. They see only what their user may see.' },
+      { q: 'Is our data safe?', a: 'Agents run on governed data with role-level security and human checkpoints.' },
       { q: 'What does it cost?', a: `A workflow audit plus one agent is ${price('workflow-audit')}, delivered in 2–3 weeks.` },
       { q: 'Do running costs keep growing?', a: 'They fall over time. Tighter patterns cut token use and move tasks to cheaper models.' },
     ],
-    cta: { label: 'Book a workflow audit', href: bookHref('agentic-workflows') },
+    cta: { label: 'Book a workflow call', href: bookHref('agentic-workflows') },
   },
   {
     slug: 'saas-replacement',
@@ -195,7 +194,8 @@ export const services = [
       { title: 'Train', body: 'Half or full day, hands-on, up to 200 people per session.' },
       { title: 'Follow through', body: 'Everyone leaves with a playbook. You get a list of ideas worth building.' },
     ],
-    proof: ['claude-code-enablement', 'logisteed-tokyo', 'domo-delivery-practice'],
+    // claude-code-enablement links to this very page and repeats the photo band's first shot.
+    proof: ['logisteed-tokyo', 'domo-delivery-practice'],
     pricingKeys: ['training-team', 'training-department', 'training-all-hands'],
     faq: [
       { q: 'How many people per session?', a: 'Up to 200. Groups of 25 or 75 get more one-on-one time.' },
@@ -204,7 +204,7 @@ export const services = [
       { q: 'On site or remote?', a: 'Both. Customer sessions have run on site as far from Phoenix as Tokyo.' },
       { q: 'What does it cost?', a: `From ${price('training-team')} for up to 25 people to ${price('training-all-hands')} for up to 200.` },
     ],
-    cta: { label: 'Book a training day', href: bookHref('ai-training') },
+    cta: { label: 'Book a training call', href: bookHref('ai-training') },
   },
   {
     slug: 'hackathons',
@@ -243,7 +243,7 @@ export const services = [
       { q: 'How big can it be?', a: 'Tell us your headcount and we size the teams, rooms and judging to fit.' },
       { q: 'What does it cost?', a: `A hosted hackathon is ${price('hackathon')}, for 1–2 days plus prep.` },
     ],
-    cta: { label: 'Book a hackathon', href: bookHref('hackathons') },
+    cta: { label: 'Book a hackathon call', href: bookHref('hackathons') },
   },
   {
     slug: 'consulting',
@@ -280,7 +280,7 @@ export const services = [
       { q: 'What should we bring?', a: 'A workflow someone on your team owns. Think an analyst checking dataflows, or ops routing records.' },
       { q: 'Who joins the first session?', a: 'The workflow owner plus your data and security people. They know what blocked earlier attempts.' },
       { q: 'Do we have to build with you?', a: `No, the plan is yours. If you build with us, an Idea Sprint at ${price('idea-sprint')} is the natural first step.` },
-      { q: 'How is this different from a big firm?', a: 'You talk to the person who builds. Every recommendation comes with a fixed price attached.' },
+      { q: 'How is this different from a big firm?', a: 'You talk to the person who builds. The first builds in your plan come with fixed quotes.' },
     ],
     cta: { label: 'Start a strategy sprint', href: bookHref('consulting') },
   },

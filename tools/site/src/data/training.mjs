@@ -10,9 +10,9 @@ export const tiers = [
     size: 'Up to 25 people',
     formats: ['Half day', 'Full day', 'On site or remote'],
     outcomes: [
-      'Everyone builds a working AI workflow on your tools',
+      'Hands-on exercises on your own tools',
       'A prompt and workflow playbook to keep',
-      'Two or three tasks ready to hand to an agent',
+      'A shortlist of tasks worth automating',
     ],
     pricingKey: 'training-team',
   },

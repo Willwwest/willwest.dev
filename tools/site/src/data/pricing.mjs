@@ -21,7 +21,7 @@ export const pricing = [
   // Websites (proposed)
   row('launch-site', 'websites', 'Launch site', 4000, 8000, 'one-time', '2–3 weeks',
     'A custom site, written and built to turn visitors into booked calls.',
-    ['Custom design and copy', 'Tested at 11 screen sizes, phone to desktop', 'Search basics: titles, sitemap, speed', 'Launch on your domain'],
+    ['Custom design and copy', 'Tested on phone, tablet and desktop', 'Search basics: titles, sitemap, speed', 'Launch on your domain'],
     'proposed'),
   row('managed-site', 'websites', 'Managed site', 300, 900, 'month', 'Billed monthly',
     'We host it, update it and watch it, for one monthly fee.',
@@ -38,8 +38,8 @@ export const pricing = [
     ['Built inside your environment', 'Through your security review', 'Handed to the team that will run it'],
     'published'),
   row('product-partner', 'forward-deployed-engineering', 'Product Partner', 6000, 10000, 'month', 'Billed monthly',
-    'Ongoing building and enablement after launch, billed monthly.',
-    ['Ongoing building after launch', 'Enablement for your team', 'Billed monthly'],
+    'Ongoing building and enablement after launch.',
+    ['A fixed monthly price, agreed up front', 'Enablement for your team', 'You talk to the person who writes the code'],
     'published'),
 
   // Agentic workflows (proposed)
@@ -96,20 +96,39 @@ export const pricing = [
 ];
 
 // Risk reversal, shown near every price (REDESIGN.md section 6). All from legacy-source:pricing/index.html.
+//
+// appliesTo: the services a guarantee covers (omitted = every service). The legacy page scopes the
+// Day-1 checkpoint to builds ("Every build starts with a Day-1 checkpoint"), so it is never shown
+// on training, hackathons or the consulting sprint until Will extends it. `scope` is the short
+// label a page shows where all three are listed together (the /services/ hub).
+// Read them through guaranteesFor(slug), never by index.
+export const BUILD_SERVICES = ['websites', 'forward-deployed-engineering', 'agentic-workflows', 'saas-replacement'];
+
 export const guarantees = [
   {
+    key: 'day-one',
     title: 'Day-1 refundable checkpoint',
     body: 'After day one you see working software on your own data. If it is not the direction you want, stop and the first payment is refunded.',
+    appliesTo: BUILD_SERVICES,
+    scope: 'Every build',
   },
   {
+    key: 'quote-24h',
     title: 'Fixed quote within 24 hours',
     body: 'Send a line about the project and get a written, fixed quote within 24 hours. Every message is read by the person who builds.',
   },
   {
+    key: 'fixed-price',
     title: 'Price fixed before work starts',
     body: 'Scope and price are agreed in writing before either side commits. No hourly meter.',
   },
 ];
+
+// The guarantees that hold for one service (slug), in display order. Without a slug: only the
+// ones that hold for every service, for site-wide blocks that are not about one service.
+export function guaranteesFor(slug = null) {
+  return guarantees.filter((g) => !g.appliesTo || (slug != null && g.appliesTo.includes(slug)));
+}
 
 // Bundles group existing rows. No bundle discount is offered or implied.
 export const bundles = [
