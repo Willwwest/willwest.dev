@@ -253,51 +253,64 @@ export function onceVisible(el, fn, ratio = 0.5) {
   return () => { done = true; io.disconnect(); };
 }
 
-/**
- * On-demand frames. frame(dt, now) draws and returns true while something is still moving.
- * want() asks for frames (after an event or a resize); frames run only while the host
- * intersects the viewport and the tab is visible, so a scene scrolled away simply pauses.
- */
+// One moving diagram per page. An intersecting scene keeps its turn through its hold frame.
+// Pausing it off screen immediately gives the next visible drawing its turn.
+const waiting = new Set();
+let request = 0;
+function scheduleFrame() {
+  if (request || !waiting.size) return;
+  request = requestAnimationFrame((now) => {
+    request = 0;
+    const next = waiting.values().next().value;
+    if (next) next(now);
+    scheduleFrame();
+  });
+}
+
+/** On-demand frames. now() paints synchronously; want() advances only visible drawing time. */
 export function animator(host, frame, { onError } = {}) {
-  let raf = 0, last = 0, visible = false, moving = false, stopped = false;
-  const tick = (now) => {
-    raf = 0;
-    if (stopped) return;
+  let last = 0, visible = false, moving = false, stopped = false;
+
+  function paint(dt, now) {
+    if (stopped) return false;
+    try {
+      return frame(dt, now);
+    } catch (err) {
+      stop();
+      if (onError) onError(err); else console.warn('fx:', err);
+      return false;
+    }
+  }
+  function tick(now) {
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
-    try {
-      moving = Boolean(frame(dt, now));
-    } catch (err) {
-      api.stop();
-      if (onError) onError(err); else console.warn('fx:', err);
-      return;
+    moving = Boolean(paint(dt, now));
+    sync();
+  }
+  function sync() {
+    if (moving && visible && !document.hidden && !stopped) {
+      waiting.add(tick);
+      scheduleFrame();
+    } else {
+      waiting.delete(tick);
+      last = 0;
     }
-    if (moving && visible && !document.hidden) raf = requestAnimationFrame(tick);
-    else last = 0;
-  };
-  const want = () => {
-    moving = true;
-    if (!stopped && !raf && visible && !document.hidden) raf = requestAnimationFrame(tick);
-  };
-  const io = new IntersectionObserver((es) => {
-    const e = es[es.length - 1];
-    visible = e.isIntersecting;
-    if (visible && moving) want();
-    else if (!visible) { cancelAnimationFrame(raf); raf = 0; last = 0; }
+  }
+  const io = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
+    sync();
   });
   io.observe(host);
-  const onVis = () => { if (!document.hidden && moving) want(); else if (document.hidden) { cancelAnimationFrame(raf); raf = 0; last = 0; } };
-  document.addEventListener('visibilitychange', onVis);
-  const api = {
-    want,
-    // draw one frame now, synchronously (the first frame, a resize)
-    now() { try { frame(0, performance.now()); } catch (err) { api.stop(); if (onError) onError(err); else console.warn('fx:', err); } },
-    stop() {
-      stopped = true;
-      cancelAnimationFrame(raf); raf = 0;
-      io.disconnect();
-      document.removeEventListener('visibilitychange', onVis);
-    },
+  document.addEventListener('visibilitychange', sync);
+  function stop() {
+    stopped = true;
+    sync();
+    io.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+  }
+  return {
+    want() { moving = true; sync(); },
+    now() { paint(0, performance.now()); return !stopped; },
+    stop,
   };
-  return api;
 }

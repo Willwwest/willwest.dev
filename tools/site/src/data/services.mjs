@@ -1,5 +1,5 @@
 // The seven services, in REDESIGN.md section 1 order. Every word follows COPY-V2.md (binding from
-// Week 3): section C3 for `line`, D2 for `highlights`, E1–E7 for the page copy. Lengths (COPY-V2 A3):
+// Week 3): section D2 for `line` and `highlights`, E1–E7 for the page copy. Lengths (COPY-V2 A3):
 // H1 <= 10 words, ledes <= 2 sentences and 32 words, index lines <= 16 words, list items <= 12 words.
 // Prices are never typed here: copy reads them from pricing.mjs via price() / range().
 // proof lists work.mjs slugs; empty means no real case exists yet (the page says so plainly).
@@ -9,16 +9,18 @@
 //   figure      which hero figure to draw (13.4): 'page-markup' | 'stack' | 'workflow' | 'bricks' |
 //               'seats' | 'judging-sheet' | 'two-weeks'; its words are in `fig`
 //   label       the breadcrumb and hero label (E0: the full name; consulting differs)
-//   headline    hero H1 · subline: hero deck · line: the index line (C3) · highlights: three D2 items
+//   headline    hero H1 · subline: hero deck · line: the index line (D2) · highlights: three D2 items
 //   startWith   the spec block's "Start with" when it differs from the entry offer's name (E4)
 //   specThen    a monthly pricing key shown as "then $…/mo" under the timeline (E0, websites only)
 //   who / forWho · get / deliverables · how / steps · proofBlock · cost · faq · partner · closing
 //   proofBlock  title, caption (the band's text), photo / pair / printout (the band's figure),
+//               detail: { of, photo, label } (a crop of a pair photo, linked from its caption),
 //               stories: false (the caption already tells the one case), headlines: { workSlug:
 //               headline } (a page's own headline for a story, COPY-V2 E2 "Third item")
 //   cta         the hero and cost-block primary (label through callLabel() where it names a call)
 // summary: kept for the page stubs and older readers; it is the "What you get" intro.
 import { priceFor } from './pricing.mjs';
+import { tiers } from './training.mjs';
 import { bookHref, callLabel } from './site.mjs';
 
 const price = (key) => priceFor(key).priceLabel;
@@ -27,6 +29,15 @@ const range = (key) => price(key).replace(/\/mo$/, '');
 
 const EMAIL = { label: 'Email quotes@willwest.dev', href: 'mailto:quotes@willwest.dev' };
 const PROBLEM = 'To whoever owns the problem,';
+
+// Read delivery eligibility from the same tier formats as the training rate table.
+const trainingVenues = [
+  { format: 'On site or remote', text: 'sessions can run on site or remotely.' },
+  { format: 'On site', text: 'sessions run on site.' },
+].map(({ format, text }) => {
+  const names = tiers.filter((tier) => tier.formats.includes(format)).map((tier) => tier.name);
+  return names.length ? `${names.join(' and ')} ${text}` : '';
+}).filter(Boolean).join(' ');
 
 export const services = [
   {
@@ -61,7 +72,7 @@ export const services = [
     ],
     how: { title: 'How a site gets built', lede: 'Two to three weeks from the quote to launch.' },
     steps: [
-      { title: 'Scope', body: 'Send a line about the business and what the site has to do. A written, fixed quote comes back within 24 hours.' },
+      { title: 'Scope', body: 'Tell me about the business and what the site has to do.' },
       { title: 'Draft', body: 'You review real pages with your own copy on them, early.' },
       { title: 'Launch', body: 'I build it, test it on phone, tablet and desktop, then launch it on your domain.' },
       { title: 'Run', body: 'After launch I host it, keep it updated and make your edits, on the monthly plan.' },
@@ -77,7 +88,6 @@ export const services = [
     pricingKeys: ['launch-site', 'managed-site'],
     cost: {
       line: 'Your written quote states the launch price and monthly management separately.',
-      guarantees: ['day-one', 'fixed-price'],
     },
     faq: [
       { q: 'What does a website cost?', a: `A launch site is ${price('launch-site')}, paid once. Hosting, updates and edits after launch are ${range('managed-site')} a month, and your written quote states both.` },
@@ -88,7 +98,7 @@ export const services = [
     closing: {
       salutation: 'To whoever owns the website,',
       title: 'Describe the business in one line.',
-      lede: 'A written, fixed quote comes back within 24 hours.',
+      lede: 'What should a visitor be able to do on your site?',
       secondary: EMAIL,
     },
     // Figure 13.4 (01): the Third Strand capture, marked up. B is the red callout.
@@ -131,7 +141,7 @@ export const services = [
     },
     deliverables: [
       'A working prototype on your real data, with the risks in writing',
-      'Agents wired to your data, custom applications, and the pipelines and permissions underneath',
+      'Agents wired to your data, custom applications and the pipelines and permissions underneath',
       'A build that goes through your security review',
       'Handoff to the team that will run it',
       'Pattern libraries, playbooks and readiness checklists for the next build',
@@ -170,14 +180,14 @@ export const services = [
     },
     faq: [
       { q: 'Do you work inside our environment?', a: 'Yes, the build happens in your systems, so your reviewers judge working software in your own environment. I hit the connectors, sign-in, pipelines and access rules early instead of at the end.' },
-      { q: "What if the first day isn't the direction we want?", a: "You stop, and the first payment is refunded. At the end of day one you see working software on your own data, so you're judging something real." },
+      { q: 'Can we test an idea first?', a: 'Yes. The one-week Idea Sprint gives you a prototype on your data and the risks in writing before you decide whether to build.' },
       { q: 'Who runs it after launch?', a: `Your team. During discovery we name who will own the workflow, and the handoff centers on what they need to operate it. For ongoing help, Product Partner is ${range('product-partner')} a month.` },
     ],
     partner: { title: 'Partners for bigger builds', slugs: ['clearsquare', 'go-ai'] },
     closing: {
       salutation: PROBLEM,
       title: 'Bring one workflow someone on your team owns.',
-      lede: 'An analyst checking dataflows for errors, or an ops team routing records. Send a line about it and get a written, fixed quote within 24 hours.',
+      lede: 'An analyst checking dataflows for errors, for example, or an ops team routing records.',
       secondary: EMAIL,
     },
     // Figure 13.4 (02): where the work sits, bands listed top to bottom as drawn.
@@ -250,7 +260,7 @@ export const services = [
     closing: {
       salutation: PROBLEM,
       title: 'Name the task your team repeats every week.',
-      lede: 'Send a line about it. A written, fixed quote comes back within 24 hours.',
+      lede: 'Which part can an agent handle, and where does a person need to decide?',
       secondary: EMAIL,
     },
     // Figure 13.4 (03): an example workflow; `decide` is the step a person keeps.
@@ -274,9 +284,9 @@ export const services = [
     url: '/services/saas-replacement/',
     headline: 'I replace rented software with an app you own.',
     subline:
-      'Most core SaaS functions can now be rebuilt in-house, fitted to how your team works. The audit also tells you which tools to keep.',
+      'I audit the tool you want to replace and check which features your team uses. Sometimes the subscription is worth keeping.',
     line: "Rebuild a per-seat tool as an app you own, or find out it's worth keeping.",
-    highlights: ['A keep-or-replace call on each tool', 'One custom app on your data', 'Your data migrated from the old tool'],
+    highlights: ['A keep-or-replace decision on one tool', 'One custom app on your data', 'Your data migrated from the old tool'],
     startWith: 'Custom replacement app',
     summary: 'One custom app that does the job you rent a tool for today, with the code and data in your hands.',
     who: { title: 'When replacing makes sense' },
@@ -287,7 +297,7 @@ export const services = [
     ],
     get: { title: 'What the replacement includes', intro: 'One custom app that does the job you rent a tool for today, with the code and data in your hands.' },
     deliverables: [
-      'An audit of the tools you pay for, with a keep-or-replace call on each',
+      'An audit of one tool, with a recommendation to keep or replace it',
       'One custom app on your data, fitted to how the team works',
       'Your data migrated from the old tool',
       'Code and data you own',
@@ -295,8 +305,8 @@ export const services = [
     ],
     how: { title: 'How a replacement runs', lede: 'Three to six weeks from audit to switch-over.' },
     steps: [
-      { title: 'Audit', body: 'List the tools, seats and renewal dates. I flag what your team actually uses.' },
-      { title: 'Decide', body: 'Run your own numbers in the calculator. Keep the SaaS wherever it still does the job better.' },
+      { title: 'Audit', body: 'Bring the seat count and renewal date for the tool. I check which features your team uses.' },
+      { title: 'Decide', body: 'Run your own numbers in the calculator. Keep the SaaS wherever it still does the job better.', link: { label: 'calculator', href: '/replace/#calculator' } },
       { title: 'Build', body: 'One custom app, fitted to how your team works.' },
       { title: 'Switch', body: 'I migrate the data and run both side by side. Cancel the subscription when you trust the new app.' },
     ],
@@ -305,17 +315,17 @@ export const services = [
     proofBlock: {
       title: "What I'd replace first",
       caption:
-        "No replacement case study is published yet. Below are the six categories I'd look at first, the signs to look for, and the cases where a tool is worth keeping.",
+        "No replacement case study is published yet. Below are the six categories I'd look at first, the signs to look for and the cases where a tool is worth keeping.",
       keepTitle: 'When to keep the SaaS',
       keepLede: 'The audit says so plainly. Run your own numbers before you decide.',
       keepLink: { label: 'Run your numbers', href: '/replace/' },
     },
     pricingKeys: ['saas-replacement-app', 'product-partner'],
     cost: {
-      line: 'What you save depends on your seats and renewals, so the calculator runs on your numbers.',
+      line: 'The build price covers one replacement app. Product Partner covers ongoing work after launch.',
     },
     faq: [
-      { q: 'How much will we save?', a: "It depends on your seats, prices and renewal dates, so I don't quote a savings figure. The calculator on the Replace SaaS page runs on your numbers." },
+      { q: 'How much will we save?', a: "It depends on your seats, prices and renewal dates, so I don't quote a savings figure. The calculator on the Replace SaaS page runs on your numbers.", link: { label: 'calculator on the Replace SaaS page', href: '/replace/#calculator' } },
       { q: 'When should we keep the SaaS?', a: "When it's cheap per seat and does the job, when other systems depend on it, or when it carries compliance you'd have to rebuild." },
       { q: 'Who maintains the app?', a: `Your team, with the code and data in your hands. Or keep me on as a Product Partner at ${range('product-partner')} a month.` },
     ],
@@ -323,7 +333,7 @@ export const services = [
     closing: {
       salutation: PROBLEM,
       title: "Start with the tool you'd cancel first.",
-      lede: 'Run your own numbers first, or send a line about it for a written, fixed quote within 24 hours.',
+      lede: 'Which features does your team use often enough to keep paying for?',
       secondary: { label: callLabel('a 20-minute call'), href: bookHref('saas-replacement') },
     },
     // Figure 13.4 (04): the bricks (src/figs/bricks.mjs, WS5) on a night plate; caption COPY-V2 C6.
@@ -342,7 +352,7 @@ export const services = [
     subline:
       'Hands-on sessions on the tools your teams already use, for up to 200 people at a time. Each session comes with a prompt and workflow playbook to keep.',
     line: 'Hands-on sessions on your own tools, for teams of up to 25, 75 or 200.',
-    highlights: ['Exercises built on your workflows', 'Separate tracks for builders and everyone else', 'A prompt and workflow playbook to keep'],
+    highlights: ['Exercises built on your workflows', 'Tracks by role on the Department day', 'A prompt and workflow playbook to keep'],
     summary:
       'If a tool only works while its trainer is in the room, the team still depends on one person. So the exercises run on your work.',
     who: { title: 'Who the training is for' },
@@ -356,18 +366,17 @@ export const services = [
       intro: 'If a tool only works while its trainer is in the room, the team still depends on one person. So the exercises run on your work.',
     },
     deliverables: [
-      'Live, hands-on sessions for up to 200 people',
-      'Exercises built on your tools and workflows',
-      'Separate tracks for builders and everyone else',
+      'A session scoped to your headcount and roles',
+      'Live instruction on the tools your team uses',
+      'Hands-on exercises built around your workflows',
       'A prompt and workflow playbook to keep',
-      'A shortlist of ideas worth building (department and all-hands days)',
     ],
-    how: { title: 'How a session comes together', lede: 'From the quote to a half or full day in the room.' },
+    how: { title: 'How a session comes together', lede: 'Team sessions take a half or full day. Department and All-hands sessions take a full day.' },
     steps: [
-      { title: 'Scope', body: 'Send the headcount, the tools and the roles. A written, fixed quote comes back within 24 hours.' },
+      { title: 'Scope', body: 'Tell me who will be there and which tools they use.' },
       { title: 'Build the exercises', body: "I build them on your workflows, so people practice on work they'll do next week." },
-      { title: 'Teach', body: 'Half or full day, hands-on, up to 200 people per session, on site or remote.' },
-      { title: 'Follow through', body: 'Everyone keeps the playbook. Your leads get the shortlist of ideas worth building.' },
+      { title: 'Teach', body: 'On the Department day, builders and their colleagues work in separate tracks. On the All-hands day, labs follow the keynote.' },
+      { title: 'Follow through', body: 'Everyone keeps the playbook. Department and All-hands leads also get a shortlist of ideas worth building.' },
     ],
     // claude-code-enablement links to this very page; the photos carry the sessions instead.
     proof: [],
@@ -375,22 +384,24 @@ export const services = [
       title: "Sessions I've run",
       caption:
         'At Domo I built a 67-person delivery practice from zero, and several hundred more people have come through the training beneath it, across departments and inside customer organizations.',
-      // ART-DIRECTION.md 9.3: domo-stc-720 (<= 432px) and a photo pair (workshop, Logisteed).
-      photo: 'domo-enablement',
-      pair: ['workshop', 'logisteed'],
+      // ART-DIRECTION.md 9.3 and 13.10: the photo pair (workshop, Claude Code). domo-stc-720 is a
+      // crop of the same photograph as `training`, so it is linked from that caption as a detail,
+      // never shown as a second session (Week 4 residual fix).
+      pair: ['workshop', 'training'],
+      detail: { of: 'training', photo: 'domo-enablement', label: 'Detail from the Domo session' },
     },
-    pricingKeys: ['training-team', 'training-department', 'training-all-hands'],
-    cost: { line: 'I can run the session on site or remotely.' },
+    pricingKeys: tiers.map((tier) => tier.pricingKey),
+    cost: { line: 'The group size determines the tier.' },
     faq: [
       { q: 'How many people per session?', a: 'Up to 200. Team sessions take up to 25 people and department sessions up to 75.' },
       { q: 'Is it hands-on?', a: 'Yes. The exercises are built on your own tools and workflows, and the all-hands day pairs a keynote with hands-on labs.' },
-      { q: 'On site or remote?', a: 'Either. I work from Phoenix and travel when the work earns the trip, and customer sessions have taken me as far as Tokyo.' },
+      { q: 'On site or remote?', a: trainingVenues },
     ],
     partner: null,
     closing: {
       salutation: PROBLEM,
       title: 'Send your headcount and the tools you use.',
-      lede: 'A written, fixed quote comes back within 24 hours.',
+      lede: 'Which workflow would you like people to practice?',
       secondary: EMAIL,
     },
     // Figure 13.4 (05): the 200 seats with the three tier rows (src/figs/seats.mjs, WS5).
@@ -452,7 +463,7 @@ export const services = [
     closing: {
       salutation: PROBLEM,
       title: 'Pick the problems worth a day of building.',
-      lede: 'Send the headcount and the themes. A written, fixed quote comes back within 24 hours.',
+      lede: 'Send the headcount and the themes.',
       secondary: EMAIL,
     },
     // Figure 13.4 (06): an example judging sheet; `ring` is the red-ringed column.
@@ -546,7 +557,7 @@ export const services = [
     closing: {
       salutation: PROBLEM,
       title: 'Tell me what has blocked AI so far.',
-      lede: 'Start with a short call. If it fits, I scope the sprint in writing before either of us commits.',
+      lede: 'Bring one workflow and the name of the person who owns it.',
       secondary: EMAIL,
     },
     // Figure 13.4 (07): two weeks drawn as a plan; phases at equal widths, order fixed.
@@ -559,70 +570,9 @@ export const services = [
   },
 ];
 
-// SaaS replacement until /replace/ is a public page (Week 4): the page promises no calculator
-// (C10). service-page.mjs swaps these in while the generator lists /replace/ as a noindex stub, and
-// the calculator lines above return on their own once it is published. Same rule as home C6.
-{
-  const saas = services.find((s) => s.slug === 'saas-replacement');
-  saas.untilCalculator = {
-    cta: { label: callLabel('a 20-minute call'), href: bookHref('saas-replacement') },
-    steps: saas.steps.map((st) => (st.title === 'Decide' ? { ...st, body: 'Keep the SaaS wherever it still does the job better. The audit says which tools those are.' } : st)),
-    proofBlock: { ...saas.proofBlock, keepLede: 'The audit says so plainly.', keepLink: null },
-    cost: { ...saas.cost, line: "What you save depends on your seats and renewals, so I don't quote a savings figure." },
-    faq: saas.faq.map((f, i) => (i === 0 ? { ...f, a: "It depends on your seats, prices and renewal dates, so I don't quote a savings figure." } : f)),
-    closing: { ...saas.closing, lede: 'Send a line about it. A written, fixed quote comes back within 24 hours.', secondary: null },
-  };
-}
-
 export function serviceBySlug(slug) {
   return services.find((s) => s.slug === slug);
 }
 
-// Extras for /replace/ and the SaaS page: replacement playbooks by category, and when to keep the
-// SaaS. Process only. No savings figures (REDESIGN.md section 2): the calculator uses visitor numbers.
-// COPY-V2 E4 touch-ups: reporting and help desk signs (F-20: "the same ten questions" was unsourced).
-export const saasPlaybooks = [
-  {
-    key: 'crm',
-    category: 'CRM and pipeline',
-    signs: 'You use contacts, deals and a few reports, and pay for every seat.',
-    build: 'A lean pipeline app on your data, with the views your team opens daily.',
-  },
-  {
-    key: 'projects',
-    category: 'Project and task tracking',
-    signs: 'Three boards, one process, and status meetings to stitch them together.',
-    build: 'One tracker shaped to your workflow, with agents posting the updates.',
-  },
-  {
-    key: 'forms',
-    category: 'Forms, surveys and intake',
-    signs: 'Forms feed a spreadsheet that someone retypes into another system.',
-    build: 'Intake that validates, routes and files each submission where it belongs.',
-  },
-  {
-    key: 'reporting',
-    category: 'Dashboards and reporting',
-    signs: 'You pay for viewer seats to read a few reports.',
-    build: 'Focused dashboards on your warehouse, plus an agent that answers in plain English.',
-  },
-  {
-    key: 'helpdesk',
-    category: 'Help desk and ticketing',
-    signs: 'Many tickets ask the same questions, answered by hand.',
-    build: 'A ticket queue with an agent that drafts answers and routes the rest.',
-  },
-  {
-    key: 'scheduling',
-    category: 'Scheduling and booking',
-    signs: 'You pay per staff seat to share a calendar link.',
-    build: 'Booking built into your own site, synced to the calendars you already use.',
-  },
-];
-
-export const keepSaasWhen = [
-  'It is cheap per seat and does the job',
-  'It is a system of record many other tools depend on',
-  'It carries compliance or certification you would have to rebuild',
-  'Your team relies on features you would not want to maintain',
-];
+// Older page imports also reach these offers through services.mjs.
+export { saasPlaybooks, keepSaasWhen } from './pricing.mjs';

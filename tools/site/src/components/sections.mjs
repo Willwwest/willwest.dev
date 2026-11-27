@@ -7,7 +7,7 @@
 // the v2 one. Extra option keys are optional and backwards compatible.
 //
 //   fromPrice(service, pricing)                  'From $2,000' | 'From $6,000/mo' | 'Quoted' | null
-//   workCard(item, { level, link, variant, image, sizes, eager, extra, className })
+//   workCard(item, { level, link, variant, image, sizes, eager, extra, quietLinks, className })
 //                                                a work.mjs item as a .story (8.22): mono meta, headline,
 //                                                paragraph, text links. variant: 'lead' (3:2 photo above),
 //                                                'readout' (figures set large), 'capture' (screen capture
@@ -16,6 +16,7 @@
 //                                                image: a proof.mjs photo to show instead of item.image.
 //                                                extra: SafeHtml placed before the links (the printout).
 //                                                link: false drops the links (the page they point to).
+//                                                quietLinks selects the shared quiet underline.
 //   partnerCard(partner, { level, cta, detail, className })
 //                                                a .nameplate row (7.4 nameplates): category, name, the one
 //                                                allowed line, then "About <name>" (cta: 'page') or the
@@ -25,12 +26,13 @@
 //   proofBand(stats, { caption, className })     ledger rows (8.12) in a <table class="ledger">
 //   priceCards(rows, { level, className })       offer columns (8.8), labelled by their relationship
 //   photoBand(items, { sizes, className, captionNotes })   .photo-pair (8.22) with per-photo captions
+//   photoDetailNote(detail, photos)              captionNotes entry linking a crop from its source photo
 //   relatedServices(services, { level, className })  the compact services index (.idx--compact)
 //   serviceIndex(ctx, { variant: 'home'|'sheet'|'compact', slugs, level, className })
 //                                                the services contents index (8.4)
 //   printout(rows, { prompt, title, tally, caption, className })   the fix log as a printed table (8.13)
 //   signoff(ctx, { line, lead, className })      headshot + "You talk to the person who writes the code." (8.6)
-//   rateCard(ctx, { slugs, caption, className }) the entry offers as a rate card: service, starting offer,
+//   rateCard(ctx, { slugs, caption, className, id }) the entry offers as a rate card: service, starting offer,
 //                                                time, price; build rows carry the Day-1 superscript (8.7, C9)
 //   caption(text, { lead })                      figcaption content: the first phrase in ink (8.17)
 //
@@ -85,7 +87,7 @@ function priceMarkup(label) {
  * (with an optional smaller JPEG, srcSmall), always with width/height so the browser reserves
  * the box (CLS 0). eager: the hero portrait (loading eager, fetchpriority high).
  */
-function picture(img, { className = null, sizes = null, eager = false } = {}) {
+export function picture(img, { className = null, sizes = null, eager = false } = {}) {
   if (!img || !img.src) return null;
   const avifSet = img.srcAvif
     ? img.srcAvifSmall && img.srcAvifSmallWidth
@@ -142,6 +144,13 @@ export function caption(text, { lead = true } = {}) {
   return html`<b>${first}</b>${rest ? html` ${rest}` : null}`;
 }
 
+// Keep each editorial dateline segment together when it fits, with the dot on
+// its preceding segment. A long segment can still wrap at larger text sizes.
+export function metaParts(parts) {
+  const shown = parts.filter((part) => part != null && part !== '');
+  return shown.map((part, i) => html`<span class="meta-part">${part}${i < shown.length - 1 ? html`&nbsp;·` : null}</span>${i < shown.length - 1 ? ' ' : ''}`);
+}
+
 // --- fromPrice -------------------------------------------------------------------------------
 
 /**
@@ -170,9 +179,9 @@ const STORY_VARIANTS = new Set(['auto', 'lead', 'readout', 'capture', 'plain']);
  * A work.mjs item as a story (8.22): a mono meta line, a Newsreader headline (no full stop), a
  * Franklin paragraph and one or two text links. The headline is a plain heading; the links are
  * the story's actions (external ones draw arrow-out and never open a new tab).
- * workCard(item, { level = 3, link = true, variant = 'auto', image, sizes, eager, extra, className })
+ * workCard(item, { level = 3, link = true, variant = 'auto', image, sizes, eager, extra, quietLinks, className })
  */
-export function workCard(item, { level = 3, link = true, variant = 'auto', image = null, sizes = '(min-width: 80em) 864px, 100vw', eager = false, extra = null, className = null } = {}) {
+export function workCard(item, { level = 3, link = true, variant = 'auto', image = null, sizes = '(min-width: 80em) 864px, 100vw', eager = false, extra = null, quietLinks = false, className = null } = {}) {
   if (!STORY_VARIANTS.has(variant)) throw new Error(`workCard(): unknown variant "${variant}"`);
   const h = headingTag(level, 'workCard()');
   const img = image || item.image || null;
@@ -193,12 +202,12 @@ export function workCard(item, { level = 3, link = true, variant = 'auto', image
     ${img.caption ? html`<figcaption class="caption story__caption">${caption(img.caption)}</figcaption>` : null}
   </figure>` : null}
   <div class="story__body">
-    ${metaLine ? html`<p class="meta story__meta">${metaLine}</p>` : null}
+    ${metaLine ? html`<p class="meta story__meta">${metaParts(metaLine.split(' · '))}</p>` : null}
     ${kind === 'readout' && figures ? html`<p class="story__figures">${figures.map((f, i) => html`${i ? html`<span class="visually-hidden">, </span>` : null}<span class="story__figure"><span class="story__value">${f.value}</span> <span class="story__unit">${f.unit}</span></span>`)}</p>` : null}
     <${h} ${attrs({ class: cx('story__title', item.titleIsWork && 'story__title--work') })}>${item.headline || item.title}</${h}>
     ${item.summary ? html`<p class="story__text">${item.summary}</p>` : null}
     ${extra}
-    ${links.length ? html`<p class="story__links">${links.map((l) => linkArrow({ label: l.label, href: l.href, external: l.external ?? null }))}</p>` : null}
+    ${links.length ? html`<p class="story__links">${links.map((l) => linkArrow({ label: l.label, href: l.href, external: l.external ?? null, quiet: quietLinks }))}</p>` : null}
   </div>
 </article>`;
 }
@@ -261,19 +270,21 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
     .map((g) => (!service && g.scope ? `${g.title} on ${g.scope.toLowerCase()}` : g.title));
   const shot = headshot;
   const email = site.email;
+  const secondaryLink = secondary?.href && !/^mailto:/i.test(secondary.href)
+    ? linkArrow({ label: secondary.label, href: secondary.href, className: 'letter__secondary' })
+    : null;
   return html`<section class="section letter" aria-labelledby="${hid}">
   <div class="container container--narrow letter__inner">
     ${salutation ? html`<p class="letter__salutation">${salutation}</p>` : null}
     <h2 class="h2 letter__title" id="${hid}">${nobreak(title)}</h2>
     ${lede ? html`<p class="lede letter__deck">${withEndMark(lede)}</p>` : null}
     <div class="letter__actions">
-      ${button({ label: primary.label, href: primary.href, variant: 'primary', size: 'lg', className: 'letter__btn', attrs: { 'data-bottom-bar-yield': true } })}
-      ${secondary && secondary.href && !/^mailto:/i.test(secondary.href) ? linkArrow({ label: secondary.label, href: secondary.href, className: 'letter__secondary' }) : null}
+      ${button({ label: primary.label, href: primary.href, variant: 'primary', size: 'lg', className: 'letter__btn', attrs: { 'data-bottom-bar-yield': true } })}${secondaryLink}
       <p class="meta letter__write">or write to <a class="letter__email" href="mailto:${email}">${email}</a></p>
     </div>
     <div class="letter__signature">
       ${shot ? html`<img ${attrs({ class: 'letter__headshot', src: shot.src, alt: '', width: 56, height: 56, loading: 'lazy', decoding: 'async' })}>` : null}
-      <p class="letter__sign"><span class="letter__name">${site.name}</span> <span class="meta letter__where">${site.location} · ${site.replyNote}<span class="letter__clock" data-phoenix-clock hidden> · It's <span data-phoenix-time></span> here.</span></span></p>
+      <p class="letter__sign"><span class="letter__name">${site.name}</span> <span class="meta letter__where"><span class="meta-part">${site.location}&nbsp;·</span> ${site.replyNote}<span data-phoenix-clock hidden>&nbsp;· <span class="meta-part">It's <span data-phoenix-time></span> here.</span></span></span></p>
     </div>
     ${promises.length ? html`<ol class="notes notes--mono letter__promises" role="list">${promises.map((t, i) => html`<li class="notes__item"><span class="notes__no" aria-hidden="true">${i + 1}</span><p class="notes__text">${t}</p></li>`)}</ol>` : null}
   </div>
@@ -305,7 +316,7 @@ export function proofBand(stats, { caption: cap = 'The record', className = null
  * included. A row's `status` is internal and never rendered.
  * priceCards(rows, { level = 3, className })
  */
-export function priceCards(rows, { level = 3, className = null } = {}) {
+export function priceCards(rows, { level = 3, className = null, showKickers = true } = {}) {
   const h = headingTag(level, 'priceCards()');
   const list = rows || [];
   const entry = list[0];
@@ -321,7 +332,7 @@ export function priceCards(rows, { level = 3, className = null } = {}) {
   }
   return html`<div ${attrs({ class: cx('offers', className), 'data-count': list.length })}>
   ${list.map((r) => {
-    const label = kicker(r);
+    const label = showKickers ? kicker(r) : null;
     return html`<article ${attrs({ class: 'offer', 'data-pricing-key': r.key })}>
     ${label ? html`<p class="${cx('meta offer__kicker', label === 'Start here' && 'offer__kicker--start')}">${label}</p>` : null}
     <${h} class="offer__name">${r.offer}</${h}>
@@ -342,12 +353,25 @@ export function priceCards(rows, { level = 3, className = null } = {}) {
  * captionNotes: optional additional caption content keyed by photo, so a note stays with its source.
  * photoBand(items, { sizes, className, captionNotes })
  */
+/**
+ * The captionNotes entry for a pair photo that has a crop elsewhere (services.mjs proofBlock
+ * `detail`: { of, photo, label }): the crop is linked from its source photo's caption instead of
+ * being shown as a separate exhibit (9.3, 13.10). photos: proof.mjs `photos`. Returns {} when
+ * there is no detail, so it can be spread into captionNotes.
+ * photoDetailNote(detail, photos)
+ */
+export function photoDetailNote(detail, photos = []) {
+  const crop = detail && (photos || []).find((p) => p.key === detail.photo);
+  if (!crop || !crop.src) return {};
+  return { [detail.of]: html`<span class="photo-pair__detail">${linkArrow({ label: detail.label, href: crop.src, quiet: true })}</span>` };
+}
+
 export function photoBand(items, { className = null, sizes = '(min-width: 64em) 416px, (min-width: 48em) 40vw, 100vw', captionNotes = {} } = {}) {
   const list = items || [];
   return html`<div ${attrs({ class: cx('photo-pair', className), 'data-count': list.length })}>
   ${list.map((p) => html`<figure ${attrs({ class: 'photo-pair__item', 'data-cap': softCap(p) })}>
     <div class="photo-pair__frame">${picture(p, { className: 'photo-pair__img', sizes })}</div>
-    ${p.caption ? html`<figcaption class="caption photo-pair__caption">${caption(p.caption)}${captionNotes[p.key]}</figcaption>` : null}
+    ${p.caption ? html`<figcaption class="caption photo-pair__caption">${captionNotes[p.key] ? html`<span class="photo-pair__source">${caption(p.caption)}</span>${captionNotes[p.key]}` : caption(p.caption)}</figcaption>` : null}
   </figure>`)}
 </div>`;
 }
@@ -425,9 +449,9 @@ export function serviceIndex(ctx, { variant = 'home', slugs = null, level = null
  * Every service's entry offer as one rate card: service (row head, linking to its prices),
  * starting offer, time, price. Rows the Day-1 checkpoint covers (pricing.mjs BUILD_SERVICES) carry
  * a red superscript 1 that matches margin note 1. A row's `status` is never rendered.
- * rateCard(ctx, { slugs, caption, className })
+ * rateCard(ctx, { slugs, caption, className, id })
  */
-export function rateCard(ctx, { slugs = null, caption: cap = 'Starting offers, with time and price', className = null } = {}) {
+export function rateCard(ctx, { slugs = null, caption: cap = 'Starting offers, with time and price', className = null, id = null } = {}) {
   const data = (ctx && ctx.data) || {};
   const list = data.services || allServices;
   const table = data.pricing || allPricing;
@@ -436,13 +460,13 @@ export function rateCard(ctx, { slugs = null, caption: cap = 'Starting offers, w
   const rows = chosen
     .map((s) => ({ s, r: table.find((p) => p.key === s.pricingKeys[0]) }))
     .filter((x) => x.r);
-  return html`<div class="${cx('price-table', 'rate-card', className)}">
+  return html`<div ${attrs({ class: cx('price-table', 'rate-card', className), id })}>
 <table class="price-table__table">
   <caption class="visually-hidden">${cap}</caption>
   <thead><tr><th scope="col">Service</th><th scope="col">Starting offer</th><th scope="col">Time</th><th scope="col" class="price-table__num">Price</th></tr></thead>
   <tbody>
     ${rows.map(({ s, r }) => html`<tr ${attrs({ 'data-service': s.slug, 'data-pricing-key': r.key })}>
-      <th scope="row" class="price-table__head"><a class="rate-card__link" href="${s.url}#cost">${s.short || s.name}</a></th>
+      <th scope="row" class="price-table__head"><a ${attrs({ class: 'rate-card__link', href: `${s.url}#cost`, 'data-node': s.slug })}><span class="rate-card__no">${s.no}</span> ${s.short || s.name}</a></th>
       <td class="price-table__offer">${r.offer}${builds.includes(s.slug) ? html`<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span>` : null}</td>
       <td class="price-table__time">${r.timeline}</td>
       <td class="price-table__price"><span class="price">${priceMarkup(r.priceLabel)}</span></td>
@@ -501,7 +525,7 @@ export function signoff(ctx, { line = SIGNOFF_LINE, lead = SIGNOFF_LEAD, classNa
   const shot = (ctx && ctx.data && ctx.data.headshot) || headshot;
   return html`<div class="${cx('signoff', className)}">
   ${shot ? html`<img ${attrs({ class: 'signoff__headshot', src: shot.src, alt: '', width: 48, height: 48, decoding: 'async' })}>` : null}
-  <p class="signoff__text"><strong class="signoff__lead">${lead}</strong> <span class="signoff__line">${line}</span></p>
+  <p class="signoff__text"><strong class="signoff__lead">${lead}</strong>${line ? html` <span class="signoff__line">${line}</span>` : null}</p>
 </div>`;
 }
 

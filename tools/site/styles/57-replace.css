@@ -1,0 +1,187 @@
+/* /replace/: a paper comparison, a night worksheet and the terms of a single build. */
+.rep-hero__grid,
+.rep-calc__grid,
+.rep-keep__grid {
+  row-gap: var(--space-8);
+}
+
+.rep-hero__grid { row-gap: var(--space-5); }
+
+.rep-hero__title .h1 {
+  margin-top: var(--space-4);
+}
+
+.rep-hero__compound {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.rep-hero__copy .btn {
+  margin-top: var(--space-6);
+}
+
+/* Keep the host measurable for lazy mount and restart. Only one figure is visible
+   or exposed to assistive technology at a time. */
+.rep-calc__illustration {
+  display: grid;
+  align-items: start;
+}
+
+.rep-calc__illustration > .bricks {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.rep-calc__illustration:has(.rep-calc__static) .rep-calc__figure { visibility: hidden; }
+.rep-calc[data-tools] .rep-calc__illustration .rep-calc__figure.is-live { visibility: visible; }
+.rep-calc[data-tools] .rep-calc__figure.is-live + .rep-calc__static,
+.rep-calc[data-tools] .rep-calc__previous { display: none; }
+
+.rep-calc__intro {
+  margin-top: var(--space-4);
+  max-width: 44ch;
+}
+
+.rep-calc__inputs {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+}
+
+.rep-calc__readout {
+  margin-top: var(--space-8);
+}
+
+.rep-calc__amount {
+  display: block;
+  margin-top: var(--space-2);
+  line-height: var(--leading-snug);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rep-calc__reference {
+  margin-top: var(--space-3);
+  max-width: 45ch;
+  font-size: var(--text-sm);
+}
+
+.rep-calc__basis {
+  display: block;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.rep-calc__email {
+  margin-top: var(--space-2);
+}
+
+.rep-playbooks__table {
+  margin-top: var(--space-8);
+}
+
+.rep-playbooks__key {
+  display: block;
+  margin-block: var(--space-3) var(--space-1);
+}
+
+.rep-keep .rep-keep__list {
+  display: block;
+  border-top: 2px solid var(--line-2);
+}
+
+.rep-cost {
+  padding-bottom: var(--space-8);
+}
+
+.rep-cost__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--grid-gap);
+  padding-block: var(--space-8);
+}
+
+.rep-cost__row .offer__list {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.rep-cost__price .price { white-space: normal; }
+
+.rep-cost__price .meta {
+  margin-top: var(--space-2);
+}
+
+.rep-cost__terms {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line-2);
+}
+
+.rep-cost__terms .notes__no { color: var(--ink-3); }
+
+.rep-cost__terms .notes__item {
+  max-width: none;
+}
+
+@media (max-width: 29.99em) {
+  .rep-hero__copy .btn { width: 100%; }
+}
+
+@media (min-width: 34em) {
+  .rep-calc__inputs {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: end;
+  }
+
+  .rep-cost__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+
+  .rep-cost__price { text-align: end; }
+}
+
+@media (min-width: 48em) {
+  .rep-hero__title, .rep-hero__copy { grid-column: 1 / -1; }
+  .rep-hero__copy { max-width: 55ch; }
+
+  .rep-calc__grid { align-items: center; }
+  .rep-calc__sheet { grid-column: 1 / 7; }
+  .rep-calc__illustration { grid-column: 7 / 13; }
+
+  .rep-playbooks__key { display: none; }
+
+  .rep-keep__head { grid-column: 1 / 5; }
+  .rep-keep__list { grid-column: 5 / 13; }
+
+  .rep-cost__terms {
+    grid-template-columns: 1.35fr 1fr 1fr;
+    column-gap: var(--grid-gap);
+  }
+}
+
+@media (min-width: 64em) {
+  .rep-hero__grid { align-items: end; }
+  .rep-hero__title { grid-column: 1 / 8; }
+  .rep-hero__copy { grid-column: 8 / 13; }
+
+  .rep-keep__head {
+    position: sticky;
+    align-self: start;
+    top: calc(var(--header-h) + var(--space-6));
+  }
+}
+
+/* A classic scrollbar can put a 1280px window below 80em and its half column below
+   560px. Borrow a few pixels from the gap so these laptops keep the wide diagram. */
+@media (min-width: 78em) {
+  .rep-calc__illustration {
+    width: 100%;
+    min-width: 560px;
+    justify-self: end;
+  }
+}
+
+@media (min-width: 80em) {
+  .rep-calc__sheet { grid-column-end: 6; }
+}

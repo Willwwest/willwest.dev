@@ -247,15 +247,6 @@
   text-wrap: balance;
 }
 
-.page-stub__more-note {
-  max-width: 40ch;
-  margin: var(--space-2) 0 0;
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.5;
-}
-
 .stub-list {
   margin: var(--space-5) 0 0;
   padding: 0;
@@ -297,17 +288,6 @@
   text-decoration: none;
 }
 
-.stub-list__row--no {
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-}
-
-.stub-list__no {
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1;
-}
-
 .stub-list__main {
   display: grid;
   gap: var(--space-1);
@@ -340,24 +320,6 @@
   line-height: 1.5;
 }
 
-.stub-list__price {
-  white-space: nowrap;
-}
-
-.stub-list__from {
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.stub-list__price .price {
-  color: var(--ink-1);
-  font-family: var(--font-display);
-  font-size: var(--text-price);
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-}
-
 .stub-list__arrow {
   width: 12px;
   height: 12px;
@@ -367,16 +329,9 @@
 
 @media (hover: hover) {
   .stub-list__row:hover .stub-list__name { text-decoration-color: var(--signal); }
-  .stub-list__row:hover .stub-list__no { color: var(--signal); }
   .stub-list__row:hover .stub-list__arrow { transform: translateX(3px); }
 }
 
 .stub-list__row:focus-visible .stub-list__name {
   text-decoration-color: var(--signal);
-}
-
-/* Phones: number, name and line, then the price on its own line. */
-@media not all and (min-width: 40em) {
-  .stub-list__row--no { grid-template-columns: 32px minmax(0, 1fr); }
-  .stub-list__row--no .stub-list__price { grid-column: 2; }
 }

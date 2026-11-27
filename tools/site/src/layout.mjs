@@ -35,7 +35,7 @@ export function layout(page, body, ctx, { generator } = {}) {
     page.noindex && html`<meta name="robots" content="noindex">`,
     page.stub && html`<meta name="build-status" content="stub">`,
     canonical && html`<link rel="canonical" href="${canonical}">`,
-    html`<meta property="og:type" content="website">`,
+    html`<meta property="og:type" content="${page.ogType || 'website'}">`,
     html`<meta property="og:site_name" content="${siteName}">`,
     html`<meta property="og:title" content="${page.title}">`,
     description && html`<meta property="og:description" content="${description}">`,

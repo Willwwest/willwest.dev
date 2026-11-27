@@ -601,8 +601,9 @@ const sentences = (t) => {
   const ends = s.match(/(?<!\b(?:Co|Inc|Ltd|Mr|Ms|Dr|St|vs|e\.g|i\.e))[.!?](?=\s+["'\u201c\u2018(]?[\p{Lu}\p{N}]|\s*$)/gu) || [];
   return Math.max(1, ends.length + (/[.!?]["'\u201d\u2019)]?\s*$/.test(s) ? 0 : 1));
 };
-// C18 exemptions (COPY-V2 A6, C7 and C10): Will's verbatim legacy lines may run long.
+// C18 exemptions (COPY-V2 A6, C7, C10 and E8): Will's verbatim legacy lines may run long.
 const C18_EXEMPT = [
+  'At Domopalooza, I used Claude Code and the Domo API to audit mortgage dataflows that still ran successfully. The live fix log recorded 25 fixes across five ETLs and zero errors applying the changes.',
   "If this is the shape of the problem you have, I'd like to hear about it.",
   "The job is finished when the team doesn't need you.",
   'Hackathons work better than documentation.',

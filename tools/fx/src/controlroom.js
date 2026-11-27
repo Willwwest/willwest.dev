@@ -197,8 +197,7 @@ export function mount(host, kind, { settled = false, onDown = () => {} } = {}) {
     if (k !== kindNow) { kindNow = k; place(); }
     if (!st.resize()) return false;
     strokes();
-    anim.now();
-    return true;
+    return anim.now();
   }
 
   function goLive() {

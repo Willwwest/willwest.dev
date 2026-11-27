@@ -25,11 +25,22 @@
 
 import { html, attrs, nobreak } from '../lib/html.mjs';
 import { button, faq, sectionHead, linkArrow, notes, steps, ruler, priceText, cx } from './ui.mjs';
-import { workCard, partnerCard, ctaBand, priceCards, serviceIndex, printout, photoBand, caption } from './sections.mjs';
+import { workCard, partnerCard, ctaBand, priceCards, serviceIndex, printout, photoBand, photoDetailNote, caption } from './sections.mjs';
 import { serviceFigure } from '../figs/service-figs.mjs';
 
-const QUOTE_VALUE = 'Written and fixed, within 24 hours';
-const COST_LEDE = 'Published ranges. Your scope gets one fixed price, in writing, before work starts.';
+// The heading states the deadline. Its body names the written trigger once beside the offer.
+export function serviceTerm(g) {
+  const body = g.key === 'quote-24h' ? `Email me a line about the project. ${g.shortBody}` : g.body;
+  return { title: g.title, body };
+}
+
+// Link an approved phrase without putting HTML in the service data.
+function linkedText(text, link) {
+  if (!link) return nobreak(text);
+  const at = text.indexOf(link.label);
+  if (at < 0) throw new Error(`Missing service link phrase: ${link.label}`);
+  return html`${nobreak(text.slice(0, at))}<a href="${link.href}">${link.label}</a>${nobreak(text.slice(at + link.label.length))}`;
+}
 
 // The service's own price rows, in pricingKeys order.
 function rowsFor(ctx, service) {
@@ -54,13 +65,13 @@ const photo = (ctx, key) => (ctx.data.photos || []).find((p) => p.key === key) |
 // A captioned photo (8.17): the caption in one shape through sections.mjs caption() (the first
 // phrase, place and date, in ink). `photo` names the photo for the size caps in 51-services.css
 // (9.2: phone shots never above 0.6 x their source width).
-function captioned(img, { className, sizes, text = null } = {}) {
+function captioned(img, { className, sizes, text = null, credit = null } = {}) {
   if (!img) return null;
   const cap = text || img.caption || null;
   const key = String(img.src).replace(/^.*\/([a-z-]+-\d+)\.[^/]*$/, '$1');
   return html`<figure ${attrs({ class: cx('svc-photo', className), 'data-photo': key })}>
   <div class="svc-photo__frame">${picture(img, { className: 'svc-photo__img', sizes })}</div>
-  ${cap ? html`<figcaption class="svc-photo__caption">${caption(cap)}</figcaption>` : null}
+  ${cap ? html`<figcaption class="svc-photo__caption">${caption(cap)}${credit ? html` <span class="svc-photo__credit">${credit}</span>` : null}</figcaption>` : null}
 </figure>`;
 }
 
@@ -77,7 +88,7 @@ function crumb(service) {
 </nav>`;
 }
 
-// The spec block (13.3, E0): Start with · Price · Timeline · Quote. Read from the entry row
+// The spec block (13.3, E0): Start with · Price · Timeline. Read from the entry row
 // (pricingKeys[0]); websites adds its monthly row under the timeline ("then $300–$900/mo").
 function spec(ctx, service) {
   const rows = rowsFor(ctx, service);
@@ -88,7 +99,6 @@ function spec(ctx, service) {
     { k: 'Start with', v: service.startWith || entry.offer, key: 'offer' },
     { k: 'Price', v: priceText(entry.priceLabel, { className: 'svc-spec__price' }), key: 'price' },
     { k: 'Timeline', v: html`<span class="svc-spec__time">${entry.timeline}</span>${then ? html`<span class="svc-spec__then">then ${priceText(then.priceLabel, { className: 'svc-spec__then-price' })}</span>` : null}`, key: 'time' },
-    { k: 'Quote', v: QUOTE_VALUE, key: 'quote' },
   ];
   return html`<dl class="svc-spec">
   ${cells.map((c) => html`<div class="svc-spec__cell svc-spec__cell--${c.key}"><dt class="svc-spec__k">${c.k}</dt><dd class="svc-spec__v">${c.v}</dd></div>`)}
@@ -123,7 +133,7 @@ function photoBandSection(ctx, service) {
   const img = { ...listed, alt: band.alt || listed.alt };
   return html`<section class="svc-wide" aria-label="${band.caption.lead.replace(/[.,]$/, '')}">
   <div class="container">
-    ${captioned(img, { className: 'svc-wide__fig', sizes: '(min-width: 1440px) 1312px, 100vw', text: `${band.caption.lead} ${band.caption.text}` })}
+    ${captioned(img, { className: 'svc-wide__fig', sizes: '(min-width: 1440px) 1312px, 100vw', text: `${band.caption.lead} ${band.caption.text}`, credit: ctx.data.workNote })}
   </div>
 </section>`;
 }
@@ -174,7 +184,7 @@ function how(ctx, service) {
   <div class="container">
     ${sectionHead({ type: 'titled', title: service.how.title, id: 'how-title', className: 'svc-how__head' })}
     <div class="svc-how__grid">
-      ${steps(service.steps, { className: 'svc-how__steps' })}
+      ${steps(service.steps.map((s) => ({ ...s, body: linkedText(s.body, s.link) })), { className: 'svc-how__steps' })}
       ${note ? html`<p class="svc-how__note">${nobreak(note)}</p>` : null}
       ${r ? html`<div class="svc-how__ruler">${ruler(r.marks.map((m) => ({ value: m.value, label: m.label, span: m.minutes })), { label: 'How fast a build moves', caption: r.caption })}</div>` : null}
     </div>
@@ -215,11 +225,17 @@ function proofFigures(ctx, service) {
     return { main: sheet, aside: captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo', sizes: '(min-width: 1024px) 544px, (min-width: 768px) 640px, 100vw' }) };
   }
   if (pb.pair) {
-    // training: the enablement photo under the text, the Tokyo pair beside it (photoBand, WS3).
+    // training: the session pair beside the text (photoBand, 9.3), as on /training/ (13.10). A
+    // crop of a pair photo (pb.detail) is linked from that photo's caption, never shown as a
+    // further session.
     const pair = pb.pair.map((k) => photo(ctx, k)).filter(Boolean);
     return {
-      main: pair.length ? photoBand(pair, { className: 'svc-proof__pair', sizes: '(min-width: 1024px) 304px, (min-width: 768px) 45vw, 100vw' }) : null,
-      aside: captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo', sizes: '(min-width: 768px) 432px, 100vw' }),
+      main: pair.length ? photoBand(pair, {
+        className: 'svc-proof__pair',
+        captionNotes: photoDetailNote(pb.detail, ctx.data.photos),
+        sizes: '(min-width: 1024px) 304px, (min-width: 768px) 45vw, 100vw',
+      }) : null,
+      aside: null,
     };
   }
   if (pb.photo) return { main: captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo', sizes: '(min-width: 1024px) 640px, 100vw' }), aside: null };
@@ -292,22 +308,18 @@ function saasNight(ctx, service) {
 
 // --- #cost: sidebar, opener S --------------------------------------------------------------------
 
-function cost(ctx, service) {
-  const all = ctx.data.guaranteesFor(service.slug);
-  // The scope labels ("Every build") belong to site-wide lists; on one service they say nothing.
-  const shown = (service.cost.guarantees ? all.filter((g) => service.cost.guarantees.includes(g.key)) : all).map((g) => ({ title: g.title, body: g.body }));
+function cost(ctx, service, terms) {
   return html`<section class="section svc-cost" id="cost" aria-labelledby="cost-title">
   <div class="container svc-side svc-side--cost">
     <div class="svc-side__head">
       <h2 class="h2 svc-side__title" id="cost-title">What it costs</h2>
-      <p class="lede svc-side__lede">${COST_LEDE}</p>
+      <p class="lede svc-side__lede">${nobreak(service.cost.line)}</p>
     </div>
     <div class="svc-side__body svc-cost__offers">
       ${priceCards(rowsFor(ctx, service), { level: 3 })}
-      <p class="svc-cost__line">${nobreak(service.cost.line)}</p>
     </div>
     <div class="svc-side__foot">
-      ${notes(shown, { className: 'svc-cost__notes' })}
+      ${notes(terms.map(serviceTerm), { className: 'svc-cost__notes' })}
       <p class="svc-cost__action">${button({ label: service.cta.label, href: service.cta.href, variant: 'primary', attrs: { 'data-bottom-bar-yield': true } })}</p>
     </div>
   </div>
@@ -316,15 +328,13 @@ function cost(ctx, service) {
 
 // --- #faq: full-width list, opener B -------------------------------------------------------------
 
-function questions(ctx, service) {
-  const email = ctx.site.email;
+function questions(service) {
+  const items = service.faq.slice(0, 4).map((q) =>
+    q.link ? { ...q, a: html`<p>${linkedText(q.a, q.link)}</p>` } : q);
   return html`<section class="section section--tight svc-faq" id="faq" aria-labelledby="faq-title">
   <div class="container">
     ${sectionHead({ type: 'titled', title: 'Questions', id: 'faq-title', className: 'svc-faq__head' })}
-    ${faq(service.faq.slice(0, 4), { name: `faq-${service.slug}`, className: 'svc-faq__list' })}
-    <div class="svc-faq__more">
-      <p class="svc-faq__lede">Anything else, <a href="${ctx.bookHref(service.slug)}">ask on the call</a> or email <a class="svc-faq__mail" href="mailto:${email}">${email}</a>.</p>
-    </div>
+    ${faq(items, { name: `faq-${service.slug}`, className: 'svc-faq__list' })}
   </div>
 </section>`;
 }
@@ -353,7 +363,7 @@ function related(ctx, service, slugs = []) {
 
 // --- letter (E) ----------------------------------------------------------------------------------
 
-function closing(ctx, service) {
+function closing(service, terms) {
   const c = service.closing;
   // ctaBand() drops a mailto: secondary (the COPY-V2 "Email quotes@willwest.dev"): the letter's
   // "or write to quotes@willwest.dev" line already is that action (8.14).
@@ -365,18 +375,15 @@ function closing(ctx, service) {
     secondary: c.secondary || null,
     id: 'letter-title',
     service: service.slug,
+    omit: terms.map((g) => g.key),
   });
 }
 
 // --- page ----------------------------------------------------------------------------------------
 
-// A page the generator publishes (listed and indexable). /replace/ is a noindex stub until Week 4.
-const isPublished = (ctx, path) => (ctx.pages || []).some((p) => p.path === path && !p.noindex);
-
 export function servicePage(ctx, service, opts = {}) {
   if (!service) throw new Error('servicePage(): unknown service');
-  // Calculator promises wait for the calculator (services.mjs untilCalculator; C10).
-  if (service.untilCalculator && !isPublished(ctx, '/replace/')) service = { ...service, ...service.untilCalculator };
+  const terms = ctx.data.guaranteesFor(service.slug);
   return html`<div class="svc svc--${service.slug}" data-figure="${service.figure}">
 ${hero(ctx, service)}
 ${photoBandSection(ctx, service)}
@@ -385,9 +392,9 @@ ${get(ctx, service)}
 ${how(ctx, service)}
 ${proof(ctx, service)}
 ${inside(service)}
-${cost(ctx, service)}
-${questions(ctx, service)}
+${cost(ctx, service, terms)}
+${questions(service)}
 ${related(ctx, service, opts.related || [])}
-${closing(ctx, service)}
+${closing(service, terms)}
 </div>`;
 }

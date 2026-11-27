@@ -226,7 +226,9 @@ The legacy page scopes the checkpoint to builds ("Every build starts with a Day-
 `pricing.mjs` gives it `appliesTo` (websites, FDE, agentic workflows, SaaS replacement) and pages read
 guarantees through `guaranteesFor(slug)`: training, hackathons and consulting show the 24-hour quote
 and the fixed price only, and site-wide blocks with no service (home and hub closing bands) name the
-scope ("Day-1 refundable checkpoint on every build"). Extending it to more services is Will's call.
+scope ("Day-1 refundable checkpoint on every build") with the shared body, which states only the
+refund condition; each build's day-one deliverable is in its `variants` wording and appears only on
+that service's page (COPY-V2 B2). Extending it to more services is Will's call.
 Pending Will (week 2 review): the checkpoint's body says "working software on your own data", which
 does not describe a website build. Proposed per-service wording for websites, not applied: "After
 day one you see real pages with your copy. If it is not the direction you want, stop and the first
@@ -244,10 +246,10 @@ copy in COPY-V2.md.
 | `/` | 13.1 | Week 3 |
 | `/services/` | 13.2 | Week 3 |
 | `/services/<slug>/` ×6 and `/consulting/` | 13.3, figures 13.4 | Week 3 |
-| `/work/` | 13.5 | Week 4 (stub until then) |
-| `/work/domo-ai-pipeline-audit/` | 13.6 | Week 4 (legacy page until then) |
-| `/replace/` | 13.7 | Week 4 (stub) |
-| `/training/` | 13.10 | Week 4 (stub) |
+| `/work/` | 13.5 | Week 4, generated |
+| `/work/domo-ai-pipeline-audit/` | 13.6 | Week 4, generated |
+| `/replace/` | 13.7 | Week 4, generated |
+| `/training/` | 13.10 | Week 4, generated |
 | `/pricing/` | 13.9 | Week 5 (legacy page until then) |
 | `/partners/` + 3 partner pages | 13.8 | Week 5 (stubs) |
 | `/about/` | 13.11 | Week 5 (stub) |
@@ -283,7 +285,9 @@ if only some do, esbuild emits an empty shared chunk that `check_search.py` reje
   touch layouts. Hover-only affordances have tap/focus equivalents. Tabs, menus, FAQ and filters are
   keyboard operable with visible focus. WCAG 2.2 AA contrast.
 - No console errors, no CSP violations, no 404s for assets, valid internal links.
-- LCP element is HTML text or an eagerly loaded hero image, never the canvas (ART-DIRECTION.md 12.0). Each page's CSS+JS (excluding three) ≤ 60 KB gzip.
+- The home LCP is the heading, deck or eagerly loaded cover photograph. The websites service
+  capture is also eligible. The QA check is “a scene is never the LCP element” (ART-DIRECTION 12.0, R3).
+  Each page's CSS+JS (excluding three) ≤ 60 KB gzip.
 - `python3 .github/scripts/check_search.py` passes. `tools/qa` report is clean.
 - QA harness (`tools/qa`, see its README): `node tools/qa/run.mjs` audits every published page
   (stubs and noindex pages included, not just the sitemap) in Chrome and WebKit (the iPhone/iPad

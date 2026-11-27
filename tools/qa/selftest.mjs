@@ -3,7 +3,7 @@
 // purpose) and tools/qa/fixtures/fxstuck/ (a scene that fails and keeps its reserved space), and
 // fails unless every check reports the defect planted for it.
 //
-//   node tools/qa/selftest.mjs [--webkit]
+//   node tools/qa/selftest.mjs [--webkit] [--out <dir>]
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const QA = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(QA, 'out', 'selftest');
+const outIndex = process.argv.indexOf('--out');
+const OUT = outIndex < 0 ? path.join(QA, 'out', 'selftest') : path.resolve(process.argv[outIndex + 1]);
 const webkit = process.argv.includes('--webkit');
 
 const args = [

@@ -1,0 +1,235 @@
+/* The work index opens like a section front. The remaining stories share ledger columns. */
+.work-hero,
+.case-header {
+  padding-block: var(--section-y-tight);
+}
+
+.work-hero h1,
+.case-header h1 { margin-top: 16px; }
+.work-hero .lede,
+.case-header .lede { margin-top: 24px; max-width: 46ch; }
+
+.work-ledger > .shead { margin-bottom: 12px; }
+.work-ledger__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px var(--grid-gap);
+  margin-bottom: 24px;
+}
+.work-ledger__credit { max-width: 48ch; }
+
+/* Keep the unenhanced ledger intact, and remove an entire entry on filter changes. */
+.work-ledger [hidden] { display: none; }
+
+/* Reserve the filter controls’ exact height during module startup. Without
+   scripting the native hidden attribute still collapses them entirely. */
+@media (scripting: enabled) {
+  .work-ledger [data-work-filters][hidden] {
+    display: block !important; /* Override the base [hidden] display rule only for startup. */
+    visibility: hidden;
+  }
+}
+
+.work-lead { padding-block: 8px 40px; }
+.work-lead .story__media { margin-inline: calc(-1 * var(--gutter)); }
+.work-lead .story__caption { padding-inline: var(--gutter); }
+
+.work-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px var(--grid-gap);
+  padding-block: 28px 32px;
+  border-top: 2px solid var(--line-2);
+}
+
+.work-row:not([hidden]) ~ .work-row { border-top: 1px solid var(--line); }
+
+.work-row__thumb {
+  max-width: 240px;
+  margin-top: 16px;
+}
+.work-row__capture { border: 1px solid var(--line); }
+.work-row__story .story__text { margin-top: 12px; }
+
+.work-row__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.work-row__value {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 300;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-1);
+}
+
+.work-row__unit {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+/* The mobile reading order is also the document order. */
+.case-header__credit { margin-top: 18px; }
+@media (max-width: 47.99em) {
+  .work-ledger .shead__note { flex-basis: auto; margin-left: auto; }
+  .work-lead .story { display: grid; }
+  .work-lead .story__body { display: contents; }
+  .work-lead .story__meta { order: -2; }
+  .work-lead .story__title { order: -1; }
+  .work-lead .story__media { margin-block: 16px 0; }
+}
+.work-row__log { width: 100%; }
+
+@media (min-width: 48em) {
+  .work-lead .story__media { margin-inline: 0; }
+  .work-lead .story__caption { padding-inline: 0; }
+
+  .work-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    grid-template-rows: auto 1fr;
+    row-gap: 0;
+    padding-block: 36px;
+  }
+
+  .work-row__source { grid-area: 1 / 1 / 3 / 4; }
+  .work-row__story { grid-area: 1 / 4 / 3 / 10; }
+  .work-row__figure,
+  .work-row > .story__links { grid-area: 1 / 10 / 2 / -1; }
+  .work-row__figure ~ .story__links { grid-row: 2; margin-top: 8px; }
+  .work-row__log { grid-area: 3 / 4 / 4 / -1; margin-top: 24px; }
+}
+
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .work-row__story { grid-column-end: 9; }
+  .work-row__figure,
+  .work-row > .story__links { grid-column-start: 9; }
+}
+
+@media (min-width: 64em) and (max-width: 79.99em) {
+  .work-lead .story {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--grid-gap);
+  }
+}
+
+@media (min-width: 80em) {
+  .work-lead {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+  .work-lead .story { grid-column: 1 / 9; }
+  .work-lead .story__title { max-width: 20ch; }
+}
+
+@media (min-width: 64em) {
+  .work-hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .work-hero { align-items: end; }
+  .work-hero > div { grid-column: 1 / 7; }
+  .work-hero .lede { grid-column: 7 / -1; margin: 0; }
+
+  .work-lead { padding-bottom: var(--section-y-tight); }
+  .work-row__log { grid-column: 4 / 10; }
+}
+
+/* The signed letter already carries an action and its red end mark (4.3). */
+.work-ledger + .letter .notes__no,
+.case-article + .letter .notes__no { color: var(--ink-3); }
+
+/* The audit's measure is 62ch. The marked filter and its evidence have their own widths
+   inside the same 880px article column. The original stage capture stops at native size. */
+.case-header__photo { margin: 32px calc(-1 * var(--gutter)) 0; }
+.case-header__photo img { width: 100%; }
+.case-header__photo .caption { padding-inline: var(--gutter); }
+.case-header h1 { max-width: 21ch; }
+
+.case-body::before {
+  content: '';
+  display: block;
+  border-top: 1px solid var(--line-2);
+  margin-bottom: var(--section-y-tight);
+}
+
+.case-body .prose { margin-inline: 0; }
+.case-body .prose > h2:first-child { margin-top: 0; }
+.case-body .prose h2 { max-width: 26ch; }
+.case-body > figure,
+.case-exhibit { margin-block: var(--section-y-tight); }
+
+.case-filter__sheet {
+  padding: clamp(20px, 4vw, 56px);
+  border-block: 1px solid var(--line-2);
+  background: var(--bg-2);
+}
+
+.case-filter__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: last baseline;
+  gap: .6em .6ch;
+  font-family: var(--font-mono);
+  font-size: clamp(.9375rem, .76rem + .75vw, 1.375rem);
+  line-height: 1.5;
+  color: var(--ink-1);
+}
+
+.case-filter__edit {
+  display: inline-grid;
+  max-width: 100%;
+}
+
+.case-filter__actual {
+  padding-left: 1ch;
+  font-family: var(--font-display);
+  font-size: 1.35em;
+  line-height: 1.2;
+}
+
+.case-filter del {
+  text-decoration: line-through;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+}
+
+.case-evidence { max-width: 532px; }
+.case-evidence img { width: 100%; }
+.case-log { margin-top: 24px; }
+.case-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+
+@media (min-width: 48em) {
+  .case-header {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--grid-gap);
+    align-items: center;
+  }
+
+  .case-header__photo { margin: 0; }
+  .case-header__photo .caption { padding-inline: 0; }
+}
+
+@media (max-width: 39.99em) {
+  .work-ledger .chips__sep { padding-inline: 2px; }
+  .case-filter__line { display: block; }
+  .case-filter__edit { display: grid; margin-top: .6em; }
+}
+
+@media (max-width: 23em) {
+  .case-header h1 { font-size: clamp(1.5rem, 10.28vw, 2.3125rem); }
+}

@@ -16,6 +16,15 @@
 
 const usd = (n) => '$' + n.toLocaleString('en-US');
 
+// COPY-V2 A2 uses words for durations in prose and digits in offer tables.
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+export function timelineInWords(timeline) {
+  return timeline.replace(/\b(\d+)(?:–(\d+))?\b/g, (_, first, last) => {
+    const start = NUMBER_WORDS[Number(first)] ?? first;
+    return last ? `${start} to ${NUMBER_WORDS[Number(last)] ?? last}` : start;
+  });
+}
+
 function row(key, service, offer, min, max, unit, timeline, blurb, includes, status, leadDays = null) {
   const priceLabel =
     unit === 'quote' ? 'Quoted on request' : `${usd(min)}–${usd(max)}${unit === 'month' ? '/mo' : ''}`;
@@ -108,30 +117,43 @@ export const pricing = [
 // on training, hackathons or the consulting sprint until Will extends it. `scope` is the short
 // label a page shows where all three are listed together (the /services/ hub); a guarantee without
 // one holds for every service (site-wide blocks append " on <scope>" only when it is set).
-// variants: per-service wording. The websites checkpoint wording is the REDESIGN.md section 6
-// proposal and is PENDING Will (COPY-V2 F-3): the legacy body ("working software on your own data")
-// does not fit a website.
+// variants: per-service wording. `body` on a scoped guarantee is what holds for its whole scope,
+// so site-wide blocks (home, the /services/ hub, /book/) can show it beside every build offer.
+// The Day-1 checkpoint's shared body is the refund condition only: what a buyer sees at the end of
+// day one differs by build, so that deliverable lives in the per-service variants. The legacy
+// deliverable ("working software on your own data") fits engineering, agents and SaaS
+// replacement; the websites wording is the REDESIGN.md section 6 proposal and is PENDING Will
+// (COPY-V2 F-3), because the legacy deliverable does not describe a website.
 // Read them through guaranteesFor(slug), never by index.
 export const BUILD_SERVICES = ['websites', 'forward-deployed-engineering', 'agentic-workflows', 'saas-replacement'];
+
+const personalReply = 'I read every message myself.';
+
+const dayOneRefund = "If it isn't the direction you want, you stop there and the first payment is refunded.";
+const dayOneSoftware = `At the end of the first day you see working software on your own data. ${dayOneRefund}`;
 
 export const guarantees = [
   {
     key: 'day-one',
     title: 'Day-1 refundable checkpoint',
-    body: "At the end of the first day you see working software on your own data. If it isn't the direction you want, you stop there and the first payment is refunded.",
+    body: "If the first day isn't the direction you want, you stop there and the first payment is refunded.",
     appliesTo: BUILD_SERVICES,
     scope: 'Every build',
     variants: {
       websites: {
-        body: "After day one you see real pages with your own copy. If it isn't the direction you want, you stop there and the first payment is refunded.",
+        body: `After day one you see real pages with your own copy. ${dayOneRefund}`,
         pending: 'F-3',
       },
+      'forward-deployed-engineering': { body: dayOneSoftware },
+      'agentic-workflows': { body: dayOneSoftware },
+      'saas-replacement': { body: dayOneSoftware },
     },
   },
   {
     key: 'quote-24h',
     title: 'A written, fixed quote within 24 hours',
-    body: 'Send a line about the project and you get a written, fixed quote within 24 hours. I read every message myself.',
+    body: `Send a line about the project and you get a written, fixed quote within 24 hours. ${personalReply}`,
+    shortBody: personalReply, // Beside the title, which already states the full quote policy.
   },
   {
     key: 'fixed-price',
@@ -196,3 +218,62 @@ export function priceFor(key) {
   if (!p) throw new Error(`pricing: unknown key "${key}"`);
   return p;
 }
+
+// Extras for /replace/ and the SaaS page: replacement playbooks by category, and when to keep the
+// SaaS. Process only. No savings figures (REDESIGN.md section 2): the calculator uses visitor numbers.
+// COPY-V2 E4 touch-ups: reporting and help desk signs (F-20: "the same ten questions" was unsourced).
+export const saasPlaybooks = [
+  {
+    key: 'crm',
+    category: 'CRM and pipeline',
+    signs: 'You use contacts, deals and a few reports, and pay for every seat.',
+    build: 'A lean pipeline app on your data, with the views your team opens daily.',
+  },
+  {
+    key: 'projects',
+    category: 'Project and task tracking',
+    signs: 'Three boards, one process and status meetings to stitch them together.',
+    build: 'One tracker shaped to your workflow, with agents posting the updates.',
+  },
+  {
+    key: 'forms',
+    category: 'Forms, surveys and intake',
+    signs: 'Forms feed a spreadsheet that someone retypes into another system.',
+    build: 'Intake that validates, routes and files each submission where it belongs.',
+  },
+  {
+    key: 'reporting',
+    category: 'Dashboards and reporting',
+    signs: 'You pay for viewer seats to read a few reports.',
+    build: 'Focused dashboards on your warehouse, plus an agent that answers in plain English.',
+  },
+  {
+    key: 'helpdesk',
+    category: 'Help desk and ticketing',
+    signs: 'Many tickets ask the same questions, answered by hand.',
+    build: 'A ticket queue with an agent that drafts answers and routes the rest.',
+  },
+  {
+    key: 'scheduling',
+    category: 'Scheduling and booking',
+    signs: 'You pay per staff seat to share a calendar link.',
+    build: 'Booking built into your own site, synced to the calendars you already use.',
+  },
+];
+
+export const keepSaasWhen = [
+  'It is cheap per seat and does the job',
+  'It is a system of record many other tools depend on',
+  'It carries compliance or certification you would have to rebuild',
+  'Your team relies on features you would not want to maintain',
+];
+
+// /replace/ measures existing subscriptions. Both inputs come from the visitor.
+// The MVP quote estimator above belongs exclusively to /pricing/.
+export const saasEstimator = {
+  pricingKey: 'saas-replacement-app',
+  inputs: {
+    tools: { label: 'Number of tools', min: 1, step: 1 },
+    monthly: { label: 'Total monthly spend (USD)', min: 0, step: 0.01 },
+  },
+};

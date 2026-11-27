@@ -88,7 +88,7 @@ const toggleFace = html`<span class="nav-toggle__face nav-toggle__face--closed">
 export function header(ctx) {
   const book = pageBook(ctx);
   const note = ctx.site.mastNote;
-  const yieldPrimary = ctx.page.section === '/services/';
+  const yieldPrimary = ctx.page.path === '/' || ['/services/', '/work/', '/replace/'].includes(ctx.page.section);
   return html`<header class="site-header" data-site-header>
   ${folio(ctx)}
   <div class="container site-header__inner">

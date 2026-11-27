@@ -3,14 +3,13 @@
 //   1 Cover #top           front       dateline, H1, offer (deck, actions, sign-off), portrait,
 //                                      proof line, the service scope (src/figs/scope.mjs, WS5)
 //   2 Credits              credits     opener F, logos by industry (ui.mjs logoStrip)
-//   3 Services #services   sidebar     opener A; the contents index (sections.mjs serviceIndex)
+//   3 Services #services   sidebar     opener A; scoped terms beside seven starting offers (#prices)
 //   4 Record #record       poster      opener C: the numeral 67, background, ledger + ruler
 //   5 Work #work           newspaper   opener B: lead story, side story with the printout, row 2
 //   6 Replace SaaS #replace band       opener D on the night band; bricks plate (src/figs, WS5)
 //   7 Training #training   spread      opener A; seats plate (src/figs, WS5), photo pair, Will's line
 //   8 Partners #partners   nameplates  opener B on an inset band
-//   9 Prices #prices       sidebar     opener A; margin notes and the rate card
-//  10 Letter #start        letter      opener E (sections.mjs ctaBand)
+//   9 Letter #start        letter      opener E (sections.mjs ctaBand)
 //
 // The page is still: nothing fades or reveals on scroll (rule 9). Every fact and price comes from
 // src/data (facts policy); page copy is COPY-V2 verbatim. CTA labels go through callLabel().
@@ -18,7 +17,9 @@
 
 import { html, attrs, nobreak } from '../lib/html.mjs';
 import { sectionHead, logoStrip, linkArrow, button, meta, notes, ruler } from '../components/ui.mjs';
-import { workCard, partnerCard, ctaBand, proofBand, photoBand, serviceIndex, printout, signoff, rateCard, caption } from '../components/sections.mjs';
+import { workCard, partnerCard, ctaBand, proofBand, photoBand, printout, signoff, rateCard, caption } from '../components/sections.mjs';
+// Durations in running sentences are words (COPY-V2 A2 rule 12): '3–6 weeks' -> 'three to six weeks'.
+import { timelineInWords } from '../data/pricing.mjs';
 import { scopeFigure } from '../figs/scope.mjs';
 import { bricksFigure } from '../figs/bricks.mjs';
 import { seatsFigure } from '../figs/seats.mjs';
@@ -31,10 +32,10 @@ const COPY = {
   h1: 'I build AI where your data already lives.',
   deck: 'Agents and custom apps, built inside your systems and through your security review, then handed to the team that will run them. Most scopes reach production in one to four weeks.',
   services: {
-    label: 'Services',
-    note: 'Prices fixed in writing before work starts',
+    label: 'Services and prices',
+    note: 'Published, in US dollars',
     title: 'Every service starts with a published price.',
-    lede: 'Send a line about your project and a written, fixed quote comes back within 24 hours. I read every message myself.',
+    lede: 'You talk to the person who writes the code.',
   },
   work: { title: 'Recent work' },
   saas: {
@@ -53,12 +54,6 @@ const COPY = {
     line: "Sitting with a customer's team in Japan beats shipping them a runbook.",
   },
   partners: { title: 'Offered through partners', note: 'Each quoted on request' },
-  prices: {
-    label: 'Pricing',
-    note: 'Published, in US dollars',
-    title: 'The ranges are public.',
-    lede: 'Your scope gets one fixed price, in writing, within 24 hours of your note. You talk to the person who writes the code.',
-  },
   letter: {
     salutation: 'To whoever owns the problem,',
     title: "If this is the shape of the problem you have, I'd like to hear about it.",
@@ -75,19 +70,9 @@ function runningBar(label, note) {
   return html`<div class="shead shead--running home-bar"><div class="shead__bar">${meta(label, { className: 'shead__label' })}${note ? meta(note, { className: 'shead__note' }) : null}</div></div>`;
 }
 
-// Durations in running sentences are words (COPY-V2 A2 rule 12): '3–6 weeks' -> 'three to six weeks'.
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-function inWords(timeline) {
-  return String(timeline).replace(/\b(\d+)(?:–(\d+))?\b/g, (m, a, b) => {
-    const w = (n) => WORDS[Number(n)] ?? n;
-    return b ? `${w(a)} to ${w(b)}` : w(a);
-  });
-}
-
 const findPhoto = (ctx, key) => (ctx.data.photos || []).find((p) => p.key === key);
 
-// The generator lists its finished public pages here. The Week 3 calculator is a
-// noindex stub and the legacy pricing page covers only the engineering offers.
+// The legacy pricing page covers only the engineering offers.
 const hasPublishedPage = (ctx, path) => ctx.pages.some((page) => page.path === path && !page.noindex);
 
 // --- 1. Cover --------------------------------------------------------------------------------
@@ -106,7 +91,7 @@ function cover(ctx) {
         ${button({ label: d.callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', className: 'cover__cta', attrs: { 'data-bottom-bar-yield': true } })}
         ${linkArrow({ label: 'See prices', href: hasPublishedPage(ctx, '/pricing/') ? '/pricing/' : '#prices', attrs: { 'data-bottom-bar-yield': true } })}
       </div>
-      ${signoff(ctx, { className: 'cover__signoff' })}
+      ${signoff(ctx, { lead: ctx.site.name, line: null, className: 'cover__signoff' })}
     </div>
     <figure class="cover__photo">
       <picture>
@@ -140,15 +125,23 @@ function credits(ctx) {
 
 function services(ctx) {
   const c = COPY.services;
+  const terms = ctx.data.guarantees.map((g) => ({
+    title: g.scope ? `${g.title} on ${g.scope.toLowerCase()}.` : `${g.title}.`,
+    body: g.shortBody ?? g.body,
+  }));
   return html`<section class="section home-services" id="services" aria-labelledby="services-title">
   <div class="container home-side">
     ${runningBar(c.label, c.note)}
     <div class="home-side__head">
       <h2 class="h2 home-side__title" id="services-title">${c.title}</h2>
       <p class="lede home-side__lede">${c.lede}</p>
+      ${notes(terms, { className: 'home-services__notes' })}
       <p class="home-side__link">${linkArrow({ label: 'All services', href: '/services/' })}</p>
     </div>
-    <div class="home-side__main">${serviceIndex(ctx, { variant: 'home', className: 'home-services__idx' })}</div>
+    <div class="home-side__main">
+      ${rateCard(ctx, { id: 'prices', caption: "Every service's starting offer, with time and price" })}
+      ${hasPublishedPage(ctx, '/pricing/') ? html`<p>${linkArrow({ label: 'See all prices', href: '/pricing/' })}</p>` : null}
+    </div>
   </div>
 </section>`;
 }
@@ -220,11 +213,12 @@ function work(ctx) {
         // story already reads "25 fixes · 5 ETLs · 0 errors" (8.13), so the large readout said it twice.
         variant: 'plain',
         className: 'paper__side',
-        extra: printout(fixLog.rows, { prompt: fixLog.prompt, title: fixLog.title, tally: fixLog.tally, caption: fixLog.caption, className: 'paper__printout' }),
+        extra: printout(fixLog.rows, { ...fixLog, className: 'paper__printout' }),
       })}
       ${shop ? workCard(shop, { variant: 'capture', sizes: '(min-width: 64em) 480px, 100vw', className: 'paper__shop' }) : null}
       ${pod ? workCard(pod, { variant: 'plain', extra: tape(pod.minutes || 39), className: 'paper__pod' }) : null}
     </div>
+    <p class="home-work__all">${linkArrow({ label: 'See all work', href: '/work/' })}</p>
   </div>
 </section>`;
 }
@@ -237,19 +231,15 @@ function saas(ctx) {
   const c = COPY.saas;
   const row = (ctx.data.pricing || []).find((p) => p.key === 'saas-replacement-app');
   const keep = ctx.data.keepSaasWhen || [];
-  const calculatorReady = hasPublishedPage(ctx, '/replace/');
-  const action = calculatorReady
-    ? { label: 'Run your numbers', href: '/replace/' }
-    : { label: 'See replacement pricing', href: '/services/saas-replacement/#cost' };
   return html`<section class="section section--night home-saas" id="replace" aria-labelledby="saas-title">
   <div class="container home-saas__grid">
     <h2 class="h2 home-saas__title" id="saas-title">${c.title}</h2>
     <div class="home-saas__text">
       <p class="lede home-saas__lede">${c.lede}</p>
-      ${row ? html`<p class="home-saas__price">Replacing one tool costs <span class="nowrap">${row.priceLabel}</span> and takes ${nobreak(inWords(row.timeline))}.</p>` : null}
-      <p class="home-saas__cta">${button({ ...action, variant: 'night', attrs: { 'data-bottom-bar-yield': true } })}</p>
+      ${row ? html`<p class="home-saas__price">Replacing one tool costs <span class="nowrap">${row.priceLabel}</span> and takes ${nobreak(timelineInWords(row.timeline))}.</p>` : null}
+      <p class="home-saas__cta">${button({ label: 'Run your numbers', href: '/replace/', variant: 'night', attrs: { 'data-bottom-bar-yield': true } })}</p>
     </div>
-    ${calculatorReady ? meta(c.note, { className: 'home-saas__note' }) : null}
+    ${meta(c.note, { className: 'home-saas__note' })}
     <div class="home-saas__figure">${bricksFigure({ surface: 'night', caption: c.caption })}</div>
     ${keep.length ? html`<div class="home-saas__keep">
       <h3 class="home-saas__keep-title">${c.keep}</h3>
@@ -265,7 +255,7 @@ function saas(ctx) {
 // rows link to the AI training cost block); then the photo pair beside Will's line.
 function training(ctx) {
   const c = COPY.training;
-  const photos = ['workshop', 'logisteed'].map((k) => findPhoto(ctx, k)).filter(Boolean);
+  const photos = ['workshop', 'training'].map((k) => findPhoto(ctx, k)).filter(Boolean);
   return html`<section class="section home-train" id="training" aria-labelledby="training-title">
   <div class="container home-train__grid">
     ${runningBar(c.label, c.note)}
@@ -302,35 +292,7 @@ function partners(ctx) {
 </section>`;
 }
 
-// --- 9. Prices -------------------------------------------------------------------------------
-
-function prices(ctx) {
-  const c = COPY.prices;
-  // C9 margin notes: B2 titles, scoped where the guarantee is ("…, on every build."), B2 bodies.
-  const margin = (ctx.data.guarantees || []).map((g) => ({
-    title: g.scope ? `${g.title}, on ${g.scope.toLowerCase()}.` : `${g.title}.`,
-    body: g.body,
-  }));
-  return html`<section class="section home-prices" id="prices" aria-labelledby="prices-title">
-  <div class="container home-side home-side--prices">
-    ${runningBar(c.label, c.note)}
-    <div class="home-side__head">
-      <h2 class="h2 home-side__title" id="prices-title">${c.title}</h2>
-      <p class="lede home-side__lede">${c.lede}</p>
-    </div>
-    <div class="home-side__main">
-      ${rateCard(ctx, { caption: 'Every service’s starting offer, with time and price', className: 'home-prices__rates' })}
-      ${hasPublishedPage(ctx, '/pricing/') ? html`<p class="home-prices__all">${linkArrow({ label: 'See all prices', href: '/pricing/' })}</p>` : null}
-    </div>
-    <div class="home-side__foot">
-      ${notes(margin, { className: 'home-prices__notes' })}
-      <p class="home-prices__cta">${button({ label: ctx.data.callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', attrs: { 'data-bottom-bar-yield': true } })}</p>
-    </div>
-  </div>
-</section>`;
-}
-
-// --- 10. Letter ------------------------------------------------------------------------------
+// --- 9. Letter --------------------------------------------------------------------------------
 
 function letter(ctx) {
   const c = COPY.letter;
@@ -340,7 +302,7 @@ function letter(ctx) {
     title: c.title,
     lede: c.lede,
     primary: { label: ctx.data.callLabel('a 20-minute call'), href: ctx.bookHref() },
-    omit: ['quote-24h'],
+    omit: ctx.data.guarantees.map((g) => g.key),
   });
 }
 
@@ -349,8 +311,6 @@ export default {
   title: 'Will West — Applied AI & forward deployed engineering',
   description:
     'Will West builds AI agents and custom apps inside your systems and hands them to your team: 200+ AI applications in production across 100+ enterprises.',
-  // ART-DIRECTION.md 13.1. boot.js mounts a scene only where its .fx-host is in the page: the
-  // scope carries controlroom's; the bricks and seats figures gain theirs with WS5's scenes.
   scenes: ['controlroom', 'bricks', 'room'],
   bodyClass: 'page-home',
   render(ctx) {
@@ -362,7 +322,6 @@ ${work(ctx)}
 ${saas(ctx)}
 ${training(ctx)}
 ${partners(ctx)}
-${prices(ctx)}
 ${letter(ctx)}`;
   },
 };

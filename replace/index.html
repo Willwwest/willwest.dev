@@ -7,8 +7,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Replace SaaS — Will West</title>
 <meta name="description" content="Which SaaS tools to replace with an app you own and which to keep: six replacement playbooks and a calculator that runs on your own numbers.">
-<meta name="robots" content="noindex">
-<meta name="build-status" content="stub">
 <link rel="canonical" href="https://willwest.dev/replace/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Will West">
@@ -23,8 +21,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23F4F4F1&#39;/%3E%3Ccircle cx=&#39;32&#39; cy=&#39;32&#39; r=&#39;22&#39; fill=&#39;none&#39; stroke=&#39;%2314161A&#39; stroke-width=&#39;1.5&#39;/%3E%3Ccircle cx=&#39;47.56&#39; cy=&#39;16.44&#39; r=&#39;7&#39; fill=&#39;%23CC2E1A&#39;/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/libre-franklin-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.c8fb082981.css">
-<script type="module" src="/assets/site/site.e1eb61288a.js"></script>
+<link rel="stylesheet" href="/assets/site/site.0426f15261.css">
+<script type="module" src="/assets/site/site.136ab3ac5f.js"></script>
+<script type="module" src="/assets/fx/boot.ALOSISA7.js"></script>
 </head>
 <body >
 <a class="skip-link" href="#main">Skip to content</a>
@@ -45,7 +44,7 @@
         <li><a class="site-nav__link" href="/services/">Services</a></li><li><a class="site-nav__link" href="/work/">Work</a></li><li><a class="site-nav__link" href="/replace/" aria-current="page">Replace SaaS</a></li><li><a class="site-nav__link" href="/partners/">Partners</a></li><li><a class="site-nav__link" href="/pricing/">Pricing</a></li>
       </ul>
     </nav>
-    <a href="/book/" class="btn btn--primary btn--sm site-header__cta"><span class="btn__label">Set up a call</span></a>
+    <a data-yield-primary href="/book/" class="btn btn--sm site-header__cta"><span class="btn__label">Set up a call</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="nav-toggle__face nav-toggle__face--closed"><span class="nav-toggle__label">Menu</span><svg class="icon icon--menu nav-toggle__icon" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="nav-toggle__face nav-toggle__face--open"><span class="nav-toggle__label">Close</span><svg class="icon icon--close nav-toggle__icon nav-toggle__icon--close" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span></button>
     <a class="nav-jump" href="#footer-nav"><span class="nav-toggle__face"><span class="nav-toggle__label">Menu</span><svg class="icon icon--menu nav-toggle__icon" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
   </div>
@@ -64,37 +63,171 @@
   </nav>
 </div>
 <main id="main" tabindex="-1">
-<section class="section page-stub" aria-labelledby="stub-title">
-  <div class="container">
-    <div class="page-stub__head">
-      <div class="page-stub__intro">
-        <p class="page-stub__dateline">Replace SaaS · <span class="page-stub__status">Full page in progress</span></p>
-        <h1 class="h1 page-stub__title" id="stub-title">The build-versus-buy line moved.</h1>
-        <p class="lede page-stub__lede">Most core SaaS functions a company pays for every month can now be rebuilt and owned outright.</p>
-        <div class="page-stub__actions">
-          <a data-bottom-bar-yield href="/book/" class="btn btn--primary"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
-          <a href="/pricing/" class="link-arrow"><span class="link-arrow__label">See prices</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
-        </div>
-        <div class="signoff page-stub__signoff">
-  <img class="signoff__headshot" src="/assets/headshot-384.99da55ca.jpg" alt="" width="48" height="48" decoding="async">
-  <p class="signoff__text"><strong class="signoff__lead">You talk to the person who writes the code.</strong> <span class="signoff__line">A written, fixed quote within 24 hours, and a Day-1 refundable checkpoint on every build.</span></p>
-</div>
+<header class="rep-hero section">
+    <div class="container grid--12 rep-hero__grid">
+      <div class="rep-hero__title">
+        <p class="meta">Replace SaaS</p>
+        <h1 class="h1">The <span class="rep-hero__compound">build-versus-buy</span> line moved.</h1>
       </div>
-      <div class="page-stub__aside"><div class="page-stub__more">
-    <div class="page-stub__more-head">
-      <h2 class="page-stub__more-title" id="stub-more">Related services</h2>
-      
+      <div class="rep-hero__copy">
+        <p class="lede">Most core SaaS functions a company pays for every month can now be rebuilt and owned outright. Compare your annual subscription bill with the cost of replacing one tool.</p>
+        <a data-bottom-bar-yield href="#calculator" class="btn btn--primary"><span class="btn__label">Run your numbers</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+      </div>
     </div>
-    <ol class="stub-list" role="list" aria-labelledby="stub-more"><li class="stub-list__item"><a class="stub-list__row stub-list__row--no" href="/services/saas-replacement/">
-    <span class="stub-list__no">04</span>
-    <span class="stub-list__main"><span class="stub-list__name">SaaS replacement</span><span class="stub-list__line">Rebuild a per-seat tool as an app you own, or find out it&#39;s worth keeping.</span></span>
-    <span class="stub-list__price"><span class="stub-list__from">from</span> <span class="price">$10,000</span></span>
-  </a></li><li class="stub-list__item"><a class="stub-list__row stub-list__row--no" href="/services/agentic-workflows/">
-    <span class="stub-list__no">03</span>
-    <span class="stub-list__main"><span class="stub-list__name">Agentic workflow optimization</span><span class="stub-list__line">I map one team&#39;s repeat work and put the best target on an agent.</span></span>
-    <span class="stub-list__price"><span class="stub-list__from">from</span> <span class="price">$5,000</span></span>
-  </a></li></ol>
-  </div></div>
+  </header><section id="calculator" class="rep-calc section section--night" aria-labelledby="spend-title"
+    data-saas-calculator data-email="quotes@willwest.dev" data-price="$10,000–$40,000" data-timeline="3–6 weeks">
+    <div class="container grid--12 rep-calc__grid">
+      <div class="rep-calc__sheet">
+        <h2 class="h2" id="spend-title">Your subscription spend</h2>
+        <p class="rep-calc__intro">Add up the monthly bills for the tools you're considering replacing.</p>
+        <fieldset class="rep-calc__inputs" data-saas-fields hidden>
+          <legend class="visually-hidden">Current subscriptions</legend>
+          <div class="field">
+  <label class="field__label" for="saas-tools"><span class="field__name">Number of tools</span><span class="field__req" aria-hidden="true">required</span></label>
+  <input id="saas-tools" name="tools" type="number" required inputmode="numeric" min="1" step="1" aria-describedby="saas-tools-error" class="input">
+  <p class="form-error" id="saas-tools-error"></p>
+</div>
+          <div class="field">
+  <label class="field__label" for="saas-monthly"><span class="field__name">Total monthly spend (USD)</span><span class="field__req" aria-hidden="true">required</span></label>
+  <input id="saas-monthly" name="monthly" type="number" required inputmode="decimal" min="0" step="0.01" aria-describedby="saas-monthly-error" class="input">
+  <p class="form-error" id="saas-monthly-error"></p>
+</div>
+        </fieldset>
+        <div class="rep-calc__readout">
+          <label class="meta" for="saas-annual">Annual cost at your current rate</label>
+          <output id="saas-annual" for="saas-tools saas-monthly" aria-live="off">
+            <span class="price price--lg rep-calc__amount" data-saas-annual>Monthly total × 12</span>
+            <span class="rep-calc__basis" data-saas-basis hidden></span>
+          </output>
+          <p class="visually-hidden" role="status" aria-atomic="true" data-saas-status></p>
+          <noscript><p class="form-note">Multiply the total monthly bill by twelve to get your annual cost. Enable JavaScript to calculate and email your estimate.</p></noscript>
+          <p class="rep-calc__reference">Replacing one tool costs <span class="nowrap">$10,000–$40,000</span> and takes three to six weeks.</p>
+          <a data-saas-email hidden href="mailto:quotes@willwest.dev" class="link-arrow rep-calc__email"><span class="link-arrow__label">Email Will this estimate</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+        </div>
+      </div>
+      <div class="rep-calc__illustration" data-saas-illustration>
+        <figure class="bricks bricks--night rep-calc__figure" data-count="6" data-fx-scope>
+  <div class="bricks__plate">
+    <svg class="bricks__svg bricks__svg--wide" viewBox="0 0 640 300" aria-hidden="true" focusable="false">
+    <g class="bk-pile"><g class="bk-brick" transform="rotate(1.8 70.1 85.6)">
+    <rect x="14.1" y="66.6" width="112" height="38"/>
+    <text x="28.1" y="85.6" dominant-baseline="central">CRM</text></g><g class="bk-brick" transform="rotate(1.8 195.3 85.7)">
+    <rect x="139.3" y="66.7" width="112" height="38"/>
+    <text x="153.3" y="85.7" dominant-baseline="central">Tasks</text></g><g class="bk-brick" transform="rotate(1.9 101.8 136.8)">
+    <rect x="45.8" y="117.8" width="112" height="38"/>
+    <text x="59.8" y="136.8" dominant-baseline="central">Forms</text></g><g class="bk-brick" transform="rotate(-2.4 222.3 137.2)">
+    <rect x="166.3" y="118.2" width="112" height="38"/>
+    <text x="180.3" y="137.2" dominant-baseline="central">Dashboards</text></g><g class="bk-brick" transform="rotate(2 67.7 186)">
+    <rect x="11.7" y="167" width="112" height="38"/>
+    <text x="25.7" y="186" dominant-baseline="central">Help desk</text></g><g class="bk-brick" transform="rotate(1.3 193.8 188.5)">
+    <rect x="137.8" y="169.5" width="112" height="38"/>
+    <text x="151.8" y="188.5" dominant-baseline="central">Booking</text></g><text class="bk-note" x="12" y="258">6 renewals · per seat</text></g>
+    <path class="bk-arrow" d="M300 137H372M360 128L373 137L360 146"/>
+    <g class="bk-block"><rect class="bk-own" x="394" y="58" width="230" height="158"/>
+      <text class="bk-name" x="414" y="98">Your app</text>
+      <text class="bk-line" x="414" y="128">your data</text><text class="bk-line" x="414" y="150">your workflow</text><text class="bk-line" x="414" y="172">your code</text>
+      <text class="bk-note" x="394" y="258">1 build · owned</text></g>
+  </svg>
+    <svg class="bricks__svg bricks__svg--tall" viewBox="0 0 340 460" aria-hidden="true" focusable="false">
+    <g class="bk-pile"><g class="bk-brick" transform="rotate(1.8 82.1 46.6)">
+    <rect x="12.1" y="27.6" width="140" height="38"/>
+    <text x="26.1" y="46.6" dominant-baseline="central">CRM</text></g><g class="bk-brick" transform="rotate(1.8 231.3 46.7)">
+    <rect x="161.3" y="27.7" width="140" height="38"/>
+    <text x="175.3" y="46.7" dominant-baseline="central">Tasks</text></g><g class="bk-brick" transform="rotate(1.9 113.8 97.8)">
+    <rect x="43.8" y="78.8" width="140" height="38"/>
+    <text x="57.8" y="97.8" dominant-baseline="central">Forms</text></g><g class="bk-brick" transform="rotate(-2.4 258.3 98.2)">
+    <rect x="188.3" y="79.2" width="140" height="38"/>
+    <text x="202.3" y="98.2" dominant-baseline="central">Dashboards</text></g><g class="bk-brick" transform="rotate(2 79.7 147)">
+    <rect x="9.7" y="128" width="140" height="38"/>
+    <text x="23.7" y="147" dominant-baseline="central">Help desk</text></g><g class="bk-brick" transform="rotate(1.3 229.8 149.5)">
+    <rect x="159.8" y="130.5" width="140" height="38"/>
+    <text x="173.8" y="149.5" dominant-baseline="central">Booking</text></g><text class="bk-note" x="10" y="206">6 renewals · per seat</text></g>
+    <path class="bk-arrow" d="M170 216V268M161 256L170 269L179 256"/>
+    <g class="bk-block"><rect class="bk-own" x="60" y="284" width="220" height="134"/>
+      <text class="bk-name" x="80" y="324">Your app</text>
+      <text class="bk-line" x="80" y="354">your data</text><text class="bk-line" x="80" y="376">your workflow</text><text class="bk-line" x="80" y="398">your code</text>
+      <text class="bk-note" x="60" y="448">1 build · owned</text></g>
+  </svg>
+    <div class="fx-host bricks__fx" data-fx="bricks" aria-hidden="true"></div>
+  </div>
+  <p class="visually-hidden bricks__description">Tools to assess include CRM, Tasks, Forms, Dashboards, Help desk and Booking. Your app uses your data, your workflow and your code.</p>
+  <figcaption class="bricks__caption">Six examples of tools to assess. The quote covers one replacement app.</figcaption>
+</figure>
+      </div>
+    </div>
+  </section><section class="section rep-playbooks" aria-labelledby="playbooks-title">
+    <div class="container">
+      <div class="shead shead--titled">
+  <div class="shead__bar"><h2 class="h2 shead__title" id="playbooks-title">What I&#39;d replace first</h2><p class="meta shead__note">Replacement playbooks</p></div>
+  <p class="lede shead__lede">No replacement case study is published yet. Below are the six categories I&#39;d look at first, the signs to look for and the cases where a tool is worth keeping.</p>
+</div>
+      <table class="svc-ledger__table rep-playbooks__table" aria-labelledby="playbooks-title">
+        <thead><tr><th scope="col">Category</th><th scope="col">The sign</th><th scope="col">What I'd build</th></tr></thead>
+        <tbody><tr>
+          <th scope="row">CRM and pipeline</th>
+          <td class="svc-ledger__sign">You use contacts, deals and a few reports, and pay for every seat.</td>
+          <td class="svc-ledger__build"><span class="meta rep-playbooks__key" aria-hidden="true">What I'd build</span>A lean pipeline app on your data, with the views your team opens daily.</td>
+        </tr><tr>
+          <th scope="row">Project and task tracking</th>
+          <td class="svc-ledger__sign">Three boards, one process and status meetings to stitch them together.</td>
+          <td class="svc-ledger__build"><span class="meta rep-playbooks__key" aria-hidden="true">What I'd build</span>One tracker shaped to your workflow, with agents posting the updates.</td>
+        </tr><tr>
+          <th scope="row">Forms, surveys and intake</th>
+          <td class="svc-ledger__sign">Forms feed a spreadsheet that someone retypes into another system.</td>
+          <td class="svc-ledger__build"><span class="meta rep-playbooks__key" aria-hidden="true">What I'd build</span>Intake that validates, routes and files each submission where it belongs.</td>
+        </tr><tr>
+          <th scope="row">Dashboards and reporting</th>
+          <td class="svc-ledger__sign">You pay for viewer seats to read a few reports.</td>
+          <td class="svc-ledger__build"><span class="meta rep-playbooks__key" aria-hidden="true">What I'd build</span>Focused dashboards on your warehouse, plus an agent that answers in plain English.</td>
+        </tr><tr>
+          <th scope="row">Help desk and ticketing</th>
+          <td class="svc-ledger__sign">Many tickets ask the same questions, answered by hand.</td>
+          <td class="svc-ledger__build"><span class="meta rep-playbooks__key" aria-hidden="true">What I'd build</span>A ticket queue with an agent that drafts answers and routes the rest.</td>
+        </tr><tr>
+          <th scope="row">Scheduling and booking</th>
+          <td class="svc-ledger__sign">You pay per staff seat to share a calendar link.</td>
+          <td class="svc-ledger__build"><span class="meta rep-playbooks__key" aria-hidden="true">What I'd build</span>Booking built into your own site, synced to the calendars you already use.</td>
+        </tr></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section section--tight section--band rep-keep" aria-labelledby="keep-title">
+    <div class="container grid--12 rep-keep__grid">
+      <div class="rep-keep__head">
+        <h2 class="h2" id="keep-title">When to keep the SaaS</h2>
+      </div>
+      <ul class="svc-keep__list rep-keep__list" role="list"><li class="svc-keep__item">It is cheap per seat and does the job</li><li class="svc-keep__item">It is a system of record many other tools depend on</li><li class="svc-keep__item">It carries compliance or certification you would have to rebuild</li><li class="svc-keep__item">Your team relies on features you would not want to maintain</li></ul>
+    </div>
+  </section><section class="section rep-cost" id="cost" aria-labelledby="cost-title">
+    <div class="container">
+      <div class="shead shead--titled">
+  <div class="shead__bar"><h2 class="h2 shead__title" id="cost-title">What it costs</h2></div>
+  
+</div>
+      <div class="rep-cost__row" data-pricing-key="saas-replacement-app">
+        <h3 class="h3">Custom SaaS replacement app</h3>
+        <div class="rep-cost__price">
+          <span class="price price--lg">$10,000–$40,000</span>
+          <p class="meta">One tool · 3–6 weeks</p>
+        </div>
+        <ul class="offer__list" role="list" aria-label="Included in the build"><li>Audit of the tool you replace</li><li>Custom app on your data</li><li>Data migrated from the old tool</li><li>Code and data you own</li></ul>
+      </div>
+      <ol class="notes rep-cost__terms" role="list">
+  <li class="notes__item"><span class="notes__no">1</span><p class="notes__text"><strong class="notes__title">Day-1 refundable checkpoint</strong> At the end of the first day you see working software on your own data. If it isn&#39;t the direction you want, you stop there and the first payment is refunded.</p></li><li class="notes__item"><span class="notes__no">2</span><p class="notes__text"><strong class="notes__title">A written, fixed quote within 24 hours</strong> Email me a line about the project. I read every message myself.</p></li><li class="notes__item"><span class="notes__no">3</span><p class="notes__text"><strong class="notes__title">Price fixed before work starts</strong> Scope and price are agreed in writing before either of us commits.</p></li>
+</ol>
+    </div>
+  </section><section class="section letter" aria-labelledby="cta-start-with-the-tool-youd-cancel-first">
+  <div class="container container--narrow letter__inner">
+    <p class="letter__salutation">To whoever owns the problem,</p>
+    <h2 class="h2 letter__title" id="cta-start-with-the-tool-youd-cancel-first">Start with the tool you&#39;d cancel first.</h2>
+    <p class="lede letter__deck">Tell me which features your team uses and when the subscription <span class="letter__last">renews.<span class="letter__mark" aria-hidden="true"></span></span></p>
+    <div class="letter__actions">
+      <a data-bottom-bar-yield href="/book/?topic=saas-replacement" class="btn btn--primary btn--lg letter__btn"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+      <p class="meta letter__write">or write to <a class="letter__email" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a></p>
+    </div>
+    <div class="letter__signature">
+      <img class="letter__headshot" src="/assets/headshot-384.99da55ca.jpg" alt="" width="56" height="56" loading="lazy" decoding="async">
+      <p class="letter__sign"><span class="letter__name">Will West</span> <span class="meta letter__where"><span class="meta-part">Phoenix, Arizona&nbsp;·</span> Usually replies same day<span data-phoenix-clock hidden>&nbsp;· <span class="meta-part">It's <span data-phoenix-time></span> here.</span></span></span></p>
     </div>
     
   </div>

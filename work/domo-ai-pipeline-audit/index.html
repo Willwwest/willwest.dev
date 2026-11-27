@@ -2,53 +2,177 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Domo AI Pipeline Audit at Domopalooza 2026 | Will West</title>
-<meta name="description" content="How Will West used Claude Code and the Domo API to find silent errors in mortgage dataflows. See the live fix log, keynote recording, and project source.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Domo AI Pipeline Audit at Domopalooza 2026 — Will West</title>
+<meta name="description" content="At Domopalooza 2026, Will West audited mortgage dataflows with Claude Code and the Domo API: 25 fixes across 5 ETLs, zero errors applying the changes.">
 <link rel="canonical" href="https://willwest.dev/work/domo-ai-pipeline-audit/">
-<meta property="og:url" content="https://willwest.dev/work/domo-ai-pipeline-audit/">
-<meta property="og:title" content="Domo AI Pipeline Audit at Domopalooza 2026 | Will West">
-<meta property="og:description" content="How Will West used Claude Code and the Domo API to find silent errors in mortgage dataflows. See the live fix log, keynote recording, and project source.">
 <meta property="og:type" content="article">
-<meta name="theme-color" content="#08080a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308080a'/%3E%3Ctext x='32' y='44' font-family='Helvetica,Arial' font-size='36' font-weight='700' fill='white' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/article.css">
+<meta property="og:site_name" content="Will West">
+<meta property="og:title" content="Domo AI Pipeline Audit at Domopalooza 2026 — Will West">
+<meta property="og:description" content="At Domopalooza 2026, Will West audited mortgage dataflows with Claude Code and the Domo API: 25 fixes across 5 ETLs, zero errors applying the changes.">
+<meta property="og:url" content="https://willwest.dev/work/domo-ai-pipeline-audit/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#F4F4F1">
+<meta name="color-scheme" content="light">
+<meta name="generator" content="willwest.dev/tools/site">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23F4F4F1&#39;/%3E%3Ccircle cx=&#39;32&#39; cy=&#39;32&#39; r=&#39;22&#39; fill=&#39;none&#39; stroke=&#39;%2314161A&#39; stroke-width=&#39;1.5&#39;/%3E%3Ccircle cx=&#39;47.56&#39; cy=&#39;16.44&#39; r=&#39;7&#39; fill=&#39;%23CC2E1A&#39;/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/libre-franklin-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site/site.0426f15261.css">
+<script type="module" src="/assets/site/site.136ab3ac5f.js"></script>
 </head>
-<body>
-<a class="skip" href="#content">Skip to content</a>
-<header class="hdr">
-  <div class="col">
-    <a class="brand" href="/"><i aria-hidden="true">W</i>Will West</a>
-    <nav aria-label="Main navigation"><a href="/work/">Work</a><a href="/pricing/">Pricing</a></nav>
+<body >
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-site-header>
+  <div class="folio">
+    <div class="container folio__inner">
+      <p class="folio__text"><span class="folio__where">Phoenix, Arizona · <span class="clock__when"><span class="clock__time" data-phoenix-clock hidden><span class="clock__value" data-phoenix-time="" data-tz="America/Phoenix"></span> </span>MST</span></span><span class="folio__reply"> · Usually replies same day</span></p>
+      <p class="folio__contact"><a class="folio__mail" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a><span class="folio__mail-text">quotes@willwest.dev</span></p>
+    </div>
+  </div>
+  <div class="container site-header__inner">
+    <div class="site-header__brand">
+      <a class="wordmark" href="/">Will West</a>
+      <span class="site-header__note">Applied AI · Phoenix</span>
+    </div>
+    <nav class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        <li><a class="site-nav__link" href="/services/">Services</a></li><li><a class="site-nav__link" href="/work/" aria-current="true">Work</a></li><li><a class="site-nav__link" href="/replace/">Replace SaaS</a></li><li><a class="site-nav__link" href="/partners/">Partners</a></li><li><a class="site-nav__link" href="/pricing/">Pricing</a></li>
+      </ul>
+    </nav>
+    <a data-yield-primary href="/book/" class="btn btn--sm site-header__cta"><span class="btn__label">Set up a call</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="nav-toggle__face nav-toggle__face--closed"><span class="nav-toggle__label">Menu</span><svg class="icon icon--menu nav-toggle__icon" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="nav-toggle__face nav-toggle__face--open"><span class="nav-toggle__label">Close</span><svg class="icon icon--close nav-toggle__icon nav-toggle__icon--close" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span></button>
+    <a class="nav-jump" href="#footer-nav"><span class="nav-toggle__face"><span class="nav-toggle__label">Menu</span><svg class="icon icon--menu nav-toggle__icon" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
   </div>
 </header>
-<main id="content">
-<article class="col">
-  <h1>How I audited Domo mortgage dataflows with Claude Code</h1>
-  <p class="meta">Will West · Domopalooza keynote · March 31, 2026</p>
-  <p class="sum">At Domopalooza, I used Claude Code and the Domo API to audit mortgage dataflows that still ran successfully. The live fix log recorded 25 fixes across five ETLs and zero errors applying the changes.</p>
-
-  <h2>How a successful run produced wrong numbers</h2>
-  <p>In a 2018–2020 Home Mortgage Disclosure Act dataflow, eleven branches of a <code>purchaser_type</code> rule checked the same value. Only the first branch could run. The mapping labeled every row “Not applicable,” including rows that should have identified a mortgage purchaser.</p>
-  <p>Another rule used <code>Prinicial residence</code> where the data used <code>Principal residence</code>. Downstream filters returned zero matching rows without raising an error. Eight other CASE statements omitted an ELSE branch, so unmatched values became NULL.</p>
-
-  <h2>What changed during the keynote?</h2>
-  <p>Using the Domo API, I saved corrections to the purchaser codes and residence spelling, added fallback branches, aligned join keys, and guarded three divisions with NULLIF. The on-screen log counted changes applied during the demonstration.</p>
-  <figure>
-    <picture>
-      <source type="image/avif" srcset="/assets/evidence-532.d9ecc35e.avif">
-      <img src="/assets/evidence-532.225fce4e.jpg" width="532" height="492" alt="Live fix log reporting 25 fixes across five ETLs with zero errors">
-    </picture>
-    <figcaption>The fix log shown on stage after the five dataflows were saved.</figcaption>
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <nav class="container mobile-menu__inner" aria-labelledby="mobile-menu-title">
+    <p class="mobile-menu__title" id="mobile-menu-title">Contents</p>
+    <ul class="mobile-menu__list">
+      <li><a class="mobile-menu__link" href="/services/">Services</a></li><li><a class="mobile-menu__link" href="/work/" aria-current="true">Work</a></li><li><a class="mobile-menu__link" href="/replace/">Replace SaaS</a></li><li><a class="mobile-menu__link" href="/partners/">Partners</a></li><li><a class="mobile-menu__link" href="/pricing/">Pricing</a></li><li><a class="mobile-menu__link" href="/about/">About</a></li>
+    </ul>
+    <div class="mobile-menu__foot">
+      <a href="/book/" class="btn btn--primary btn--block mobile-menu__cta"><span class="btn__label">Set up a call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+      <a class="mobile-menu__email" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a>
+      <p class="mobile-menu__note"><span class="mobile-menu__where">Phoenix, Arizona · <span class="clock__when"><span class="clock__time" data-phoenix-clock hidden><span class="clock__value" data-phoenix-time="" data-tz="America/Phoenix"></span> </span>MST</span></span><br>Usually replies same day</p>
+    </div>
+  </nav>
+</div>
+<main id="main" tabindex="-1">
+<article class="case-article">
+    <header class="container case-header">
+      <div class="case-header__copy">
+        <p class="meta"><span class="meta-part">Will West&nbsp;·</span> <span class="meta-part">Domopalooza keynote&nbsp;·</span> <span class="meta-part"><time datetime="2026-03-31">31 March 2026</time></span></p>
+        <h1 class="h1">How I audited Domo mortgage dataflows with Claude Code</h1>
+        <p class="lede">At Domopalooza, I used Claude Code and the Domo API to audit mortgage dataflows that still ran successfully. The live fix log recorded 25 fixes across five ETLs and zero errors applying the changes.</p>
+        <p class="meta case-header__credit">Built at Domo and through independent consulting.</p>
+      </div>
+      <figure class="case-header__photo">
+        <picture><source type="image/avif" srcset="/assets/keynote-1000.22261efb.avif"><img src="/assets/keynote-1000.349839ca.jpg" alt="Will West building live at the Domo podium during the Domopalooza 2026 keynote, Josh James on stage" width="1000" height="562" fetchpriority="high"></picture>
+        <figcaption class="caption"><b>Domopalooza 2026.</b> CEO keynote.</figcaption>
+      </figure>
+    </header>
+    <div class="container container--narrow case-body">
+      <div class="prose">
+        <h2>How a successful run produced wrong numbers</h2>
+        <p>In a 2018–2020 Home Mortgage Disclosure Act dataflow, eleven branches of a <code>purchaser_type</code> rule checked the same value. Only the first branch could run. The mapping labeled every row "Not applicable," including rows that should have identified a mortgage purchaser.</p>
+        <p>Another rule used <code>Prinicial residence</code> where the data used <code>Principal residence</code>. Downstream filters returned zero matching rows without raising an error. Eight other CASE statements omitted an ELSE branch, so unmatched values became NULL.</p>
+      </div>
+      <figure class="case-filter">
+    <div class="case-filter__sheet" aria-hidden="true">
+      <code class="case-filter__line"><span>WHERE residence =</span> <span class="case-filter__edit"><span class="case-filter__actual">Principal residence</span><span>'<del>Prinicial</del> residence'</span></span></code>
+    </div>
+    <p class="visually-hidden">Illustrative SQL showing the filter value: WHERE residence = 'Prinicial residence'. The value in the data was 'Principal residence'.</p>
+    <figcaption class="caption">Illustrative SQL. The struck word appeared in the rule. The correction matches the value in the data.</figcaption>
   </figure>
-  <p><a class="lnk" href="https://www.youtube.com/watch?v=7HvOlSnfubQ">Watch the Domo CEO keynote and AI demonstration</a> · <a class="lnk" href="https://github.com/Willwwest/domopalooza2026">Explore the keynote project on GitHub</a></p>
-
-  <h2>What would I look for in another pipeline?</h2>
-  <p>I’d start with rules that can quietly change the meaning of the output. Repeated conditions, filters that match no records, and missing fallback values all deserve inspection even when the job finishes successfully.</p>
-  <p><a class="lnk" href="/consulting/">How I work with enterprise data teams</a></p>
-</article>
+      <div class="prose">
+        <h2>What changed during the keynote</h2>
+        <p>Using the Domo API, I saved corrections to the purchaser codes and residence spelling, added fallback branches, aligned join keys and guarded three divisions with NULLIF. The on-screen log counted changes applied during the demonstration.</p>
+      </div>
+      <div class="case-exhibit" role="group" aria-label="On-stage fix log">
+        <figure class="case-evidence">
+          <picture><source type="image/avif" srcset="/assets/evidence-532.d9ecc35e.avif"><img src="/assets/evidence-532.225fce4e.jpg" alt="On-screen output: 25 fixes applied across all 5 ETLs, zero errors applying the changes" width="532" height="492" loading="lazy" decoding="async"></picture>
+          <figcaption class="caption">The fix log shown on stage after the five dataflows were saved.</figcaption>
+        </figure>
+        <figure class="printout case-log">
+  <div class="printout__sheet">
+    <div class="printout__head"><p class="printout__title">Transcript of the on-stage fix log</p><p class="printout__tally">25 fixes · 5 ETLs · 0 errors</p></div>
+    <p class="printout__prompt"><span class="visually-hidden">Prompt typed on stage: </span>how many of these can you fix for me right now my job deends on it</p>
+    <table class="printout__table">
+      <caption class="visually-hidden">Transcript of the on-stage fix log</caption>
+      <thead><tr><th scope="col">Dataflow</th><th scope="col">ID</th><th scope="col">Fixes applied</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">2018-2020 HMDA LAR - CMS</th><td class="printout__id">3564</td><td>purchaser_type codes corrected <span class="nowrap">(0-9,</span> 71, 72), &quot;Princial&quot; typo fixed, 6 ELSE clauses added</td></tr><tr><th scope="row">2018-2020 HMDA LAR - CMS</th><td class="printout__id">4029</td><td>Same fixes as 3564 (identical duplicate)</td></tr><tr><th scope="row">A&amp;E Data Flow</th><td class="printout__id">3229</td><td>Join keys fixed: Employee <span class="nowrap">Name-&gt;Employee</span> Name, <span class="nowrap">Project-&gt;Project</span></td></tr><tr><th scope="row">Activity Log - Updating &amp; LMS</th><td class="printout__id">4513</td><td>Join key fixed: Module Code -&gt; Module Name</td></tr><tr><th scope="row">Ad Flock Customers &amp; Metrics</th><td class="printout__id">3857</td><td>ROAS parentheses fixed, NULLIF zero-guards on 3 divisions, 3 ELSE clauses added</td></tr>
+      </tbody>
+    </table>
+  </div>
+  
+</figure>
+      </div>
+      <div class="prose">
+        <p class="case-links"><a href="https://www.youtube.com/watch?v=7HvOlSnfubQ" rel="noopener" class="link-arrow link-arrow--quiet"><span class="link-arrow__label">Watch the keynote</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a><a href="https://github.com/Willwwest/domopalooza2026" rel="noopener" class="link-arrow link-arrow--quiet"><span class="link-arrow__label">Explore the keynote project on GitHub</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></p>
+        <h2>What I'd look for in another pipeline</h2>
+        <p>I'd start with rules that can quietly change the meaning of the output. Repeated conditions, filters that match no records and missing fallback values all deserve inspection even when the job finishes successfully.</p>
+        <p><a href="/consulting/" class="link-arrow link-arrow--quiet"><span class="link-arrow__label">How I work with enterprise data teams</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></p>
+      </div>
+    </div>
+  </article><section class="section letter" aria-labelledby="cta-if-this-is-the-shape-of-the-problem-you-have-id">
+  <div class="container container--narrow letter__inner">
+    <p class="letter__salutation">To whoever owns the problem,</p>
+    <h2 class="h2 letter__title" id="cta-if-this-is-the-shape-of-the-problem-you-have-id">If this is the shape of the problem you have, I&#39;d like to hear about it.</h2>
+    <p class="lede letter__deck">A short call about what you are trying to build and what has blocked it so far. If it fits, I scope it in writing before either of us <span class="letter__last">commits.<span class="letter__mark" aria-hidden="true"></span></span></p>
+    <div class="letter__actions">
+      <a data-bottom-bar-yield href="/book/" class="btn btn--primary btn--lg letter__btn"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+      <p class="meta letter__write">or write to <a class="letter__email" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a></p>
+    </div>
+    <div class="letter__signature">
+      <img class="letter__headshot" src="/assets/headshot-384.99da55ca.jpg" alt="" width="56" height="56" loading="lazy" decoding="async">
+      <p class="letter__sign"><span class="letter__name">Will West</span> <span class="meta letter__where"><span class="meta-part">Phoenix, Arizona&nbsp;·</span> Usually replies same day<span data-phoenix-clock hidden>&nbsp;· <span class="meta-part">It's <span data-phoenix-time></span> here.</span></span></span></p>
+    </div>
+    <ol class="notes notes--mono letter__promises" role="list"><li class="notes__item"><span class="notes__no" aria-hidden="true">1</span><p class="notes__text">Day-1 refundable checkpoint on every build</p></li><li class="notes__item"><span class="notes__no" aria-hidden="true">2</span><p class="notes__text">A written, fixed quote within 24 hours</p></li></ol>
+  </div>
+</section>
 </main>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <a class="wordmark site-footer__wordmark" href="/">Will West</a>
+      <p class="site-footer__tagline"><span>Applied AI and forward deployed engineering.</span> <span>Remote from Phoenix, on site when the work earns the trip.</span> </p>
+    </div>
+    <nav class="site-footer__nav" id="footer-nav" aria-label="Footer">
+      <div class="site-footer__col site-footer__col--services">
+        <h2 class="site-footer__title" id="footer-services">Services</h2>
+        <ul class="site-footer__list" aria-labelledby="footer-services">
+          <li><a class="site-footer__link" href="/services/websites/"><span class="site-footer__no">01</span><span class="site-footer__label">Website build &amp; management</span></a></li><li><a class="site-footer__link" href="/services/forward-deployed-engineering/"><span class="site-footer__no">02</span><span class="site-footer__label">Forward deployed engineering</span></a></li><li><a class="site-footer__link" href="/services/agentic-workflows/"><span class="site-footer__no">03</span><span class="site-footer__label">Agentic workflow optimization</span></a></li><li><a class="site-footer__link" href="/services/saas-replacement/"><span class="site-footer__no">04</span><span class="site-footer__label">SaaS replacement</span></a></li><li><a class="site-footer__link" href="/services/ai-training/"><span class="site-footer__no">05</span><span class="site-footer__label">AI training</span></a></li><li><a class="site-footer__link" href="/services/hackathons/"><span class="site-footer__no">06</span><span class="site-footer__label">Hackathon hosting</span></a></li><li><a class="site-footer__link" href="/consulting/"><span class="site-footer__no">07</span><span class="site-footer__label">Business consulting</span></a></li>
+        </ul>
+      </div>
+      <div class="site-footer__col">
+        <h2 class="site-footer__title" id="footer-company">Company</h2>
+        <ul class="site-footer__list" aria-labelledby="footer-company">
+          <li><a class="site-footer__link" href="/work/"><span class="site-footer__label">Work</span></a></li><li><a class="site-footer__link" href="/replace/"><span class="site-footer__label">Replace SaaS</span></a></li><li><a class="site-footer__link" href="/partners/"><span class="site-footer__label">Partners</span></a></li><li><a class="site-footer__link" href="/about/"><span class="site-footer__label">About</span></a></li><li><a class="site-footer__link" href="/pricing/"><span class="site-footer__label">Pricing</span></a></li>
+        </ul>
+      </div>
+      <div class="site-footer__col">
+        <h2 class="site-footer__title" id="footer-start">Start</h2>
+        <ul class="site-footer__list" aria-labelledby="footer-start">
+          <li><a class="site-footer__link" href="/book/" data-bottom-bar-yield><span class="site-footer__label">Set up a call</span></a></li><li><a class="site-footer__link" href="mailto:quotes@willwest.dev"><span class="site-footer__label">quotes@willwest.dev</span></a></li><li class="site-footer__reply">Usually replies same day</li>
+        </ul>
+      </div>
+    </nav>
+    <div class="site-footer__base">
+      <p class="site-footer__legal">© 2026 Will West · Phoenix, Arizona</p>
+      <ul class="site-footer__social" aria-label="Elsewhere">
+        <li><a class="site-footer__ext" href="https://www.linkedin.com/in/westwill" rel="me noopener"><span>LinkedIn</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></li><li><a class="site-footer__ext" href="https://github.com/Willwwest" rel="me noopener"><span>GitHub</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></li><li><a class="site-footer__ext" href="https://www.youtube.com/watch?v=7HvOlSnfubQ" rel="noopener"><span>Keynote video</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></li><li><a class="site-footer__ext" href="https://open.spotify.com/episode/3UsIQgwNsOesVHUtFTl23L" rel="noopener"><span>Podcast episode</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<nav class="bottom-bar" aria-label="Quick actions">
+  <a href="/book/" class="btn btn--primary btn--block bottom-bar__btn bottom-bar__btn--call"><span class="btn__label">Set up a call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+  <a href="/pricing/" class="btn btn--block bottom-bar__btn"><span class="btn__label">Pricing</span></a>
+</nav>
 </body>
 </html>

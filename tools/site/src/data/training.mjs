@@ -8,6 +8,7 @@ export const tiers = [
   {
     key: 'team',
     name: 'Team',
+    swatch: 'signal',
     size: 'Up to 25 people',
     formats: ['Half or full day', 'On site or remote'],
     outcomes: ['Hands-on exercises on your own tools', 'A prompt and workflow playbook to keep'],
@@ -16,6 +17,7 @@ export const tiers = [
   {
     key: 'department',
     name: 'Department',
+    swatch: 'ink',
     size: 'Up to 75 people',
     formats: ['Full day', 'On site', 'Tracks by role'],
     outcomes: [
@@ -28,6 +30,7 @@ export const tiers = [
   {
     key: 'all-hands',
     name: 'All-hands',
+    swatch: 'ring',
     size: 'Up to 200 people',
     formats: ['Full day', 'On site', 'Keynote plus labs'],
     outcomes: ['Keynote plus hands-on labs', 'A prompt and workflow playbook to keep', 'A shortlist of ideas worth building'],
@@ -39,6 +42,7 @@ export const tiers = [
 export const hackathon = {
   headline: 'Hackathons work better than documentation.',
   subline: 'Your teams spend one or two days building working prototypes on real data. I run the event, and your teams keep what they build.',
+  caseNote: 'No hackathon case study is published yet.',
   steps: [
     { title: 'Frame', body: 'I pick themes with your leaders and set up safe access to real data.' },
     { title: 'Build', body: 'Mixed teams build for one or two days. I unblock, coach and keep time.' },
@@ -55,11 +59,15 @@ export const hackathon = {
   pricingKey: 'hackathon',
 };
 
-// /training/ (COPY-V2 E8) and the page stub until Week 4 builds it.
+// /training/ (COPY-V2 E8).
 export const trainingIntro = {
-  headline: 'Hands-on AI training for up to 200 people.',
+  headline: 'Hands-on AI training for up to 200 people',
   subline:
-    'Sessions on the tools your teams already use, half or full day, on site or remote. Hackathons where mixed teams build working prototypes on real data.',
+    'I teach on the tools your team uses. Choose a Team session, a full day on site for a larger group or a hackathon on real data.',
   proof: 'Several hundred people have come through the training behind the Domo practice, across departments and inside customer organizations.',
+  takeaways: [
+    'I build the exercises on your workflows. Everyone keeps a prompt and workflow playbook.',
+    'The department day has separate tracks for builders and everyone else. Department and all-hands sessions also leave your leads with a shortlist of ideas worth building.',
+  ],
   capacity: 200,
 };

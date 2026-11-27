@@ -83,10 +83,29 @@ for (const p of pricing) if (p.status === 'published' && !LEGACY[p.key]) err(`pr
 if (!arr(guarantees, 2, 4) || !guarantees.every((g) => isStr(g.title) && isStr(g.body))) err('guarantees');
 for (const g of guarantees) {
   if (g.appliesTo && !(Array.isArray(g.appliesTo) && g.appliesTo.every((s) => SLUGS.includes(s)) && isStr(g.scope))) err(`guarantee ${g.title}: appliesTo must list service slugs and carry a scope label`);
+  // A scoped guarantee's shared body sits beside every offer in its scope (home rate card, hub,
+  // /book/), so it may not promise one service's deliverable; each service in scope that has
+  // variants carries its own wording (COPY-V2 B2, F-3).
+  if (g.appliesTo && g.variants) {
+    for (const s of g.appliesTo) if (!(g.variants[s] && isStr(g.variants[s].body))) err(`guarantee ${g.title}: ${s} has no service wording in variants`);
+    if (/working software|your own data|pages|copy/i.test(g.body)) err(`guarantee ${g.title}: the shared body names a deliverable; keep it to what holds for every service in scope`);
+  }
 }
 for (const s of SLUGS) if (!D.guaranteesFor(s).some((g) => /24 hours/.test(g.title))) err(`guarantees: ${s} has no 24-hour quote promise near its price`);
 for (const b of bundles) for (const k of b.includes) if (!pkeys.has(k)) err(`bundle ${b.key}: unknown pricingKey ${k}`);
 if (estimator.base !== 15000 || estimator.cap !== 30000) err('estimator base/cap must equal the MVP build range');
+const { saasEstimator, saasPlaybooks, keepSaasWhen } = D;
+const replacement = pricing.find((p) => p.key === saasEstimator.pricingKey);
+if (replacement?.service !== 'saas-replacement' || replacement.price.unit !== 'one-time') err('saasEstimator.pricingKey must reference the one-time replacement build');
+for (const [name, min, step] of [['tools', 1, 1], ['monthly', 0, 0.01]]) {
+  const input = saasEstimator.inputs[name];
+  if (!isStr(input?.label) || input.min !== min || input.step !== step) err(`saasEstimator.inputs.${name}`);
+}
+if (saasPlaybooks.length !== 6 || new Set(saasPlaybooks.map((p) => p.key)).size !== 6) err('six distinct SaaS playbooks required (COPY-V2 B4)');
+for (const p of saasPlaybooks) {
+  if (![p.key, p.category, p.signs, p.build].every(isStr)) err(`saasPlaybooks ${p.key}: key/category/signs/build`);
+}
+if (!arr(keepSaasWhen, 4, 4) || !keepSaasWhen.every(isStr) || new Set(keepSaasWhen).size !== 4) err('four distinct reasons to keep the SaaS required (COPY-V2 C6)');
 
 // ---------- work
 const { work, workCategories } = D;
@@ -94,11 +113,18 @@ const wslugs = new Set();
 for (const w of work) {
   if (wslugs.has(w.slug)) err(`work duplicate ${w.slug}`);
   wslugs.add(w.slug);
-  for (const k of ['slug', 'title', 'client', 'summary', 'result', 'href']) if (!isStr(w[k])) err(`work ${w.slug}: ${k}`);
+  for (const k of ['slug', 'title', 'client', 'context', 'headline', 'summary', 'result', 'href']) if (!isStr(w[k])) err(`work ${w.slug}: ${k}`);
+  if (w.date !== null) {
+    const day = new Date(`${w.date}T00:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(w.date) || !Number.isFinite(day.getTime()) ||
+        day.toISOString().slice(0, 10) !== w.date || day.getUTCFullYear() !== w.year) {
+      err(`work ${w.slug}: date must be null or an ISO calendar date in its stated year`);
+    }
+  }
+  if (!isStr(w.figure?.value) || !isStr(w.figure.unit)) err(`work ${w.slug}: figure must include a value and unit`);
   if (!(w.year === null || Number.isInteger(w.year))) err(`work ${w.slug}: year`);
   if (!arr(w.categories, 1, 3) || !w.categories.every((c) => workCategories.includes(c))) err(`work ${w.slug}: categories`);
   if (typeof w.external !== 'boolean' || typeof w.featured !== 'boolean') err(`work ${w.slug}: external/featured`);
-  if (w.external !== /^https?:/.test(w.href)) err(`work ${w.slug}: external flag disagrees with href`);
   if (w.image !== null) for (const k of ['src', 'srcAvif', 'alt']) if (!isStr(w.image?.[k])) err(`work ${w.slug}: image.${k}`);
 }
 const featured = work.filter((w) => w.featured).length;
@@ -169,14 +195,17 @@ for (const s of services) for (const slug of s.partner?.slugs ?? []) if (!partne
 const { tiers, hackathon } = D;
 // Tier keys reach SVG ids and data attributes (seats.mjs): canonical lowercase slugs, unique.
 const tierKeys = new Set();
+if (tiers.map((t) => t.swatch).join(',') !== 'signal,ink,ring') err('tier swatches must follow the three seat bands (12.3)');
 for (const t of tiers) {
   if (typeof t.key !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t.key)) err(`tier ${JSON.stringify(t.key)}: key must be a lowercase slug (a-z, 0-9, single hyphens)`);
   else if (tierKeys.has(t.key)) err(`tier ${t.key}: duplicate key`);
   tierKeys.add(t.key);
-  if (!pkeys.has(t.pricingKey)) err(`tier ${t.key}: pricingKey`);
+  if (t.pricingKey !== `training-${t.key}` || pricing.find((p) => p.key === t.pricingKey)?.service !== 'ai-training') {
+    err(`tier ${t.key}: expected its own training offer training-${t.key}`);
+  }
   if (!isStr(t.name) || !isStr(t.size) || !arr(t.formats, 1, 4) || !arr(t.outcomes, 1, 5)) err(`tier ${t.key}: fields`);
 }
-if (!pkeys.has(hackathon.pricingKey)) err('hackathon.pricingKey');
+if (pricing.find((p) => p.key === hackathon.pricingKey)?.service !== 'hackathons') err('hackathon.pricingKey');
 if (!arr(hackathon.steps, 3, 5) || !arr(hackathon.youGet, 3, 6)) err('hackathon steps/youGet');
 
 // ---------- proof
@@ -216,10 +245,39 @@ function asset(p, w, h, where) {
     else if (d[0] !== w || d[1] !== h) err(`${where}: ${p} is ${d[0]}x${d[1]}, data says ${w}x${h}`);
   }
 }
+function workDestination(slug, link, where) {
+  const href = link?.href;
+  if (!isStr(href) || !/^(?:\/|https?:\/\/)/.test(href) || !URL.canParse(href, site.origin)) {
+    return err(`${where}: expected a site path or HTTP(S) URL`);
+  }
+  const url = new URL(href, site.origin);
+  const external = url.origin !== site.origin;
+  if (external !== link.external) err(`${where}: external flag disagrees with destination`);
+  let pathname;
+  try {
+    pathname = path.posix.normalize(decodeURIComponent(url.pathname));
+  } catch {
+    return err(`${where}: invalid URL encoding`);
+  }
+  if (slug === 'third-strand-coffee' && (external || pathname !== '/services/websites/')) {
+    err(`${where}: the Third Strand story links to /services/websites/`);
+  }
+  // The private file is the same destination on the site's HTTP and HTTPS hosts.
+  const siteHost = new URL(site.origin).hostname;
+  if ((url.hostname === siteHost || url.hostname === `www.${siteHost}`) &&
+      /^\/third-strand\/preview(?:\.html)?\/?$/i.test(pathname)) {
+    return err(`${where}: private preview`);
+  }
+  if (external) return;
+  // Generated directory routes are verified after the build. File links must exist on disk.
+  if (!pathname.endsWith('/')) asset(pathname, 0, 0, where);
+}
 for (const l of logos) asset(l.src, l.width, l.height, `logo ${l.name}`);
 for (const w of work) {
   if (w.image) { asset(w.image.src, w.image.width, w.image.height, `work ${w.slug}`); asset(w.image.srcAvif, w.image.width, w.image.height, `work ${w.slug}`); }
-  if (!w.external) asset(w.href.endsWith('/') ? null : w.href, 0, 0, `work ${w.slug} href`);
+  workDestination(w.slug, w, `work ${w.slug} href`);
+  if (w.links !== undefined && !Array.isArray(w.links)) err(`work ${w.slug}: links must be a list`);
+  else (w.links ?? []).forEach((link, index) => workDestination(w.slug, link, `work ${w.slug} links[${index}]`));
 }
 for (const p of [D.portrait, D.headshot, ...D.photos]) {
   asset(p.src, p.width, p.height, `photo ${p.key ?? p.src}`);

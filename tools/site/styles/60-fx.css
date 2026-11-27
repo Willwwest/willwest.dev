@@ -180,7 +180,7 @@
 
 .scope-node {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-columns: 1.75rem minmax(0, 1fr);
   align-items: baseline;
   align-content: start;
   min-height: 48px;
@@ -241,7 +241,7 @@
   color: var(--ink-3);
 }
 
-@container scope (max-width: 299px) {
+@container scope (width < 18.75rem) {
   .scope__nodes {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
@@ -249,11 +249,9 @@
   }
 }
 
-/* Wide (a plate of 680px or more): the labels sit in two side columns over the plate, on a
-   12-row grid between y 56 and 484 of the 540-unit drawing (right items span 3 rows, left 4),
-   where scope.mjs ends each leader. 12.1 said 700px; the Week 3 gate set 680 so a 768px portrait
-   tablet (a 691px plate) gets the wide drawing, as 14.2 asks. */
-@container scope (min-width: 680px) {
+/* At the default text size a 680px plate fits both label columns. Larger type needs a
+   proportionally wider plate before the links can leave the flowing legend below it. */
+@container scope (min-width: 42.5rem) {
   .scope__svg--wide { display: block; }
   .scope__svg--narrow { display: none; }
 
@@ -273,7 +271,7 @@
     min-height: 44px;
     padding-block: var(--space-1);
     border: 0;
-    grid-template-columns: 28px auto;
+    grid-template-columns: 1.75rem auto;
     pointer-events: auto;
   }
 
@@ -286,7 +284,7 @@
   .scope-node:nth-child(n+5) {
     grid-column: 1;
     justify-self: end;
-    grid-template-columns: auto 28px;
+    grid-template-columns: auto 1.75rem;
     text-align: right;
   }
 
@@ -301,7 +299,7 @@
 /* The meta on one line ("2–3 wk · from $4,000") only when the columns are wide enough. 12.1 says
    900px, but there the longest left-hand meta ("1–2 days · from $15,000") ends 2px from its
    column and 15px from the frame; from 960px it keeps a clear margin. */
-@container scope (min-width: 960px) {
+@container scope (min-width: 60rem) {
   .scope-node__meta { white-space: nowrap; }
   .scope-node__meta > span:not(.scope-node__sep) { display: inline; }
   .scope-node__sep { display: inline-block; width: 1em; text-align: center; }
@@ -341,16 +339,16 @@
 }
 
 .seats__plate {
+  isolation: isolate; /* contain the canvas below the SVG, including the entry area in the padding */
   padding: clamp(12px, 5%, 24px) clamp(12px, 4%, 24px);
 }
 
 .seats__art {
   position: relative;
-  isolation: isolate; /* the room scene's canvas (z -1) paints above the graph paper, below the SVG */
 }
 
-/* While the room scene is live it draws the seats; the stage rule and "Front" stay. */
-.seats.is-live .seats__band {
+/* Only the filing sequence replaces the seats. The held plan keeps its crisp SVG rings. */
+.seats.is-filing .seats__band {
   visibility: hidden;
 }
 
@@ -482,9 +480,23 @@
 }
 
 /* hover or focus a tier: the seats outside it dim (a department keeps rows 1-3) */
-.seats:has(.seats-tier[data-tier="team"]:is(:hover, :focus-visible)) .seats__band:not([data-tier="team"]),
-.seats:has(.seats-tier[data-tier="department"]:is(:hover, :focus-visible)) .seats__band[data-tier="all-hands"] {
+.seats:has(a.seats-tier[data-tier="team"]:is(:hover, :focus-visible)) .seats__band:not([data-tier="team"]),
+.seats:has(a.seats-tier[data-tier="department"]:is(:hover, :focus-visible)) .seats__band[data-tier="all-hands"],
+.seats[data-selected-tier="team"] .seats__band:not([data-tier="team"]),
+.seats[data-selected-tier="department"] .seats__band[data-tier="all-hands"] {
   opacity: .2;
+}
+
+button.seats-tier {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.seats-tier[aria-pressed="true"] .seats-tier__name {
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
 .seats__caption {
@@ -530,6 +542,7 @@
 
 .bricks__plate {
   position: relative;
+  isolation: isolate;
 }
 
 .bricks--paper .bricks__plate {
@@ -609,6 +622,32 @@
   font-family: var(--font-display);
   font-size: calc(24px * var(--bk-u));
   fill: var(--bk-text);
+}
+
+/* The SVG supplies every word before and after motion. During the merge HTML labels
+   follow the same rectangle centres as the canvas. The plate always keeps its SVG footprint. */
+.bricks.is-merging .bk-own {
+  visibility: hidden;
+}
+
+/* The moving outlines join the app. Their source positions and labels remain as a key. */
+.bricks:is(.is-merging, .is-merged) .bk-brick {
+  transform: none;
+  --bk-line: var(--bk-meta);
+  --bk-text: var(--bk-meta);
+}
+
+.bricks.is-merged .bk-own {
+  stroke-width: 2.4px;
+}
+
+.bricks__label {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+  font: 400 12px/1 var(--font-mono);
+  white-space: nowrap;
+  color: var(--bk-text);
 }
 
 .bricks__caption {

@@ -13,7 +13,7 @@
 import { html, nobreak } from '../lib/html.mjs';
 import { button, sectionHead, linkArrow, logoStrip, notes, steps } from '../components/ui.mjs';
 import { partnerCard, ctaBand, serviceIndex } from '../components/sections.mjs';
-import { servicePage } from '../components/service-page.mjs';
+import { servicePage, serviceTerm } from '../components/service-page.mjs';
 import { figureScenes } from '../figs/service-figs.mjs';
 import { services, serviceBySlug, priceFor, callLabel, guarantees } from '../data/index.mjs';
 
@@ -50,7 +50,7 @@ const PAGES = {
   },
   'ai-training': {
     title: 'AI training for teams of up to 200',
-    description: `Hands-on AI training on your own tools for up to 200 people per session, half or full day, on site or remote, from ${proseMinimum('training-team')} for a team of up to 25.`,
+    description: `Hands-on AI training on your own tools for up to 200 people. Team sessions start at ${proseMinimum('training-team')} for a team of up to 25.`,
     related: ['hackathons', 'agentic-workflows', 'consulting'],
   },
   hackathons: {
@@ -76,13 +76,13 @@ const HUB = {
   label: 'Services',
   title: 'Seven services, each with a published price',
   lede: 'Every service starts with a fixed offer you can read before calling.',
-  terms: { title: 'Service terms', lede: 'Two terms cover everything. The Day-1 checkpoint covers builds.' },
+  terms: { title: 'Service terms' },
   start: {
     title: "Where to start if you're not sure",
     steps: [
       { body: 'Tell me the workflow, where its data lives and who will own it.' },
       { body: "I'll say which service fits, or that none does yet." },
-      { body: 'If one fits, you get a written, fixed quote within 24 hours.' },
+      { body: 'If one fits, I write down what the first piece of work covers.' },
     ],
   },
   credits: "Who I've built for",
@@ -90,47 +90,33 @@ const HUB = {
   letter: {
     salutation: 'To whoever owns the problem,',
     title: 'Tell me about the workflow.',
-    lede: 'Send one line about the project and get a written, fixed quote within 24 hours.',
+    lede: 'Start with the handoff that takes the most time.',
   },
 };
 
-function hubHero(ctx) {
-  // Keep the two universal terms together. The checkpoint has its own build-only scope.
+function hubOpening(ctx) {
+  // One terms block in source order after the offers. The wide grid places it beside the title.
   const scoped = [...guarantees.filter((g) => !g.scope), ...guarantees.filter((g) => g.scope)]
-    .map((g) => ({
-      title: g.title,
-      body: g.key === 'quote-24h' ? 'Send a line about the project. I read every message myself.' : g.body,
-      scope: g.scope || 'Every service',
-    }));
-  return html`<section class="svc-hero svc-hero--hub" aria-labelledby="hub-title">
-  <div class="container svc-hub__grid">
-    <p class="meta svc-hub__dateline">${HUB.label}</p>
-    <div class="svc-hub__text">
+    .map((g) => ({ ...serviceTerm(g), scope: g.scope || 'Every service' }));
+  return html`<div class="container svc-hub__grid">
+    <header class="svc-hub__text">
+      <p class="meta svc-hub__dateline">${HUB.label}</p>
       <h1 class="h1 svc-hub__title" id="hub-title">${HUB.title}</h1>
       <p class="lede svc-hub__lede">${HUB.lede}</p>
       <div class="svc-hero__actions">
         ${button({ label: callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', className: 'svc-hero__cta', attrs: { 'data-bottom-bar-yield': true } })}
         ${linkArrow({ label: 'See prices', href: '#all', className: 'svc-hero__prices' })}
       </div>
-    </div>
+    </header>
+    <section class="svc-hub__sheets" id="all" aria-labelledby="all-title">
+      <h2 class="visually-hidden" id="all-title">All seven services</h2>
+      ${serviceIndex(ctx, { variant: 'sheet', level: 3, className: 'svc-hub__idx' })}
+    </section>
     <aside class="svc-hub__terms" aria-labelledby="terms-title">
       <h2 class="svc-hub__terms-title" id="terms-title">${HUB.terms.title}</h2>
-      <p class="svc-hub__terms-lede">${HUB.terms.lede}</p>
       ${notes(scoped, { className: 'svc-hub__notes' })}
     </aside>
-  </div>
-</section>`;
-}
-
-// D2: the seven sheets, one ruled row per service (serviceIndex sheet variant, WS3). The rows
-// continue the hero on a 2px rule, so the section has no opener; a hidden h2 keeps the outline.
-function hubSheets(ctx) {
-  return html`<section class="svc-hub__sheets" id="all" aria-labelledby="all-title">
-  <div class="container">
-    <h2 class="visually-hidden" id="all-title">All seven services</h2>
-    ${serviceIndex(ctx, { variant: 'sheet', level: 3, className: 'svc-hub__idx' })}
-  </div>
-</section>`;
+  </div>`;
 }
 
 // D3: two paths split by a hairline, the three steps under both, then the call.
@@ -182,8 +168,7 @@ function hubPartners(ctx) {
 
 function hub(ctx) {
   return html`<div class="svc-hub">
-${hubHero(ctx)}
-${hubSheets(ctx)}
+${hubOpening(ctx)}
 ${hubStart(ctx)}
 ${hubCredits(ctx)}
 ${hubPartners(ctx)}
@@ -193,8 +178,7 @@ ${ctaBand({
     lede: HUB.letter.lede,
     primary: { label: callLabel('a 20-minute call'), href: ctx.bookHref() },
     id: 'letter-title',
-    // promises: Day-1 refundable checkpoint on every build · Price fixed before work starts (D7)
-    omit: ['quote-24h'],
+    omit: guarantees.map((g) => g.key),
   })}
 </div>`;
 }

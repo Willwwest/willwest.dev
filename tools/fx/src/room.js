@@ -5,11 +5,10 @@
 // fills it once: 200 ink dots wait as a loose crowd at the back of the room, then file into
 // their seats row by row from the front (rows 120 ms apart, 600 ms each, --ease-out), taking
 // their tier's mark as they sit; about 1.6 s, then it holds on exactly the static drawing.
-// The crowd is set up while the plate is still off screen (the scene loads after first paint,
-// and the room sits below the fold on home), so the visitor never sees the room empty itself. If
-// the plate is already on screen when the scene arrives (the AI training hero), or the start is
-// `settled` (bfcache, a lost context), the scene starts on the finished room and does not run. Hover or focus a tier row (or any [data-tier] link in the figure)
-// and the seats outside that tier dim to 20%, as the CSS does for the static SVG.
+// The SVG paints both the first and the held frame. During the single 1.56s filing sequence
+// the canvas carries the dots. Choosing a tier opens its seated plan immediately, including
+// when a selection precedes the scene download. CSS owns the cumulative 20% dimming in every
+// resting state, at the screen's native resolution.
 //
 // Geometry is read from the static SVG (every seat's circle, grouped by tier band), so the scene
 // draws exactly what seats.mjs drew (sizes from its SEAT_VIEW), in its viewBox units.
@@ -23,7 +22,6 @@ import { orthoStage, cssColor, basic, onceVisible, animator, easeOut, rng, clamp
 const ROW_GAP = 0.12;       // s between rows starting
 const WALK = 0.6;           // s for one row to reach its seats
 const MARK = 0.12;          // s for a seat to take its tier's mark
-const DIM = 0.2, DIM_T = 0.18;
 const RING_PX = 1;
 
 export function mount(host, kind, { settled = false, onDown = () => {} } = {}) {
@@ -39,29 +37,27 @@ export function mount(host, kind, { settled = false, onDown = () => {} } = {}) {
     const style = g.classList.contains('seats__band--signal') ? 'signal' : g.classList.contains('seats__band--ring') ? 'ring' : 'ink';
     for (const c of g.querySelectorAll('circle')) seats.push({ tier: g.dataset.tier, style, x: c.cx.baseVal.value, y: c.cy.baseVal.value, r: c.r.baseVal.value });
   }
-  const tiers = [...new Set(seats.map((s) => s.tier))];
   const rowYs = [...new Set(seats.map((s) => s.y))].sort((a, b) => a - b);
   for (const s of seats) s.row = rowYs.indexOf(s.y);
   seats.sort((a, b) => a.row - b.row || a.x - b.x);
   // a walking person is a seat-sized dot (seats.mjs: 6 units across)
   const R = SEAT_VIEW.size / 2;
 
-  // The crowd at the back of the room: a jittered grid over the lower rows, seeded, so it is the
-  // same loose crowd for everyone. Front-most people take the front row, each row in x order,
-  // so nobody walks through the people still waiting beside them.
+  // Stage the crowd between the last row and the plate's back edge. Its depth depends on
+  // the responsive padding, so keep the seeded positions as fractions of the available depth.
   const rand = rng(200);
   const xs = seats.map((s) => s.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
-  const yTop = rowYs[Math.min(3, rowYs.length - 1)] - 4, yBot = rowYs[rowYs.length - 1] + 6;
-  const cols = Math.ceil(Math.sqrt((seats.length * (x1 - x0)) / (yBot - yTop)));
+  const entryTop = rowYs.at(-1) + SEAT_VIEW.size;
+  const cols = Math.ceil((x1 - x0) / (SEAT_VIEW.size * 1.25));
   const rows = Math.ceil(seats.length / cols);
   const cells = [];
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cells.push({ i, j });
   for (let k = cells.length - 1; k > 0; k--) { const m = Math.floor(rand() * (k + 1)); [cells[k], cells[m]] = [cells[m], cells[k]]; }
-  const cw = (x1 - x0) / Math.max(1, cols - 1), ch = (yBot - yTop) / Math.max(1, rows - 1);
+  const cw = (x1 - x0) / Math.max(1, cols - 1);
   const crowd = cells.slice(0, seats.length).map(({ i, j }) => ({
-    x: x0 + i * cw + (rand() - 0.5) * cw * 0.7,
-    y: yTop + j * ch + (rand() - 0.5) * ch * 0.7,
-  })).sort((a, b) => a.y - b.y);
+    x: Math.max(R, Math.min(vb.width - R, x0 + i * cw + (rand() - 0.5) * cw * 0.7)),
+    depth: (j + 0.5 + (rand() - 0.5) * 0.3) / rows,
+  })).sort((a, b) => a.depth - b.depth);
   for (let row = 0, k = 0; row < rowYs.length; row++) {
     const inRow = seats.filter((s) => s.row === row);
     const group = crowd.slice(k, k + inRow.length).sort((a, b) => a.x - b.x);
@@ -73,124 +69,91 @@ export function mount(host, kind, { settled = false, onDown = () => {} } = {}) {
   const RED = cssColor(host, '--signal');
   const st = orthoStage(host, { fit: () => svg.getBoundingClientRect(), width: vb.width });
 
-  // One InstancedMesh of discs (people walking, and the filled seats) and one of rings (the
-  // all-hands seats), per tier so each tier can dim on its own.
-  const meshes = new Map();
-  for (const tier of tiers) {
-    const list = seats.filter((s) => s.tier === tier);
-    // white material: the instance colours (ink, or ink turning red) are the colour
-    const discs = new InstancedMesh(new CircleGeometry(R, 20), basic(new Color(1, 1, 1), 1), list.length);
-    const ring = list[0].style === 'ring';
-    const rings = ring ? new InstancedMesh(new RingGeometry(1, 2, 24), basic(INK, 1), list.length) : null;
-    for (const m of [discs, rings]) {
-      if (!m) continue;
-      m.frustumCulled = false;
-      m.renderOrder = 1;
-      st.scene.add(m);
-    }
-    discs.setColorAt(0, INK); // allocates instanceColor
-    meshes.set(tier, { list, discs, rings, dim: 1, dimTo: 1 });
+  // One draw for the crowd and one for the ring seats. The SVG supplies the stage throughout.
+  const discs = new InstancedMesh(new CircleGeometry(R, 24), basic(new Color(1, 1, 1)), seats.length);
+  const ringSeats = seats.filter((seat) => seat.style === 'ring');
+  const rings = new InstancedMesh(new RingGeometry(1, 2, 24), basic(INK), ringSeats.length);
+  for (const part of [discs, rings]) {
+    part.frustumCulled = false;
+    st.scene.add(part);
   }
 
-  let clock = 0, run = null, filled = settled;
-  const mat = new Matrix4(), col = new Color();
-  const at = (s, scale) => mat.makeScale(scale, scale, 1).setPosition(s.x, s.y, 0);
+  const end = (rowYs.length - 1) * ROW_GAP + WALK + MARK;
+  const matrix = new Matrix4(), color = new Color();
+  let elapsed = 0, filing = false, stopped = false;
+  let finished = settled || (fig.hasAttribute('data-tier-controls') && fig.dataset.selectedTier !== bands.at(-1).dataset.tier);
+  let ringScale = 0;
 
   function draw(dt) {
-    clock += dt;
-    let moving = false;
-    const t = run ? clock - run.t0 : (filled ? Infinity : -1);
-    if (run && t > (rowYs.length - 1) * ROW_GAP + WALK + MARK) { run = null; filled = true; }
-    if (run) moving = true;
-    const ringIn = (RING_PX / 2) / st.s;
-    for (const [, m] of meshes) {
-      if (m.dim !== m.dimTo) {
-        m.dim = m.dimTo > m.dim ? Math.min(m.dimTo, m.dim + (dt / DIM_T) * (1 - DIM)) : Math.max(m.dimTo, m.dim - (dt / DIM_T) * (1 - DIM));
-        moving = true;
-      }
-      m.discs.material.opacity = m.dim;
-      if (m.rings) m.rings.material.opacity = m.dim;
-      m.list.forEach((s, i) => {
-        // u: 0 waiting in the crowd, 1 seated; v: 0..1 taking the tier's mark after sitting
-        const start = s.row * ROW_GAP;
-        const u = t < 0 ? 0 : clamp01((t - start) / WALK);
-        const v = t < 0 ? 0 : clamp01((t - start - WALK) / MARK);
-        const e = easeOut(u);
-        const p = { x: s.from.x + (s.x - s.from.x) * e, y: s.from.y + (s.y - s.from.y) * e };
-        if (s.style === 'ring') {
-          // the dot opens into a ring as it sits
-          m.discs.setMatrixAt(i, at(p, 1 - v));
-          m.rings.setMatrixAt(i, mat.makeScale(1, 1, 1).setPosition(s.x, s.y, 0));
-          m.discs.setColorAt(i, INK);
-        } else {
-          m.discs.setMatrixAt(i, at(p, 1));
-          m.discs.setColorAt(i, s.style === 'signal' ? col.copy(INK).lerp(RED, v) : INK);
-        }
-      });
-      m.discs.instanceMatrix.needsUpdate = true;
-      m.discs.instanceColor.needsUpdate = true;
-      if (m.rings) {
-        // ring stroke in CSS px: rebuilt when the scale changes; shown as each seat is taken
-        const want = `${(m.list[0].r - ringIn).toFixed(4)}`;
-        if (m.ringKey !== want) {
-          m.ringKey = want;
-          m.rings.geometry.dispose();
-          m.rings.geometry = new RingGeometry(m.list[0].r - ringIn, m.list[0].r + ringIn, 24);
-        }
-        let shown = 0;
-        m.list.forEach((s, i) => {
-          const v = t < 0 ? 0 : clamp01((t - s.row * ROW_GAP - WALK) / MARK);
-          m.rings.setMatrixAt(i, at(s, v > 0 ? 1 : 0));
-          if (v > 0) shown++;
-        });
-        m.rings.count = m.list.length;
-        m.rings.instanceMatrix.needsUpdate = true;
-        m.rings.visible = shown > 0;
-      }
+    elapsed += dt;
+    if (filing && elapsed >= end) finish();
+    if (!filing) {
+      st.renderer.clear();
+      return false;
     }
+    fig.classList.add('is-filing');
+    if (ringSeats.length && ringScale !== st.s) {
+      ringScale = st.s;
+      const radius = ringSeats[0].r, half = RING_PX / (2 * st.s);
+      rings.geometry.dispose();
+      rings.geometry = new RingGeometry(Math.max(0, radius - half), radius + half, 24);
+    }
+    let visibleRings = 0;
+    const entryDepth = Math.min(SEAT_VIEW.pitch * 2, st.camera.bottom - entryTop - 1);
+    const waitingScale = Math.min(1, entryDepth / rows * 0.7 / SEAT_VIEW.size);
+    seats.forEach((seat, i) => {
+      const time = elapsed - seat.row * ROW_GAP;
+      const walk = easeOut(clamp01(time / WALK));
+      const arrival = clamp01((time - WALK) / MARK);
+      const x = seat.from.x + (seat.x - seat.from.x) * walk;
+      const fromY = entryTop + seat.from.depth * entryDepth;
+      const y = fromY + (seat.y - fromY) * walk;
+      const walkingScale = waitingScale + (1 - waitingScale) * walk;
+      const scale = walkingScale * (seat.style === 'ring' ? 1 - arrival : 1);
+      discs.setMatrixAt(i, matrix.makeScale(scale, scale, 1).setPosition(x, y, 0));
+      discs.setColorAt(i, seat.style === 'signal' ? color.copy(INK).lerp(RED, arrival) : INK);
+      if (seat.style === 'ring' && arrival > 0) {
+        rings.setMatrixAt(visibleRings++, matrix.makeTranslation(seat.x, seat.y, 0));
+      }
+    });
+    rings.count = visibleRings;
+    discs.instanceColor.needsUpdate = true;
+    discs.instanceMatrix.needsUpdate = true;
+    rings.instanceMatrix.needsUpdate = true;
     st.render();
-    return moving;
-  }
-
-  let live = false, stopped = false;
-  const anim = animator(host, draw, { onError: (err) => down('error', err) });
-
-  function relayout() {
-    if (!st.resize()) return false;
-    anim.now();
     return true;
   }
 
-  function goLive() {
-    if (live || stopped) return;
-    // Already on screen when the scene arrives (a hero, a fast scroll): the visitor has seen the
-    // finished room, so it stays finished rather than emptying itself into a crowd.
-    const r = svg.getBoundingClientRect();
-    if (!filled && r.height && r.bottom > 0 && r.top < innerHeight) filled = true;
-    if (!relayout()) return;
-    live = true;
+  const anim = animator(host, draw, { onError: (err) => down('error', err) });
+  function finish() {
+    finished = true;
+    filing = false;
+    fig.classList.remove('is-filing');
+  }
+  function selectTier() {
+    finish();
+    anim.now();
+  }
+  function inspectLink(event) {
+    if (event.target.closest('a.seats-tier:is(:hover, :focus-visible)')) selectTier();
+  }
+  fig.addEventListener('room:tier', selectTier);
+  fig.addEventListener('pointerover', inspectLink);
+  fig.addEventListener('focusin', inspectLink);
+
+  function layout() {
+    if (stopped || !st.resize() || !anim.now()) return;
     host.classList.add('is-live');
     fig.classList.add('is-live');
-    sync();
-    if (!filled) stopWatch = onceVisible(svg, () => { if (!stopped) { run = { t0: clock }; anim.want(); } }, 0.5);
   }
-
-  // Dimming mirrors the CSS: a team row keeps only the team, a department keeps team and
-  // department (rows 1-3), all-hands keeps everyone.
-  function sync() {
-    const a = fig.querySelector('[data-tier]:is(a, button):hover, [data-tier]:is(a, button):focus-visible');
-    const hot = a ? a.dataset.tier : null;
-    const keep = hot ? tiers.slice(0, tiers.indexOf(hot) + 1) : tiers;
-    for (const [tier, m] of meshes) m.dimTo = keep.includes(tier) ? 1 : DIM;
-    anim.want();
-  }
-  const onChange = (e) => { if (e.target instanceof Element && e.target.closest('[data-tier]')) requestAnimationFrame(() => { if (!stopped) sync(); }); };
-  const events = ['pointerover', 'pointerout', 'focusin', 'focusout'];
-  for (const ev of events) fig.addEventListener(ev, onChange);
-
-  let stopWatch = null;
-  const ro = new ResizeObserver(() => { if (live) relayout(); else goLive(); });
+  const ro = new ResizeObserver(layout);
   ro.observe(svg);
+  ro.observe(host);
+  const stopWatch = onceVisible(svg, () => {
+    if (finished || stopped || fig.querySelector('a.seats-tier:is(:hover, :focus-visible)')) return;
+    filing = true;
+    anim.want();
+  });
   const onLost = () => down('lost');
   st.canvas.addEventListener('webglcontextlost', onLost);
 
@@ -199,11 +162,13 @@ export function mount(host, kind, { settled = false, onDown = () => {} } = {}) {
     stopped = true;
     anim.stop();
     ro.disconnect();
-    if (stopWatch) stopWatch();
-    for (const ev of events) fig.removeEventListener(ev, onChange);
+    stopWatch();
+    fig.removeEventListener('room:tier', selectTier);
+    fig.removeEventListener('pointerover', inspectLink);
+    fig.removeEventListener('focusin', inspectLink);
     st.canvas.removeEventListener('webglcontextlost', onLost);
     host.classList.remove('is-live');
-    fig.classList.remove('is-live');
+    fig.classList.remove('is-live', 'is-filing');
     st.dispose();
   }
   function down(reason, err) {
@@ -213,6 +178,6 @@ export function mount(host, kind, { settled = false, onDown = () => {} } = {}) {
     onDown(reason);
   }
 
-  goLive();
+  layout();
   return { destroy: teardown };
 }

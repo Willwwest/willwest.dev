@@ -25,6 +25,7 @@
 // client/fxguard.js (the site bundle) covers the one case this file cannot: boot itself failing
 // to load.
 const scenes = {
+  bricks: () => import('./bricks.js'),
   controlroom: () => import('./controlroom.js'),
   lost: () => import('./lost.js'),
   room: () => import('./room.js'),
@@ -32,12 +33,6 @@ const scenes = {
 // Every scene is a moment of motion over a static figure that is already the complete design
 // (ART-DIRECTION.md 11, 12.0), so with reduced motion none of them loads: the visitor gets the
 // static SVG with its CSS hover states.
-// Scenes listed here would load only as their host approaches the viewport. None is: every scene
-// shares the one three.js chunk the page loads after first paint anyway, a scene module is 2-4 KB,
-// and a host that never starts would keep html.fx on a page whose other scenes failed (the
-// fallback contract wants html.no-fx then). A scene that runs below the fold sets itself up off
-// screen and plays when it is scrolled to (room.js).
-const onApproach = new Set();
 // a lost context is retried this many times per host before the scene gives up for the visit;
 // a retry whose GPU probe fails (the GPU is often not back the instant a tab returns) uses one
 // up and tries again a little later
@@ -152,13 +147,7 @@ function whenSettled(fn) {
 function schedule(host, settled) {
   const g = gens.get(host);
   const go = () => { if (gens.get(host) === g && active.has(host)) start(host, { settled }); };
-  if (onApproach.has(host.dataset.fx)) {
-    // a display:none element never intersects, so hidden scenes never download
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); }
-    }, { rootMargin: '600px 0px' });
-    io.observe(host);
-  } else whenSettled(go);
+  whenSettled(go);
 }
 
 if (hosts.length) {

@@ -26,7 +26,7 @@ node tools/qa/run.mjs                # full run: every published page (stubs and
 node tools/qa/run.mjs --pages / --viewports phones --quick     # fast loop while building
 node tools/qa/run.mjs --pages /pricing/,/book/ --viewports tablets
 node tools/qa/run.mjs --motion reduce                           # prefers-reduced-motion: reduce
-node tools/qa/selftest.mjs [--webkit]                           # proves every check still fires
+node tools/qa/selftest.mjs [--webkit] [--out <dir>]             # proves every check still fires
 node tools/qa/serve.mjs              # just the static server on http://127.0.0.1:4173/
 node tools/qa/serve.mjs --allow-lan  # on your network, to try a real phone or iPad (site files only)
 ```

@@ -11,23 +11,24 @@
 // 'night' (the home SaaS band and /replace/: no plate, --on-night-* lines) and 'paper' (a graph
 // paper plate, ink lines). Colours, strokes and type come from CSS classes only (no hex, C1).
 //
-// Pure module: no DOM, no three.js, no import from src/data. The bricks scene (bricks.js, when it
-// ships) rebuilds the same layout with brickLayout(kind, count, labels).
+// Pure module: no DOM, no three.js, no import from src/data. The bricks scene (bricks.js, when
+// mounted) uses the same layout and pile markup as the static plate.
 //
 //   brickLayout(kind, count, labels)     { kind, W, H, count, bricks, pile, pileNote, arrow, block }
-//   bricksFigure({ surface, count, labels, caption, id, className })
+//   bricksFigure({ surface, scene = surface === 'night', count, labels, caption, id, className })
 //
 // DOM:
-//   figure.bricks.bricks--<surface>[data-count]
+//   figure.bricks.bricks--<surface>[data-count][data-fx-scope when animated]
 //     div.bricks__plate[.plate on paper]
 //       svg.bricks__svg.bricks__svg--wide  (viewBox 0 0 640 300, aria-hidden)
 //         g.bk-pile > g.bk-brick[transform] x count > rect + text ; text.bk-note
 //         path.bk-arrow
 //         g.bk-block > rect.bk-own + text.bk-name + text.bk-line x3 ; text.bk-note
 //       svg.bricks__svg.bricks__svg--tall  (viewBox 0 0 340 460): the same
+//       div.fx-host.bricks__fx[data-fx="bricks"][aria-hidden] (scene option only)
 //     figcaption.bricks__caption
 
-import { html, raw, attrs } from '../lib/html.mjs';
+import { html, attrs } from '../lib/html.mjs';
 
 export const BRICK_VIEWS = { wide: { W: 640, H: 300 }, tall: { W: 340, H: 460 } };
 export const BRICK_LABELS = ['CRM', 'Tasks', 'Forms', 'Dashboards', 'Help desk', 'Booking'];
@@ -74,7 +75,7 @@ export function brickLayout(kind = 'wide', count = BRICK_LABELS.length, labels =
   const courses = Math.ceil(count / 2);
   // squeeze the courses (never the bricks' width) when there are more tools than fit
   const h = Math.min(A.brick.h, (A.pile.h - A.gap.y * (courses - 1)) / courses);
-  const gy = Math.min(A.gap.y, h / 3);
+  const gy = A.gap.y; // h already reserves these gaps, even for six courses
   const w = A.brick.w;
   const courseW = 2 * w + A.gap.x;
   const left = A.pile.x + (A.pile.w - courseW - A.bond) / 2;
@@ -105,38 +106,43 @@ export function brickLayout(kind = 'wide', count = BRICK_LABELS.length, labels =
   return { kind, ...V, count, bricks, pile: A.pile, pileNote, arrow, block };
 }
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+/** Contents of a pile group. The calculator uses the same marks after a visitor edits the count. */
+export function brickPile(layout, note = layout.pileNote.text) {
+  const marks = layout.bricks.map((b) => html`<g class="bk-brick" transform="rotate(${b.rot} ${b.cx} ${b.cy})">
+    <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>
+    <text x="${r1(b.x + 14)}" y="${b.cy}" dominant-baseline="central">${b.label}</text></g>`);
+  return html`${marks}<text class="bk-note" x="${layout.pileNote.x}" y="${layout.pileNote.y}">${note}</text>`;
+}
 
 function bricksSvg(L) {
-  let s = `<svg class="bricks__svg bricks__svg--${L.kind}" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true" focusable="false"><g class="bk-pile">`;
-  for (const b of L.bricks) {
-    s += `<g class="bk-brick" transform="rotate(${b.rot} ${b.cx} ${b.cy})"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>`;
-    s += `<text x="${r1(b.x + 14)}" y="${r1(b.cy)}" dominant-baseline="central">${esc(b.label)}</text></g>`;
-  }
-  s += `<text class="bk-note" x="${L.pileNote.x}" y="${L.pileNote.y}">${esc(L.pileNote.text)}</text></g>`;
-  s += `<path class="bk-arrow" d="${L.arrow.d}"/>`;
   const B = L.block;
-  s += `<g class="bk-block"><rect class="bk-own" x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}"/>`;
-  s += `<text class="bk-name" x="${B.name.x}" y="${B.name.y}">${esc(B.name.text)}</text>`;
-  for (const l of B.lines) s += `<text class="bk-line" x="${l.x}" y="${l.y}">${esc(l.text)}</text>`;
-  s += `<text class="bk-note" x="${B.note.x}" y="${B.note.y}">${esc(B.note.text)}</text></g>`;
-  return `${s}</svg>`;
+  return html`<svg class="bricks__svg bricks__svg--${L.kind}" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true" focusable="false">
+    <g class="bk-pile">${brickPile(L)}</g>
+    <path class="bk-arrow" d="${L.arrow.d}"/>
+    <g class="bk-block"><rect class="bk-own" x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}"/>
+      <text class="bk-name" x="${B.name.x}" y="${B.name.y}">${B.name.text}</text>
+      ${B.lines.map((l) => html`<text class="bk-line" x="${l.x}" y="${l.y}">${l.text}</text>`)}
+      <text class="bk-note" x="${B.note.x}" y="${B.note.y}">${B.note.text}</text></g>
+  </svg>`;
 }
 
 /**
  * The static figure. surface 'night' | 'paper'; count rented tools (labels from `labels`, then
  * "Tool 7"…); caption defaults to COPY-V2 C6 for six bricks and to none otherwise.
  */
-export function bricksFigure({ surface = 'night', count = BRICK_LABELS.length, labels = BRICK_LABELS, caption, id = null, className = null } = {}) {
+export function bricksFigure({ surface = 'night', scene = surface === 'night', count = BRICK_LABELS.length, labels = BRICK_LABELS, caption, id = null, className = null } = {}) {
   if (surface !== 'night' && surface !== 'paper') throw new Error(`bricksFigure(): surface must be 'night' or 'paper'`);
   const cap = caption === undefined ? (count === 6 ? BRICKS_CAPTION : null) : caption;
   const wide = bricksSvg(brickLayout('wide', count, labels));
   const tall = bricksSvg(brickLayout('tall', count, labels));
-  return html`<figure ${attrs({ class: ['bricks', `bricks--${surface}`, className].filter(Boolean).join(' '), id, 'data-count': count })}>
+  const examples = new Intl.ListFormat('en-GB').format(brickLabels(count, labels));
+  return html`<figure ${attrs({ class: ['bricks', `bricks--${surface}`, className].filter(Boolean).join(' '), id, 'data-count': count, 'data-fx-scope': scene })}>
   <div ${attrs({ class: surface === 'paper' ? 'bricks__plate plate' : 'bricks__plate' })}>
-    ${raw(wide)}
-    ${raw(tall)}
+    ${wide}
+    ${tall}${scene ? html`
+    <div class="fx-host bricks__fx" data-fx="bricks" aria-hidden="true"></div>` : null}
   </div>
+  <p class="visually-hidden bricks__description">Tools to assess include ${examples}. Your app uses your data, your workflow and your code.</p>
   ${cap ? html`<figcaption class="bricks__caption">${cap}</figcaption>` : null}
 </figure>`;
 }

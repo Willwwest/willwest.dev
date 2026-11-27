@@ -739,7 +739,7 @@ who writes the code."** (600, `--ink-1`) and the guarantee line from COPY-V2 C1 
 - Body rows: 1px `--line` rules, row heads (`th scope="row"`) in Newsreader 22px `--ink-1`,
   descriptions Franklin 15px, time in mono 12px, prices Newsreader 500 tabular right-aligned,
   `white-space: nowrap`.
-- A row the Day-1 checkpoint covers carries a red superscript `1` that matches the margin note.
+- A row the Day-1 checkpoint covers carries a red superscript `1` that matches the margin note. In the combined home rate card, the three term numerals and four build superscripts use ink. Hovering or focusing a build link turns its superscript signal red.
 - Below 48em every row becomes a stacked block: name + price on one line, description, then time.
   `.price-table__table` keeps its name.
 
@@ -751,7 +751,9 @@ kicker names the real relationship where "Next" would mislead: "After launch" fo
 "Ongoing after launch" for Product Partner, "For larger builds" for the MVP build beside the workflow
 audit, "If you build" for an Idea Sprint after the strategy sprint; "Next" stays for the FDE
 sprint-to-build sequence; training tier headings already carry the group sizes); **8px** below it the
-offer name in Newsreader 24px; then the range in `.price--lg` with `nowrap`; the timeline in mono 12px;
+offer name in Newsreader 24px; then the range in `.price--lg` on one line wherever it fits, wrapping at
+the en dash when the column is too narrow (Week 4: at a 32px default font the published range needs 496px
+in a 350px phone column, so both endpoints stay visible at the reader's text size); the timeline in mono 12px;
 then an en-dash list of what is included (Franklin 15px, `--ink-2`). No box, no footer price.
 
 ### 8.9 Folio strip `.folio` (new; replaces `.ops-meter`)
@@ -773,7 +775,7 @@ the closing letter instead. `.ops-meter`, the `opsMeter` page flag and its scrol
 - **Nav `.site-nav`** (from 64em): Services · Work · Replace SaaS · Partners · Pricing in Franklin 500
   15px `--ink-1`, 28px apart; hover and `aria-current` get a 1.5px red underline at 8px offset that
   grows from the left over `--dur-2`. Then the primary `.btn--sm` "Set up a call" (COPY-V2 B1).
-  On the services index and seven service pages, the desktop call link uses the ink-outline button
+  On home, the service and work pages, the training hub and the replacement calculator, the desktop call link uses the ink-outline button
   while a marked in-page action is visible. It returns to the primary fill when those actions leave
   view. Its static HTML uses the outline. The masthead call link appears with full navigation from
   64em. Below 64em the Contents menu carries it. (This keeps the service first screen inside the
@@ -837,7 +839,7 @@ Opener E. In an 880px column: italic salutation (Newsreader italic 22px `--ink-3
 [quotes@willwest.dev]"; 40px; the signature: 56px round headshot, "Will West" in Newsreader italic
 24px, mono 12px `--ink-3` "Phoenix, Arizona · Usually replies same day · It's 9:41 am here." (the last
 sentence only when `client/folio.js` has run). Promises under it come from `guaranteesFor(service)` as
-two mono lines with red numerals, not ticks.
+two mono lines with red numerals, not ticks. In the work index and audit letters, use ink numerals so the action, end mark and navigation underline stay within 4.3.
 
 ### 8.15 Steps (replaces the step tracker; V22)
 
@@ -949,23 +951,23 @@ Ask Will for originals of the phone shots (open question 9); when they arrive, t
 | Home hero sign-off, every letter signature | `headshot-384` | 48px / 56px circle | none (`alt=""`) |
 | Home work, lead story | `podium-1400` | 3:2, cols 1–8 | "Domopalooza 2026, the CEO keynote. Josh James watching from the right." |
 | Home work, row 2 | `third-strand-1024` | capture, max 480px, 1px border | "Third Strand Coffee Co. · Glendale, Arizona" |
-| Home training spread | `field-workshop-880`, `field-logisteed-880` | 4:5 each, cols 1–4 and 5–8 (≤ 416px) | "Customer session · Tokyo" / "Logisteed · Tokyo" |
+| Home training spread | `field-workshop-880`, `field-training-880` | 4:5 each, cols 1–4 and 5–8 (≤ 416px) | "Customer session · Tokyo" / "Claude Code, taught live" |
 | `/services/` hub | none (typographic page); headshot in the letter | | |
 | Websites | `third-strand-1024` inside the hero figure (13.4) | max 640px | as above |
 | FDE | `field-transit-880` (4:5, ≤ 440px, in the "What the build delivers" sidebar); `keynote-1000` (16:9, ≤ 800px, proof) | | "Between meetings · Tokyo. Building from the back seat between customer meetings in Tokyo." / "Domopalooza 2026 · CEO keynote" |
 | Agentic workflows | `podium-1400` band after the hero: 21:9 from 48em (`object-position: 50% 35%`), 16:9 on phones, full content width | | "Domopalooza 2026, the CEO keynote. Josh James watching from the right." |
 | SaaS replacement | none (no case study exists); headshot in the letter | | |
-| AI training | `domo-stc-720` (≤ 432px), `field-workshop-880`, `field-logisteed-880` as a photo pair | | "Domo · Claude Code enablement session" / "Customer session · Tokyo" / "Logisteed · Tokyo" |
+| AI training | `field-workshop-880` and `field-training-880` as the photo pair beside the band text; the live-session caption links `domo-stc-720` as a detail of that same photograph ("Detail from the Domo session"), as on `/training/`. Never shown as a third photo: it is a crop of `field-training-880` (Week 4 residual fix). | | "Customer session · Tokyo" / "Claude Code, taught live" |
 | Hackathons | `field-mainstage-1000` (4:3, ≤ 640px) | | "Domopalooza mainstage. A mainstage hall filling before a session." Never captioned as a hackathon. |
 | Consulting | `keynote-1000` (16:9, ≤ 800px) in the proof section beside the printout | | "Domopalooza 2026 · CEO keynote" |
 | `/work/` | `podium-1400` (lead), `third-strand-1024`, `domo-stc-720` (Claude Code item, ≤ 432px) | | from `work.mjs` |
 | `/work/domo-ai-pipeline-audit/` | `evidence-532` at 1:1, `keynote-1000` | | "The fix log shown on stage after the five dataflows were saved." (legacy) |
 | `/replace/`, `/partners/` + partner pages, `/pricing/`, `/book/`, `/404.html` | no photos (headshot in letters and the `/book/` sign-off) | | |
-| `/training/` | `field-workshop-880`, `field-logisteed-880`, `domo-stc-720`, `field-mainstage-1000` | as above | as above |
+| `/training/` | `field-workshop-880` and `field-training-880` as the session pair (both stay visible after the hackathon part); `field-mainstage-1000` with the hackathon offer | as above | as above. The live-session caption links `domo-stc-720` as a detail of that same photograph ("Detail from the Domo session"), which keeps its Domo credit without presenting it as a second occasion. The mainstage caption adds the E6 note that no hackathon case study is published. |
 | `/about/` | `portrait-1137` (4:5 hero), career ledger thumbnails at ≤ 360px: `milwaukee-720`, `turo-ae-720`, `turo-880`, `turo-analyst-720`, `domo-stc-720`, `podium-720` | | `proof.mjs` `career[].photo.caption` |
+| `/about/`, biographical photo | `field-logisteed-880` | soft-photo cap in 9.2 | "Logisteed · Tokyo" (F-8) |
 
-`field-training-880` ("Claude Code, taught live") is held in reserve for `/training/` if a fourth
-photo is wanted; never caption it Tokyo (F-9).
+Keep the workshop and Claude Code captions separate. Only the workshop has a verified Tokyo customer-session caption (F-8, F-9).
 
 ---
 
@@ -1033,7 +1035,7 @@ Banned: check marks, emoji, icon fonts, decorative pictograms in service rows, s
 - Labels are real HTML links, positioned by CSS, never by per-frame transforms (except the bricks'
   labels during their 900ms merge). Every interactive target has its HTML twin.
 - The canvas is never the LCP element. On home the LCP is the H1, the deck or the eagerly loaded
-  cover portrait (`fetchpriority="high"`), depending on width (Week 3 verifier ruling). Each canvas sits in a plate whose `aspect-ratio` is fixed in CSS (CLS 0).
+  cover portrait (`fetchpriority="high"`). On the websites service page the heading, deck or eager website capture may be LCP. Each canvas sits in a plate with a fixed aspect ratio (CLS 0).
 - Budget: three.js plus every scene ≤ 180 KB gzip (`tools/fx/build.mjs` enforces it).
 - Without WebGL2, with Save-Data or reduced motion: the static SVG, which is complete and is the
   final design, not a placeholder.
@@ -1049,7 +1051,7 @@ on each spoke shows the offer's range (e.g. 2–3 weeks). Dashed arcs join servi
 
 **Geometry** (`src/figs/scope.mjs`, start from `reference/v2/scope-geometry.mjs`):
 
-| | Wide (plate container ≥ 680px; Week 3 gate ruling, was 700) | Narrow (< 680px) |
+| | Wide (plate container ≥ 42.5rem, 680px at the default 16px root; Week 3 gate ruling, was 700) | Narrow (< 42.5rem) |
 | --- | --- | --- |
 | viewBox | 960 × 540 | 400 × 412 |
 | centre, outer radius R | (480, 270), 220 | (200, 206), 180 |
@@ -1089,10 +1091,11 @@ contract in REDESIGN section 8):
 ```
 
 - `.scope` is a size container (`container: scope / inline-size`). `@container scope (min-width:
-  680px)` shows the wide SVG and lays the nav absolutely over the frame (columns 21.8% / 1fr / 21.8%,
+  42.5rem)` (680px at the default 16px root; larger reader type needs a wider plate) shows the wide SVG and lays the nav absolutely over the frame (columns 21.8% / 1fr / 21.8%,
   `inset: 10.37% 1.5%`, 12 rows); below it the narrow SVG shows and the nav is a two-column legend
   under the plate (one column below a 300px container), each link ≥ 48px with a `--line` top rule.
-  The node meta stays on one line only when the container is ≥ 960px; between 680 and 960 it wraps to
+  The node meta stays on one line only when the container is ≥ 60rem (960px at a 16px root); between
+  42.5rem and 60rem it wraps to
   "2–3 wk" / "from $4,000". (Week 3 gate ruling: 960, not 900; at 900–959px the longest left meta ends
   2px inside its column.)
 - `.scope__svg--narrow { max-width: 440px; margin-inline: auto }` so a browser without container
@@ -1147,18 +1150,40 @@ On the night band. Static SVG from `src/figs/bricks.mjs`:
 - Under the pile, mono `--on-night-3`: "6 renewals · per seat"; under the block "1 build · owned".
 - Caption (COPY-V2 C6, Week 3 verifier): "Six examples of tools to assess. The quote covers one
   replacement app." The quoted row (`saas-replacement-app`) covers one tool, so the six outlines are
-  examples, never six tools for one price. Open for Week 4, before the scene is built: whether the
-  arrow leaves one selected outline and the pile's note becomes "Tools to assess", and what the
-  animated final frame shows (WS5 request).
+  examples, never six tools for one price. Keep the one-tool scope legible beside the figure after the merge.
 - Wide layout viewBox 640×300 (pile left, arrow, block right); below a 560px container the tall
   layout 340×460 (pile above, arrow down, block below).
 
-Motion: on the home page, once in view, the pile straightens (rotation to 0) and slides into the
-block over 900ms `--ease-in-out`, bricks fading as they merge and the block's outline stepping to
-2.4px; then hold. On `/replace/` the scene listens for `saas:update` `{ tools, monthly }`: the pile
-re-forms with `tools` bricks (labels from `saasPlaybooks` categories, then "Tool 7", "Tool 8"…) and
-merges again. HTML labels follow their bricks through `el.style.transform` only during the merge.
-Materials: `EdgesGeometry` + `LineBasicMaterial`, one ribbon for the owned block.
+The paper hero on `/replace/` uses `bricksFigure({ surface: 'paper', scene: false })`.
+The calculator, home and SaaS service figures use the night version. Its plate contains the wide
+and tall static SVGs followed by `.fx-host.bricks__fx[data-fx="bricks"][aria-hidden]`.
+The nearest `figure.bricks` has `data-fx-scope`. Match the active SVG for the first live frame.
+
+Motion starts once in view. The pile straightens and merges over 900ms (`--ease-in-out`), then holds
+the owned-block end frame: the 2.4px owned block stays at its original position, and the arrow and the
+six straightened, labelled source outlines stay visible in muted ink beside it, so both the source and
+the destination remain readable in the original plate. On phones (tall layout) the ownership note sits
+above the one-app caption. Use the SVG labels for first paint and fallback. Live
+moving labels are HTML, positioned through CSSOM during the merge. Keep the explanatory caption
+visible. The six tools are examples to assess. The price covers replacing one tool. Keep the example
+names in the text equivalent when the animation is at rest. Use `EdgesGeometry` and
+`LineBasicMaterial` for the bricks and a ribbon for the owned block.
+
+In the night band only, `client/saas.js` dispatches a bubbling `saas:update` on the enclosing
+`[data-saas-calculator]`. Its detail is `{ tools, monthly }`, a positive integer tool count and
+the visitor's combined monthly spend in USD. On each valid edit, set `data-tools` and `data-monthly`
+on that enclosure before dispatch. On mount or restore, read the last valid values. An empty
+input supplies no spend. The scene listens on its own enclosure, uses the six C6 short labels
+then “Tool 7”, “Tool 8”… and redraws up to `MAX_BRICKS` (12). Preserve the full entered count
+in the estimate and identify any drawing cap in the caption. Use the current count in the caption
+when it changes.
+
+On `/replace/` the bricks drawing is reserved for the worksheet (Week 4 fix ruling): the paper opener
+carries no drawing, only the headline with the deck and the "Run your numbers" action, stacked below
+64em. The night band shows the six examples initially. A valid entry switches the drawing to the
+entered count, capped at 12 illustrated categories; this also works with reduced motion or without
+WebGL (the static SVG is redrawn). An incomplete edit clears the estimate and the email action and
+labels the retained illustration "Last valid entry." `saas:update` still fires only for valid values.
 
 ### 12.3 `room`: 200 seats (home training spread, `/training/`, AI training service hero)
 
@@ -1173,8 +1198,15 @@ the rest of a department of 75** (filled `--ink-1`), **rows 4–8 = the rest of 
 
 Motion: once in view, 200 ink dots start as a loose crowd below the grid (seeded) and file into their
 seats row by row from the front (row stagger 120ms, 600ms each, `--ease-out`), taking their tier
-colour on arrival; about 1.6 s; then hold. On `/training/` the tier buttons recolour without
-re-filing. Materials: two `InstancedMesh`es (filled discs, rings) with instance colours.
+colour on arrival; about 1.6 s; then hold. On `/training/` use `seatsFigure(ctx, { controls: true })`.
+The buttons maintain a single `aria-pressed` selection, initially all-hands. On activation
+`client/room-tiers.js` sets `data-selected-tier` on the containing figure and dispatches a bubbling
+`room:tier` there with `{ tier }` (team, department or all-hands). Both the static SVG and scene
+show the cumulative bands through that tier at full contrast, dim the rest to 20% and keep the
+seats in place. On `/training/` each seat button shows the tier name and capacity only; the full
+price ranges belong to the rate table immediately below, and the page passes the shared figure the tier
+data alone (its optional pricing input stays unset). Home and the AI-training service keep the tier links
+with starting prices. Other pages keep the existing hover/focus links. Materials: two `InstancedMesh`es (filled discs, rings) with instance colours.
 
 ### 12.4 `lost` (404)
 
@@ -1200,26 +1232,25 @@ Visual target for rows 0–2: `reference/v2/hero-sketch.html`.
 | # | Section (anchor) | Composition | Opener | Content and notes | Copy |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Folio + masthead | shell | n/a | 8.9, 8.10. | B1 |
-| 1 | Cover `#top` (`.cover`) | `front` | dateline (mono `--ink-3`: "Will West · Applied AI and forward deployed engineering · Phoenix"; below 40em only "Will West · Phoenix") | **≥80em:** row 1 = dateline + H1 + proof line in cols 1–8, the offer rail (deck, actions, sign-off) in cols 9–12, bottom-aligned with the proof line; row 2 = portrait cols 1–4 (bleeds left) + scope cols 5–12, 16px below row 1's gap. **48–80em:** dateline and H1 full width; offer cols 1–7 beside the portrait cols 8–12 (bleeds right); the proof line under the offer in cols 1–7, beside the portrait (Week 3 gate ruling: full width it left a 150–250px void under the sign-off and pushed the scope out of the first screen at 820); scope full width. **Phones:** dateline, H1, deck, primary button (`--block`), "See prices" link, sign-off, portrait 3:2 full-bleed, proof line, scope (narrow), caption. LCP is the H1, the deck or the eager portrait, never the canvas (12.0). "See prices" goes to `/pricing/` once the generated pricing page is public and until then to `#prices` on this page. The proof line: Franklin 17px `--ink-2` with "200+" and "100+" in Newsreader 500 tabular at 1.25em `--ink-1`, a `--line` rule above, the attribution under it in mono. Primary button and the "See prices" link carry `data-bottom-bar-yield`. | C1 |
+| 1 | Cover `#top` (`.cover`) | `front` | dateline (mono `--ink-3`: "Will West · Applied AI and forward deployed engineering · Phoenix"; below 40em only "Will West · Phoenix") | **≥80em:** row 1 = dateline + H1 + proof line in cols 1–8, the offer rail (deck, actions, sign-off) in cols 9–12, bottom-aligned with the proof line; row 2 = portrait cols 1–4 (bleeds left) + scope cols 5–12, 16px below row 1's gap. **48–80em:** dateline and H1 full width; offer cols 1–7 beside the portrait cols 8–12 (bleeds right); the proof line under the offer in cols 1–7, beside the portrait (Week 3 gate ruling: full width it left a 150–250px void under the sign-off and pushed the scope out of the first screen at 820); scope full width. **Phones:** dateline, H1, deck, primary button (`--block`), "See prices" link, sign-off, portrait 3:2 full-bleed, proof line, scope (narrow), caption. The home LCP is the heading, deck or eagerly loaded cover photograph. A scene is never the LCP element (12.0, R3). "See prices" goes to `/pricing/` once the generated pricing page is public and until then to `#prices` on this page. The proof line: Franklin 17px `--ink-2` with "200+" and "100+" in Newsreader 500 tabular at 1.25em `--ink-1`, a `--line` rule above, the attribution under it in mono. Primary button and the "See prices" link carry `data-bottom-bar-yield`. | C1 |
 | 2 | Credits | `credits` | F | 8.11. Starts right after the hero (about 1,050px down at 1440: the first logo row is below the fold by design, the trade for the graph; see open question 11). | C2 |
-| 3 | Services `#services` | `sidebar` | A: label "Services", note "Prices fixed in writing before work starts" | Left cols 1–4 (sticky from 64em): h2 sentence, lede, link "All services". Right cols 5–12: the contents index (8.4), rows 01–07. (Week 3 gate ruling: from 56em the head takes cols 1–5 and the index cols 6–12, so the h2 never leaves "price." alone on a line; the index keeps ≥ 520px.) | C3 |
+| 3 | Services and prices `#services` | `sidebar` | A, C3 | One introduction with the three scoped B2 notes directly underneath and the “All services” link. The other column is the C9 rate card with `id="prices"`. Keep service order, numbers 01–07 and the scope’s `data-node` slugs on the linked rows. Link each service to its cost block and mark the four build offers. Use ink for the term numerals and build superscripts, with signal red on the hovered or focused build link’s superscript (8.7). Stack below 56em. From 56em use the 5/7 split, with the introduction sticky from 64em. | C3, C9 |
 | 4 | The record `#record` | `poster` | C: the numeral "67" (Newsreader 300 `--text-poster`, `--ink-1`) on a 1px rule | Row 1: the numeral cols 1–5 with its label under it (Franklin 17px, max 28ch) and the source in mono; cols 6–12 the h2 "I came to engineering through sales." and the legacy paragraph (Franklin 17px, max 58ch). Row 2 (full width): the record ledger (8.12; on home the first 3 rows of COPY-V2 C4, by the Week 3 gate ruling under 7.5 rule 6: the "5 agents" and "25 fixes" rows restated the Work stories directly below), then the ruler (8.16) as its last row "How fast a build moves". Section padding `--section-y-tight` on top (it continues the services argument). | C4 |
 | 5 | Work `#work` | `newspaper` | B: h2 "Recent work", note "Built at Domo and through independent consulting." | Lead story cols 1–8: `podium-1400` 3:2 + caption, mono meta, headline, paragraph, links (Watch the keynote, Source on GitHub). Side story cols 9–12 behind a 1px `--line` vertical rule: meta, headline, paragraph, the printout (8.13, full column width), "Read the audit". (Week 3 gate ruling under 7.5 rule 6: the large "25 fixes · 5 ETLs · 0 errors" readout is dropped on home because the printout head under it says the same; the newspaper composition starts at 80em, and from 64em to 80em the lead photo sits beside its text 7/5 and the side story runs two-up, text cols 1–5 and printout cols 7–12, because cols 9–12 crushed the printout to 292px at 1024.) Row 2 on a `--line-2` rule: Third Strand story (capture ≤ 480px left of its text, cols 1–7) and the podcast story (cols 8–12: italic episode title, paragraph, a 1px mono "tape" ruler 00:00 to 39:00 with ticks every 5 minutes, "Listen to the episode"). | C5 |
-| 6 | Replace SaaS `#replace` | `band` (night) | D | Text cols 1–5: h2, lede, price line ("Replacing one tool costs $10,000–$40,000 and takes three to six weeks."), `.btn--night` "Run your numbers" → `/replace/` (until the calculator page is public: "See replacement pricing" → `/services/saas-replacement/#cost`, and the mono note is omitted; the generator switches back on its own). Figure cols 7–12: the bricks plate (12.2, wide; tall below 560px). Under both, full width on a `--line-night` rule: "Keep the SaaS when" as four ruled rows in two columns (`keepSaasWhen`). Mono note top right (only while the calculator is public): "No savings figures here. The calculator uses your numbers." Caption: "Six examples of tools to assess. The quote covers one replacement app." | C6 |
-| 7 | Training and hackathons `#training` | `spread` | A: label "Training and hackathons", note "Up to 200 people a session" | Row 1: h2 (legacy) + deck cols 1–6; seats plate (12.3) + the three tier rows cols 7–12. Row 2: photo pair `field-workshop-880` cols 1–4 and `field-logisteed-880` cols 5–8, each with its own caption: the workshop's "Customer session · Tokyo" carries Will's customer-team sentence in the same figcaption, and the Logisteed photo carries only "Logisteed · Tokyo" (F-8: never "client" or "trained"); cols 9–12: Will's line set as a plain Newsreader 28px sentence (no quotation marks, no italic), then the link "See training and hackathons". | C7 |
+| 6 | Replace SaaS `#replace` | `band` (night) | D | Text cols 1–5: h2, lede, price line ("Replacing one tool costs $10,000–$40,000 and takes three to six weeks."), `.btn--night` "Run your numbers" → `/replace/`. Figure cols 7–12: the bricks plate (12.2, wide; tall below 560px). Under both, full width on a `--line-night` rule: "Keep the SaaS when" as four ruled rows in two columns (`keepSaasWhen`). Mono note top right: "No savings figures here. The calculator uses your numbers." Caption: "Six examples of tools to assess. The quote covers one replacement app." | C6 |
+| 7 | Training and hackathons `#training` | `spread` | A: label "Training and hackathons", note "Up to 200 people a session" | Row 1: h2 (legacy) + deck cols 1–6; seats plate (12.3) + the three tier rows cols 7–12. Row 2: `field-workshop-880` cols 1–4, `field-training-880` cols 5–8. Put the customer-team sentence once in the workshop caption. The second caption is “Claude Code, taught live” with no location. Link to `/training/`. | C7 |
 | 8 | Partners `#partners` | `nameplates` | B: h2 "Offered through partners", note "Each quoted on request" | Three rows (Blue Finch, Go.AI, ClearSquare), each: category mono cols 1–2, name Newsreader `--text-2xl` cols 3–7, the one allowed line Franklin 15px + "About <name>" link cols 8–12. Rows ≥ 96px, `--line` rules, 2px `--line-2` top. | C8 |
-| 9 | Prices `#prices` | `sidebar` | A: label "Pricing", note "Published, in US dollars" | Left cols 1–4: h2 "The ranges are public.", lede, the three guarantees as numbered margin notes (red mono numerals 1–3, Franklin 600 title, one-sentence body), the primary button. Right cols 5–12: the rate card (8.7) with the seven entry offers in service order, rows the Day-1 checkpoint covers marked with a red superscript 1, each service name linking to its page's `#cost` block, then "See all prices" once the generated `/pricing/` page is public. Phones: h2, lede, table (stacked rows), notes, button. | C9 |
-| 10 | Letter `#start` | `letter` | E | 8.14 with salutation "To whoever owns the problem," | C10 |
-| 11 | Footer | shell | | 8.10 | B1 |
+| 9 | Letter `#start` | `letter` | E | 8.14 with salutation "To whoever owns the problem," | C10 |
+| 10 | Footer | shell | | 8.10 | B1 |
 
 `home.mjs`: `scenes: ['controlroom', 'bricks', 'room']`; drop `opsMeter`. Every `data-reveal`
-goes. Page length budget: ≤ 9,500px at 1440, ≤ 15,000px at 390.
+goes. R2 places the scoped terms in row 3 and the body contact route in the letter. Deduplicate the cover sign-off and letter promises accordingly. Page length budget: ≤ 9,500px at 1440, ≤ 15,000px at 390.
 
 ### 13.2 Services hub `/services/`
 
 | # | Section | Composition | Opener | Notes | Copy |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Hero | `split` | mono label "Services" as a dateline | Left cols 1–7: H1, lede, primary + "See prices" (→ `#all`, the seven offers). Right cols 8–12: "Service terms" and its lede, then the guarantees as numbered notes with their scope labels: the two universal terms ("Every service") first, then the build-only Day-1 checkpoint ("Every build"). No figure: the hub is typographic. | D1, D5 |
+| 1 | Hero | `split` | mono label "Services" as a dateline | Left cols 1–7: H1, lede, primary + "See prices" (→ `#all`, the seven offers). Right cols 8–12: "Service terms" and its lede, then the guarantees as numbered notes with their scope labels: the two universal terms ("Every service") first, then the build-only Day-1 checkpoint ("Every build"). On phones, put the seven services before the terms (R2). The hub is typographic. | D1, D5 |
 | 2 | Service sheets `#all` | index, sheet variant | none (a 2px `--line-2` rule continues the hero) | `.idx--sheet`: seven full-width rows, each: number (mono) cols 1; name (Newsreader 30px) and line cols 2–6; three deliverables as an en-dash list cols 7–9; entry offer, price (`.price`) and timeline cols 10–12, right-aligned; the whole row links to the service page (`id` per slug for deep links). Phones stack the row. | D2 |
 | 3 | Where to start | `split` (two paths) | B: "Where to start if you're not sure" | Two columns split by a `--line` vertical rule: "If the question is whether an idea works on your data" → Idea Sprint; "If the question is where AI fits at all" → strategy sprint; under both, the three-step instruction list (8.15). Link "Read about consulting". | D3 |
 | 4 | Credits | `credits` | F | 8.11 with the proof line above the columns. | D4 |
@@ -1233,13 +1264,13 @@ goes. Page length budget: ≤ 9,500px at 1440, ≤ 15,000px at 390.
 
 | # | Section | Composition | Opener | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Hero | `split` | breadcrumb (mono): "Services / 03" then the full name; one line from 48em, two lines by design below it (never an orphaned "Services /") | **Order at every width:** breadcrumb, H1, deck, **spec block**, actions, then the figure. Spec block: four ruled cells (2×2 from 48em, four stacked rows on phones): Start with · Price (full range, `.price`) · Timeline · Quote ("Written and fixed, within 24 hours"). Actions: primary (`data-bottom-bar-yield`) + "See prices" → `#cost`. From 64em the text is cols 1–6 and the figure plate cols 7–12 (top-aligned with the H1); below 64em the figure follows the actions at full width. The price is in the first screen at 390, 820 and 1440. |
+| 1 | Hero | `split` | breadcrumb (mono): "Services / 03" then the full name; one line from 48em, two lines by design below it (never an orphaned "Services /") | **Order at every width:** breadcrumb, H1, deck, **spec block**, actions, then the figure. Spec block: three ruled cells (stacked rows on phones): Start with · Price (full range, `.price`) · Timeline. The quote term is stated once, under "What it costs" (R2, Week 4 fix ruling). Actions: primary (`data-bottom-bar-yield`) + "See prices" → `#cost`. From 64em the text is cols 1–6 and the figure plate cols 7–12 (top-aligned with the H1); below 64em the figure follows the actions at full width. The price is in the first screen at 390, 820 and 1440. |
 | 1b | Photo band (agentic page only) | full-width photo | none | `podium-1400`, 21:9 / 16:9, caption. |
 | 2 | Who `#who` | `triptych` | B: h2 label (per service, COPY-V2 E) + mono note | Three statements in Newsreader 24px split by vertical hairlines, a 2px rule above. **No numbers** (numbers belong to services). Phones: stacked with `--line` rules. |
 | 3 | What you get `#get` | `sidebar` | S (sidebar head, 7.3) | Left: h2 label + intro deck; right: deliverables as ruled rows (Franklin 17px, mono en-dash markers). FDE adds `field-transit-880` under the left column. |
 | 4 | How `#how` | instruction sheet | B | The numbered list (8.15) in cols 1–7; cols 9–12 hold a short mono note with the real duration ("Two to three weeks from the first sit-down to one agent in production"). FDE replaces the list's durations with the ruler (8.16). |
 | 5 | Proof `#proof` | `band` (inset `--bg-1`) | D | Stories (8.22 `workCard`) for the page's `proof` items; Domo items carry the attribution note in the band's mono note. Pages with no case study (SaaS, hackathons) say so plainly and show what exists instead (COPY-V2 E4, E6). SaaS uses the **night** band here: the playbook ledger (category · the sign · what I'd build) and "When to keep the SaaS". |
-| 6 | Cost `#cost` | `sidebar` | S | Left: h2 "What it costs", the lede, the guarantees from `guaranteesFor(slug)` as numbered notes, the primary button. Right: offer columns (8.8). |
+| 6 | Cost `#cost` | `sidebar` | S | h2 "What it costs" and the service cost line, then the offer columns (8.8) with the scoped guarantees from `guaranteesFor(slug)` beside them as numbered notes (each term once per page: one quote note whose title names the written trigger and whose body is the short personal-reply line; the Day-1 checkpoint only on the four build services), then the primary button. The FAQ carries no contact copy and the letter no promises; the direct address appears once, in the signed letter (R2). |
 | 7 | Questions `#faq` | full-width list | B: h2 "Questions" (no note: the frequency claim had no source) | 8.18, max 4 items. |
 | 8 | Related `#related` + `#partners` | compact index + nameplate | S | Left: h2 "Related services"; right: `.idx--compact` (2–3 services) and, if the page names a partner, one nameplate row. |
 | 9 | Letter | `letter` | E | salutation and h2 per service (COPY-V2 E closing). |
@@ -1278,8 +1309,14 @@ Composition `newspaper` then a ledger. Hero: mono label "Work" dateline, H1 and 
 Filters (8.20) under a B opener ("All work" + count). The lead story (keynote) as on home; then
 every other item as a **work ledger row**: mono meta (context · date) cols 1–3, headline + summary
 cols 4–9, result (figure in Newsreader 300 `--text-2xl` with mono unit) and link cols 10–12, a
-thumbnail ≤ 240px for items with a photo. The audit item shows the printout instead of
+thumbnail ≤ 240px for items with a photo. Use a known year or omit an unknown date. For the Claude Code session, identify the hundreds as the wider Domo training total (F-11). The audit item shows the printout instead of
 `evidence-532`. Hide the SaaS filter until a SaaS item exists. Letter at the end.
+
+Week 4 fix rulings: the audit transcript and the Third Strand capture serve as those rows' results, so
+the ledger prints the primary numeric readout only for the three remaining non-lead rows. At 768–1023px
+the result and link share columns 9–12. The index opener and the case header both carry `workNote`
+(the Domo attribution, 9.1) and it stays visible under every filter. On a category filter the opener's
+count note reads "N of 6 entries" and is a polite live region; All restores "6 entries".
 
 ### 13.6 Case study `/work/domo-ai-pipeline-audit/` (Week 4)
 
@@ -1287,19 +1324,24 @@ Composition `article`, content kept from the legacy page. Header: mono dateline 
 Domopalooza keynote · 31 March 2026", H1 (legacy), standfirst (legacy first paragraph) in the deck
 style. Body `.prose`. Figures, breaking out to 880px: (1) **the filter, marked up**: a printout-style
 code line `WHERE residence = 'Prinicial residence'` with the misspelling struck through in red pencil
-and `Principal residence` written above it in ink, caption "The filter as written, and the value the
-data actually held."; (2) `evidence-532` at 1:1 with the legacy caption; (3) the printout table.
+and `Principal residence` written above it in ink. The surrounding SQL is illustrative and the text
+equivalent says so; the two residence values are sourced. Visible caption: "Illustrative SQL. The struck
+word appeared in the rule. The correction matches the value in the data."; (2) `evidence-532` at 1:1 with
+the legacy caption; (3) beside it, as one exhibit, the HTML printout titled "Transcript of the on-stage
+fix log".
 Links: Watch the keynote, Explore the keynote project on GitHub. Letter.
 
 ### 13.7 Replace SaaS `/replace/` (Week 4)
 
-Hero `split`: H1 + lede left, the static bricks plate right (on paper here, ink outlines). Then the
-**night band** = the calculator: inputs in night form styles (8.21 on night: `--on-night-1` text,
+Opener on paper: the headline with the deck and the "Run your numbers" action (side by side from 64em,
+stacked below), and no drawing; the bricks drawing is reserved for the worksheet (12.2). Then the
+**night band** = the calculator ("Your subscription spend"): inputs in night form styles (8.21 on night: `--on-night-1` text,
 `--on-night-3` underline (6.61:1; `--line-night` is 1.83:1, below the 3:1 boundary minimum; Phase 0
 ruling), 2px `--on-night-1` on focus), results line in Newsreader `--text-price-lg`, the
-bricks scene reacting to `saas:update`, and the mailto action "Email me this estimate". Then the
+bricks scene reacting to `saas:update`, and the mailto action "Email Will this estimate" (a draft
+addressed to Will). Then the
 playbook ledger (category · the sign · what I'd build, `saasPlaybooks`), then "When to keep the SaaS"
-(sidebar), the price line with the guarantees, and the letter. No savings figure anywhere.
+(sidebar), the price line with the guarantees, and the letter. Set the three guarantee numerals in ink to keep the sticky-header view within 4.3. No savings figure anywhere.
 
 ### 13.8 Partners `/partners/` and `/partners/<slug>/` ×3 (Week 5)
 
@@ -1320,11 +1362,14 @@ mailto action. FAQ (B opener), letter.
 
 ### 13.10 Training `/training/` (Week 4)
 
-Hero `split`: H1 + deck left, the seats plate (scene `room`) with tier buttons right. Tiers as a rate
-table (Team / Department / All-hands: size, format, price) with the seat swatch in the first column.
-"What each session includes" (sidebar). Hackathons as a second part with a B opener: the judging-sheet
-figure, `field-mainstage-1000`, the hackathon offer columns. Photo pair (workshop, logisteed) plus
-`domo-stc-720`. Letter.
+Hero `split`: H1 + deck left, the seats plate (scene `room`) with tier buttons right. The buttons show
+tier name and capacity; the desktop seat key sits beside the chart and narrower figures stack the
+controls. Tiers as a rate table (Team / Department / All-hands: size, format, price) with the seat
+swatch in the first column; each full price range appears once, here, with the two quote terms beside
+it covering training and hosted hackathons. "What each session includes" (sidebar). Hackathons as a
+second part with a B opener: the judging-sheet figure, `field-mainstage-1000`, the hackathon offer
+columns. Photo pair (`field-workshop-880` and `field-training-880`, each with its own B3 caption; the
+live-session caption links `domo-stc-720` as a detail of the same photograph, 9.3). Letter.
 
 ### 13.11 About `/about/` (Week 5)
 
@@ -1340,9 +1385,11 @@ Current employment wording waits for Will (F-7).
 Composition `letter` from the top: salutation "To whoever owns the problem,", H1 (COPY-V2 E8), the
 sign-off. The mailto form (8.21): name, email, company, topic (select prefilled from `?topic=`), "What
 are you trying to build?", "What has blocked it so far?"; primary "Email this to Will" builds a
-`mailto:quotes@willwest.dev` with the fields. Beside it (cols 9–12) "What happens next" as three
-numbered notes (a written, fixed quote within 24 hours; price fixed before work starts; the Day-1
-checkpoint on builds), the Phoenix time and reply note. When `site.bookingUrl` is set, the primary
+`mailto:quotes@willwest.dev` with the fields. Keep the E8 opening and its single written-quote deadline
+with the email action. Use Will's name and headshot for the sign-off. Beside it (cols 9–12), in "What
+happens next", show two notes in order: price fixed before work starts, then the Day-1 refundable
+checkpoint on builds. Follow them with the Phoenix time and reply note (R2: the quote deadline is not
+repeated in the sidebar). When `site.bookingUrl` is set, the primary
 becomes "Pick a time" to the calendar and the form becomes the secondary route.
 
 ### 13.13 404 `/404.html` (Week 5)
@@ -1388,8 +1435,8 @@ figures (scope wide and narrow, seats, bricks, lost map, one service figure); th
 
 - 12-column grid, gutter about 41px at 820, folio strip on, hamburger menu, no bottom bar.
 - Home hero: H1 full width (two lines at 820), offer cols 1–7 beside the 4:5 portrait cols 8–12
-  bleeding right, proof full width, the scope full width in its **wide** layout (container ≥ 680px, so a
-  768px tablet's 691px plate qualifies) with labels wrapping to two lines (680–960px containers).
+  bleeding right, proof full width, the scope full width in its **wide** layout (container ≥ 42.5rem, 680px at the default root, so a
+  768px tablet's 691px plate qualifies) with labels wrapping to two lines (42.5–60rem containers).
 - Sidebar compositions keep two columns from 48em only where the right column is ≥ 420px; otherwise
   they stack (services index, rate card stack below 56em).
 - Newspaper: lead story full width, side story and row 2 two-up.
@@ -1398,7 +1445,7 @@ figures (scope wide and narrow, seats, bricks, lost map, one service figure); th
 ### 14.3 1024 to 1279 (laptops, 1024×768, 1180×820, 1280×800)
 
 - Full nav from 64em. Compositions are desktop **except the home hero**, which keeps the tablet
-  arrangement until 80em so the scope plate stays ≥ 680px and in its wide layout (at 1024 the desktop
+  arrangement until 80em so the scope plate stays ≥ 42.5rem (680px) and in its wide layout (at 1024 the desktop
   arrangement would give the plate 600px and force the narrow drawing).
 - 1024×768 is the viewport two prototypes failed (overflow, scaled-up SVG text): check it by eye at
   every gate.
@@ -1433,7 +1480,7 @@ Unchanged, and not to be touched by the restyle:
   `.is-static` / `.is-live`, `client/fxguard.js`, retries, bfcache restarts, one scene moving at a
   time, pause off-screen.
 - The quality bar (REDESIGN section 9): the 11 viewports, 320–1920 without horizontal scroll, 44px
-  targets, WCAG 2.2 AA, no console errors, LCP never the canvas (12.0), ≤ 60 KB gzip CSS+JS per page (excluding
+  targets, WCAG 2.2 AA, no console errors, and the LCP rule from 12.0. The home heading, deck or eager cover photograph can be LCP, as can the websites service capture. A scene is never the LCP element. Budgets are ≤ 60 KB gzip CSS+JS per page (excluding
   three), ≤ 180 KB gzip for three.js and all scenes, the QA harness in both engines and under reduced
   motion and broken WebGL.
 - `/styleguide/` stays internal and noindex.
@@ -1514,14 +1561,16 @@ requested through the contract owner.
    and room scenes). **Week 5:** WS4 `/pricing/`; WS3 `/partners/` + 3 and `/about/`; WS2 `/book/`
    and `/404.html` (with WS5's lost scene). Same gate each week.
 
-### 16.4 Rulings recorded at the Week 3 integration gate
+### 16.4 Binding rulings
 
-Each is also written into the section it changes, so a builder reading that section sees it.
+#### Week 3 integration gate
+
+Week 4 rulings below supersede the earlier entries wherever the same decision changed.
 
 | Ruling | Where |
 | --- | --- |
-| Scope node meta on one line from a 960px container (not 900) | 12.1 |
-| Wide scope from a 680px container (not 700), so 768px tablets get it (14.2) | 12.1, 14.2 |
+| Scope node meta on one line from a 60rem (960px) container (not 900) | 12.1 |
+| Wide scope from a 42.5rem (680px) container (not 700), so 768px tablets get it (14.2) | 12.1, 14.2 |
 | Scope SVG text counter-scaled per container, renders 11px (numbers 12px) | 12.1 |
 | `.form-error` on `--bg-1`: ink text, red 2px left rule | 8.21 |
 | Night form underline `--on-night-3`, 2px `--on-night-1` on focus | 13.7 |
@@ -1537,15 +1586,38 @@ Each is also written into the section it changes, so a builder reading that sect
 | Hub terms order and `#all` price jump; no FAQ frequency note; 64–80em sidebar 5/7 split (verifier) | 13.2, 13.3 |
 | Website callouts A "Menu link", D "String lights"; workflow "If approved"; consulting phase track (verifier) | 13.4 |
 
-Still open after the gate: with every remaining 13.1 block kept, home measures 10,343px at 1440 and
-16,381px at 390 (10,335 / 16,169 at the Week 3 final verification) (budget 9,500 / 15,000; the judged prototype was 10,635 / 15,795). Closing the gap needs
-a whole block off the home page (partners -622/-691, which also puts two A openers side by side; the
-rate card about -490/-830; "Keep the SaaS when" -215/-307) or a new budget. A fourth option, measured
-by WS3 in a DOM trial: merge rows 3 and 9 into one services-and-prices section (the seven-row rate
-card in the services sidebar, the three guarantees under the intro, `#services` on the section and
-`#prices` on the rate card, service numbers and `data-node` keys kept on the linked rows) at 9,412 /
-14,663, inside budget with every content block kept; it changes 13.1 and COPY-V2 C3/C9. Will or the
-lead decides before Week 4 closes.
+#### Week 4 Phase 0
+
+| Ruling | Applies to |
+| --- | --- |
+| R1. Combine services and prices. Retain `#services`, `#prices`, the seven service numbers and their `data-node` keys. Put the three scoped guarantees once under the introduction. Home must measure ≤9,500px at 1440 and ≤15,000px at 390. | Work builder, 13.1, C3/C9 |
+| R2. Place the written fixed quote within 24 hours, the applicable Day-1 checkpoint and the contact route once each in page content where the buyer needs them. On phones the seven services precede service terms. Deduplicate terms across hero, cost and letter. Keep the standard shell navigation. | Four Week 4 routes now. Work owns home. Services fixer covers the hub and service pages at review. |
+| R3. The home LCP is the heading, deck or eagerly loaded cover photograph. The websites service image is also eligible. A scene is never the LCP element. | 12.0, 13.1, 15, REDESIGN 9 |
+| R4. Use the workshop and “Claude Code, taught live” photos, captioned separately, on home and the training pages. Logisteed goes to the Week 5 biography with its neutral caption. Keep F-8/F-9 open. | 9.3, 13.1, 13.10, C7 |
+| R5. Say “0 errors applying fixes”, or “zero errors applying the changes” in the case study. Preserve the stage prompt, spelling, row text and tally verbatim. | Audit mentions, B4/C5/E8, case study |
+| R6. Link work, replacement and training routes directly. “Run your numbers” goes to `/replace/`. Site-wide “See prices” uses the home `#prices` rate card until Week 5. Service cost and hub offer jumps still work. | 13.1, 13.5–7, 13.10, B1/C6 |
+| R7. Each figure explains one buyer decision at reading size. Its caption identifies the measure. Use visitor-entered spend for the calculator and limit the quoted replacement offer to one app for one tool. No savings or guaranteed reduction claim. | 12, 13.7, C6/E4 |
+| R8. Keep the C5 credits and the episode tape with its five-minute ticks and endpoints. | 13.1 row 5, C5 |
+
+For the WS5 questions, use the 12.2 first frame, HTML labels during motion and the held owned-block
+end frame. Keep the one-tool caption visible throughout. Retain the 12.0 DPR cap, the 12.1 scope
+dash pattern, accessible legend and 42.5rem/60rem (680/960px at a 16px root) thresholds. The Week 5 lost-map page uses
+12.4 and 13.13. The styleguide figures remain static.
+
+#### Week 4 review and fix
+
+| Ruling | Where |
+| --- | --- |
+| Bricks held frame: the 2.4px owned block holds its original position; the arrow and six straightened, labelled outlines stay in muted ink; on phones the ownership note sits above the one-app caption | 12.2 |
+| Scope thresholds are 42.5rem (wide) and 60rem (one-line meta), 680/960px at a 16px root | 12.1, 14.2 |
+| `/replace/` opener has no drawing; the worksheet owns the bricks; invalid edits clear the estimate and label "Last valid entry." | 12.2, 13.7 |
+| `.price--lg` ranges stay on one line where they fit and wrap at the en dash otherwise | 8.8 |
+| `/training/` seat buttons show name and capacity; full ranges in the rate table once; `domo-stc-720` linked as a detail of the live-session photo | 9.3, 12.3, 13.10 |
+| Work ledger: numeric readout only on the three non-lead rows without their own result; `workNote` on index and case header; filtered count "N of 6 entries" as a polite status | 13.5 |
+| Case filter figure captioned as illustrative SQL; HTML log titled "Transcript of the on-stage fix log" beside the legacy capture | 13.6 |
+| Booking: one written-quote deadline with the email action; "What happens next" has two notes | 13.12 |
+| `/services/ai-training/` proof band shows the workshop and live-session pair once each; `domo-stc-720` is linked from the live-session caption as "Detail from the Domo session" (the `/training/` treatment), never shown as a third photo (residual fix) | 9.3, 13.3 row 5 |
+| Site-wide guarantee notes (home rate card, hub, `/book/`) carry the shared Day-1 body, the refund condition only; each build's day-one deliverable appears only on its own service page through `guaranteesFor(slug)`, the websites wording still pending (F-3) (residual fix) | 13.1 row 3, 13.2, 13.12, B2 |
 
 ---
 

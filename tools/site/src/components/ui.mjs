@@ -322,12 +322,14 @@ export function ruler(marks, opts = {}) {
   if (placed.length && placed[0].s > 0) cells.push(html`<td class="ruler__gap" colspan="${placed[0].s}"></td>`);
   placed.forEach((m, i) => {
     const span = (i + 1 < placed.length ? placed[i + 1].s : N) - m.s;
-    cells.push(html`<td class="ruler__mark" colspan="${span}"><span class="ruler__value">${m.value}</span> <span class="ruler__text">${m.label}</span></td>`);
+    cells.push(html`<td class="ruler__mark" colspan="${span}"><span class="ruler__annotation"><span class="ruler__value">${m.value}</span> <span class="ruler__text">${m.label}</span></span></td>`);
   });
   return html`<figure class="${cx('ruler', className)}">
   ${label ? html`<p class="meta ruler__label">${label}</p>` : null}
-  ${svg}
-  <table class="ruler__marks" role="presentation"><colgroup><col span="${N}"></colgroup><tbody><tr>${cells}</tr></tbody></table>
+  <div class="ruler__chart">
+    ${svg}
+    <table class="ruler__marks" role="presentation"><colgroup><col span="${N}"></colgroup><tbody><tr>${cells}</tr></tbody></table>
+  </div>
   ${cap ? html`<figcaption>${cap}</figcaption>` : null}
 </figure>`;
 }

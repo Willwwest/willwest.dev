@@ -2,9 +2,9 @@
    50-home.css: the home page (WS3; ART-DIRECTION.md 13.1, visual target for
    the cover: art-direction/reference/v2/hero-sketch.html).
 
-   Compositions, top to bottom: front (cover) · credits · sidebar (services)
+   Compositions, top to bottom: front (cover) · credits · sidebar (services and prices)
    · poster (record) · newspaper (work) · band (night, Replace SaaS) · spread
-   (training) · nameplates (partners, inset band) · sidebar (prices) ·
+   (training) · nameplates (partners, inset band) ·
    letter (55-sections.css). Shared parts (index, sign-off, ledger, printout,
    stories, nameplates, photo pair, letter) live in 55-sections.css; the
    scope's drawing and labels in 60-fx.css (WS5).
@@ -32,8 +32,7 @@
    services argument, so it opens tight (7.5 rule 5).
    -------------------------------------------------------------------------- */
 .home-services,
-.home-record,
-.home-prices {
+.home-record {
   padding-bottom: 0;
 }
 
@@ -290,98 +289,56 @@
   padding-block: 0;
 }
 
-/* --------------------------------------------------------------------------
-   Sidebar compositions (services, prices; 7.4): the bar across the top,
-   the heading block in cols 1-4, the content in cols 5-12. Two columns from
-   56em (the right column must be 420px or more, 14.2); the services heading
-   is sticky from 64em.
-   -------------------------------------------------------------------------- */
+/* R1 puts seven reference numerals in one view. Keep the resting marks in ink
+   and use signal on the build reference whose cost link has focus or hover. */
+.home-services .notes__no,
+.home-services .price-table__mark { color: var(--ink-3); }
+
+.home-services tr:has(.rate-card__link:focus-visible) .price-table__mark { color: var(--signal); }
+
+@media (hover: hover) {
+  .home-services tr:has(.rate-card__link:hover) .price-table__mark { color: var(--signal); }
+}
+
+/* The laptop sidebar keeps a full price and a readable duration on each row. */
+@media (min-width: 56em) {
+  @container rates (max-width: 45rem) {
+    .home-services .price-table__table tr > :not(:last-child) { padding-inline-end: 10px; }
+    .home-services .price-table__time { min-width: 7.5em; }
+  }
+  @container rates (max-width: 33rem) {
+    .home-services .price-table__time { min-width: 0; width: auto; }
+    .home-services thead th { white-space: normal; }
+    .home-services .price-table__price .price { font-size: 1.125rem; }
+  }
+}
+
+/* Services and prices share a 5/7 sidebar. Both hash destinations stay in the document. */
 .home-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
 
-.home-side > * {
-  min-width: 0;
-}
-
-.home-side__head > * + * {
-  margin-top: 24px;
-}
-
-.home-side__title {
-  max-width: 18ch;
-}
-
-.home-side__link {
-  margin-top: 16px;
-}
-
-.home-side__main {
-  margin-top: 40px;
-}
-
-.home-side__foot {
-  margin-top: 32px;
-}
+.home-side__head > * + * { margin-top: 20px; }
+.home-side__lede { max-width: 36ch; }
+.home-services__notes { gap: 16px; margin-top: 28px; }
+.home-side__main { min-width: 0; margin-top: 32px; }
 
 @media (min-width: 56em) {
   .home-side {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: auto auto 1fr;
     column-gap: var(--grid-gap);
+    align-items: start;
   }
 
   .home-bar { grid-column: 1 / -1; }
-
-  .home-side__head {
-    grid-column: 1 / 5;
-    grid-row: 2;
-    padding-right: 8px;
-  }
-
-  .home-side__main {
-    grid-column: 5 / -1;
-    grid-row: 2 / span 2;
-    margin-top: 6px;
-  }
-
-  .home-side__foot {
-    grid-column: 1 / 5;
-    grid-row: 3;
-    align-self: start;
-  }
-}
-
-/* Services: the h2 takes cols 1-5 so it sets in three lines ("Every service /
-   starts with a / published price.") at every desktop width; in cols 1-4 it
-   left "price." alone on a fourth line. The index keeps 7 columns (>= 520px). */
-@media (min-width: 56em) {
-  .home-services .home-side__head {
-    grid-column: 1 / 6;
-    padding-right: 0;
-  }
-
-  .home-services .home-side__main {
-    grid-column: 6 / -1;
-  }
-
-  .home-services .home-side__title {
-    max-width: none;
-  }
+  .home-side__head { grid-column: 1 / 6; }
+  .home-side__title { max-width: none; }
+  .home-side__main { grid-column: 6 / -1; margin-top: 0; }
 }
 
 @media (min-width: 64em) {
-  .home-services .home-side__head {
-    position: sticky;
-    top: calc(var(--header-h) + 24px);
-    align-self: start;
-  }
-}
-
-/* Sidebar ledes keep the deck measure when the heading block stacks over the content. */
-.home-side__lede {
-  max-width: 36ch;
+  .home-side__head { position: sticky; top: calc(var(--header-h) + 24px); }
 }
 
 /* --------------------------------------------------------------------------
@@ -488,6 +445,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 48px var(--grid-gap);
+}
+
+.home-work__all {
+  margin-top: 16px;
 }
 
 .paper > * {
@@ -782,7 +743,7 @@
 /* --------------------------------------------------------------------------
    7. Training and hackathons (spread): h2 + deck cols 1-6, the seats plate
    and its tier rows cols 7-12; Will's customer line belongs to the workshop
-   caption. The separately captioned Logisteed photo closes the row.
+   caption. The Claude Code session has its own caption.
    -------------------------------------------------------------------------- */
 .home-train__grid {
   display: grid;
@@ -866,34 +827,14 @@
     align-items: center;
   }
 
-  /* Top-aligned, so its edge lines up with the second photo (whose caption sits below it). */
-  .home-train__photos .photo-pair__item:first-child .photo-pair__frame {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: start;
-  }
-
-  .home-train__photos .photo-pair__item:first-child figcaption {
-    grid-column: 1;
-    grid-row: 1;
-  }
+  .home-train__photos .photo-pair__item:first-child figcaption { padding-top: 0; }
 }
 
-/* --------------------------------------------------------------------------
-   8. Partners (nameplates on an inset band). 9. Prices (sidebar).
-   -------------------------------------------------------------------------- */
-.home-partners__list {
-  margin-top: 8px;
+/* The 9.2 sharpness cap still applies between phone and tablet widths. */
+.home-train__photos .photo-pair__item[data-cap="528"] .photo-pair__frame { max-width: 528px; }
+
+@media (max-width: 47.99em) {
+  .home-train__photos .photo-pair__item + .photo-pair__item .photo-pair__frame { margin-left: auto; }
 }
 
-.home-prices__all {
-  margin-top: 12px;
-}
-
-.home-prices__notes {
-  gap: 16px;
-}
-
-.home-prices__cta {
-  margin-top: 28px;
-}
+.home-partners__list { margin-top: 8px; }

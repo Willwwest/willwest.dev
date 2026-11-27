@@ -17,7 +17,9 @@ export const workCategories = ['websites', 'agents', 'apps', 'training', 'hackat
 //   summary    the story paragraph
 //   links      the story's text links, in order
 //   image      the photo or capture, with its COPY-V2 B3 caption; capture: true for a screen capture
-//   figures    the readout: [{ value, unit }] set large in Newsreader with mono units
+//   date       ISO date when sourced, otherwise null (year may still be known)
+//   figure     the primary sourced { value, unit } for the /work/ ledger
+//   figures    the optional multi-stat story readout: [{ value, unit }] set large in Newsreader with mono units
 //   titleIsWork the headline is the title of a work (the podcast episode): set in italic
 export const workNote = 'Built at Domo and through independent consulting.';
 
@@ -30,6 +32,8 @@ export const workCategoryLabels = {
   saas: 'SaaS',
 };
 
+const auditFixes = { value: '25', unit: 'fixes' };
+
 export const work = [
   {
     slug: 'domopalooza-keynote-build',
@@ -38,6 +42,7 @@ export const work = [
     meta: 'Domo · Domopalooza 2026 · 31 March 2026',
     client: 'Domo',
     year: 2026,
+    figure: { value: '5', unit: 'agents built live' },
     categories: ['agents'],
     summary:
       "Domo put a live, unrehearsed build inside its CEO keynote. I wired five agents to governed enterprise data with Claude Code, on stage with Josh James, in front of the company's largest audience of the year.",
@@ -67,8 +72,9 @@ export const work = [
     title: 'Silent errors, found and fixed live',
     headline: 'A misspelled filter, found live on stage',
     meta: 'Domo · Pipeline audit · 31 March 2026',
+    figure: auditFixes,
     figures: [
-      { value: '25', unit: 'fixes' },
+      auditFixes,
       { value: '5', unit: 'ETLs' },
       { value: '0', unit: 'errors applying fixes' },
     ],
@@ -100,14 +106,19 @@ export const work = [
   {
     slug: 'claude-code-enablement',
     title: 'Claude Code, taught live',
+    headline: 'Claude Code, taught live',
     client: 'Domo',
+    date: null,
     year: null, // Legacy timeline places it in the 2025–2026 Domo years; no exact date published.
+    // F-11: the legacy count covers the broader practice, across its sessions.
+    figure: { value: '100s', unit: 'people through the wider Domo training' },
     categories: ['training'],
     summary:
-      'Hands-on Claude Code sessions, taught live at Domo. The wider training reached hundreds across departments and customer teams.',
-    result: '100s trained across departments and customer teams',
+      'I taught hands-on sessions at Domo. The wider program included people from across departments and inside customer organizations.',
+    result: 'Hundreds came through the wider training across departments and customer teams',
     href: '/services/ai-training/',
     external: false,
+    links: [{ label: 'See AI training', href: '/services/ai-training/', external: false }],
     image: {
       src: '/assets/domo-stc-720.a6fc8e7c.jpg',
       srcAvif: '/assets/domo-stc-720.10b36fa5.avif',
@@ -128,6 +139,7 @@ export const work = [
     minutes: 39,
     client: 'Domo',
     year: 2026,
+    figure: { value: '39', unit: 'minutes' },
     categories: ['agents', 'apps'],
     summary:
       'Building a human-resources agentic app live with Domo CMO Mark Boothe: human-in-the-loop workflows, access rules by role and pro-code App Studio builds.',
@@ -147,7 +159,9 @@ export const work = [
     headline: 'Third Strand Coffee Co.',
     meta: 'Website build · Glendale, Arizona',
     client: 'Third Strand Coffee Co.',
-    year: 2026,
+    date: null,
+    year: null, // F-13: the Glendale work has no sourced year.
+    figure: { value: '1', unit: 'page' },
     categories: ['websites'],
     summary:
       'Signature drinks, the full menu board, order-ahead and directions on one page. The holiday theme switches on by date.',
@@ -171,21 +185,25 @@ export const work = [
     },
     featured: true,
     context: 'Website build · Glendale, Arizona',
-    links: [{ label: 'See website builds', href: '/services/websites/', external: false }],
+    links: [{ label: 'See website builds', href: '/services/websites/#proof', external: false }],
   },
   // F-8: the Logisteed group photograph lives in proof.mjs. The legacy
   // caption documents a visit, with no verified engagement for this ledger.
   {
     slug: 'domo-delivery-practice',
-    title: 'A 67-person practice, from zero',
+    title: 'Building the delivery practice',
+    headline: 'Building the delivery practice',
     client: 'Domo',
+    date: null,
     year: null, // "Inside a year" during the Domo years; no exact date published.
+    figure: { value: '67', unit: 'people running the practice' },
     categories: ['training'],
     summary:
-      'Inside a year: a five-phase delivery model, an engineering team of 20 and a 47-person Center of Excellence. Those 67 people now run the work.',
+      'Inside a year I put a five-phase delivery model in place with an engineering team of twenty and a forty-seven-person Center of Excellence.',
     result: '67 people now run the work',
-    href: '/about/',
+    href: '/',
     external: false,
+    links: [{ label: 'Read the record', href: '/#record', external: false }],
     image: null,
     featured: false,
     context: 'Built at Domo',

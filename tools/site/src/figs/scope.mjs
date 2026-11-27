@@ -369,7 +369,7 @@ export function scopeSvg(L) {
  * carries services, pricing, bundles and fromPrice). Options: caption (default SCOPE_CAPTION),
  * id (on the figure), className.
  */
-export function scopeFigure(ctx, { caption = SCOPE_CAPTION, id = null, className = null } = {}) {
+export function scopeFigure(ctx, { scene = true, caption = SCOPE_CAPTION, id = null, className = null } = {}) {
   const data = (ctx && ctx.data) || ctx || {};
   const list = scopeServices({ services: data.services, pricing: data.pricing, fromPrice: data.fromPrice });
   const groups = bundleOffers(data.bundles, data.pricing);
@@ -385,12 +385,12 @@ export function scopeFigure(ctx, { caption = SCOPE_CAPTION, id = null, className
     const title = [[s.offer, s.timeline].filter(Boolean).join(' · '), ...bundles].filter(Boolean).join('\n');
     return html`<a ${attrs({ class: 'scope-node', href: s.href, title: title || null, 'data-node': s.slug, 'data-lead': s.lead.join(','), 'data-bearing': s.brg })}><span class="scope-node__no">${s.no}</span><span class="scope-node__name">${s.name}</span><span class="scope-node__meta"><span>${s.leadLabel}</span>${price ? html`<span class="scope-node__sep"> · </span><span>${price}</span>` : null}</span></a>`;
   };
-  return html`<figure ${attrs({ class: ['scope', className].filter(Boolean).join(' '), id, 'data-fx-scope': true, 'data-bundles': pairs.map((p) => p.join(' ')).join(';') || null })}>
+  return html`<figure ${attrs({ class: ['scope', className].filter(Boolean).join(' '), id, 'data-fx-scope': scene, 'data-bundles': pairs.map((p) => p.join(' ')).join(';') || null })}>
   <div class="scope__frame">
     <div class="scope__plate plate">
       ${raw(wide)}
       ${raw(narrow)}
-      <div class="fx-host scope__fx" data-fx="controlroom" aria-hidden="true"></div>
+      ${scene ? html`<div class="fx-host scope__fx" data-fx="controlroom" aria-hidden="true"></div>` : null}
     </div>
     <nav class="scope__nodes" aria-label="${SCOPE_NAV_LABEL}">
       ${list.map(node)}

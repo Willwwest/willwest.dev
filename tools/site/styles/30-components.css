@@ -205,7 +205,7 @@
   text-wrap: pretty;
 }
 
-/* Prices: Newsreader 500 tabular, never broken. `/mo` and other units in mono 12. */
+/* Prices: Newsreader 500 tabular. Large ranges can break at the en dash under text zoom. */
 .price {
   font-family: var(--font-display);
   font-size: var(--text-price);
@@ -221,6 +221,7 @@
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.01em;
+  white-space: normal;
 }
 
 .price__unit {
@@ -1098,7 +1099,7 @@ td.price-table__offer {
 }
 
 .ruler__scale {
-  display: none;
+  display: block;
   width: 100%;
   height: 16px;
   overflow: visible;
@@ -1121,33 +1122,19 @@ td.price-table__offer {
 }
 
 .ruler__marks {
-  display: block;
+  table-layout: fixed;
+  border-collapse: collapse;
   width: 100%;
-  border-left: 1px solid var(--ink-1);
 }
 
-.ruler__marks :is(tbody, tr) {
-  display: block;
-}
-
-.ruler__gap {
-  display: none;
-}
-
+.ruler__gap,
 .ruler__mark {
-  position: relative;
-  display: block;
-  padding: 10px 0 10px 20px;
+  padding: 12px 16px 0 0;
+  vertical-align: top;
 }
 
-/* the mark's tick on the vertical rule */
-.ruler__mark::before {
-  content: '';
-  position: absolute;
-  top: 24px;
-  left: 0;
-  width: 12px;
-  border-top: 3px solid var(--ink-1);
+.ruler__annotation {
+  display: block;
 }
 
 .ruler__value {
@@ -1170,34 +1157,48 @@ td.price-table__offer {
 }
 
 .ruler > figcaption {
-  display: none;
   margin-top: 16px;
 }
 
-@media (min-width: 48em) {
-  .ruler > figcaption,
+@media (width < 48em) {
+  .ruler__chart {
+    --ruler-length: 15rem;
+    position: relative;
+    container-type: inline-size;
+    padding-left: 24px;
+  }
+
+  /* Rotate the same drawing and run the table's 40 columns down its length.
+     The labels retain normal reading direction and track the major ticks at both sizes. */
   .ruler__scale {
-    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--ruler-length);
+    max-width: none;
+    transform-origin: top left;
+    transform: translateX(16px) rotate(90deg);
   }
 
   .ruler__marks {
-    display: table;
-    table-layout: fixed;
-    border-left: 0;
+    writing-mode: vertical-lr;
+    height: var(--ruler-length);
   }
-
-  .ruler__marks tbody { display: table-row-group; }
-  .ruler__marks tr { display: table-row; }
 
   .ruler__gap,
   .ruler__mark {
-    display: table-cell;
-    padding: 12px 16px 0 0;
-    vertical-align: top;
+    padding: 0;
   }
 
-  .ruler__mark::before {
-    content: none;
+  .ruler__annotation {
+    writing-mode: horizontal-tb;
+    /* WebKit needs an explicit measure when text runs across a vertical table cell. */
+    width: 100cqi;
+    transform: translateY(-.75rem);
+  }
+
+  .ruler > figcaption {
+    margin-top: 1.5rem;
   }
 }
 

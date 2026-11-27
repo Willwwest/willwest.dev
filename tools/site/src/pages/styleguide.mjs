@@ -456,7 +456,7 @@ export default {
       sub('Steps', steps(web.steps || []), 'steps(items): an instruction sheet, never circles on a line (V22)'),
       sub('Ruler', ruler(rulerData), 'ruler(proof.ruler): a log scale, ticks every 2.5% · vertical below 48em'),
       podium ? sub('Caption', html`<figure class="sg-narrow"><img src="${podium.src}" alt="${podium.alt}" width="${podium.width}" height="${podium.height}" loading="lazy" decoding="async"><figcaption>${specimen('caption', () => sections.caption(podium.caption))}</figcaption></figure>`, 'figcaption: mono 13, the first phrase in ink, 10px under the image, no "Fig. N"') : null,
-      sub('Photo pair', specimen('photoBand', () => sections.photoBand(photos.filter((p) => p.key === 'workshop' || p.key === 'logisteed'))), 'photoBand() · 4:5 side by side; phones put the second at 78%, right-aligned'),
+      sub('Photo pair', specimen('photoBand', () => sections.photoBand(['workshop', 'training'].map(photo).filter(Boolean))), 'photoBand() · 4:5 side by side; phones put the second at 78%, right-aligned'),
     ]);
 
     // FAQ, tabs, filters (8.18 to 8.20) ------------------------------------------------------
@@ -558,7 +558,7 @@ export default {
   ${field({ id: 'sg-night-error', label: 'Monthly cost per seat', value: 'forty', error: 'Enter a number of dollars.' })}
   ${rangeField({ id: 'sg-night-seats', label: 'Seats you pay for', min: 0, max: 500, step: 5, value: 80, valueText: '80 seats', scale: ['0', '500'] })}
 </div>`, 'Underline --on-night-3 (6.61:1) · focus --on-night-1')}
-    ${sub('Figure on night', specimen('bricksFigure', () => bricksFigure({ surface: 'night' })), '12.2 · the home SaaS band and the SaaS service page')}
+    ${sub('Figure on night', specimen('bricksFigure', () => bricksFigure({ surface: 'night', scene: false })), '12.2 · the home SaaS band and the SaaS service page')}
   </div>
 </section>`;
 
@@ -585,11 +585,11 @@ export default {
     // Figures (8.5, section 12, 13.4) ----------------------------------------------------------
     const consulting = services.find((s) => s.slug === 'consulting');
     const figures = block('figures', 'Figures', 'Section 12 · each drawing on a .plate', [
-      sub('Service scope, wide', html`<div class="sg-scroll" data-qa-ignore="overflow"><div class="sg-wide">${specimen('scopeFigure', () => scopeFigure(ctx))}</div></div>`, 'Containers 680px and up · on a phone it scrolls sideways inside its frame'),
-      sub('Service scope, narrow', html`<div class="sg-narrow">${specimen('scopeFigure', () => scopeFigure(ctx))}</div>`, 'Containers under 680px · the numbered legend sits under the plate'),
-      sub('200 seats', specimen('seatsFigure', () => seatsFigure(ctx)), '12.3 · hover a tier and the other seats dim'),
+      sub('Service scope, wide', html`<div class="sg-scroll" data-qa-ignore="overflow"><div class="sg-wide">${specimen('scopeFigure', () => scopeFigure(ctx, { scene: false }))}</div></div>`, 'Containers 680px and up · on a phone it scrolls sideways inside its frame'),
+      sub('Service scope, narrow', html`<div class="sg-narrow">${specimen('scopeFigure', () => scopeFigure(ctx, { scene: false }))}</div>`, 'Containers under 680px · the numbered legend sits under the plate'),
+      sub('200 seats', specimen('seatsFigure', () => seatsFigure(ctx, { scene: false })), '12.3 · hover a tier and the other seats dim'),
       sub('Bricks on paper', specimen('bricksFigure', () => bricksFigure({ surface: 'paper' })), '12.2 · the /replace/ hero'),
-      sub('Lost map', specimen('lostMap', () => lostMap(ctx)), '12.4 · the 404 page'),
+      sub('Lost map', specimen('lostMap', () => lostMap(ctx, { scene: false })), '12.4 · the 404 page'),
       consulting ? sub('A service figure', specimen('serviceFigure', () => serviceFigure(ctx, consulting)), '13.4 · consulting, two weeks') : null,
     ]);
 

@@ -154,17 +154,17 @@ function lostSvg(L) {
 }
 
 /** The static figure (12.4). ctx.data supplies callLabel() and bookHref(). */
-export function lostMap(ctx, { id = null, className = null, caption = null } = {}) {
+export function lostMap(ctx, { scene = true, id = null, className = null, caption = null } = {}) {
   const places = lostPlaces(ctx);
   const L = lostLayout(places);
-  return html`<figure ${attrs({ class: ['lost', className].filter(Boolean).join(' '), id, 'data-fx-scope': true })}>
+  return html`<figure ${attrs({ class: ['lost', className].filter(Boolean).join(' '), id, 'data-fx-scope': scene })}>
   <div class="lost__plate plate">
     ${raw(lostSvg(L))}
     <nav class="lost__places" aria-label="${LOST_NAV_LABEL}">
       ${L.places.map((p) => html`<a ${attrs({ class: `lost-place lost-place--${p.side}`, href: p.href, 'data-place': p.key })}>${p.label}</a>`)}
     </nav>
     <span class="lost__here" aria-hidden="true">You are here</span>
-    <div class="fx-host lost__fx" data-fx="lost" aria-hidden="true"></div>
+    ${scene ? html`<div class="fx-host lost__fx" data-fx="lost" aria-hidden="true"></div>` : null}
   </div>
   ${caption ? html`<figcaption class="lost__caption">${caption}</figcaption>` : null}
 </figure>`;

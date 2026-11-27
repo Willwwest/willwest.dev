@@ -14,49 +14,34 @@
 // E8, one primary action and a text link, Will's sign-off (headshot), then a ruled list of the
 // places that already answer the page's question (real pages and real links only). Styles in
 // styles/70-stubs.css. Facts policy (REDESIGN.md §2): headings and ledes are COPY-V2 E8 verbatim;
-// names, prices, links and photos come from src/data; prices only through fromPrice().
+// names, links and photos come from src/data.
 
 import { html, attrs } from '../lib/html.mjs';
 import { button, linkArrow, icon } from '../components/ui.mjs';
 import { signoff } from '../components/sections.mjs';
 import { phoenixClock } from '../components/shell.mjs';
-import { callLabel, fromPrice, partners } from '../data/index.mjs';
+import { callLabel, partners } from '../data/index.mjs';
 
 const STATUS = 'Full page in progress';
 
 // --- pieces ----------------------------------------------------------------------------------
 
-// A ruled row: optional service number (01-07 belong to services only, rule 6), the name in
-// Newsreader, a mono meta line or a Franklin line, and a price or an arrow at the end.
-function row({ href, name, meta = null, line = null, no = null, price = null, external = null }) {
-  const ext = external ?? /^https?:\/\//.test(href);
-  const end = price
-    ? html`<span class="stub-list__price"><span class="stub-list__from">from</span> <span class="price">${price}</span></span>`
-    : icon(ext ? 'arrow-out' : 'arrow', { className: 'stub-list__arrow' });
-  return html`<li class="stub-list__item"><a ${attrs({ class: no ? 'stub-list__row stub-list__row--no' : 'stub-list__row', href, rel: ext ? 'noopener' : null })}>
-    ${no ? html`<span class="stub-list__no">${no}</span>` : null}
+// Partner and profile links on the remaining Week 5 stubs.
+function row({ href, name, meta = null, line = null }) {
+  const ext = /^https?:\/\//.test(href);
+  return html`<li class="stub-list__item"><a ${attrs({ class: 'stub-list__row', href, rel: ext ? 'noopener' : null })}>
     <span class="stub-list__main"><span class="stub-list__name">${name}</span>${meta ? html`<span class="stub-list__meta">${meta}</span>` : null}${line ? html`<span class="stub-list__line">${line}</span>` : null}</span>
-    ${end}
+    ${icon(ext ? 'arrow-out' : 'arrow', { className: 'stub-list__arrow' })}
   </a></li>`;
 }
 
-// A service row: number, name, the entry price (fromPrice: 'From $4,000' -> from + $4,000).
-function serviceRow(ctx, slug, line) {
-  const s = ctx.data.serviceBySlug(slug);
-  if (!s) return null;
-  const from = fromPrice(s);
-  const price = from && /^From /.test(from) ? from.slice(5) : null;
-  return row({ href: s.url, name: s.name, no: s.no, line, price });
-}
-
-// The list with its label (opener S: the h2 label and a mono note, a 2px rule over the rows only).
-function list(title, rows, { note = null } = {}) {
+// The list with its section label and a 2px rule over the rows.
+function list(title, rows) {
   const items = rows.filter(Boolean);
   if (!items.length) return null;
   return html`<div class="page-stub__more">
     <div class="page-stub__more-head">
       <h2 class="page-stub__more-title" id="stub-more">${title}</h2>
-      ${note ? html`<p class="page-stub__more-note">${note}</p>` : null}
     </div>
     <ol class="stub-list" role="list" aria-labelledby="stub-more">${items}</ol>
   </div>`;
@@ -79,9 +64,8 @@ function portraitFigure(ctx) {
 
 // The page: dateline, H1, lede, actions and sign-off; beside them from 64em (from 48em for the
 // /about/ portrait, as the home hero) the aside (portrait, notes) or, on pages without one, the
-// ruled list. With both, the list follows the head. signoffLine replaces the sign-off's default
-// line where its Day-1 checkpoint does not apply (COPY-V2 B2).
-function stubPage(ctx, { label, status = STATUS, salutation = null, headline, lede, primary, secondary = null, aside = null, more = null, variant = null, signoffLine = null }) {
+// ruled list. With both, the list follows the head.
+function stubPage(ctx, { label, status = STATUS, salutation = null, headline, lede, primary, secondary = null, aside = null, more = null, variant = null, signoffCopy = {} }) {
   return html`<section ${attrs({ class: variant ? `section page-stub page-stub--${variant}` : 'section page-stub', 'aria-labelledby': 'stub-title' })}>
   <div class="container">
     <div class="page-stub__head">
@@ -95,7 +79,7 @@ function stubPage(ctx, { label, status = STATUS, salutation = null, headline, le
           ${button({ variant: 'primary', ...primary, attrs: { 'data-bottom-bar-yield': true } })}
           ${secondary ? linkArrow(secondary) : null}
         </div>
-        ${signoff(ctx, signoffLine ? { line: signoffLine, className: 'page-stub__signoff' } : { className: 'page-stub__signoff' })}
+        ${signoff(ctx, { ...signoffCopy, className: 'page-stub__signoff' })}
       </div>
       ${aside || more ? html`<div class="page-stub__aside">${aside || more}</div>` : null}
     </div>
@@ -106,19 +90,8 @@ function stubPage(ctx, { label, status = STATUS, salutation = null, headline, le
 
 const stub = (path, title, description, render) => ({ path, title, description, noindex: true, stub: true, render });
 
-// The sign-off's default line names the Day-1 checkpoint "on every build" (COPY-V2 C1), which
-// suits site-wide pages. Training never shows the checkpoint (B2), so /training/ says only what
-// holds for it, built from guaranteesFor(); partner offerings are quoted on request, so their
-// pages promise no quote time and say when Will replies instead.
-function guaranteeLine(ctx, slug) {
-  const held = new Map(ctx.data.guaranteesFor(slug).map((g) => [g.key, g.title]));
-  const quote = held.get('quote-24h');
-  const fixed = held.get('fixed-price');
-  if (!quote || !fixed) return null;
-  return `${quote}, and the ${fixed.charAt(0).toLowerCase()}${fixed.slice(1)}.`;
-}
-const replyLine = (ctx) => `${ctx.site.replyNote}.`;
-const seePrices = { label: 'See prices', href: '/pricing/' };
+const partnerSignoff = (ctx) => ({ line: `${ctx.site.replyNote}.` });
+const seePrices = { label: 'See prices', href: '/#prices' };
 const call20 = (ctx) => ({ label: callLabel('a 20-minute call'), href: ctx.bookHref() });
 
 // COPY-V2 E8: label, H1, lede per partner page, keyed by slug.
@@ -151,21 +124,6 @@ const partnerRow = (p) => {
   return row({ href: `/partners/${p.slug}/`, name: p.name, meta: copy.label || p.category, line: copy.line || null });
 };
 
-// Work links (COPY-V2 B1 labels) with the item's own context line from work.mjs.
-function workRows(ctx) {
-  const items = ctx.data.work || [];
-  const keynote = items.find((w) => w.slug === 'domopalooza-keynote-build');
-  const audit = items.find((w) => w.slug === 'domo-ai-pipeline-audit');
-  const source = keynote && (keynote.links || []).find((l) => /github\.com/.test(l.href));
-  const social = ctx.site.social || {};
-  return [
-    social.youtube && row({ href: social.youtube, name: 'Watch the keynote', meta: keynote ? keynote.context : null }),
-    audit && row({ href: audit.href, name: 'Read the audit', meta: audit.context }),
-    source && row({ href: source.href, name: 'Source on GitHub', meta: keynote.context }),
-    social.spotify && row({ href: social.spotify, name: 'Listen to the episode', meta: 'Podcast episode' }),
-  ];
-}
-
 const partnerStubs = (partners) =>
   partners.map((p) => {
     const copy = PARTNER_COPY[p.slug] || {};
@@ -175,7 +133,7 @@ const partnerStubs = (partners) =>
         headline: p.name,
         lede: copy.lede || p.subline,
         primary: { label: callLabel(copy.call || 'a call'), href: ctx.bookHref(p.slug) },
-        signoffLine: replyLine(ctx),
+        signoffCopy: partnerSignoff(ctx),
         more: list('Other partners', [
           ...ctx.data.partners.filter((o) => o.slug !== p.slug).map(partnerRow),
           row({ href: '/partners/', name: 'All partners', meta: 'Each quoted on request' }),
@@ -189,7 +147,7 @@ const partnerStubs = (partners) =>
 function bookPage(ctx) {
   const email = ctx.site.email;
   const byKey = new Map((ctx.data.guarantees || []).map((g) => [g.key, g]));
-  const notes = ['quote-24h', 'fixed-price', 'day-one'].map((k) => byKey.get(k)).filter(Boolean);
+  const notes = ['fixed-price', 'day-one'].map((k) => byKey.get(k)).filter(Boolean);
   const aside = html`<div class="page-stub__notes">
     <h2 class="page-stub__notes-title">What happens next</h2>
     <ol class="stub-notes" role="list">
@@ -204,36 +162,13 @@ function bookPage(ctx) {
     lede: 'Send a line about the project and what has blocked it so far. A written, fixed quote comes back within 24 hours, and I read every message myself.',
     primary: { label: `Email ${email}`, href: `mailto:${email}` },
     secondary: seePrices,
+    signoffCopy: { lead: ctx.site.name, line: null },
     aside,
   });
 }
 
 export default [
   // /services/, the six /services/<slug>/ pages and /consulting/ are real pages: src/pages/services.mjs.
-  stub('/replace/', 'Replace SaaS', 'Which SaaS tools to replace with an app you own and which to keep: six replacement playbooks and a calculator that runs on your own numbers.', (ctx) =>
-    stubPage(ctx, {
-      label: 'Replace SaaS',
-      headline: 'The build-versus-buy line moved.',
-      // E8's second sentence points at the calculator, which arrives with the full page.
-      lede: 'Most core SaaS functions a company pays for every month can now be rebuilt and owned outright.',
-      primary: call20(ctx),
-      secondary: seePrices,
-      more: list('Related services', [
-        serviceRow(ctx, 'saas-replacement', "Rebuild a per-seat tool as an app you own, or find out it's worth keeping."),
-        serviceRow(ctx, 'agentic-workflows', "I map one team's repeat work and put the best target on an agent."),
-      ]),
-    }),
-  ),
-  stub('/work/', 'Work', 'Work by Will West: five agents built live in the Domopalooza 2026 CEO keynote, a live mortgage pipeline audit, and a website for a Glendale coffee shop.', (ctx) =>
-    stubPage(ctx, {
-      label: 'Work',
-      headline: 'Recent work',
-      lede: 'Five agents built live in the Domopalooza 2026 CEO keynote, a live mortgage pipeline audit and a website for a coffee shop in Glendale. Each links to its video, source or write-up.',
-      primary: call20(ctx),
-      secondary: { label: 'All services', href: '/services/' },
-      more: list('Links to the work', workRows(ctx), { note: ctx.data.workNote || 'Built at Domo and through independent consulting.' }),
-    }),
-  ),
   stub('/partners/', 'Partners', 'Card processing through Blue Finch, local or private model inference through Go.AI, and BI and team builds with ClearSquare, offered by Will West.', (ctx) =>
     stubPage(ctx, {
       label: 'Partners',
@@ -241,24 +176,11 @@ export default [
       lede: 'Three offerings that come through partners, each quoted on request.',
       primary: call20(ctx),
       secondary: { label: 'All services', href: '/services/' },
+      signoffCopy: partnerSignoff(ctx),
       more: list('Partner pages', ctx.data.partners.map(partnerRow)),
     }),
   ),
   ...partnerStubs(partners),
-  stub('/training/', 'AI training for teams of up to 200', 'Hands-on AI training for teams of up to 25, 75 or 200 people, plus hosted hackathons, with published prices and exercises built on your own tools.', (ctx) =>
-    stubPage(ctx, {
-      label: 'Training and hackathons',
-      headline: 'Hands-on AI training for up to 200 people.',
-      lede: 'Sessions on the tools your teams already use, half or full day, on site or remote. Hackathons where mixed teams build working prototypes on real data.',
-      primary: { label: callLabel('a training call'), href: ctx.bookHref('ai-training') },
-      secondary: seePrices,
-      signoffLine: guaranteeLine(ctx, 'ai-training'),
-      more: list('Related services', [
-        serviceRow(ctx, 'ai-training', 'Hands-on sessions on your own tools, for teams of up to 25, 75 or 200.'),
-        serviceRow(ctx, 'hackathons', 'Mixed teams build working prototypes on real data in one or two days.'),
-      ]),
-    }),
-  ),
   stub('/about/', 'About', 'Will West came to engineering through sales, at Milwaukee Tool and Turo, then built a 67-person AI delivery practice from zero at Domo.', (ctx) =>
     stubPage(ctx, {
       variant: 'about',

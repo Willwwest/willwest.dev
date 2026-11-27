@@ -1,0 +1,237 @@
+/* /training/ · The room, session rates, field photographs and hosted event. */
+
+.trn-hero {
+  padding-block: var(--section-y-tight);
+}
+
+.trn-hero__grid {
+  align-items: start;
+  row-gap: var(--space-8);
+}
+
+.trn-hero__text .h1 {
+  margin-block: var(--space-5) var(--space-4);
+  max-width: 14ch;
+}
+
+.trn-hero__links {
+  margin-top: var(--space-4);
+  gap: var(--space-2) var(--space-5);
+}
+
+.trn-hero__seats .seats-tier {
+  grid-template: 'swatch name' '. size' / 12px minmax(0, 1fr);
+  min-height: var(--tap);
+}
+
+@container seats (min-width: 17rem) {
+  .trn-hero__seats .seats-tier {
+    grid-template: 'swatch name size' / 12px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.trn-rate {
+  margin-top: var(--space-4);
+  container: rates / inline-size;
+}
+
+.trn-rates {
+  align-items: start;
+  row-gap: var(--space-5);
+}
+
+.trn-rates__terms .notes {
+  margin-top: var(--space-2);
+}
+
+.trn-rates__terms .notes__no {
+  color: var(--ink-3);
+}
+
+.trn-rate__tier {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.trn-rate__tier .seats-tier__swatch {
+  flex: none;
+}
+
+.trn-includes__grid,
+.trn-sessions__grid {
+  align-items: start;
+  row-gap: var(--space-6);
+}
+
+.trn-includes__copy p + p,
+.trn-sessions__intro p {
+  margin-top: var(--space-4);
+}
+
+.trn-event__case-note {
+  display: block;
+}
+
+.trn-event__stage .photo-pair__img {
+  aspect-ratio: 4 / 3;
+}
+
+.trn-sessions__pair .photo-pair__item .photo-pair__frame {
+  max-width: 528px;
+}
+
+.trn-event .offer__price {
+  white-space: normal;
+}
+
+.trn-event .shead__title {
+  overflow-wrap: anywhere;
+}
+
+.trn-event__grid {
+  align-items: start;
+  margin-top: var(--space-6);
+  row-gap: var(--space-10);
+}
+
+.trn-event__run .steps {
+  margin-top: var(--space-5);
+}
+
+.trn-event__stage .photo-pair__frame {
+  max-width: 640px;
+}
+
+@media (min-width: 48em) {
+  .trn-hero__text .h1 {
+    max-width: 17ch;
+  }
+
+  .trn-hero__text,
+  .trn-event__offer {
+    grid-column: 1 / 7;
+  }
+
+  .trn-hero__seats,
+  .trn-event__grid > .sfig {
+    grid-column: 7 / -1;
+  }
+
+  .trn-rates__table,
+  .trn-rates__terms {
+    grid-column: 1 / -1;
+  }
+
+  .trn-rate .price-table__table tbody th[scope="row"] {
+    width: auto;
+  }
+
+  .trn-rate .price-table__time {
+    white-space: normal;
+    width: 8.5em;
+  }
+
+  .trn-includes__intro {
+    grid-column: 1 / 5;
+  }
+
+  .trn-includes__copy {
+    grid-column: 5 / -1;
+    max-width: var(--measure);
+  }
+
+  .trn-sessions__intro {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: baseline;
+    gap: var(--grid-gap);
+  }
+
+  .trn-sessions__intro p {
+    margin-top: 0;
+  }
+
+  .trn-sessions__pair {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .trn-event__grid {
+    row-gap: var(--section-y-tight);
+  }
+
+  .trn-event__run {
+    grid-column: 7 / -1;
+    grid-row: 2;
+  }
+
+  .trn-event__stage {
+    grid-column: 1 / 7;
+    grid-row: 2;
+  }
+}
+
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .trn-hero__text .h1 {
+    font-size: calc(var(--text-display) * .90);
+  }
+}
+
+@media (min-width: 64em) {
+  .trn-includes__intro {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-6));
+  }
+
+  .trn-sessions__pair {
+    grid-column: 1 / 9;
+    grid-row: 1;
+  }
+
+  .trn-sessions__intro {
+    display: block;
+    grid-column: 9 / -1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .trn-sessions__intro p {
+    margin-top: var(--space-4);
+  }
+
+  .trn-event__offer,
+  .trn-event__stage {
+    grid-column: 1 / 6;
+  }
+
+  .trn-event__grid > .sfig,
+  .trn-event__run {
+    grid-column: 7 / -1;
+  }
+}
+
+@media (min-width: 80em) {
+  .trn-hero__seats {
+    align-self: center;
+  }
+
+  .trn-rates__table {
+    grid-column: 1 / 9;
+  }
+
+  .trn-rates__terms {
+    grid-column: 9 / -1;
+    align-self: end;
+    padding-bottom: var(--space-4);
+  }
+}
+
+@container rates (min-width: 43rem) {
+  .trn-rate .price-table__time {
+    width: 11rem;
+    white-space: nowrap;
+  }
+}

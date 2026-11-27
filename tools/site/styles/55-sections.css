@@ -610,6 +610,9 @@
 }
 
 .letter__email {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   color: var(--ink-1);
 }
 
@@ -640,6 +643,11 @@
   font-weight: 400;
   line-height: 1.2;
   color: var(--ink-1);
+}
+
+.meta-part {
+  display: inline-block;
+  max-width: 100%;
 }
 
 .letter__where {
@@ -834,6 +842,32 @@
   object-fit: cover;
 }
 
+/* A crop of the photo linked from its caption (photoDetailNote(), 9.3): on its own line. The
+   caption column can be narrower than the label (about 214px at 64em on a service band), so the
+   link sets inline: a wrapped label keeps its arrow after the last word instead of at the
+   column's far edge. The block padding keeps the 44px target (14.1). */
+.photo-pair__detail {
+  display: block;
+}
+
+.photo-pair__detail .link-arrow {
+  display: inline-block;
+  padding-block: calc((var(--tap) - 1.2em) / 2);
+  text-wrap: balance;
+}
+
+/* A word joiner (U+2060) after the last word: no line break between it and the arrow, so the
+   arrow never wraps alone. */
+.photo-pair__detail .link-arrow__label::after {
+  content: "\2060";
+}
+
+.photo-pair__detail .link-arrow .icon {
+  display: inline-block; /* 10-base.css sets svg to block */
+  margin-left: 6px;
+  vertical-align: -.05em;
+}
+
 /* Sharpness caps for phone shots (9.2): 0.6 x the source width. */
 .photo-pair__item[data-cap="432"] .photo-pair__frame,
 .story__media[data-cap="432"] { max-width: 432px; }
@@ -876,6 +910,7 @@
    the extra back */
 .rate-card__link {
   display: inline-flex;
+  gap: .45em;
   align-items: center;
   min-height: 44px;
   margin-block: -11px;
@@ -885,6 +920,24 @@
   text-decoration-thickness: 1.5px;
   text-underline-offset: 5px;
   transition: text-decoration-color var(--dur-1) var(--ease-out);
+}
+
+@media (max-width: 47.99em) {
+  .rate-card__link { margin-block: 0; }
+
+  @container rates (max-width: 18rem) {
+    .rate-card__link {
+      font-size: 1.125rem;
+      gap: .35em;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+.rate-card__no {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
 }
 
 .rate-card__link:focus-visible {

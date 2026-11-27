@@ -57,8 +57,7 @@ export function mount(host, kind, { onDown = () => {} } = {}) {
 
   function relayout() {
     if (!st.resize()) return false;
-    anim.now();
-    return true;
+    return anim.now();
   }
 
   function goLive() {

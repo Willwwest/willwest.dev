@@ -8,11 +8,9 @@
 // 51-services.css (.sfig is the query container), so the same markup serves cols 7–12 at 1440,
 // the full-width figure on tablets and the phone column.
 //
-//   serviceFigure(ctx, service)  the figure servicePage() puts in the hero, or null when there is
-//                                nothing to ship (a WS5 stub marked data-stub, a missing photo)
-//   figureScenes(service, ctx)   the three.js scenes the figure asks for: only once WS5's figure
-//                                carries its .fx-host[data-fx] (until then the static SVG is the
-//                                complete design and the page loads no fx boot)
+//   serviceFigure(ctx, service)  the figure servicePage() puts in the hero, or null when
+//                                no capture is available.
+//   figureScenes(service)       the scene required by this service figure.
 //
 // 01 websites 'page-markup'     the Third Strand capture with callouts A–D (B is the red one)
 // 02 FDE 'stack'                where the work sits: six ruled bands, red bracket "I hit these early"
@@ -153,7 +151,7 @@ function judgingSheet(ctx, service) {
   const body = html`<div class="jsheet">
     <div class="jsheet__paper">
       <p class="jsheet__head"><span class="jsheet__title">${head}</span><span class="jsheet__sub">Judging sheet</span></p>
-      <!-- QA: on the narrowest phones the four columns may not fit; the sheet then scrolls inside the plate (data-qa-ignore), never the page. -->
+      <!-- QA: on phones the four columns scroll within this keyboard-focusable plate (data-qa-ignore). -->
       <div class="jsheet__scroll" role="region" aria-label="Judging sheet" tabindex="0" data-qa-ignore="overflow">
         <table class="jsheet__table">
           <caption class="visually-hidden">${head}: an example judging sheet with empty scores</caption>
@@ -197,20 +195,14 @@ function twoWeeks(ctx, service) {
 }
 
 // --- WS5 figures ---------------------------------------------------------------------------------
-// bricks and seats come from WS5's modules. While either is a Phase 0 stub (data-stub), the hero
-// shows no figure rather than an empty plate (PHASE0.md: never ship a stub).
-const isStub = (markup) => /\bdata-stub=/.test(String(markup));
-
 // 04: the bricks on a night plate (51-services.css paints the plate; the caption sits on paper).
 function bricks(ctx, service) {
-  const fig = bricksFigure({ surface: 'night', caption: service.fig.caption, className: 'sfig-bricks' });
-  return isStub(fig) ? null : fig;
+  return bricksFigure({ surface: 'night', caption: service.fig.caption, className: 'sfig-bricks' });
 }
 
 // 05: the 200 seats with the three tier rows (they link to the cost block on this page).
 function seats(ctx, service) {
-  const fig = seatsFigure(ctx, { tiers: true, href: '#cost', caption: service.fig.caption, className: 'sfig-seats' });
-  return isStub(fig) ? null : fig;
+  return seatsFigure(ctx, { tiers: true, href: '#cost', caption: service.fig.caption, className: 'sfig-seats' });
 }
 
 const FIGURES = {
@@ -232,10 +224,8 @@ export function serviceFigure(ctx, service) {
   return draw(ctx, service);
 }
 
-/** The three.js scenes a service page needs: the figure's scene once its markup has a host for it. */
-export function figureScenes(service, ctx = null) {
+/** Scene entry points for the two service figures with live hosts. */
+export function figureScenes(service) {
   const scene = SCENES[service.figure];
-  if (!scene) return [];
-  const fig = service.figure === 'bricks' ? bricks(ctx, service) : seats(ctx, service);
-  return fig && new RegExp(`data-fx="${scene}"`).test(String(fig)) ? [scene] : [];
+  return scene ? [scene] : [];
 }

@@ -152,7 +152,7 @@ export const photos = [
     srcAvifSmall: '/assets/field-mainstage-440.ace3333a.avif',
     srcAvifSmallWidth: 440,
     alt: 'A Domopalooza mainstage hall filling before a session',
-    caption: 'Domopalooza mainstage',
+    caption: 'Domopalooza mainstage. A mainstage hall filling before a session.',
     width: 1000,
     height: 750,
   },
