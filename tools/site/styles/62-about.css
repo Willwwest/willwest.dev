@@ -22,6 +22,7 @@
 }
 
 .abt-hero__portrait .caption { margin-inline: var(--gutter); }
+.abt-hero__source { display: block; margin-top: 8px; }
 
 .abt-practice {
   align-items: center;
@@ -31,12 +32,16 @@
 
 .abt-practice__number {
   display: flex;
+  flex-wrap: wrap;
+  container-type: inline-size;
   align-items: baseline;
   gap: 12px;
   border-bottom: 1px solid var(--line-2);
   padding-top: .14em;
   font-size: var(--text-poster);
 }
+
+.abt-practice__number .poster { font-size: min(var(--text-poster), 92cqi); }
 
 .abt-practice__copy h2 { font-size: var(--text-2xl); max-width: 22ch; }
 .abt-practice__copy p {
@@ -50,14 +55,7 @@
   padding-bottom: var(--section-y);
 }
 
-.abt-career__margin {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.abt-career__field { width: min(44%, 144px); }
+.abt-career__field { width: min(100%, 216px); }
 .abt-career__field img,
 .abt-role__photo img { width: 100%; }
 
@@ -77,6 +75,7 @@
 .abt-role__copy h3 { margin-block: 12px 8px; font-size: 1.5rem; }
 .abt-role__body { max-width: 42ch; font-size: .9375rem; }
 .abt-role__photo { width: min(100%, 240px); }
+.abt-role__photo img { aspect-ratio: 3 / 2; object-fit: cover; }
 .abt-role__photo .caption,
 .abt-career__field .caption { margin-top: 8px; }
 
@@ -84,6 +83,7 @@
 .abt-media .story + .story { border-top: 1px solid var(--line); padding-top: 20px; }
 .abt-media .story__title { max-width: 24ch; }
 .abt-media h2 { max-width: none; }
+.abt-media__header .meta { margin-top: 12px; }
 
 .abt-skills {
   align-items: start;
@@ -118,13 +118,13 @@
   .abt-practice__number { grid-column: 1 / 6; }
   .abt-practice__copy { grid-column: 6 / -1; }
 
-  .abt-career__roles { grid-column: 4 / -1; }
-  .abt-career__margin { grid-column: 1 / 4; display: block; }
-  .abt-career__field { margin-top: 28px; width: min(100%, 216px); }
+  .abt-career__roles,
+  .abt-career__field { grid-column: 4 / -1; }
+  .abt-career__heading { grid-column: 1 / 4; }
   .abt-role { grid-template-columns: minmax(0, 1fr) minmax(150px, 35%); }
   .abt-role__photo { justify-self: end; }
 
-  .abt-media h2 { grid-column: 1 / -1; }
+  .abt-media__header { grid-column: 1 / -1; }
   .abt-media .story { grid-column: span 6; }
   .abt-media .story + .story { border-top: 0; padding-top: 0; }
 
@@ -135,14 +135,29 @@
 @media (min-width: 64em) {
   .abt-practice__copy { grid-column-start: 7; }
 
-  .abt-career__margin { position: sticky; top: calc(var(--header-h) + 24px); }
-  .abt-career__roles { grid-column-start: 5; }
+  .abt-career__heading { position: sticky; top: calc(var(--header-h) + 24px); }
+  .abt-career__roles,
+  .abt-career__field { grid-column-start: 5; }
 
   .abt-media .story:first-of-type { grid-column: 1 / 7; }
   .abt-media .story + .story { grid-column: 8 / -1; }
 }
 
 @media (min-width: 48em) and (max-width: 63.99em) {
+  .abt-hero__portrait { grid-row: 1; }
+  .abt-hero__opening { align-self: center; }
+  .abt-hero__copy {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--grid-gap);
+    max-width: none;
+    padding-block: 28px 0;
+  }
+  .abt-hero__copy .signoff { margin-top: 0; }
+
+  .abt-practice { align-items: start; }
   .abt-practice__number { grid-column: 1 / 7; }
   .abt-practice__copy { grid-column: 7 / -1; }
 }

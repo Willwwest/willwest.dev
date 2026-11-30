@@ -12,7 +12,8 @@ function bookingForm(ctx) {
     size: 'lg',
     attrs: { 'data-bottom-bar-yield': true },
   };
-  return html`<form class="bk-form" id="project-note" tabindex="-1" method="dialog" data-book-form data-bottom-bar-yield aria-labelledby="book-title">
+  return html`<form class="bk-form" id="project-note" tabindex="-1" method="dialog" data-book-form aria-labelledby="book-title">
+    ${ctx.site.bookingUrl ? null : html`<p class="bk-instruction">To arrange a call, send me the draft that opens in your email app.</p>`}
     <fieldset class="bk-fields" data-book-fields disabled>
       <legend class="visually-hidden">Project details</legend>
       ${field({ id: 'book-name', name: 'name', label: 'Name', autocomplete: 'name' })}
@@ -28,7 +29,7 @@ function bookingForm(ctx) {
       <p class="bk-deadline">A written, fixed quote comes back within 24 hours, and I read every message myself.</p>
     </div>
     <div role="status" aria-atomic="true">
-      <p class="form-error bk-error" data-book-error hidden>Shorten the draft to fit the email link, or copy your text into an email to <a href="mailto:${email}">${email}</a>.</p>
+      <p class="form-note bk-error" data-book-error hidden>For a longer draft, copy your answers into an email to <a href="mailto:${email}">${email}</a>.</p>
     </div>
   </form>`;
 }

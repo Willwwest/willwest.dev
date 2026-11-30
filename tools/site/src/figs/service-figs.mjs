@@ -22,7 +22,7 @@
 
 import { html, attrs, nobreak } from '../lib/html.mjs';
 import { bricksFigure } from './bricks.mjs';
-import { seatsFigure } from './seats.mjs';
+import { seatsFigure, tierPriceHref } from './seats.mjs';
 
 const cls = (...parts) => parts.filter(Boolean).join(' ');
 
@@ -200,9 +200,9 @@ function bricks(ctx, service) {
   return bricksFigure({ surface: 'night', caption: service.fig.caption, className: 'sfig-bricks' });
 }
 
-// 05: the 200 seats with the three tier rows (they link to the cost block on this page).
+// 05: the 200 seats with the three tier rows (each links to its own amount on this page).
 function seats(ctx, service) {
-  return seatsFigure(ctx, { tiers: true, href: '#cost', caption: service.fig.caption, className: 'sfig-seats' });
+  return seatsFigure(ctx, { tiers: true, href: tierPriceHref(''), caption: service.fig.caption, className: 'sfig-seats' });
 }
 
 const FIGURES = {

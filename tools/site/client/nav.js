@@ -255,7 +255,7 @@ function initFocusClearance(barEl, headerEl) {
 // data-bottom-bar-yield, e.g. the home hero's call button), the bottom bar stays out of the way,
 // so a phone never shows two "Set up a call" buttons at once. It slides in once that button
 // scrolls away or slips under the sticky header. The bar stays while it holds keyboard focus
-// (CSS :focus-within). Without JS (or IntersectionObserver) the bar simply stays.
+// (CSS :focus-within). Until observation is active, the footer carries both links.
 
 function initActionYield() {
   const marks = document.querySelectorAll('[data-bottom-bar-yield]');
@@ -284,5 +284,6 @@ function initActionYield() {
     marks.forEach((m) => io.observe(m));
   }
   observe();
+  root.classList.add('has-action-bar');
   matchMedia(DESKTOP_NAV).addEventListener('change', observe);
 }

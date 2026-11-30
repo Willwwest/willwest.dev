@@ -13,7 +13,7 @@
 import { html } from '../lib/html.mjs';
 import { button, sectionHead, linkArrow, logoStrip, notes, steps } from '../components/ui.mjs';
 import { partnerCard, ctaBand, serviceIndex } from '../components/sections.mjs';
-import { servicePage, serviceTerm } from '../components/service-page.mjs';
+import { servicePage, serviceTerm, linkedText } from '../components/service-page.mjs';
 import { figureScenes } from '../figs/service-figs.mjs';
 import { services, serviceBySlug, priceFor, callLabel, guarantees } from '../data/index.mjs';
 
@@ -79,6 +79,11 @@ const HUB = {
   terms: { title: 'Service terms' },
   start: {
     title: "Where to start if you're not sure",
+    // D3 body, split at its two conditions; the named sprint links to its service page.
+    paths: [
+      { if: 'If the question is whether an idea works on your data,', then: 'start with a one-week Idea Sprint for a working prototype, the risks in writing and a fixed quote for the build.', label: 'one-week Idea Sprint', slug: 'forward-deployed-engineering' },
+      { if: 'If the question is where AI fits at all,', then: 'start with the two-week strategy sprint.', label: 'two-week strategy sprint', slug: 'consulting' },
+    ],
     steps: [
       { body: 'Tell me the workflow, where its data lives and who will own it.' },
       { body: "I'll say which service fits, or that none does yet." },
@@ -121,14 +126,12 @@ function hubOpening(ctx) {
 
 // D3: two paths split by a hairline, the three steps under both, then the call.
 function hubStart(ctx) {
-  const fde = serviceBySlug('forward-deployed-engineering');
   const consulting = serviceBySlug('consulting');
   return html`<section class="section svc-start" aria-labelledby="start-title">
   <div class="container">
     ${sectionHead({ type: 'titled', title: HUB.start.title, id: 'start-title', className: 'svc-start__head' })}
     <div class="svc-start__paths">
-      <p class="svc-start__path"><strong class="svc-start__if">If the question is whether an idea works on your data,</strong> start with a <a class="svc-start__link" href="${fde.url}">one-week Idea Sprint</a> for a working prototype, the risks in writing and a fixed quote for the build.</p>
-      <p class="svc-start__path"><strong class="svc-start__if">If the question is where AI fits at all,</strong> start with the <a class="svc-start__link" href="${consulting.url}">two-week strategy sprint</a>.</p>
+      ${HUB.start.paths.map((p) => html`<p class="svc-start__path"><strong class="svc-start__if">${p.if}</strong> ${linkedText(p.then, { label: p.label, href: serviceBySlug(p.slug).url }, { className: 'svc-start__link svc-link' })}</p>`)}
     </div>
     <div class="svc-start__then">
       ${steps(HUB.start.steps, { className: 'svc-start__steps' })}

@@ -162,6 +162,20 @@
   }
 }
 
+/* A plain email address in running text is that sentence's action (the no-JS pricing fallback,
+   the booking draft note). On phones its line grows to the full 44px tap target (14.1), so the
+   hit area never overlaps the line above or below; the address is one word, so it never splits. */
+@media (width < 48em) {
+  :where(p) > a[href^="mailto:"]:not([class]) {
+    display: inline-block;
+    align-content: center;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Focus is ink, never red (4.3): one 2px ring, keyboard only. On night it is --on-night-1
    (.section--night redefines --focus). */
 :focus-visible {

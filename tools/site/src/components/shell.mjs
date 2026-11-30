@@ -27,9 +27,11 @@ const replyNote = (ctx) => ctx.site.replyNote || 'Usually replies same day';
 // hero and the closing letter already pass (?topic=websites); null elsewhere.
 const pageService = (ctx) => services(ctx).find((s) => s.url === ctx.page.path) || null;
 // On the booking page a same-document jump keeps the topic and any written answers.
-const pageBook = (ctx, topic = pageService(ctx)?.slug) => ctx.page.path === '/book/' && !ctx.site.bookingUrl
-  ? '#project-note'
-  : ctx.bookHref(topic);
+function pageBook(ctx) {
+  if (ctx.page.path === '/book/' && !ctx.site.bookingUrl) return '#project-note';
+  const topic = pageService(ctx) || ctx.data.partners?.find((partner) => ctx.page.path === `/partners/${partner.slug}/`);
+  return ctx.bookHref(topic?.slug);
+}
 
 // aria-current: "page" on the exact page, "true" on the section a page belongs to.
 export function currentFor(href, ctx) {
@@ -147,7 +149,7 @@ export function mobileMenu(ctx) {
 // on screen (nav.js). Every price link in the bar opens the full rate card (R13).
 export function bottomBar(ctx) {
   const service = pageService(ctx);
-  const prices = { href: '/pricing/', label: service ? 'See prices' : 'Pricing' };
+  const prices = { href: ctx.page.path === '/pricing/' ? '#rates' : '/pricing/', label: service ? 'See prices' : 'Pricing' };
   return html`<nav class="bottom-bar" aria-label="Quick actions">
   ${button({ label: callLabel(), href: pageBook(ctx), variant: 'primary', block: true, className: 'bottom-bar__btn bottom-bar__btn--call' })}
   ${button({ label: prices.label, href: prices.href, variant: 'outline', block: true, className: 'bottom-bar__btn', attrs: { 'aria-current': service ? false : currentFor(prices.href, ctx) } })}
@@ -191,7 +193,7 @@ export function footer(ctx) {
   const serviceLinks = services(ctx).map((s) => link({ label: s.name, href: s.url, no: s.no }));
   const start = [
     // The footer's own call link: while it is on screen the phone bar steps aside (one call action at a time).
-    link({ label: callLabel(), href: pageBook(ctx, null), yield: true }),
+    link({ label: callLabel(), href: pageBook(ctx), yield: true }),
     site.email ? link({ label: site.email, href: `mailto:${site.email}` }) : null,
     html`<li class="site-footer__reply">${replyNote(ctx)}</li>`,
   ];

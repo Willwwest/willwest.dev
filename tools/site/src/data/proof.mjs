@@ -222,7 +222,7 @@ export const careerFieldPhoto = photos.find((photo) => photo.key === 'logisteed'
 // Career timeline for /about/ (legacy "Background"). fullSrc is image data, never a link.
 export const career = [
   {
-    era: '2015 – 2017 · Milwaukee Tool',
+    era: '2015–2017 · Milwaukee Tool',
     title: '#1 U.S. Sales Representative',
     body: 'I grew a 250-account distributor territory 130%, past $1M a year. I learned to read what a buyer needs and what their team will adopt.',
     photo: {
@@ -234,7 +234,7 @@ export const career = [
     },
   },
   {
-    era: '2020 – 2022 · Turo',
+    era: '2020–2022 · Turo',
     title: 'Senior Account Executive',
     body: 'I grew top accounts past $100K a month and won Account Manager MVP and a SOAR award.',
     photo: {
@@ -246,7 +246,7 @@ export const career = [
     },
   },
   {
-    era: '2022 – 2024 · Turo',
+    era: '2022–2024 · Turo',
     title: 'Host Success Team Lead',
     body: 'I led nine to thirteen Host Success Managers on the largest account book in the company.',
     photo: {
@@ -258,7 +258,7 @@ export const career = [
     },
   },
   {
-    era: '2024 – 2025 · Turo',
+    era: '2024–2025 · Turo',
     title: 'Data Analyst',
     body: 'I led the company-wide migration from Salesforce and Tableau to Domo and built the Redshift logic underneath.',
     photo: {
@@ -270,7 +270,7 @@ export const career = [
     },
   },
   {
-    era: '2025 – 2026 · Domo',
+    era: '2025–2026 · Domo',
     title: 'Senior Technical Consultant',
     body: 'I built custom applications and API connectors for enterprise accounts on fixed-timeline contracts.',
     photo: {

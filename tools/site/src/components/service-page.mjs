@@ -16,7 +16,7 @@
 //   #how        instructions B   numbered list cols 1–7, the duration note cols 9–12 (FDE: + the ruler)
 //   #proof      band         D   inset --bg-1 band (SaaS: the night band with the playbook ledger)
 //   [#inside]   nameplates   B   consulting only, between the proof band (D) and the cost sidebar (S)
-//   #cost       sidebar      S   h2, lede, line, guarantees as numbered notes, primary; offer columns
+//   #cost       sidebar      S   h2, line, a link to the hero amount, notes, primary; offer columns
 //   #faq        list         B   "Questions", max 4
 //   #related    compact      S   compact index (+ #partners nameplates when the page names one)
 //   letter                   E   ctaBand() with the page's salutation
@@ -25,7 +25,7 @@
 
 import { html, attrs, nobreak } from '../lib/html.mjs';
 import { button, faq, sectionHead, linkArrow, notes, steps, ruler, priceText, cx } from './ui.mjs';
-import { workCard, partnerCard, ctaBand, priceCards, serviceIndex, printout, photoBand, photoDetailNote, caption } from './sections.mjs';
+import { workCard, partnerCard, ctaBand, priceCards, serviceIndex, printout, photoBand, caption } from './sections.mjs';
 import { serviceFigure } from '../figs/service-figs.mjs';
 
 // The heading states the deadline. Its body names the written trigger once beside the offer.
@@ -34,12 +34,17 @@ export function serviceTerm(g) {
   return { title: g.title, body };
 }
 
-// Link an approved phrase without putting HTML in the service data.
-function linkedText(text, link) {
+// Link an approved phrase without putting HTML in the service data (COPY-V2 E8: the phrase itself
+// is the link). Phones give the link a 44px box in its line (.svc-link, 51-services.css); the
+// punctuation that closes the phrase stays on the link's line.
+export function linkedText(text, link, { className = 'svc-link' } = {}) {
   if (!link) return nobreak(text);
   const at = text.indexOf(link.label);
   if (at < 0) throw new Error(`Missing service link phrase: ${link.label}`);
-  return html`${nobreak(text.slice(0, at))}<a href="${link.href}">${link.label}</a>${nobreak(text.slice(at + link.label.length))}`;
+  const rest = text.slice(at + link.label.length);
+  const close = (rest.match(/^[.,;:!?)]+/) || [''])[0];
+  const a = html`<a ${attrs({ class: className, href: link.href })}>${link.label}</a>`;
+  return html`${nobreak(text.slice(0, at))}${close ? html`<span class="nowrap">${a}${close}</span>` : a}${nobreak(rest.slice(close.length))}`;
 }
 
 // A <picture> for a proof.mjs photo (AVIF srcset + JPEG), width/height always set (CLS 0).
@@ -83,8 +88,15 @@ function crumb(service) {
 </nav>`;
 }
 
+// Every printed price has a stable target, #price-<pricing key> (R9: each amount prints once per
+// page, so links to an offer land where its amount is). Rows priced in the hero spec block are
+// those below; the others are the cost block's offer columns.
+const priceId = (key) => `price-${key}`;
+const heroPriced = (service) => [service.pricingKeys[0], service.specThen].filter(Boolean);
+
 // The spec block (13.3, E0): Start with · Price · Timeline. Read from the entry row
 // (pricingKeys[0]); websites adds its monthly row under the timeline ("then $300–$900/mo").
+// The entry's target is the whole block, so a visitor lands on the offer, price and timeline.
 function spec(ctx, service) {
   const rows = ctx.data.pricingForService(service.slug);
   const entry = rows[0];
@@ -93,9 +105,9 @@ function spec(ctx, service) {
   const cells = [
     { k: 'Start with', v: service.startWith || entry.offer, key: 'offer' },
     { k: 'Price', v: priceText(entry.priceLabel, { className: 'svc-spec__price' }), key: 'price' },
-    { k: 'Timeline', v: html`<span class="svc-spec__time">${entry.timeline}</span>${then ? html`<span class="svc-spec__then">then ${priceText(then.priceLabel, { className: 'svc-spec__then-price' })}</span>` : null}`, key: 'time' },
+    { k: 'Timeline', v: html`<span class="svc-spec__time">${entry.timeline}</span>${then ? html`<span class="svc-spec__then" id="${priceId(then.key)}">then ${priceText(then.priceLabel, { className: 'svc-spec__then-price' })}</span>` : null}`, key: 'time' },
   ];
-  return html`<dl class="svc-spec">
+  return html`<dl class="svc-spec" id="${priceId(entry.key)}">
   ${cells.map((c) => html`<div class="svc-spec__cell svc-spec__cell--${c.key}"><dt class="svc-spec__k">${c.k}</dt><dd class="svc-spec__v">${c.v}</dd></div>`)}
 </dl>`;
 }
@@ -220,14 +232,11 @@ function proofFigures(ctx, service) {
     return { main: sheet, aside: captioned(photo(ctx, pb.photo), { className: 'svc-proof__photo', sizes: '(min-width: 1024px) 544px, (min-width: 768px) 640px, 100vw' }) };
   }
   if (pb.pair) {
-    // training: the session pair beside the text (photoBand, 9.3), as on /training/ (13.10). A
-    // crop of a pair photo (pb.detail) is linked from that photo's caption, never shown as a
-    // further session.
+    // Training: the same two captioned session photographs as /training/, with no detail line (R12).
     const pair = pb.pair.map((k) => photo(ctx, k)).filter(Boolean);
     return {
       main: pair.length ? photoBand(pair, {
         className: 'svc-proof__pair',
-        captionNotes: photoDetailNote(pb.detail, ctx.data.photos),
         sizes: '(min-width: 1024px) 304px, (min-width: 768px) 45vw, 100vw',
       }) : null,
       aside: null,
@@ -303,14 +312,31 @@ function saasNight(ctx, service) {
 // --- #cost: sidebar, opener S --------------------------------------------------------------------
 
 function cost(ctx, service, terms) {
+  const rows = ctx.data.pricingForService(service.slug);
+  const pricedInHero = heroPriced(service);
+  // R9: the entry amount (and websites' monthly one, specThen) prints once, in the hero spec
+  // block, so those columns here carry no figure. One link, named as the spec block names the
+  // offer, lands on it: a direct visit to #cost (home's rate card, the training tiers) still
+  // reaches every price from here. Each amount printed in this block gets its own target on the
+  // offer name, the first thing above the figure.
+  const entry = rows[0];
+  const name = entry ? (service.startWith || entry.offer).replace(/,\s*up to \d+$/, '') : null;
+  const toHero = entry ? linkArrow({
+    label: service.specThen ? `${name} and monthly prices` : `${name} price`,
+    href: `#${priceId(entry.key)}`,
+  }) : null;
+  const offers = rows.map((r) => (pricedInHero.includes(r.key) ? r : {
+    ...r, offer: html`<span class="svc-cost__target" id="${priceId(r.key)}">${r.offer}</span>`,
+  }));
   return html`<section class="section svc-cost" id="cost" aria-labelledby="cost-title">
   <div class="container svc-side svc-side--cost">
     <div class="svc-side__head">
       <h2 class="h2 svc-side__title" id="cost-title">What it costs</h2>
       <p class="lede svc-side__lede">${linkedText(service.cost.line, service.cost.link)}</p>
+      ${toHero ? html`<p class="svc-cost__link">${toHero}</p>` : null}
     </div>
     <div class="svc-side__body svc-cost__offers">
-      ${priceCards(ctx.data.pricingForService(service.slug), { pricedInHero: [service.pricingKeys[0], service.specThen] })}
+      ${priceCards(offers, { pricedInHero })}
     </div>
     <div class="svc-side__foot">
       ${notes(terms.map(serviceTerm), { className: 'svc-cost__notes' })}

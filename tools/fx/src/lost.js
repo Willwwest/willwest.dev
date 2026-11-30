@@ -12,11 +12,11 @@
 // Lifecycle (boot.js): mount(host, kind, { settled, onDown }) -> { destroy }.
 import { BufferGeometry } from 'three';
 import { lostLayout } from '../../site/src/figs/lostmap.mjs';
-import { orthoStage, ribbons, dashes, polyLength, cssColor, basic, mesh, animator, easeInOut } from './lib.js';
+import { orthoStage, ribbons, dashes, cssColor, basic, mesh, animator, easeInOut } from './lib.js';
 
 const ROUTE_PX = 1.25;      // the static route's stroke (60-fx.css .lm-route)
 const DASH_PX = 4;          // stroke-dasharray: 4 4
-const DRAW_MS = 1200;
+const DRAW_SECONDS = 1.2;
 
 export function mount(host, kind, { onDown = () => {} } = {}) {
   const fig = host.closest('.lost');
@@ -25,29 +25,42 @@ export function mount(host, kind, { onDown = () => {} } = {}) {
   if (!fig || !svg || !keys.length) throw new Error('lost: no .lost map around the host');
 
   const L = lostLayout(keys.map((key) => ({ key })));
-  const routes = Object.fromEntries(keys.map((k) => {
-    const pts = L.routes[k].points;
-    return [k, { pts, len: polyLength(pts) }];
-  }));
-
   const st = orthoStage(host, { fit: () => svg.getBoundingClientRect(), width: L.W });
   const route = mesh(new BufferGeometry(), basic(cssColor(host, '--ink-1'), 1), 1);
   route.visible = false;
   st.scene.add(route);
 
   let destination = null;
-  let startedAt = 0;
+  let elapsed = 0;
+  let routeScale = 0;
+  let dashEnds = [];
 
-  function draw(dt, now) {
-    const progress = Math.min(1, (now - startedAt) / DRAW_MS);
+  // Each ribbon segment has six indices. Upload the full route once and reveal whole dashes
+  // by changing the draw range. A different destination or map scale needs new geometry.
+  function prepareRoute() {
+    const dash = DASH_PX / st.s;
+    const lines = dashes(L.routes[destination].points, dash, dash);
+    let count = 0;
+    dashEnds = [0];
+    for (const line of lines) {
+      count += (line.length - 1) * 6;
+      dashEnds.push(count);
+    }
+    route.geometry.dispose();
+    route.geometry = ribbons(lines, ROUTE_PX / st.s);
+    routeScale = st.s;
+  }
+
+  function draw(dt) {
     if (destination) {
-      const r = routes[destination];
-      const px = 1 / st.s;
-      ribbons(dashes(r.pts, DASH_PX * px, DASH_PX * px, r.len * easeInOut(progress)), ROUTE_PX * px, route.geometry);
+      if (routeScale !== st.s) prepareRoute();
+      elapsed = Math.min(DRAW_SECONDS, elapsed + dt);
+      const shown = Math.ceil(easeInOut(elapsed / DRAW_SECONDS) * (dashEnds.length - 1));
+      route.geometry.setDrawRange(0, dashEnds[shown]);
       route.visible = true;
     }
     st.render();
-    return destination !== null && progress < 1;
+    return destination !== null && elapsed < DRAW_SECONDS;
   }
 
   let live = false, stopped = false;
@@ -69,10 +82,11 @@ export function mount(host, kind, { onDown = () => {} } = {}) {
 
   function select(link) {
     const key = link?.dataset.place;
-    if (!live || !Object.hasOwn(routes, key) || destination === key) return;
+    if (!live || !Object.hasOwn(L.routes, key) || destination === key) return;
     destination = key;
     fig.dataset.route = key;
-    startedAt = performance.now();
+    elapsed = 0;
+    routeScale = 0;
     anim.want();
   }
   const onSelect = (event) => select(event.target.closest?.('a[data-place]'));
@@ -81,6 +95,7 @@ export function mount(host, kind, { onDown = () => {} } = {}) {
 
   const ro = new ResizeObserver(() => { if (live) relayout(); else goLive(); });
   ro.observe(svg);
+  ro.observe(host); // enlarged labels can change the plate height independently of the SVG
   const onLost = () => down('lost');
   st.canvas.addEventListener('webglcontextlost', onLost);
 

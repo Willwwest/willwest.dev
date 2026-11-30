@@ -21,6 +21,11 @@
   --shell-pad-r: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 
+@media not all and (min-width: 48em) {
+  :root { --gutter: 20px; }
+  .site-header__inner { container-type: inline-size; }
+}
+
 #main:focus {
   outline: none;
 }
@@ -351,7 +356,7 @@
 
 /* At narrow widths with enlarged text, keep the full Menu or Close label
    and its tap target. The accompanying glyph would collide with the wordmark. */
-@media (max-width: 12em) {
+@container (max-width: 12rem) {
   .nav-toggle .nav-toggle__icon,
   .nav-jump .nav-toggle__icon { display: none; }
 }
@@ -526,9 +531,9 @@ html.is-menu-open {
 
 @media not all and (min-width: 48em) {
   /* 12px + 48px + 12px, plus the 1px rule. */
-  :root { --bottom-bar-h: 73px; }
+  html.has-action-bar { --bottom-bar-h: 73px; }
 
-  .bottom-bar {
+  .has-action-bar .bottom-bar {
     position: fixed;
     right: 0;
     bottom: 0;
@@ -617,7 +622,7 @@ html.is-menu-open {
 
 .site-footer__nav {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(10rem, 40%)), 1fr));
   gap: var(--space-10) var(--grid-gap);
 }
 

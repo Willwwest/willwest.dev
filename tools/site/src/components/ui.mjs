@@ -403,50 +403,50 @@ export function stat({ value, unit = null, label, source = null, href = null } =
 // --- tabs ------------------------------------------------------------------------------------
 
 /**
- * ARIA tabs whose tabs are real anchors, so the markup works with no JS at all.
+ * In-page navigation that the client enhances into ARIA tabs (8.19).
  * tabs({ id, label, items: [{ id, label, panel, service, className }], selected = 0, panelLevel = 3, className })
  *
- * Ids: root `id`; panel `${id}-${item.id}`; tab `${id}-${item.id}-tab`.
+ * Ids: root `id`; panel `${id}-${item.id}`; tab `${id}-${item.id}-tab`. `label` names the nav
+ * (and, once enhanced, the tablist).
  *
- * Without scripting every panel shows, stacked, under its own heading (.tab-panel__title) and
- * each tab jumps to its panel. With scripting the CSS shows only the default panel and lets tab
- * anchors switch panels through :target until the behaviour script takes over.
+ * The server renders no tab roles: a <nav aria-label> of plain links and one headed <section>
+ * per item, so without scripting the page is an honest contents list with jump links and every
+ * panel shows, stacked, under its own heading (.tab-panel__title). With scripting the CSS shows
+ * only the default panel and lets the links switch panels through :target until the behaviour
+ * script takes over. A hidden .tabs__next button waits in the rail for the script.
  *
- * Contract for the behaviour script (client JS, written later):
- *   - find [data-tabs]; set data-tabs-ready on it once wired;
- *   - set `hidden` on every inactive panel, aria-selected="true|false" on the tabs, and a roving
- *     tabindex (0 on the selected tab, -1 on the rest);
+ * Contract for the behaviour script (client/tabs.js):
+ *   - find [data-tabs]; install role=tablist/tab/tabpanel, aria-controls, aria-selected, a roving
+ *     tabindex (0 on the selected tab, -1 on the rest) and data-tabs-ready together;
+ *   - set `hidden` on every inactive panel;
  *   - Left/Right arrows move between tabs (wrapping), Home/End jump to first/last; activate on
- *     focus or on Enter/Space; preventDefault on tab clicks so the page does not jump;
- *   - on load, select the tab whose panel id matches location.hash, if any;
- *   - the server never sets tabindex on tabs: keyboard users can reach every anchor without JS.
+ *     focus, click, Enter or Space, without scrolling the page;
+ *   - write the selected panel's fragment to the URL; select the panel named by location.hash on
+ *     load and on Back/Forward;
+ *   - show .tabs__next only while the single-row rail clips a label;
+ *   - the server never sets tabindex on tabs: keyboard users can reach every link without JS.
  */
 export function tabs({ id, label, items, selected = 0, panelLevel = 3, className = null }) {
   const root = checkId(id, 'tabs()');
-  if (!label) throw new Error('tabs(): label (the tablist aria-label) is required');
+  if (!label) throw new Error('tabs(): label (the nav and tablist aria-label) is required');
   if (!Array.isArray(items) || !items.length) throw new Error('tabs(): items must be a non-empty array');
   const h = headingTag(panelLevel, 'tabs()');
   const sel = Math.min(Math.max(0, Number(selected) || 0), items.length - 1);
   const ids = items.map((item) => `${root}-${checkId(item.id, 'tabs() item')}`);
   return html`<div ${attrs({ class: cx('tabs', className), id: root, 'data-tabs': true })}>
-  <div class="tabs__rail"><div class="tabs__list" role="tablist" aria-label="${label}">
+  <div class="tabs__rail"><nav class="tabs__list" aria-label="${label}">
     ${items.map((item, i) => html`<a ${attrs({
       class: cx('tab', item.className),
-      role: 'tab',
       id: `${ids[i]}-tab`,
       href: `#${ids[i]}`,
-      'aria-controls': ids[i],
-      'aria-selected': i === sel ? 'true' : 'false',
       'data-service': item.service || null,
     })}>${item.label}</a>`)}
-  </div></div>
+  </nav><button class="tabs__next" type="button" hidden aria-label="Next tab">${icon('arrow')}</button></div>
   <div class="tabs__panels">
     ${items.map((item, i) => html`<section ${attrs({
       class: 'tab-panel',
-      role: 'tabpanel',
       id: ids[i],
       'aria-labelledby': `${ids[i]}-tab`,
-      tabindex: '0',
       'data-tab-default': i === sel,
       'data-service': item.service || null,
     })}>

@@ -291,6 +291,7 @@ async function main() {
     const tally = { error: 0, warn: 0, info: 0 };
     const record = addFor(base);
     const add = (level, ...rest) => {
+      if (task.stopped) return;
       tally[level]++;
       record(level, ...rest);
     };
@@ -312,6 +313,7 @@ async function main() {
       }
     } catch (err) {
       add('error', 'runner', 'crash', task.kind, `${task.kind} audit failed: ${String(err.message || err).split('\n')[0]}`);
+      task.flushNetwork?.();
       task.stopped = true;
       await task.closeContext?.();
     }
@@ -346,6 +348,12 @@ async function main() {
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
     const net = attachNetwork(page, { origin, isProbe, wantBodies: task.budget });
+    let hasCspEvents = false;
+    task.flushNetwork = () => {
+      task.flushNetwork = null;
+      if (!hasCspEvents) for (const text of net.cspConsole) add('error', 'csp', 'console', text.slice(0, 80), `CSP (console): ${text}`);
+      networkIssues(net, add, { isProbe });
+    };
     const timings = {};
     let tick = Date.now();
     const mark = (name) => {
@@ -369,7 +377,7 @@ async function main() {
 
       if (task.primary && resp) {
         const meta = checkHtml(await resp.text(), { path: pagePath, isProbe, add });
-        metas.push({ ...meta, isProbe });
+        if (!task.stopped) metas.push({ ...meta, isProbe });
       }
 
       // Passive metrics before anything scrolls or clicks. LCP is reported after the first
@@ -417,7 +425,7 @@ async function main() {
         if (lay.doc.main !== 1) add('warn', 'html', 'main-count', 'main', `Page has ${lay.doc.main} <main> landmarks (expected 1)`);
         if (lay.doc.duplicateIds.length) add('warn', 'html', 'duplicate-id', lay.doc.duplicateIds.join(' '), `Duplicate id(s): ${lay.doc.duplicateIds.join(', ')}`);
         for (const f of lay.doc.brokenFragments) add('error', 'links', 'missing-fragment', `#${f}`, `In-page link to #${f} has no target`);
-        linksByPage.set(pagePath, lay.doc.links);
+        if (!task.stopped) linksByPage.set(pagePath, lay.doc.links);
       }
 
       const fixed = await page.evaluate(auditFixed);
@@ -470,12 +478,13 @@ async function main() {
       if (finalPath !== startPath) add('error', 'runner', 'navigated', finalPath, `The page navigated away during the audit (${startPath} -> ${finalPath}); later findings may belong to ${finalPath}`);
 
       const csp = await page.evaluate(() => window.__wwqa.csp.slice());
+      hasCspEvents = csp.length > 0;
       for (const v of csp) {
         add('error', 'csp', v.directive || 'violation', `${v.directive} ${v.blocked} ${v.target}`, `CSP blocked ${v.blocked || 'something'} (${v.directive})${v.source ? ` from ${v.source.replace(origin, '')}:${v.line}` : ''}${v.target ? ` on ${v.target}` : ''}${v.sample ? ` "${v.sample}"` : ''}`, v);
       }
-      if (!csp.length) for (const text of net.cspConsole) add('error', 'csp', 'console', text.slice(0, 80), `CSP (console): ${text}`);
       if (task.budget) {
         const rows = await assetSizes(net);
+        if (task.stopped) return;
         const site = rows.filter((r) => !r.fx).reduce((s, r) => s + r.gzip, 0);
         const fx = rows.filter((r) => r.fx).reduce((s, r) => s + r.gzip, 0);
         budgets.push({ page: pagePath, viewport: vp.id, site, fx, files: rows.map(({ url, gzip, bytes }) => ({ url, gzip, bytes })) });
@@ -483,7 +492,7 @@ async function main() {
         if (fx > 180 * 1024) add('error', 'budget', 'fx', 'page', `three.js + scenes are ${(fx / 1024).toFixed(1)} KB gzip (limit 180 KB)`);
       }
     } finally {
-      networkIssues(net, add, { isProbe });
+      task.flushNetwork?.();
       await task.closeContext();
     }
     return result;

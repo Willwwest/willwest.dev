@@ -78,7 +78,7 @@ export const pricing = [
     ['Up to 75 people', 'Exercises built on your workflows', 'A prompt and workflow playbook', 'A shortlist of ideas worth building'],
     'proposed', [1, 1]),
   row('training-all-hands', 'ai-training', 'All-hands training, up to 200', 12000, 25000, 'one-time', 'Full day',
-    'One day that gets the whole company working with AI.',
+    'A full day on site for up to 200 people, with a keynote and hands-on labs.',
     ['Up to 200 people', 'Keynote plus hands-on labs', 'A prompt and workflow playbook', 'A shortlist of ideas worth building'],
     'proposed', [1, 1]),
 
@@ -97,15 +97,15 @@ export const pricing = [
   // Partners (referral, quote only). Only the sentences allowed by REDESIGN.md section 1.
   row('blue-finch', 'partners', 'Card processing through Blue Finch', null, null, 'quote', 'On request',
     'Credit card transaction processing, offered through Blue Finch.',
-    ['Credit card transaction processing', 'Offered through Blue Finch'],
+    [],
     'referral'),
   row('go-ai', 'partners', 'Private inference through Go.AI', null, null, 'quote', 'On request',
     'Local or private model inference, sold through Go.AI.',
-    ['Local or private model inference', 'Sold through Go.AI'],
+    [],
     'referral'),
   row('clearsquare', 'partners', 'BI and team builds with ClearSquare', null, null, 'quote', 'On request',
     'ClearSquare is my partner for BI work and heavier builds that need a team on a shorter timeline.',
-    ['BI work', 'Heavier builds that need a team on a shorter timeline'],
+    [],
     'referral'),
 ];
 

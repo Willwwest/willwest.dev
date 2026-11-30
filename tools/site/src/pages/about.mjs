@@ -1,5 +1,5 @@
 // Field Notes 13.11. The dated career and the undated Tokyo photograph are
-// independent records. The latter belongs in the margin of the ledger.
+// independent records within the same ledger.
 import { html } from '../lib/html.mjs';
 import { logoStrip, meta } from '../components/ui.mjs';
 import { caption, closingLetter, picture, signoff, workCard } from '../components/sections.mjs';
@@ -15,7 +15,9 @@ function front(ctx) {
     </div>
     <figure class="abt-hero__portrait">
       ${picture(portrait, { eager: true, sizes: '(min-width: 90em) 592px, (min-width: 48em) 42vw, 100vw' })}
-      <figcaption class="caption">${caption(portrait.caption)}</figcaption>
+      <figcaption class="caption">${caption(portrait.caption)}
+        ${meta(ctx.data.logosNote, { as: 'span', className: 'abt-hero__source' })}
+      </figcaption>
     </figure>
     <div class="abt-hero__copy">
       <p>${record.background}</p>
@@ -37,13 +39,7 @@ function practice() {
 
 function careerLedger({ career, careerFieldPhoto }) {
   return html`<section class="container grid--12 abt-career" aria-labelledby="career-title">
-    <div class="abt-career__margin">
-      <h2 class="h2" id="career-title">Career</h2>
-      <figure class="abt-career__field">
-        ${picture(careerFieldPhoto, { sizes: '(min-width: 64em) 216px, 144px' })}
-        <figcaption class="caption">${caption(careerFieldPhoto.caption, { lead: false })}</figcaption>
-      </figure>
-    </div>
+    <h2 class="h2 abt-career__heading" id="career-title">Career</h2>
     <ol class="abt-career__roles" role="list">
       ${career.map(({ era, title, body, photo }) => html`<li class="abt-role">
         <div class="abt-role__copy">
@@ -53,20 +49,29 @@ function careerLedger({ career, careerFieldPhoto }) {
         </div>
         <figure class="abt-role__photo">
           ${picture(photo, { sizes: '(min-width: 64em) 240px, (min-width: 48em) 208px, 240px' })}
-          <figcaption class="caption">${caption(photo.caption)}</figcaption>
+          <figcaption class="caption">${caption(photo.caption, { lead: false })}</figcaption>
         </figure>
       </li>`)}
     </ol>
+    <figure class="abt-career__field">
+      ${picture(careerFieldPhoto, { sizes: '216px' })}
+      <figcaption class="caption">${caption(careerFieldPhoto.caption, { lead: false })}</figcaption>
+    </figure>
   </section>`;
 }
 
 function stories(data) {
+  const keynote = data.workBySlug('domopalooza-keynote-build');
+  const podcast = data.workBySlug('governed-agents-podcast');
+  const options = { variant: 'plain', quietLinks: true };
   return html`<section class="section section--band section--tight abt-media" aria-labelledby="recordings-title">
     <div class="container grid--12">
-      <h2 class="h2" id="recordings-title">Keynote and podcast</h2>
-      ${['domopalooza-keynote-build', 'governed-agents-podcast'].map(slug =>
-        workCard(data.workBySlug(slug), { variant: 'plain', quietLinks: true })
-      )}
+      <header class="abt-media__header">
+        <h2 class="h2" id="recordings-title">Keynote and podcast</h2>
+        ${meta(data.logosNote)}
+      </header>
+      ${workCard({ ...keynote, summary: null }, options)}
+      ${workCard(podcast, options)}
     </div>
   </section>`;
 }

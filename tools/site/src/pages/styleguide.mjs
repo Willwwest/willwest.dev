@@ -374,8 +374,8 @@ export default {
       sub('A · Running head', sectionHead({ type: 'running', label: 'Services', note: 'Prices fixed in writing before work starts', title: 'Every service starts with a published price.', lede: 'Send a line about your project and a written, fixed quote comes back within 24 hours. I read every message myself.', level: 4 }), "sectionHead({ type: 'running' }) · at most three per page"),
       sub('B · Headline on the rule', sectionHead({ type: 'titled', title: 'Recent work', note: 'Built at Domo and through independent consulting.', level: 4 }), "sectionHead({ type: 'titled' }) · the h2 is a label"),
       sub('C · Poster', html`<div class="sg-poster">
-  <p class="sg-poster__figure"><span class="poster">67</span></p>
-  <div class="sg-poster__text"><p class="h2">I came to engineering through sales.</p><p class="small muted">The numeral stands on a 1px rule, the h2 beside it. One per page at most.</p></div>
+  <p class="sg-poster__figure"><span class="poster">${services.length}</span></p>
+  <div class="sg-poster__text"><p class="h2">Services and prices</p><p class="small muted">The numeral stands on a 1px rule, the h2 beside it. One per page at most.</p></div>
 </div>`, 'A page composition, not a helper'),
       sub('D · Band', html`<div class="section--band sg-band-spec"><p class="h2">Training and hackathons</p><p class="lede">The ground changes and there is no rule. The h2 sits right under the band's top padding.</p></div>`, 'An inset band or the night band (below)'),
       sub('E · Letter', html`<div class="sg-letter"><p class="sg-letter__to">To whoever owns the problem,</p><p class="h2">If this is the shape of the problem you have, I'd like to hear about it.</p></div>`, 'The closing letter only (ctaBand, 8.14; the real one ends this page)'),
@@ -469,7 +469,7 @@ export default {
     const disclosure = block('disclosure', 'FAQ, tabs, filters', 'Sections 8.18 to 8.20', [
       sub('FAQ', faq((web.faq || []).slice(0, 3), { open: [0] }), 'Native details · a plus, then a red minus when open'),
       sub('FAQ states', html`<div class="faq"><details class="faq__item"><summary class="faq__q is-hover"><span class="faq__q-text">Hover</span>${icon('plus')}${icon('minus')}</summary><div class="faq__a"><p>Answer.</p></div></details><details class="faq__item"><summary class="faq__q is-focus"><span class="faq__q-text">Keyboard focus</span>${icon('plus')}${icon('minus')}</summary><div class="faq__a"><p>Answer.</p></div></details></div>`),
-      tabItems.length ? sub('Tabs', tabs({ id: 'sg-tabs', label: 'Prices by service', items: tabItems, panelLevel: 4 }), 'Serif labels over a 1px rule · the rail scrolls on phones') : null,
+      tabItems.length ? sub('Tabs', tabs({ id: 'sg-tabs', label: 'Prices by service', items: tabItems, panelLevel: 4 }), 'Serif labels over a 1px rule · phones scroll the rail, with a next-tab button · 48 to 64em: a ruled four-column index') : null,
       sub('Tab states', tabs({
         id: 'sg-tabstates',
         label: 'Tab states',

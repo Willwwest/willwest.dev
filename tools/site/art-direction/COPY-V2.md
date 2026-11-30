@@ -532,7 +532,7 @@ and most companies have not caught up."); R§2 (calculator, no savings figure); 
 - **H2 (legacy, verbatim):** The job is finished when the team doesn't need you.
 - **Deck:** Hands-on sessions on your own tools. Hackathons where mixed
   teams build working prototypes on real data in one or two days.
-- **Tier rows (links to /services/ai-training/#cost):** Team · up to 25 / Department ·
+- **Tier rows (each links to its own amount, /services/ai-training/#price-<pricing key>):** Team · up to 25 / Department ·
   up to 75 / All-hands · up to 200
 - **Home seat chart caption:** The first row seats a team and the first three rows seat a department.
 - **Photo captions:** **Customer session.** Tokyo. / **Claude Code, taught live.** Use the B3 alt text for `field-workshop-880` and `field-training-880`. The second photo has no verified location (F-9).
@@ -561,7 +561,7 @@ No logos, rates, URLs or fit claims. Partner pages use the detail sentences in E
 ### C9. Rate card in the C3 sidebar
 
 Use these rows in the “Services and prices” section. Show the service number and link each service
-to its own `#cost`. “See prices” and “See all prices” open `/pricing/`. The introduction, scoped notes and “All services” link are in C3.
+to the amount the row prints on that service's page (`#price-<pricing key>`; R9 leaves the entry amount in the hero spec block, not in `#cost`). “See prices” and “See all prices” open `/pricing/`. The introduction, scoped notes and “All services” link are in C3.
 
 | Service | Starting offer | Time | Price |
 | --- | --- | --- | --- |

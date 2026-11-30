@@ -1204,12 +1204,16 @@ td.price-table__offer {
 
 /* --------------------------------------------------------------------------
    Tabs (8.19, /pricing/). Serif labels over a 1px rule; the selected tab
-   gets a 2px ink underline on the rule. The rail scrolls on phones, no wrap.
-   Server markup is ARIA tabs whose tabs are real anchors (ui.mjs):
-   - No scripting: every panel shows, stacked, with its own heading.
+   gets a 2px ink underline on the rule. The rail scrolls on phones, no wrap,
+   with a next-tab button (.tabs__next) whenever a label is out of view.
+   From 48em to 64em five or more tabs do not fit one row (eight need about
+   900px), so they sit in a ruled four-column index instead of scrolling.
+   Server markup is a named nav linking to sections (ui.mjs):
+   - No scripting: every panel shows, stacked, with its own heading, and every
+     link stays in view (the rail wraps on phones).
    - Scripting on, before tabs.js runs: the [data-tab-default] panel shows;
      tab anchors switch panels through :target.
-   - Ready (data-tabs-ready): tabs.js owns hidden and aria-selected.
+   - Ready (data-tabs-ready): tabs.js installs the tab roles and manages selection.
    -------------------------------------------------------------------------- */
 .tabs {
   display: grid;
@@ -1225,12 +1229,15 @@ td.price-table__offer {
    it pads 6px around the tabs (cancelled by its negative margin) so the focus ring is never
    clipped by the scroll box; the baseline stays on the rail, so it never pokes into the gutter. */
 .tabs__rail {
+  display: flex;
   min-width: 0;
   border-bottom: 1px solid var(--line-2);
 }
 
 .tabs__list {
   display: flex;
+  flex: 1;
+  min-width: 0;
   gap: 28px;
   margin: -6px -6px 0;
   padding: 6px 6px 0;
@@ -1238,6 +1245,8 @@ td.price-table__offer {
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scroll-padding-inline: 6px;
+  /* No scrollbar: it would sit between the labels and the baseline and lift the selected
+     underline off the rule. The next-tab button and the clipped label are the cue. */
   scrollbar-width: none;
 }
 
@@ -1248,6 +1257,84 @@ td.price-table__offer {
 
 .tabs__list::-webkit-scrollbar {
   display: none;
+}
+
+/* Scripting off: the tabs are plain jump links, so every one stays in view. */
+@media (scripting: none) {
+  .tabs__list {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+    overflow: visible;
+  }
+}
+
+/* Tablets: a ruled index of four columns. Labels keep their own width, so the selected
+   underline is as wide as its label, as on the single rail. Row 1 gets a hairline drawn by
+   an absolutely positioned pseudo-element whose containing block is that grid row (both
+   lines named: an abspos item's auto end line is the padding edge); it takes no cell. The
+   rail's own rule closes the last row. Eight tabs make two full rows. */
+@media (48em <= width < 64em) {
+  .tabs__list:has(> .tab:nth-child(5)) {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: start;
+    gap: var(--space-2) 28px;
+    overflow: visible;
+  }
+
+  .tabs__list:has(> .tab:nth-child(5))::before {
+    content: '';
+    position: absolute;
+    grid-row: 1 / 2;
+    grid-column: 1 / -1;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tabs__list:has(> .tab:nth-child(9))::after {
+    content: '';
+    position: absolute;
+    grid-row: 2 / 3;
+    grid-column: 1 / -1;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tabs__list:has(> .tab:nth-child(5)) > .tab {
+    max-width: 100%;
+  }
+}
+
+/* Next tab (phones, and any width where the single rail clips a label): tabs.js shows it. */
+.tabs__next {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: end;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin-inline-start: var(--space-3);
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .tabs__next:hover .icon {
+    translate: 3px 0;
+  }
+}
+
+.tabs__next .icon {
+  transition: translate var(--dur-2) var(--ease-out);
 }
 
 .tab {
@@ -1785,9 +1872,11 @@ textarea.input {
   min-width: 0;
 }
 
+/* No percentage width: WebKit ignores the float on a legend and keeps a 100% width from the
+   first layout, so a phone turned upright (or a narrowed window) scrolled sideways. At its own
+   width the label still wraps inside the fieldset. */
 .radio-group > legend {
   float: left;
-  width: 100%;
   margin-bottom: 8px;
   padding: 0;
 }

@@ -252,6 +252,29 @@
 }
 
 /* --------------------------------------------------------------------------
+   Prose links (8.2; COPY-V2 E8: the phrase itself is the link), written by
+   linkedText() in a lede, a step, an answer or the hub's two paths. On
+   phones each one reserves a 44px box in its line (14.1), as the estimator's
+   fallback link does (10-base.css), so the whole target is the link and it
+   never overlaps the lines above and below. The phrase's closing
+   punctuation is held on the same line by a .nowrap wrapper; the phrase
+   itself may still wrap.
+   -------------------------------------------------------------------------- */
+.svc-link {
+  white-space: normal;
+}
+
+@media (width < 48em) {
+  .svc-link {
+    display: inline-block;
+    align-content: center;
+    min-height: var(--tap);
+    min-width: var(--tap);
+    max-width: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Photographs (9.1, 8.17): natural colour, square, a caption under each.
    Size caps (9.2): phone shots never above 0.6 x their source width.
    -------------------------------------------------------------------------- */
@@ -922,6 +945,16 @@
 /* Compare offers only when both ranges fit the available column, including a monthly unit. */
 .svc-cost__offers {
   container: offers / inline-size;
+}
+
+/* R9: the entry amount prints once, in the hero. The link under the lede lands on it. */
+.svc-cost__link {
+  margin-top: 8px;
+}
+
+/* An amount printed here: its target is the offer name, so land with the kicker above it. */
+.svc-cost__target {
+  scroll-margin-top: 36px;
 }
 
 .svc-cost .offer__price {

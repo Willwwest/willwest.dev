@@ -9,11 +9,7 @@
 
 .rep-hero__title .h1 {
   margin-top: var(--space-4);
-}
-
-.rep-hero__compound {
-  display: inline-block;
-  max-width: 100%;
+  text-wrap: wrap;
 }
 
 .rep-hero__copy .btn {
@@ -62,8 +58,6 @@
 
 .rep-calc__reference {
   margin-top: var(--space-3);
-  max-width: 45ch;
-  font-size: var(--text-sm);
 }
 
 .rep-calc__basis {

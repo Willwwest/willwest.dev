@@ -27,6 +27,14 @@
 .ptn-referrals .idx__row { align-items: center; }
 .ptn-referrals .idx__row .icon { justify-self: end; }
 
+/* Keep the shared invitation in proportion to a single referral. */
+.ptn-referrals + .letter { padding-block: clamp(32px, 4vw, 56px); }
+.ptn-referrals + .letter .letter__inner::before { margin-bottom: 20px; }
+.ptn-referrals + .letter .letter__title { max-width: 32ch; font-size: var(--text-2xl); }
+.ptn-referrals + .letter .letter__deck { margin-top: 12px; }
+.ptn-referrals + .letter .letter__actions,
+.ptn-referrals + .letter .letter__signature { margin-top: 16px; }
+
 @media (min-width: 48em) {
   .ptn-hub__intro > div,
   .ptn-detail__entry { grid-column: 1 / 8; }
@@ -35,6 +43,12 @@
 
   .ptn-hub .nameplate { padding-block: 24px 16px; }
 
+  .ptn-referrals h2,
+  .ptn-referrals .idx { grid-column: 1 / -1; }
+}
+
+/* At 51em the seven-column referral list has 420px of reading room. */
+@media (min-width: 51em) {
   .ptn-referrals h2 { grid-column: 1 / 6; }
   .ptn-referrals .idx { grid-column: 6 / -1; }
 }

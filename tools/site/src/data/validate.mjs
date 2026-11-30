@@ -8,11 +8,12 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import * as D from './index.mjs';
+import { record } from './proof.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const errors = [];
 const warns = [];
-const err = (m) => errors.push(m);
+const err = (m) => { errors.push(m); };
 const warn = (m) => warns.push(m);
 const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
 const arr = (v, lo, hi) => Array.isArray(v) && v.length >= lo && v.length <= hi;
@@ -41,6 +42,7 @@ for (const p of pricing) {
   if (!['one-time', 'month', 'quote'].includes(p.price?.unit)) err(`pricing ${p.key}: bad unit`);
   if (!['published', 'proposed', 'referral'].includes(p.status)) err(`pricing ${p.key}: bad status`);
   if (p.price.unit === 'quote') {
+    if (p.priceLabel !== 'Quoted on request') err(`pricing ${p.key}: invalid quote label`);
     if (p.price.min !== null || p.price.max !== null) err(`pricing ${p.key}: quote rows carry null min/max`);
   } else {
     if (!(Number.isFinite(p.price.min) && Number.isFinite(p.price.max) && p.price.min >= 0 && p.price.min < p.price.max)) err(`pricing ${p.key}: min/max`);
@@ -48,7 +50,7 @@ for (const p of pricing) {
     if (p.priceLabel !== want) err(`pricing ${p.key}: priceLabel "${p.priceLabel}" != "${want}"`);
   }
   if (p.service === 'partners' && (p.status !== 'referral' || p.price.unit !== 'quote')) err(`pricing ${p.key}: partner rows are referral + quote`);
-  if (!isStr(p.offer) || !isStr(p.timeline) || !arr(p.includes, 1, 6)) err(`pricing ${p.key}: offer/timeline/includes`);
+  if (!isStr(p.offer) || !isStr(p.timeline) || !arr(p.includes, p.service === 'partners' ? 0 : 1, 6)) err(`pricing ${p.key}: offer/timeline/includes`);
   // leadDays (ART-DIRECTION.md 12.1): [min, max] days for one-time rows, null for monthly and quote.
   if (p.price.unit === 'one-time') {
     const ld = p.leadDays;
@@ -115,7 +117,9 @@ if (estimator.inputs.map((input) => input.name).join() !== Object.keys(legacyInp
 for (const { name, label, options } of estimator.inputs) {
   if (!isStr(label) || Object.keys(options).join() !== legacyInputs[name]?.join() || !Object.values(options).every(isStr)) err(`estimator input ${name}: label/options`);
   if (['systems', 'security', 'users'].includes(name)) {
-    for (const value of Object.keys(options).filter((v) => v !== 'unsure')) {
+    const choices = Object.keys(options).filter((v) => v !== 'unsure');
+    if (Object.keys(estimator[name] ?? {}).some((value) => !choices.includes(value))) err(`estimator input ${name}: unselectable price factor`);
+    for (const value of choices) {
       const amount = estimator[name]?.[value];
       if (!Number.isSafeInteger(amount) || amount < 0 || amount > estimator.cap) err(`estimator input ${name}: invalid factor for ${value}`);
     }
@@ -189,6 +193,8 @@ services.forEach((s, i) => {
   if (!arr(s.faq, 3, 4) || !s.faq.every((x) => isStr(x.q) && isStr(x.a))) err(`service ${s.slug}: faq 3–4`);
   if (!isStr(s.cta?.label) || !/^\//.test(s.cta?.href ?? '')) err(`service ${s.slug}: cta`);
   if (/^Book\b/.test(s.cta?.label ?? '') && D.site.bookingUrl === null) err(`service ${s.slug}: cta says "Book" while site.bookingUrl is null (COPY-V2 B1, use callLabel())`);
+  serviceLink(s.cost, 'line', `service ${s.slug} cost`);
+  s.faq.forEach((q, i) => serviceLink(q, 'a', `service ${s.slug} faq[${i}]`));
   // page copy blocks (COPY-V2 E)
   for (const k of ['who.title', 'get.title', 'get.intro', 'how.title', 'proofBlock.title', 'proofBlock.caption', 'cost.line', 'closing.salutation', 'closing.title', 'closing.lede']) {
     const v = k.split('.').reduce((o, x) => (o ? o[x] : undefined), s);
@@ -225,7 +231,11 @@ for (const p of partners) {
   if (p.url !== null) err(`partner ${p.slug}: url must be null`);
   if (p.cta?.href !== `/book/?topic=${p.slug}`) err(`partner ${p.slug}: cta must route to /book/?topic=${p.slug}`);
   if (!arr(p.body, 1, 3) || !arr(p.fit, 1, 4)) err(`partner ${p.slug}: body/fit`);
-  if (p.pricingKey && !pkeys.has(p.pricingKey)) err(`partner ${p.slug}: pricingKey`);
+  const rate = pricing.find((row) => row.key === p.pricingKey);
+  if (p.pricingKey !== p.slug || rate?.service !== 'partners' || rate.status !== 'referral' ||
+      rate.price.unit !== 'quote' || rate.price.min !== null || rate.price.max !== null) {
+    err(`partner ${p.slug}: expected its own quote-only referral row`);
+  }
 }
 for (const s of services) for (const slug of s.partner?.slugs ?? []) if (!partners.some((p) => p.slug === slug)) err(`service ${s.slug}: partner slug ${slug} not in partners.mjs`);
 
@@ -248,6 +258,13 @@ if (!arr(hackathon.steps, 3, 5) || !arr(hackathon.youGet, 3, 6)) err('hackathon 
 
 // ---------- proof
 const { stats, logos } = D;
+for (const field of ['title', 'lead', 'background', 'numeral', 'practice.title', 'practice.body', 'practice.training']) {
+  const value = field.split('.').reduce((obj, key) => obj?.[key], record);
+  if (!isStr(value)) err(`about record.${field}: missing text`);
+}
+for (const role of D.career) {
+  if (![role.era, role.title, role.body, role.photo?.alt, role.photo?.caption].every(isStr)) err('career: missing role or photograph text');
+}
 if (D.careerFieldPhoto?.key !== 'logisteed' || D.careerFieldPhoto.caption !== 'Logisteed · Tokyo') err('career field photo: neutral Logisteed caption (F-8)');
 if (D.career.some((c) => /present|current/i.test(c.era))) err('career: current employment pending F-7');
 const LEGACY_STATS = ['67', '100s', '12', '4 wks'];
@@ -285,28 +302,41 @@ function asset(p, w, h, where) {
     else if (d[0] !== w || d[1] !== h) err(`${where}: ${p} is ${d[0]}x${d[1]}, data says ${w}x${h}`);
   }
 }
-function workDestination(slug, link, where) {
-  const href = link?.href;
+function publicDestination(href, where) {
   if (!isStr(href) || !/^(?:\/|https?:\/\/)/.test(href) || !URL.canParse(href, site.origin)) {
     return err(`${where}: expected a site path or HTTP(S) URL`);
   }
   const url = new URL(href, site.origin);
-  const external = url.origin !== site.origin;
-  if (external !== link.external) err(`${where}: external flag disagrees with destination`);
   let pathname;
   try {
     pathname = path.posix.normalize(decodeURIComponent(url.pathname));
   } catch {
     return err(`${where}: invalid URL encoding`);
   }
-  if (slug === 'third-strand-coffee' && (external || pathname !== '/services/websites/')) {
-    err(`${where}: the Third Strand story links to /services/websites/`);
-  }
-  // The private file is the same destination on the site's HTTP and HTTPS hosts.
   const siteHost = new URL(site.origin).hostname;
   if ((url.hostname === siteHost || url.hostname === `www.${siteHost}`) &&
       /^\/third-strand\/preview(?:\.html)?\/?$/i.test(pathname)) {
     return err(`${where}: private preview`);
+  }
+  return { url, pathname, external: url.origin !== site.origin };
+}
+function serviceLink(block, textKey, where) {
+  if (!block || !Object.hasOwn(block, 'link')) return;
+  const link = block.link;
+  if (!isStr(link?.label) || !block[textKey]?.includes(link.label)) err(`${where}: missing link phrase`);
+  const dest = publicDestination(link?.href, where);
+  if (!dest) return;
+  if (dest.external || !(URLS.includes(dest.url.pathname) || dest.url.pathname === '/replace/')) {
+    err(`${where}: expected a public service route`);
+  }
+}
+function workDestination(slug, link, where) {
+  const dest = publicDestination(link?.href, where);
+  if (!dest) return;
+  const { external, pathname } = dest;
+  if (external !== link.external) err(`${where}: external flag disagrees with destination`);
+  if (slug === 'third-strand-coffee' && (external || pathname !== '/services/websites/')) {
+    err(`${where}: the Third Strand story links to /services/websites/`);
   }
   if (external) return;
   // Generated directory routes are verified after the build. File links must exist on disk.
@@ -319,14 +349,15 @@ for (const w of work) {
   if (w.links !== undefined && !Array.isArray(w.links)) err(`work ${w.slug}: links must be a list`);
   else (w.links ?? []).forEach((link, index) => workDestination(w.slug, link, `work ${w.slug} links[${index}]`));
 }
-for (const p of [D.portrait, D.headshot, ...D.photos]) {
+for (const p of [D.portrait, D.headshot, ...D.photos, ...D.career.map((c) => c.photo)]) {
   asset(p.src, p.width, p.height, `photo ${p.key ?? p.src}`);
   asset(p.srcAvif, p.width, p.height, `photo ${p.key ?? p.src}`);
-  if (p.srcAvifSmall) asset(p.srcAvifSmall, p.srcAvifSmallWidth, Math.round((p.height * p.srcAvifSmallWidth) / p.width), `photo ${p.key} small`);
+  if (p.srcAvifSmall) {
+    if (!(Number.isSafeInteger(p.srcAvifSmallWidth) && p.srcAvifSmallWidth > 0)) err(`photo ${p.src}: invalid small width`);
+    asset(p.srcAvifSmall, p.srcAvifSmallWidth, Math.round((p.height * p.srcAvifSmallWidth) / p.width), `photo ${p.src} small`);
+  }
 }
 for (const c of D.career) {
-  asset(c.photo.src, c.photo.width, c.photo.height, `career ${c.title}`);
-  asset(c.photo.srcAvif, c.photo.width, c.photo.height, `career ${c.title}`);
   asset(c.photo.fullSrc, c.photo.fullWidth, c.photo.fullHeight, `career ${c.title} full`);
 }
 
@@ -387,6 +418,7 @@ const walk = (v, where) => {
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`);
 };
 for (const k of ['site', 'services', 'pricing', 'guarantees', 'bundles', 'work', 'partners', 'stats', 'logos', 'tiers', 'hackathon', 'trainingIntro', 'photos', 'career', 'saasPlaybooks', 'keepSaasWhen', 'pointOfView']) walk(D[k], k);
+walk(record, 'record');
 for (const [where, s] of strings) {
   if (/\p{Extended_Pictographic}/u.test(s)) err(`emoji in ${where}`);
   if (/[<>]/.test(s)) err(`markup in ${where}: "${s}"`);

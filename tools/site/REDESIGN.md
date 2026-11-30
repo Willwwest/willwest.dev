@@ -174,11 +174,17 @@ edit and `node tools/site/scripts/tells.mjs` before any gate; both must exit 0.
 Behaviour contracts that the restyle kept (ART-DIRECTION.md section 15), stated here because the
 spec does not repeat their detail:
 
-- Tabs (`client/tabs.js`): `tabs()` renders `[data-tabs]` with `role=tablist/tab/tabpanel`; tabs are
-  anchors to `#<panel id>` and work with no JS. The script sets `data-tabs-ready` on the root, `hidden`
-  on inactive panels, `aria-selected` and a roving `tabindex`, handles ←/→/Home/End, and selects the
-  panel named by `location.hash` on load. Until then CSS shows the `[data-tab-default]` panel and
-  switches by `:target`.
+- Tabs (`client/tabs.js`): `tabs()` renders `[data-tabs]` holding a `<nav aria-label>` of plain links
+  to `#<panel id>` and one headed `<section>` per panel, with no tab roles, so without JS every panel
+  shows, stacked, and the links are an honest contents list. The script installs
+  `role=tablist/tab/tabpanel`, `aria-controls`, `aria-selected`, a roving `tabindex` and
+  `data-tabs-ready` together, sets `hidden` on inactive panels, and handles ←/→/Home/End, Enter and
+  Space (a tab also activates on focus and click; modified clicks stay native). Activation writes the
+  panel's fragment with `location.hash` (a native entry: WebKit restores form text across it, not
+  across a pushState entry) without moving the page; Back/Forward and a deep link select the panel the
+  fragment names, and a fragment that names no panel restores the selection remembered in
+  `history.state.tabPanels`. A `.tabs__next` button shows only while the single-row phone rail clips
+  a label. Until the script runs, CSS shows the `[data-tab-default]` panel and switches by `:target`.
 - Range (`client/range.js`): keep `<output id="<id>-value">`, `aria-valuetext` and the CSS property
   `--range-pct` (0%–100%, via `el.style.setProperty`) in step with each `.range` input. The readout
   keeps the server's wording; `data-range-text="{value} seats"` on the input chooses it.

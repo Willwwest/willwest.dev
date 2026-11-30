@@ -1,5 +1,8 @@
 // The estimator is local to /pricing/. Price data and option labels are projected
 // from pricing.mjs by the generator. Native rate tables work without this module.
+import { decimalUnits } from '../src/lib/decimal-units.mjs';
+import { MAILTO_LIMIT } from './mailto.js';
+
 const dollars = (n) => '$' + n.toLocaleString('en-US');
 const rounded = (n) => dollars(Math.round(n / 500) * 500);
 
@@ -11,16 +14,17 @@ function mvpEstimate(model, answers, offers) {
   for (const key of ['systems', 'security', 'users']) {
     const value = answers[key];
     const costs = model[key];
+    const input = model.inputs.find((input) => input.name === key);
     if (!value || value === 'unsure') {
-      low += Math.min(...Object.values(costs));
-      const upper = Math.max(...Object.values(costs));
+      const amounts = Object.keys(input.options).filter((option) => option !== 'unsure').map((option) => costs[option]);
+      low += Math.min(...amounts);
+      const upper = Math.max(...amounts);
       high += upper;
       if (value === 'unsure') factors.push([key === 'systems' ? 'Systems undecided' : 'Review undecided', 'Up to +' + dollars(upper)]);
     } else {
       low += costs[value];
       high += costs[value];
       known++;
-      const input = model.inputs.find((input) => input.name === key);
       factors.push([input.options[value], costs[value] ? '+' + dollars(costs[value]) : 'Included']);
     }
   }
@@ -54,15 +58,15 @@ function wireEstimator(form) {
   const part = (name) => find(`[data-prc-${name}]`);
   const { service, offer, email, note } = form.elements;
   const people = find('#prc-people');
-  // This ruler shares its readout with an editable headcount. Mount it after the
-  // standalone slider initializer so invalid typed input can clear that readout.
-  const rulerTemplate = part('slider');
-  rulerTemplate.replaceWith(rulerTemplate.content);
-  const slider = find('#prc-seats');
   const groups = [...form.querySelectorAll('.radio-group')];
   const send = part('send');
   const mailbox = `mailto:${form.dataset.prcMailbox}`;
+  const rateTabs = document.querySelector('#rates [role="tablist"]');
+  const activeTab = () => rateTabs.querySelector('[aria-selected="true"]');
   let step = 0;
+  let populatedService;
+  let edited = false;
+  let checkEmail = false;
 
   // Keep typing in the email and notes fields from repeatedly announcing an
   // unchanged price or rebuilding its explanation in the status region.
@@ -91,9 +95,11 @@ function wireEstimator(form) {
     return panels.find((p) => p.slug === service.value);
   }
 
-  function setOffers() {
+  function setOffers(preferred = offer.value) {
     const rows = panel()?.rows || [];
     offer.replaceChildren(...rows.map((r) => new Option(r.offer, r.key, false, r.key === model.pricingKey)));
+    if (rows.some((row) => row.key === preferred)) offer.value = preferred;
+    populatedService = service.value;
     const training = service.value === 'ai-training';
     offer.closest('.field').hidden = rows.length < 2 || training;
     part('room').hidden = !training;
@@ -115,11 +121,11 @@ function wireEstimator(form) {
     }
   }
 
-  function syncRuler(value) {
-    slider.value = value;
-    const text = value === '1' ? '1 person' : value + ' people';
-    slider.setAttribute('aria-valuetext', text);
-    find('#prc-seats-value').textContent = text;
+  function invalid(message, control, errorId) {
+    control.setAttribute('aria-invalid', 'true');
+    control.setAttribute('aria-errormessage', errorId);
+    document.getElementById(errorId).textContent = message;
+    return false;
   }
 
   function clearResult(message, control) {
@@ -127,42 +133,36 @@ function wireEstimator(form) {
     showFactors();
     part('result').hidden = true;
     part('deadline').hidden = true;
-    showText('error', message);
-    if (control) {
-      control.setAttribute('aria-invalid', 'true');
-      control.setAttribute('aria-errormessage', 'prc-issue');
-    }
-    return null;
+    showText('error', '');
+    return invalid(message, control, 'prc-scope-issue');
   }
 
   function refresh(sending = false) {
     send.href = mailbox;
+    part('plain').hidden = true;
+    if (populatedService !== service.value) {
+      setOffers();
+      showStep();
+    }
     for (const field of form.querySelectorAll('[aria-invalid="true"]')) {
       field.removeAttribute('aria-invalid');
       field.removeAttribute('aria-errormessage');
     }
+    showText('scope-error', '');
     const current = panel();
     const training = service.value === 'ai-training';
     let row = current?.rows.find((r) => r.key === offer.value);
     const isMvp = row?.key === model.pricingKey;
     part('questions').hidden = !isMvp;
+    const count = training ? decimalUnits(people.value, 0) : null;
     if (training) {
-      const count = people.valueAsNumber;
       if (!Number.isSafeInteger(count) || !people.validity.valid || count < 1 || count > rooms[rooms.length - 1].seats) {
-        find('#prc-seats-value').textContent = '';
         return clearResult(`Enter a whole group size from 1 to ${people.max}.`, people);
       }
-      syncRuler(people.value);
       const room = rooms.find((r) => count <= r.seats);
       row = current.rows.find((r) => r.key === room.key);
     }
     if (!row) return clearResult('Choose a service and offer.', current ? offer : service);
-
-    const reply = email.value.trim();
-    if ((sending || reply) && (!email.validity.valid || reply.length > email.maxLength || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply))) {
-      return clearResult('Enter an email I can reply to, like name@company.com.', email);
-    }
-    if (note.value.length > note.maxLength) return clearResult(`Keep project notes under ${note.maxLength + 1} characters.`, note);
 
     const scope = [`Service: ${service.selectedOptions[0].label}`, `Offer: ${row.offer}`];
     let estimate = { price: row.priceLabel, time: row.timeline, advice: row.blurb };
@@ -177,7 +177,7 @@ function wireEstimator(form) {
       }
       estimate = mvpEstimate(model, answers, current.rows);
     }
-    if (training) scope.push(`People in the session: ${people.valueAsNumber}`);
+    if (training) scope.push(`People in the session: ${count}`);
     part('result').hidden = false;
     showText('error', '');
     showText('name', row.offer);
@@ -191,36 +191,76 @@ function wireEstimator(form) {
     if (estimate.span) {
       part('span').setAttribute('x1', estimate.span[0]);
       part('span').setAttribute('x2', estimate.span[1]);
+      part('point').setAttribute('cx', estimate.span[0]);
+      part('point').setAttribute('visibility', estimate.span[0] === estimate.span[1] ? 'visible' : 'hidden');
     }
     part('deadline').hidden = current.slug === 'partners';
     scope.push(`Estimate: ${estimate.price}`);
     if (part('time').textContent) scope.push(estimate.time);
     if (isMvp) scope.push(estimate.advice);
     if (estimate.after) scope.push(estimate.after);
+    const reply = email.value.trim();
+    if (!email.validity.valid || reply.length > email.maxLength || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply)) {
+      if (sending || checkEmail) return invalid('Enter an email I can reply to.', email, 'prc-issue');
+      return false;
+    }
+    if (note.value.length > note.maxLength) {
+      return invalid(`Keep project notes to ${note.maxLength} characters.`, note, 'prc-issue');
+    }
     if (note.value.trim()) scope.push('', 'Project notes:', note.value.trim());
     scope.push('', `Reply to: ${reply}`);
-    if (reply) {
-      const body = scope.join('\n').replace(/\r\n?|\n/g, '\r\n');
-      try {
-        send.href = `${mailbox}?subject=${encodeURIComponent('Quote request: ' + row.offer)}&body=${encodeURIComponent(body)}`;
-      } catch {
-        // A paste at the character limit can leave an incomplete surrogate pair.
-        return clearResult('Retype the incomplete character in your project notes.', note);
+    const body = scope.join('\n').replace(/\r\n?|\n/g, '\r\n');
+    try {
+      const draft = `${mailbox}?subject=${encodeURIComponent('Quote request: ' + row.offer)}&body=${encodeURIComponent(body)}`;
+      if (draft.length >= MAILTO_LIMIT) {
+        part('plain').hidden = false;
+        return invalid('Shorten your project notes or email me directly below.', note, 'prc-issue');
       }
+      send.href = draft;
+    } catch {
+      return invalid('Retype the incomplete character in your project notes.', note, 'prc-issue');
     }
     return true;
   }
 
-  function onEdit(event) {
-    if (event.target === service) {
-      setOffers();
-      showStep();
+  function syncRateTab() {
+    const tab = activeTab();
+    if (!edited && service.value !== tab.dataset.service) {
+      service.value = tab.dataset.service;
+      refresh();
     }
-    if (event.target === slider) people.value = slider.value;
-    refresh();
+    part('switch').hidden = service.value === tab.dataset.service;
+    part('switch').querySelector('.btn__label').textContent = `Estimate ${tab.textContent.trim()}`;
   }
+
+  function onEdit() {
+    edited = true;
+    refresh();
+    syncRateTab();
+  }
+  // WebKit can focus the enclosing main on label mousedown, scrolling the
+  // choice out from under the pointer before its native click is delivered.
+  part('questions').addEventListener('mousedown', (event) => {
+    const label = event.target.closest('label.radio-card');
+    if (event.button !== 0 || !label || event.target === label.control) return;
+    event.preventDefault();
+    label.control.focus({ preventScroll: true });
+  });
   form.addEventListener('input', onEdit);
   form.addEventListener('change', onEdit);
+  email.addEventListener('blur', () => {
+    checkEmail = Boolean(email.value);
+    refresh();
+  });
+  part('switch').addEventListener('click', () => {
+    service.value = activeTab().dataset.service;
+    onEdit();
+    service.focus();
+  });
+  new MutationObserver(syncRateTab).observe(rateTabs, {
+    subtree: true, attributes: true, attributeFilter: ['aria-selected'],
+  });
+
   part('back').addEventListener('click', () => {
     step = Math.max(0, step - 1);
     showStep(true);
@@ -235,6 +275,7 @@ function wireEstimator(form) {
     showStep(true);
   });
   send.addEventListener('click', (event) => {
+    checkEmail = true;
     if (refresh(true)) return;
     event.preventDefault();
     form.querySelector('[aria-invalid="true"]')?.focus();
@@ -244,13 +285,44 @@ function wireEstimator(form) {
     send.click();
   });
 
+  // Keep the scope with its history entry, including WebKit fragment entries
+  // that lose native controls. Leave contact details to native form restoration.
+  addEventListener('pagehide', () => {
+    history.replaceState({ ...history.state, pricingSelection: {
+      service: service.value, offer: offer.value, people: people.value, edited, step,
+      answers: model.inputs.map(({ name }) => form.elements.namedItem(name).value),
+    } }, '');
+  });
+  function restore() {
+    const saved = history.state?.pricingSelection;
+    if (saved && panels.some((p) => p.slug === saved.service)) {
+      service.value = saved.service;
+      edited = saved.edited;
+      people.value = saved.people;
+      if (populatedService !== saved.service) {
+        setOffers(saved.offer);
+      } else if (panel().rows.some((row) => row.key === saved.offer)) offer.value = saved.offer;
+      model.inputs.forEach(({ name, options }, index) => {
+        const value = saved.answers?.[index];
+        if (Object.hasOwn(options, value)) form.elements.namedItem(name).value = value;
+      });
+      step = Math.max(0, Math.min(saved.step || 0, groups.length - 1));
+      showStep();
+    }
+    syncRateTab();
+    refresh();
+  }
   part('result').tabIndex = -1;
-  setOffers();
-  showStep();
-  refresh();
+  restore();
+  // Some engines restore native field values after pageshow has fired.
+  addEventListener('pageshow', () => setTimeout(restore, 0));
   form.hidden = false;
   document.querySelector('[data-prc-fallback]').hidden = true;
-  for (const comparison of document.querySelectorAll('.prc-compare')) comparison.open = false;
+  const terms = document.querySelector('.prc-hero__terms');
+  const wide = matchMedia('(min-width: 48em)');
+  const sizeTerms = () => { terms.open = wide.matches; };
+  sizeTerms();
+  wide.addEventListener('change', sizeTerms);
 }
 
 const form = document.getElementById('prc-estimator');

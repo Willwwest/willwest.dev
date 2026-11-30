@@ -100,7 +100,10 @@ function cover(ctx) {
       </picture>
       <figcaption class="caption cover__caption">${caption(portrait.caption)}</figcaption>
     </figure>
-    ${a && b ? html`<p ${attrs({ class: 'cover__proof', 'aria-describedby': d.logos?.length ? 'credits-source' : null })}><span class="cover__num">${a.value}</span> ${a.label} across <span class="cover__num">${b.value}</span> ${b.label}.</p>` : null}
+    ${a && b ? html`<div class="cover__proof">
+      <p ${attrs({ 'aria-describedby': d.logos?.length ? 'credits-source' : null })}><span class="cover__num">${a.value}</span> ${a.label} across <span class="cover__num">${b.value}</span> ${b.label}.</p>
+      ${d.logos?.length ? linkArrow({ label: 'Client credits', href: '#credits-source', quiet: true }) : null}
+    </div>` : null}
     ${scopeFigure(ctx, { className: 'cover__scope' })}
   </div>
 </section>`;

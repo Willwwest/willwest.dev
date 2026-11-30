@@ -12,10 +12,11 @@
 // changing the data changes the drawing; a capacity that is not a whole number of rows throws.
 //
 //   SEAT_VIEW                          { W 400, H 160, cols 25, rows 8, pitch 16, size 6 }
-//   seatTiers({ tiers })               [{ key, name, seats, rows: [from, to], swatch }] in tier order
+//   seatTiers({ tiers })               [{ key, name, seats, rows: [from, to], swatch, pricingKey }] in tier order
 //   seatLayout(tierList?)              { ...SEAT_VIEW, stage, front, seats: [{ row, col, x, y, tier }], tiers }
 //   seatSwatch(kind)                   the same signal, ink or ring glyph for a rate table
 //   seatsFigure(ctx, { tiers, controls, href, caption, id, className })   the complete figure
+//   tierPriceHref(base?)               (tier) => '<base>#price-<pricing key>', the default tier href
 //
 // DOM (60-fx.css; tools/fx/src/room.js):
 //   figure.seats[data-tiers][data-fx-scope]
@@ -39,9 +40,9 @@ export const SEATS_CAPTION = 'One session seats up to 200. Row one is a team of 
 
 // The tiers as drawn when no data is passed (the published sizes; used by the scene's tests).
 const DEFAULT_TIERS = [
-  { key: 'team', name: 'Team', seats: 25, swatch: 'signal' },
-  { key: 'department', name: 'Department', seats: 75, swatch: 'ink' },
-  { key: 'all-hands', name: 'All-hands', seats: 200, swatch: 'ring' },
+  { key: 'team', name: 'Team', seats: 25, swatch: 'signal', pricingKey: 'training-team' },
+  { key: 'department', name: 'Department', seats: 75, swatch: 'ink', pricingKey: 'training-department' },
+  { key: 'all-hands', name: 'All-hands', seats: 200, swatch: 'ring', pricingKey: 'training-all-hands' },
 ];
 
 /** Seat rows per tier from the capacities in training.mjs. */
@@ -50,7 +51,7 @@ export function seatTiers({ tiers }) {
   return withRows(tiers.map((t, i) => {
     const m = /(\d+)/.exec(String(t.size || ''));
     if (!m) throw new Error(`seatTiers(): tier "${t.key}" has no size like "Up to 25 people"`);
-    return { key: t.key, name: t.name, seats: Number(m[1]), swatch: t.swatch ?? styleOf(i) };
+    return { key: t.key, name: t.name, seats: Number(m[1]), swatch: t.swatch ?? styleOf(i), pricingKey: t.pricingKey };
   }));
 }
 
@@ -105,12 +106,17 @@ export function seatSwatch(kind) {
   return html`<svg class="seats-tier__swatch seats-tier__swatch--${kind}" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="${kind === 'ring' ? 4.5 : 5}"/></svg>`;
 }
 
+// A tier link lands on that tier's own amount on the AI training page (#price-<pricing key>, the
+// stable price targets of service-page.mjs; R9 prints each amount once), or on #cost without a key.
+export const tierPriceHref = (base = '/services/ai-training/') => (t) => `${base}#${t.pricingKey ? `price-${t.pricingKey}` : 'cost'}`;
+
 /**
  * The static figure. ctx.data supplies tiers (training.mjs). Options: tiers (the
  * three ruled tier links; false for the plate alone, e.g. beside a rate table), href for the tier
- * links (COPY-V2 C7: the AI training cost block), caption (null for none), id, className.
+ * links (a string, or a function of the tier; by default each tier's own amount on the AI
+ * training page, COPY-V2 C7), caption (null for none), id, className.
  */
-export function seatsFigure(ctx, { scene = true, tiers = true, controls = false, href = '/services/ai-training/#cost', caption = SEATS_CAPTION, id = null, className = null } = {}) {
+export function seatsFigure(ctx, { scene = true, tiers = true, controls = false, href = tierPriceHref(), caption = SEATS_CAPTION, id = null, className = null } = {}) {
   const data = (ctx && ctx.data) || ctx || {};
   const list = data.tiers ? seatTiers({ tiers: data.tiers }) : withRows(DEFAULT_TIERS);
   if (caption === SEATS_CAPTION && list.map((t) => t.seats).join(',') !== '25,75,200') {
@@ -123,7 +129,7 @@ export function seatsFigure(ctx, { scene = true, tiers = true, controls = false,
     const attributes = { class: 'seats-tier', 'data-tier': t.key };
     return controls
       ? html`<li><button ${attrs({ ...attributes, type: 'button', disabled: true, 'aria-pressed': String(t.key === selected) })}>${body}</button></li>`
-      : html`<li><a ${attrs({ ...attributes, href })}>${body}</a></li>`;
+      : html`<li><a ${attrs({ ...attributes, href: typeof href === 'function' ? href(t) : href })}>${body}</a></li>`;
   };
   return html`<figure ${attrs({ class: ['seats', className].filter(Boolean).join(' '), id, 'data-tiers': tiers ? 'true' : null, 'data-tier-controls': !!selected, 'data-selected-tier': selected, 'data-fx-scope': scene })}>
   <div class="seats__frame">

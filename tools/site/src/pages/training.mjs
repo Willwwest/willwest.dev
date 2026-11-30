@@ -33,7 +33,7 @@ function rates(ctx) {
     priceLabel: ctx.data.priceFor(tier.pricingKey).priceLabel,
   }));
   const terms = ctx.data.guaranteesFor().map((term) =>
-    term.key === 'quote-24h' ? `${term.title} of your written enquiry` : term.title);
+    term.key === 'quote-24h' ? "Email me your headcount and I’ll send a fixed quote in writing within 24 hours." : term.title);
   return html`<section class="container grid--12 trn-rates" id="rates" aria-labelledby="rates-title">
     <div class="trn-rates__table">
       <h2 class="h3" id="rates-title">Training rates</h2>

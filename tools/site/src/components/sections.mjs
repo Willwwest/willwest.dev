@@ -26,7 +26,7 @@
 //   proofBand(stats, { caption, className })     ledger rows (8.12) in a <table class="ledger">
 //   priceCards(rows, { level, className })       offer columns (8.8), labelled by their relationship
 //   photoBand(items, { sizes, className, captionNotes })   .photo-pair (8.22) with per-photo captions
-//   photoDetailNote(detail, photos)              plain caption note for the source photo of a crop
+//   photoDetailNote(detail, photos)              empty notes for the uncropped session pair (R12)
 //   relatedServices(services, { level, className })  the compact services index (.idx--compact)
 //   serviceIndex(ctx, { variant: 'home'|'sheet'|'compact', slugs, level, className })
 //                                                the services contents index (8.4)
@@ -137,7 +137,8 @@ export function caption(text, { lead = true } = {}) {
   } else if (t.includes(' · ')) {
     const i = t.indexOf(' · ');
     first = stop(t.slice(0, i));
-    rest = stop(t.slice(i + 3));
+    const continuation = t.slice(i + 3);
+    rest = stop(continuation.charAt(0).toUpperCase() + continuation.slice(1));
   } else {
     first = stop(t);
   }
@@ -294,10 +295,11 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
 // C10 closing letter for the Week 5 pages. A partner's own call can carry its
 // topic through the letter. These pages place any terms next to the relevant offer.
 export function closingLetter(ctx, primary = { label: ctx.data.callLabel('a 20-minute call'), href: ctx.bookHref() }) {
+  const opening = 'A short call about what you are trying to build and what has blocked it so far.';
   return ctaBand({
     salutation: 'To whoever owns the problem,',
     title: "If this is the shape of the problem you have, I'd like to hear about it.",
-    lede: 'A short call about what you are trying to build and what has blocked it so far.',
+    lede: ctx.page?.path === '/pricing/' ? opening : `${opening} If it fits, I scope it in writing before either of us commits.`,
     primary,
     omit: guarantees.map((term) => term.key),
   });
@@ -322,6 +324,14 @@ export function proofBand(stats, { caption: cap = 'The record', className = null
 
 // --- priceCards: offer columns (8.8) ---------------------------------------------------------
 
+// The heading can carry a fragment target around its text. Compare the capacity
+// it actually names before omitting that single redundant inclusion.
+export function offerInclusions(row) {
+  const includes = row.includes || [];
+  const capacity = row.service === 'ai-training' && /\bup to (\d+)\b/i.exec(row.offer);
+  return capacity ? includes.filter((item) => item !== `Up to ${capacity[1]} people`) : includes;
+}
+
 /**
  * pricing.mjs rows as offer columns (8.8): a mono kicker for entry and follow-on offers,
  * the offer name, the unbroken range, the timeline in mono and an en-dash list of what is
@@ -343,12 +353,13 @@ export function priceCards(rows, { level = 3, className = null, showKickers = tr
   return html`<div ${attrs({ class: cx('offers', className), 'data-count': list.length })}>
   ${list.map((r) => {
     const label = showKickers ? kicker(r) : null;
+    const includes = offerInclusions(r);
     return html`<article ${attrs({ class: 'offer', 'data-pricing-key': r.key })}>
     ${label ? html`<p class="${cx('meta offer__kicker', label === 'Start here' && 'offer__kicker--start')}">${label}</p>` : null}
     <${h} class="offer__name">${r.offer}</${h}>
     ${pricedInHero.includes(r.key) ? null : html`<p class="price price--lg offer__price">${priceMarkup(r.priceLabel)}</p>`}
     ${r.timeline ? html`<p class="meta offer__time"><span class="visually-hidden">Timeline: </span>${r.timeline}</p>` : null}
-    ${r.includes && r.includes.length ? html`<ul class="offer__list" role="list" aria-label="What's included">${r.includes.map((x) => html`<li>${x}</li>`)}</ul>` : null}
+    ${includes.length ? html`<ul class="offer__list" role="list" aria-label="What's included">${includes.map((x) => html`<li>${x}</li>`)}</ul>` : null}
   </article>`;
   })}
 </div>`;
@@ -356,14 +367,10 @@ export function priceCards(rows, { level = 3, className = null, showKickers = tr
 
 // --- photoBand: the photo pair (8.22) --------------------------------------------------------
 
-/**
- * Keep a verified detail's label with its source photograph (9.3, R12).
- * The detail is part of the same session, so it adds only a caption line.
- */
-export function photoDetailNote(detail, photos = []) {
-  const crop = detail && (photos || []).find((p) => p.key === detail.photo);
-  if (!crop?.src || !detail.of || !detail.label) return {};
-  return { [detail.of]: html`<span class="photo-pair__detail">${detail.label}${/[.!?]$/.test(detail.label) ? '' : '.'}</span>` };
+// Both training pages show the source photograph alone. Keep their caption-notes
+// contract while omitting the label for the unpublished detail crop (R12).
+export function photoDetailNote() {
+  return {};
 }
 
 /**
@@ -451,8 +458,8 @@ export function serviceIndex(ctx, { variant = 'home', slugs = null, level = null
 // --- rateCard (8.7 rate card, COPY-V2 C9) ----------------------------------------------------
 
 /**
- * Every service's entry offer as one rate card: service (row head, linking to its prices),
- * starting offer, time, price. Rows the Day-1 checkpoint covers (pricing.mjs BUILD_SERVICES) carry
+ * Every service's entry offer as one rate card: service (row head, linking to the amount the row
+ * prints: #price-<pricing key> on the service page, R9), starting offer, time, price. Rows the Day-1 checkpoint covers (pricing.mjs BUILD_SERVICES) carry
  * a red superscript 1 that matches margin note 1. A row's `status` is never rendered.
  * rateCard(ctx, { slugs, caption, className, id })
  */
@@ -471,7 +478,7 @@ export function rateCard(ctx, { slugs = null, caption: cap = 'Starting offers, w
   <thead><tr><th scope="col">Service</th><th scope="col">Starting offer</th><th scope="col">Time</th><th scope="col" class="price-table__num">Price</th></tr></thead>
   <tbody>
     ${rows.map(({ s, r }) => html`<tr ${attrs({ 'data-service': s.slug, 'data-pricing-key': r.key })}>
-      <th scope="row" class="price-table__head"><a ${attrs({ class: 'rate-card__link', href: `${s.url}#cost`, 'data-node': s.slug })}><span class="rate-card__no">${s.no}</span> ${s.short || s.name}</a></th>
+      <th scope="row" class="price-table__head"><a ${attrs({ class: 'rate-card__link', href: `${s.url}#price-${r.key}`, 'data-node': s.slug })}><span class="rate-card__no">${s.no}</span> ${s.short || s.name}</a></th>
       <td class="price-table__offer">${r.offer}${builds.includes(s.slug) ? html`<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span>` : null}</td>
       <td class="price-table__time">${r.timeline}</td>
       <td class="price-table__price"><span class="price">${priceMarkup(r.priceLabel)}</span></td>

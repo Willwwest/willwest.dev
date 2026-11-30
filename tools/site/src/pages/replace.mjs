@@ -3,7 +3,6 @@ import { html, attrs } from '../lib/html.mjs';
 import { button, field, linkArrow, meta, notes, priceText, sectionHead } from '../components/ui.mjs';
 import { ctaBand } from '../components/sections.mjs';
 import { serviceTerm } from '../components/service-page.mjs';
-import { timelineInWords } from '../data/pricing.mjs';
 import { callLabel } from '../data/site.mjs';
 import { bricksFigure } from '../figs/bricks.mjs';
 
@@ -12,7 +11,7 @@ function opener() {
     <div class="container grid--12 rep-hero__grid">
       <div class="rep-hero__title">
         ${meta('Replace SaaS')}
-        <h1 class="h1">The <span class="rep-hero__compound">build-versus-buy</span> line moved.</h1>
+        <h1 class="h1">The build-versus-buy line moved.</h1>
       </div>
       <div class="rep-hero__copy">
         <p class="lede">Most core SaaS functions a company pays for every month can now be rebuilt and owned outright. Compare your annual subscription bill with the cost of replacing one tool.</p>
@@ -43,7 +42,7 @@ function calculator(ctx, offer) {
           </output>
           <p class="visually-hidden" role="status" aria-atomic="true" data-saas-status></p>
           <noscript><p class="form-note">Multiply the total monthly bill by twelve to get your annual cost. Enable JavaScript to calculate and email your estimate.</p></noscript>
-          <p class="rep-calc__reference">Replacing one tool costs <span class="nowrap">${offer.priceLabel}</span> and takes ${timelineInWords(offer.timeline)}.</p>
+          <p class="rep-calc__reference">${linkArrow({ label: 'Cost to replace one tool', href: '#cost' })}</p>
           ${linkArrow({ label: 'Email Will this estimate', href: `mailto:${ctx.site.email}`, className: 'rep-calc__email', attrs: { 'data-saas-email': true, hidden: true } })}
         </div>
       </div>

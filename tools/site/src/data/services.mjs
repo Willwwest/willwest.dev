@@ -14,7 +14,6 @@
 //   specThen    a monthly pricing key shown as "then $…/mo" under the timeline (E0, websites only)
 //   who / forWho · get / deliverables · how / steps · proofBlock · cost · faq · partner · closing
 //   proofBlock  title, caption (the band's text), photo / pair / printout (the band's figure),
-//               detail: { of, photo, label } (a crop of a pair photo, linked from its caption),
 //               stories: false (the caption already tells the one case), headlines: { workSlug:
 //               headline } (a page's own headline for a story, COPY-V2 E2 "Third item")
 //   cta         the hero and cost-block primary (label through callLabel() where it names a call)
@@ -245,7 +244,7 @@ export const services = [
     pricingKeys: ['workflow-audit'],
     cost: {
       line: 'Larger workflows are scoped as an MVP build.',
-      link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#cost' },
+      link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#price-mvp-build' },
     },
     faq: [
       { q: 'Which work suits an agent?', a: 'Classification, extraction, routing and retrieval make up most of the volume. They run below frontier capability, which is why local models keep taking more of them.' },
@@ -319,7 +318,7 @@ export const services = [
     pricingKeys: ['saas-replacement-app'],
     cost: {
       line: 'The build price covers one replacement app. Product Partner covers ongoing work after launch.',
-      link: { label: 'Product Partner', href: '/services/forward-deployed-engineering/#cost' },
+      link: { label: 'Product Partner', href: '/services/forward-deployed-engineering/#price-product-partner' },
     },
     faq: [
       { q: 'How much will we save?', a: "It depends on your seats, prices and renewal dates, so I don't quote a savings figure. The calculator on the Replace SaaS page runs on your numbers.", link: { label: 'calculator on the Replace SaaS page', href: '/replace/#calculator' } },
@@ -381,11 +380,7 @@ export const services = [
       title: "Sessions I've run",
       caption:
         'At Domo I built a 67-person delivery practice from zero, and several hundred more people have come through the training beneath it, across departments and inside customer organizations.',
-      // ART-DIRECTION.md 9.3 and 13.10: the photo pair (workshop, Claude Code). domo-stc-720 is a
-      // crop of the same photograph as `training`, so it is linked from that caption as a detail,
-      // never shown as a second session (Week 4 residual fix).
       pair: ['workshop', 'training'],
-      detail: { of: 'training', photo: 'domo-enablement', label: 'Detail from the Domo session' },
     },
     pricingKeys: tiers.map((tier) => tier.pricingKey),
     cost: { line: 'The group size determines the tier.' },
@@ -454,7 +449,7 @@ export const services = [
     faq: [
       { q: 'Do people need to code?', a: 'No. Mixed teams pair builders with the people closest to the problem.' },
       { q: 'What do we keep?', a: 'The working prototypes your teams build, and a ranked shortlist of what to fund next.' },
-      { q: 'What happens to the winning idea?', a: 'It can become an MVP build over two to four weeks. I scope that work in writing.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#cost' } },
+      { q: 'What happens to the winning idea?', a: 'It can become an MVP build over two to four weeks. I scope that work in writing.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#price-mvp-build' } },
     ],
     partner: null,
     closing: {
@@ -543,13 +538,13 @@ export const services = [
     pricingKeys: ['strategy-sprint'],
     cost: {
       line: 'If you want to test an idea from the plan, the one-week Idea Sprint is the smallest first build.',
-      link: { label: 'Idea Sprint', href: '/services/forward-deployed-engineering/#cost' },
+      link: { label: 'Idea Sprint', href: '/services/forward-deployed-engineering/#price-idea-sprint' },
     },
     faq: [
       { q: 'What should we bring?', a: 'A workflow someone on your team owns, such as an analyst checking dataflows for errors or an ops team classifying and routing records.' },
       { q: 'Who joins the first session?', a: 'The workflow owner and the people responsible for your data and security. They know what blocked earlier attempts.' },
       { q: 'Do we have to build with you?', a: 'No, the plan is yours. If you do build with me, the first builds in it come with fixed quotes.' },
-      { q: 'How long does an MVP build take?', a: 'An MVP build takes two to four weeks, with the scope agreed in writing before work starts.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#cost' } },
+      { q: 'How long does an MVP build take?', a: 'An MVP build takes two to four weeks, with the scope agreed in writing before work starts.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#price-mvp-build' } },
     ],
     partner: { title: 'A team through ClearSquare', slugs: ['clearsquare'] },
     closing: {

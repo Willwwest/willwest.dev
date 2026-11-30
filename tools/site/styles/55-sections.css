@@ -842,10 +842,6 @@
   object-fit: cover;
 }
 
-.photo-pair__detail {
-  display: block;
-}
-
 /* Sharpness caps for phone shots (9.2): 0.6 x the source width. */
 .photo-pair__item[data-cap="432"] .photo-pair__frame,
 .story__media[data-cap="432"] { max-width: 432px; }

@@ -27,6 +27,10 @@
   margin-bottom: var(--space-8);
 }
 
+.bk-letter .bk-instruction {
+  margin-bottom: var(--space-6);
+}
+
 /* Reserve the form on first paint even while the script is in flight. Readers
    with scripting off can go straight from the signature to the plain mailto. */
 @media (scripting: none) {
