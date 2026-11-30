@@ -15,11 +15,9 @@
 // src/data (facts policy); page copy is COPY-V2 verbatim. CTA labels go through callLabel().
 // Layout: styles/50-home.css; shared parts: styles/55-sections.css.
 
-import { html, attrs, nobreak } from '../lib/html.mjs';
+import { html, attrs } from '../lib/html.mjs';
 import { sectionHead, logoStrip, linkArrow, button, meta, notes, ruler } from '../components/ui.mjs';
 import { workCard, partnerCard, ctaBand, proofBand, photoBand, printout, signoff, rateCard, caption } from '../components/sections.mjs';
-// Durations in running sentences are words (COPY-V2 A2 rule 12): '3–6 weeks' -> 'three to six weeks'.
-import { timelineInWords } from '../data/pricing.mjs';
 import { scopeFigure } from '../figs/scope.mjs';
 import { bricksFigure } from '../figs/bricks.mjs';
 import { seatsFigure } from '../figs/seats.mjs';
@@ -37,6 +35,11 @@ const COPY = {
     title: 'Every service starts with a published price.',
     lede: 'You talk to the person who writes the code.',
   },
+  record: {
+    label: 'people in the delivery practice I built from zero at Domo inside a year.',
+    source: 'Domo.',
+    body: "Discovery, executive rooms and carrying a number are where I started, and why I'm useful in the room before anyone opens an editor.",
+  },
   work: { title: 'Recent work' },
   saas: {
     title: html`The <span class="nowrap">build-versus-buy</span> line moved.`,
@@ -49,15 +52,15 @@ const COPY = {
     label: 'Training and hackathons',
     note: 'Up to 200 people a session',
     title: "The job is finished when the team doesn't need you.",
-    deck: 'Hands-on sessions on your own tools, up to 200 people at a time. Hackathons where mixed teams build working prototypes on real data in one or two days.',
-    seatsCaption: 'One session seats up to 200. Row one is a team of 25; rows one to three, a department of 75.',
+    deck: 'Hands-on sessions on your own tools. Hackathons where mixed teams build working prototypes on real data in one or two days.',
+    seatsCaption: 'The first row seats a team and the first three rows seat a department.',
     line: "Sitting with a customer's team in Japan beats shipping them a runbook.",
   },
   partners: { title: 'Offered through partners', note: 'Each quoted on request' },
   letter: {
     salutation: 'To whoever owns the problem,',
     title: "If this is the shape of the problem you have, I'd like to hear about it.",
-    lede: 'A short call about what you are trying to build and what has blocked it so far. If it fits, I scope it in writing before either of us commits.',
+    lede: 'A short call about what you are trying to build and what has blocked it so far.',
   },
 };
 
@@ -71,9 +74,6 @@ function runningBar(label, note) {
 }
 
 const findPhoto = (ctx, key) => (ctx.data.photos || []).find((p) => p.key === key);
-
-// The legacy pricing page covers only the engineering offers.
-const hasPublishedPage = (ctx, path) => ctx.pages.some((page) => page.path === path && !page.noindex);
 
 // --- 1. Cover --------------------------------------------------------------------------------
 
@@ -89,7 +89,7 @@ function cover(ctx) {
       <p class="lede cover__deck">${COPY.deck}</p>
       <div class="cover__actions">
         ${button({ label: d.callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', className: 'cover__cta', attrs: { 'data-bottom-bar-yield': true } })}
-        ${linkArrow({ label: 'See prices', href: hasPublishedPage(ctx, '/pricing/') ? '/pricing/' : '#prices', attrs: { 'data-bottom-bar-yield': true } })}
+        ${linkArrow({ label: 'See prices', href: '/pricing/', attrs: { 'data-bottom-bar-yield': true } })}
       </div>
       ${signoff(ctx, { lead: ctx.site.name, line: null, className: 'cover__signoff' })}
     </div>
@@ -100,10 +100,7 @@ function cover(ctx) {
       </picture>
       <figcaption class="caption cover__caption">${caption(portrait.caption)}</figcaption>
     </figure>
-    ${a && b ? html`<div class="cover__proof">
-      <p class="cover__proof-line"><span class="cover__num">${a.value}</span> ${a.label} across <span class="cover__num">${b.value}</span> ${b.label}.</p>
-      ${meta(d.logosNote, { className: 'cover__proof-note' })}
-    </div>` : null}
+    ${a && b ? html`<p ${attrs({ class: 'cover__proof', 'aria-describedby': d.logos?.length ? 'credits-source' : null })}><span class="cover__num">${a.value}</span> ${a.label} across <span class="cover__num">${b.value}</span> ${b.label}.</p>` : null}
     ${scopeFigure(ctx, { className: 'cover__scope' })}
   </div>
 </section>`;
@@ -116,7 +113,7 @@ function credits(ctx) {
   if (!logos.length) return null;
   return html`<section class="home-credits" aria-labelledby="credits-title">
   <div class="container">
-    ${logoStrip(logos, { industries, label: "Who I've built for", note: logosNote, id: 'credits-title', className: 'home-credits__strip' })}
+    ${logoStrip(logos, { industries, label: "Who I've built for", note: html`<span id="credits-source">${logosNote}</span>`, id: 'credits-title', className: 'home-credits__strip' })}
   </div>
 </section>`;
 }
@@ -140,7 +137,7 @@ function services(ctx) {
     </div>
     <div class="home-side__main">
       ${rateCard(ctx, { id: 'prices', caption: "Every service's starting offer, with time and price" })}
-      ${hasPublishedPage(ctx, '/pricing/') ? html`<p>${linkArrow({ label: 'See all prices', href: '/pricing/' })}</p>` : null}
+      <p>${linkArrow({ label: 'See all prices', href: '/pricing/' })}</p>
     </div>
   </div>
 </section>`;
@@ -151,26 +148,26 @@ function services(ctx) {
 // Opener C: the numeral stands on a 1px rule with its label and source under it, the h2 and
 // Will's background beside it. Row 2: the sourced ledger (8.12), then the ruler (8.16, ui.mjs) set
 // as its last row.
-// Integration gate (7.5 rule 6, "cut copy or rows"): home shows the first three ledger rows. The
-// keynote and audit rows ("5 agents", "25 fixes") restate the Work stories directly below, which
-// carry the same two links. proof.mjs keeps all five rows for /about/.
-const HOME_LEDGER_ROWS = 3;
 function theRecord() {
+  // C4 puts applications and enterprises in the cover, and the two keynote figures in Recent work.
+  const [, industries, training] = ledger;
+  const rows = [{ ...industries, source: 'Domo and independent consulting' }, training];
+  const short = COPY.record;
   return html`<section class="section section--tight home-record" id="record" aria-labelledby="record-title">
   <div class="container">
     <div class="record">
       <div class="record__poster">
-        <p class="record__figure"><span class="poster record__numeral">${record.numeral}</span> <span class="record__label">${record.label}</span></p>
-        ${meta(record.source, { className: 'record__source' })}
+        <p class="record__figure"><span class="poster record__numeral">${record.numeral}</span> <span class="record__label">${short.label}</span></p>
+        ${meta(short.source, { className: 'record__source' })}
       </div>
       <div class="record__text">
         <h2 class="h2 record__title" id="record-title">${record.title}</h2>
-        <p class="record__body">${record.body}</p>
+        <p class="record__body">${short.body}</p>
         <p class="record__link">${linkArrow(record.link)}</p>
       </div>
     </div>
     <div class="record__ledger">
-      ${proofBand(ledger.slice(0, HOME_LEDGER_ROWS), { caption: 'The record, with sources' })}
+      ${proofBand(rows, { caption: 'The record, with sources' })}
       ${ruler(rulerData.marks, { label: rulerData.label, caption: rulerData.caption, className: 'record__ruler' })}
     </div>
   </div>
@@ -229,14 +226,12 @@ function work(ctx) {
 // sits top right from 64em). The bricks figure (src/figs/bricks.mjs, WS5) carries its caption.
 function saas(ctx) {
   const c = COPY.saas;
-  const row = (ctx.data.pricing || []).find((p) => p.key === 'saas-replacement-app');
   const keep = ctx.data.keepSaasWhen || [];
   return html`<section class="section section--night home-saas" id="replace" aria-labelledby="saas-title">
   <div class="container home-saas__grid">
     <h2 class="h2 home-saas__title" id="saas-title">${c.title}</h2>
     <div class="home-saas__text">
       <p class="lede home-saas__lede">${c.lede}</p>
-      ${row ? html`<p class="home-saas__price">Replacing one tool costs <span class="nowrap">${row.priceLabel}</span> and takes ${nobreak(timelineInWords(row.timeline))}.</p>` : null}
       <p class="home-saas__cta">${button({ label: 'Run your numbers', href: '/replace/', variant: 'night', attrs: { 'data-bottom-bar-yield': true } })}</p>
     </div>
     ${meta(c.note, { className: 'home-saas__note' })}
@@ -264,7 +259,7 @@ function training(ctx) {
       <p class="lede home-train__deck">${c.deck}</p>
       <p class="home-train__link">${linkArrow({ label: 'See training and hackathons', href: '/training/' })}</p>
     </div>
-    <div class="home-train__figure">${seatsFigure(ctx, { tiers: true, caption: c.seatsCaption })}</div>
+    <div class="home-train__figure">${seatsFigure({ tiers: ctx.data.tiers }, { caption: c.seatsCaption })}</div>
     ${photoBand(photos, {
       className: 'home-train__photos',
       sizes: '(min-width: 64em) 416px, (min-width: 48em) 46vw, 100vw',

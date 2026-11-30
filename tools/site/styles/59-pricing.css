@@ -1,0 +1,176 @@
+/* Pricing · the rate card, scope worksheet and quote. */
+.prc-hero__grid {
+  align-items: start;
+  row-gap: var(--space-8);
+}
+
+.prc-hero__intro .h1 {
+  max-width: 12ch;
+  margin-block: var(--space-4);
+  text-wrap: balance;
+}
+
+.prc-hero__links {
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-5);
+}
+
+.prc-hero__terms .notes {
+  gap: var(--space-3);
+}
+
+.prc-hero__terms .notes__item {
+  max-width: none;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.prc-hero__terms .notes__item:first-child {
+  border-color: var(--line-2);
+}
+
+.prc-rates {
+  padding-bottom: var(--section-y-tight);
+}
+
+.prc-rates .tabs { gap: 0; }
+.prc-rates .offers { border-top: 0; }
+.prc-rates .tab-panel__title { margin-top: var(--space-5); }
+
+.prc-compare {
+  margin-top: var(--space-6);
+  border-block: 1px solid var(--line);
+}
+
+.prc-compare summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  gap: var(--space-3);
+  cursor: pointer;
+  font: 500 var(--text-sm)/1.4 var(--font-body);
+}
+
+.prc-compare summary::-webkit-details-marker { display: none; }
+.prc-compare:not([open]) .icon--minus,
+.prc-compare[open] .icon--plus { display: none; }
+.prc-compare[open] .icon--minus { color: var(--signal); }
+.prc-compare .price-table { margin-bottom: var(--space-4); }
+
+.prc-est__form {
+  display: grid;
+  gap: var(--space-8) var(--grid-gap);
+  margin-top: var(--space-8);
+}
+
+.prc-est__form > * { min-width: 0; }
+.prc-est__picks,
+.prc-est__contact,
+.prc-est__room {
+  display: grid;
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.prc-est__step,
+.prc-est__room { margin-top: var(--space-8); }
+.prc-est__step { margin-bottom: var(--space-2); }
+.prc-est .radio-group > legend {
+  font: 400 var(--text-xl)/var(--leading-snug) var(--font-display);
+  color: var(--ink-1);
+}
+
+.prc-est__nav,
+.prc-est__send {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+
+.prc-est__nav { margin-top: var(--space-4); }
+.prc-est__quote {
+  border-top: 2px solid var(--line-2);
+  padding-top: var(--space-4);
+}
+
+.prc-est__price { margin-block: var(--space-2); }
+.prc-ruler {
+  margin-top: var(--space-4);
+  max-width: 32rem;
+}
+
+.prc-ruler svg { display: block; }
+.prc-ruler__base,
+.prc-ruler__tick { stroke: var(--ink-2); }
+.prc-ruler__span {
+  stroke: var(--signal);
+  stroke-width: 4;
+}
+
+.prc-est__advice {
+  max-width: 49ch;
+  margin-top: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.prc-est__factors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+}
+
+.prc-est__factors dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-price);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.prc-est__deadline { margin-top: var(--space-4); }
+
+.prc-est__contact {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.prc-est__fallback { margin-top: var(--space-5); }
+.prc-faq { padding-bottom: 0; }
+.prc-faq .faq { margin-top: var(--space-6); }
+
+/* A keyboard-focused offer panel can fill a phone screen. Give its outline
+   the same clearance as the in-page primary while the reader is inside it. */
+@media (max-width: 47.99em) {
+  body:has(.prc-rates .tab-panel:focus-visible) .bottom-bar {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 48em) {
+  .prc-hero__intro { grid-column: 1 / 7; }
+  .prc-hero__terms { grid-column: 7 / -1; }
+  .prc-rates .offer { padding-top: var(--space-8); }
+  .prc-est__form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+@media (min-width: 64em) {
+  .prc-hero__intro { grid-column: 1 / 8; }
+  .prc-hero__terms { grid-column: 8 / -1; }
+  .prc-est__form {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+  .prc-est__scope { grid-column: 1 / 7; }
+  .prc-est__quote { grid-column: 8 / -1; }
+}
+
+@media (min-width: 80em) {
+  .prc-est__picks { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}

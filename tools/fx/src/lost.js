@@ -4,8 +4,8 @@
 // that wanders off the map's right edge, and the live node mark ("you are here") outside it.
 // Without the scene, hovering or focusing a place swaps the wander for that place's route at
 // once (60-fx.css, :has()). With it, the route is drawn instead: dash by dash, from the red mark
-// to the place, over 1.2 s, then it holds. The wander stays SVG throughout (CSS hides it while a
-// place is hot), so the first frame is the static map exactly; the canvas only ever holds the
+// to the place, over 1.2 s, then it holds until another destination is chosen. The wander stays
+// SVG, so the first frame is the static map exactly; the canvas only ever holds the
 // route being drawn. Any link on the page with [data-place] drives it (the 404 page's ruled list
 // is the map labels' HTML twin).
 //
@@ -16,7 +16,7 @@ import { orthoStage, ribbons, dashes, polyLength, cssColor, basic, mesh, animato
 
 const ROUTE_PX = 1.25;      // the static route's stroke (60-fx.css .lm-route)
 const DASH_PX = 4;          // stroke-dasharray: 4 4
-const DRAW = 1.2;           // seconds to draw a route
+const DRAW_MS = 1200;
 
 export function mount(host, kind, { onDown = () => {} } = {}) {
   const fig = host.closest('.lost');
@@ -35,21 +35,19 @@ export function mount(host, kind, { onDown = () => {} } = {}) {
   route.visible = false;
   st.scene.add(route);
 
-  let hot = null;           // the place whose route is drawn
-  let t = 0;                // seconds into drawing it
+  let destination = null;
+  let startedAt = 0;
 
-  function draw(dt) {
-    let moving = false;
-    if (hot) {
-      t = Math.min(DRAW, t + dt);
-      const r = routes[hot];
+  function draw(dt, now) {
+    const progress = Math.min(1, (now - startedAt) / DRAW_MS);
+    if (destination) {
+      const r = routes[destination];
       const px = 1 / st.s;
-      ribbons(dashes(r.pts, DASH_PX * px, DASH_PX * px, r.len * easeInOut(t / DRAW)), ROUTE_PX * px, route.geometry);
+      ribbons(dashes(r.pts, DASH_PX * px, DASH_PX * px, r.len * easeInOut(progress)), ROUTE_PX * px, route.geometry);
       route.visible = true;
-      moving = t < DRAW;
-    } else route.visible = false;
+    }
     st.render();
-    return moving;
+    return destination !== null && progress < 1;
   }
 
   let live = false, stopped = false;
@@ -65,24 +63,21 @@ export function mount(host, kind, { onDown = () => {} } = {}) {
     live = true;
     host.classList.add('is-live');
     fig.classList.add('is-live');
-    sync();
+    // A reader may have already chosen a place while the lazy scene was loading.
+    select(document.querySelector('a[data-place]:focus-visible') || document.querySelector('a[data-place]:hover'));
   }
 
-  // The hot place mirrors the CSS rule: a [data-place] link under the pointer or with visible
-  // focus. Re-read on every change, so the canvas and the CSS never disagree.
-  function sync() {
-    const a = document.querySelector('a[data-place]:hover, a[data-place]:focus-visible');
-    const key = a && routes[a.dataset.place] ? a.dataset.place : null;
-    if (key === hot) return;
-    hot = key;
-    t = 0;
+  function select(link) {
+    const key = link?.dataset.place;
+    if (!live || !Object.hasOwn(routes, key) || destination === key) return;
+    destination = key;
+    fig.dataset.route = key;
+    startedAt = performance.now();
     anim.want();
-    anim.now();
   }
-  // after the event, once :hover and :focus-visible have moved
-  const onChange = (e) => { if (e.target instanceof Element && e.target.closest('a[data-place]')) requestAnimationFrame(() => { if (!stopped) sync(); }); };
-  const events = ['pointerover', 'pointerout', 'focusin', 'focusout'];
-  for (const ev of events) document.addEventListener(ev, onChange);
+  const onSelect = (event) => select(event.target.closest?.('a[data-place]'));
+  document.addEventListener('pointerover', onSelect);
+  document.addEventListener('focusin', onSelect);
 
   const ro = new ResizeObserver(() => { if (live) relayout(); else goLive(); });
   ro.observe(svg);
@@ -94,10 +89,12 @@ export function mount(host, kind, { onDown = () => {} } = {}) {
     stopped = true;
     anim.stop();
     ro.disconnect();
-    for (const ev of events) document.removeEventListener(ev, onChange);
+    document.removeEventListener('pointerover', onSelect);
+    document.removeEventListener('focusin', onSelect);
     st.canvas.removeEventListener('webglcontextlost', onLost);
     host.classList.remove('is-live');
     fig.classList.remove('is-live');
+    delete fig.dataset.route;
     st.dispose();
   }
   function down(reason, err) {

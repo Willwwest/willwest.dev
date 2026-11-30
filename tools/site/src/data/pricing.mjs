@@ -90,7 +90,7 @@ export const pricing = [
 
   // Consulting (proposed)
   row('strategy-sprint', 'consulting', 'AI strategy sprint', 5000, 10000, 'one-time', '2 weeks',
-    'Two weeks to find where AI pays back in your business.',
+    'Interviews with your leaders and a written 90-day plan for the first AI builds.',
     ['Interviews with leaders and the people doing the work', 'Ranked AI opportunities with costs', 'A written 90-day plan', 'Fixed quotes for the first builds'],
     'proposed', [14, 14]),
 
@@ -197,6 +197,27 @@ export const bundles = [
 const mvp = pricing.find((p) => p.key === 'mvp-build');
 export const estimator = {
   pricingKey: 'mvp-build',
+  // After the service picker, the legacy MVP scope questions, in order.
+  // Only systems/security/users affect the range. "unsure" is an unknown
+  // factor, not a zero-cost choice. The old savings/payback step is excluded.
+  inputs: [
+    { name: 'goal', label: 'What do you want AI to do?', options: {
+      docs: 'Answer questions from our documents and data', ops: 'Take over a workflow people repeat every week',
+      bi: 'Give a team an agent on our warehouse or BI', product: 'Ship an AI feature to our customers', unsure: 'Not sure yet',
+    } },
+    { name: 'systems', label: 'How many systems does it read from or write to?', options: {
+      one: 'One system', few: 'Two or three systems', many: 'Four or more systems', unsure: 'Not sure',
+    } },
+    { name: 'security', label: 'What review will it have to pass?', options: {
+      light: 'Light review', standard: 'Standard IT and security review', regulated: 'Regulated review', unsure: 'Not sure',
+    } },
+    { name: 'users', label: 'Who will use it?', options: {
+      team: 'One team', company: 'People across the company', customers: 'Our customers',
+    } },
+    { name: 'after', label: 'After launch, who runs it?', options: {
+      self: 'Our team takes it over', partner: "We'd like ongoing help building on it", unsure: 'Decide later',
+    } },
+  ],
   base: mvp.price.min,
   cap: mvp.price.max,
   spread: 2500,

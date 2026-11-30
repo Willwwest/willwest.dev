@@ -26,7 +26,7 @@
 //   proofBand(stats, { caption, className })     ledger rows (8.12) in a <table class="ledger">
 //   priceCards(rows, { level, className })       offer columns (8.8), labelled by their relationship
 //   photoBand(items, { sizes, className, captionNotes })   .photo-pair (8.22) with per-photo captions
-//   photoDetailNote(detail, photos)              captionNotes entry linking a crop from its source photo
+//   photoDetailNote(detail, photos)              plain caption note for the source photo of a crop
 //   relatedServices(services, { level, className })  the compact services index (.idx--compact)
 //   serviceIndex(ctx, { variant: 'home'|'sheet'|'compact', slugs, level, className })
 //                                                the services contents index (8.4)
@@ -39,7 +39,7 @@
 // Blocks sit inside the caller's .container; ctaBand is a whole section with its own container.
 
 import { html, raw, attrs, nobreak } from '../lib/html.mjs';
-import { stat, cx, linkArrow, button } from './ui.mjs';
+import { stat, cx, linkArrow, button, icon } from './ui.mjs';
 import {
   site,
   guarantees,
@@ -291,6 +291,18 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
 </section>`;
 }
 
+// C10 closing letter for the Week 5 pages. A partner's own call can carry its
+// topic through the letter. These pages place any terms next to the relevant offer.
+export function closingLetter(ctx, primary = { label: ctx.data.callLabel('a 20-minute call'), href: ctx.bookHref() }) {
+  return ctaBand({
+    salutation: 'To whoever owns the problem,',
+    title: "If this is the shape of the problem you have, I'd like to hear about it.",
+    lede: 'A short call about what you are trying to build and what has blocked it so far.',
+    primary,
+    omit: guarantees.map((term) => term.key),
+  });
+}
+
 // --- proofBand: the ledger (8.12) ------------------------------------------------------------
 
 /**
@@ -316,7 +328,7 @@ export function proofBand(stats, { caption: cap = 'The record', className = null
  * included. A row's `status` is internal and never rendered.
  * priceCards(rows, { level = 3, className })
  */
-export function priceCards(rows, { level = 3, className = null, showKickers = true } = {}) {
+export function priceCards(rows, { level = 3, className = null, showKickers = true, pricedInHero = [] } = {}) {
   const h = headingTag(level, 'priceCards()');
   const list = rows || [];
   const entry = list[0];
@@ -326,8 +338,6 @@ export function priceCards(rows, { level = 3, className = null, showKickers = tr
     if (row.key === 'managed-site') return 'After launch';
     if (row.key === 'product-partner') return 'Ongoing after launch';
     if (row === entry) return 'Start here';
-    if (entry.key === 'strategy-sprint' && row.key === 'idea-sprint') return 'If you build';
-    if (entry.key === 'workflow-audit' && row.key === 'mvp-build') return 'For larger builds';
     return 'Next';
   }
   return html`<div ${attrs({ class: cx('offers', className), 'data-count': list.length })}>
@@ -336,7 +346,7 @@ export function priceCards(rows, { level = 3, className = null, showKickers = tr
     return html`<article ${attrs({ class: 'offer', 'data-pricing-key': r.key })}>
     ${label ? html`<p class="${cx('meta offer__kicker', label === 'Start here' && 'offer__kicker--start')}">${label}</p>` : null}
     <${h} class="offer__name">${r.offer}</${h}>
-    <p class="price price--lg offer__price">${priceMarkup(r.priceLabel)}</p>
+    ${pricedInHero.includes(r.key) ? null : html`<p class="price price--lg offer__price">${priceMarkup(r.priceLabel)}</p>`}
     ${r.timeline ? html`<p class="meta offer__time"><span class="visually-hidden">Timeline: </span>${r.timeline}</p>` : null}
     ${r.includes && r.includes.length ? html`<ul class="offer__list" role="list" aria-label="What's included">${r.includes.map((x) => html`<li>${x}</li>`)}</ul>` : null}
   </article>`;
@@ -347,25 +357,20 @@ export function priceCards(rows, { level = 3, className = null, showKickers = tr
 // --- photoBand: the photo pair (8.22) --------------------------------------------------------
 
 /**
- * Real photos with their real captions, side by side at 4:5 (8.22 .photo-pair); phones stack them
- * with the second at 78% width, right-aligned. items: proof.mjs `photos` entries (or the same
- * shape). Phone shots keep their sharpness cap (data-cap).
- * captionNotes: optional additional caption content keyed by photo, so a note stays with its source.
- * photoBand(items, { sizes, className, captionNotes })
- */
-/**
- * The captionNotes entry for a pair photo that has a crop elsewhere (services.mjs proofBlock
- * `detail`: { of, photo, label }): the crop is linked from its source photo's caption instead of
- * being shown as a separate exhibit (9.3, 13.10). photos: proof.mjs `photos`. Returns {} when
- * there is no detail, so it can be spread into captionNotes.
- * photoDetailNote(detail, photos)
+ * Keep a verified detail's label with its source photograph (9.3, R12).
+ * The detail is part of the same session, so it adds only a caption line.
  */
 export function photoDetailNote(detail, photos = []) {
   const crop = detail && (photos || []).find((p) => p.key === detail.photo);
-  if (!crop || !crop.src) return {};
-  return { [detail.of]: html`<span class="photo-pair__detail">${linkArrow({ label: detail.label, href: crop.src, quiet: true })}</span>` };
+  if (!crop?.src || !detail.of || !detail.label) return {};
+  return { [detail.of]: html`<span class="photo-pair__detail">${detail.label}${/[.!?]$/.test(detail.label) ? '' : '.'}</span>` };
 }
 
+/**
+ * Real photos with their real captions, side by side at 4:5 (8.22 .photo-pair); phones stack them
+ * with the second at 78% width, right-aligned. Phone shots keep their sharpness cap (data-cap).
+ * captionNotes: optional additional caption content keyed by photo, so a note stays with its source.
+ */
 export function photoBand(items, { className = null, sizes = '(min-width: 64em) 416px, (min-width: 48em) 40vw, 100vw', captionNotes = {} } = {}) {
   const list = items || [];
   return html`<div ${attrs({ class: cx('photo-pair', className), 'data-count': list.length })}>
@@ -383,9 +388,9 @@ export function photoBand(items, { className = null, sizes = '(min-width: 64em) 
  * each row one link. `services` may hold services.mjs entries or slugs.
  * relatedServices(services, { level = 3, className })
  */
-export function relatedServices(services, { level = 3, className = null } = {}) {
+export function relatedServices(services, { level = 3, className = null, showPrices = true } = {}) {
   const slugs = (services || []).map((s) => (typeof s === 'string' ? s : s && s.slug)).filter((s) => serviceBySlug(s));
-  return serviceIndex(null, { variant: 'compact', slugs, level, className: cx('related-services', className) });
+  return serviceIndex(null, { variant: 'compact', slugs, level, showPrices, className: cx('related-services', className) });
 }
 
 // --- serviceIndex (8.4) ----------------------------------------------------------------------
@@ -412,7 +417,7 @@ const SHEET_OFFERS = { 'saas-replacement-app': 'Replacement app', 'training-team
  * <hN> (default: a span; the hub passes 3). The line is services.mjs `line` (COPY-V2 C3/D2);
  * deliverables are `highlights` (D2), falling back to the first three `deliverables`.
  */
-export function serviceIndex(ctx, { variant = 'home', slugs = null, level = null, className = null } = {}) {
+export function serviceIndex(ctx, { variant = 'home', slugs = null, level = null, className = null, showPrices = true } = {}) {
   if (!IDX_VARIANTS.has(variant)) throw new Error(`serviceIndex(): unknown variant "${variant}" (home, sheet, compact)`);
   const data = (ctx && ctx.data) || {};
   const list = data.services || allServices;
@@ -424,7 +429,7 @@ export function serviceIndex(ctx, { variant = 'home', slugs = null, level = null
     const [word, figure] = splitFrom(entryPrice(s, table));
     const price = html`<span class="idx__price">${word ? html`<span class="idx__from">${word}</span> ` : null}<span class="price">${figure}</span></span>`;
     if (variant === 'compact') {
-      return html`<li class="idx__item"><a ${attrs({ class: 'idx__row', href: s.url, 'data-node': s.slug })}><${h} class="idx__name">${s.name}</${h}>${price}</a></li>`;
+      return html`<li class="idx__item"><a ${attrs({ class: 'idx__row', href: s.url, 'data-node': s.slug })}><${h} class="idx__name">${s.name}</${h}>${showPrices ? price : icon('arrow')}</a></li>`;
     }
     const line = s.line || s.subline;
     const time = entry ? html`<span class="idx__time">${entry.timeline}</span>` : null;

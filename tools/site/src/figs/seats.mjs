@@ -4,15 +4,15 @@
 // "Front". The tiers are rows, so the drawing is exact: row 1 is a team of 25 (filled --signal,
 // the entry tier), rows 2-3 the rest of a department of 75 (filled --ink-1), rows 4-8 the rest of
 // an all-hands of 200 (1px --ink-1 rings). Beside it, one ruled link per tier with a matching
-// swatch: "Team · up to 25 · from $3,500". Hover or focus a tier row and the seats outside that
+// swatch: "Team · up to 25". Hover or focus a tier row and the seats outside that
 // tier dim to 20% (60-fx.css, :has() on the static SVG; the room scene mirrors it).
 //
 // Pure module: no DOM, no three.js, no import from src/data. Tier sizes come from training.mjs
-// `tiers[].size` ("Up to 25 people") and prices from pricing.mjs through the tier's pricingKey, so
+// `tiers[].size` ("Up to 25 people"), so
 // changing the data changes the drawing; a capacity that is not a whole number of rows throws.
 //
 //   SEAT_VIEW                          { W 400, H 160, cols 25, rows 8, pitch 16, size 6 }
-//   seatTiers({ tiers, pricing })      [{ key, name, seats, rows: [from, to], price, swatch }] in tier order
+//   seatTiers({ tiers })               [{ key, name, seats, rows: [from, to], swatch }] in tier order
 //   seatLayout(tierList?)              { ...SEAT_VIEW, stage, front, seats: [{ row, col, x, y, tier }], tiers }
 //   seatSwatch(kind)                   the same signal, ink or ring glyph for a rate table
 //   seatsFigure(ctx, { tiers, controls, href, caption, id, className })   the complete figure
@@ -27,7 +27,7 @@
 //       div.fx-host.seats__fx[data-fx="room"][aria-hidden] (fills the plate to include its rear margin)
 //       ul.seats__tiers (tiers: true)
 //         li > a.seats-tier[href][data-tier] (controls: true uses button[data-tier][aria-pressed])
-//           svg.seats-tier__swatch · span.seats-tier__name · span.seats-tier__size · span.seats-tier__price
+//           svg.seats-tier__swatch · span.seats-tier__name · span.seats-tier__size
 //     figcaption.seats__caption
 
 import { html, attrs } from '../lib/html.mjs';
@@ -44,17 +44,13 @@ const DEFAULT_TIERS = [
   { key: 'all-hands', name: 'All-hands', seats: 200, swatch: 'ring' },
 ];
 
-const usd = (n) => '$' + Number(n).toLocaleString('en-US');
-
-/** Seat rows per tier from the data: training.mjs tiers + pricing.mjs rows. */
-export function seatTiers({ tiers, pricing }) {
+/** Seat rows per tier from the capacities in training.mjs. */
+export function seatTiers({ tiers }) {
   if (!Array.isArray(tiers) || !tiers.length) throw new Error('seatTiers(): no tiers (training.mjs)');
   return withRows(tiers.map((t, i) => {
     const m = /(\d+)/.exec(String(t.size || ''));
     if (!m) throw new Error(`seatTiers(): tier "${t.key}" has no size like "Up to 25 people"`);
-    const row = Array.isArray(pricing) ? pricing.find((p) => p.key === t.pricingKey) : null;
-    const min = row && row.price && row.price.min;
-    return { key: t.key, name: t.name, seats: Number(m[1]), price: min != null ? usd(min) : null, swatch: t.swatch ?? styleOf(i) };
+    return { key: t.key, name: t.name, seats: Number(m[1]), swatch: t.swatch ?? styleOf(i) };
   }));
 }
 
@@ -110,20 +106,20 @@ export function seatSwatch(kind) {
 }
 
 /**
- * The static figure. ctx.data supplies tiers (training.mjs) and pricing. Options: tiers (the
+ * The static figure. ctx.data supplies tiers (training.mjs). Options: tiers (the
  * three ruled tier links; false for the plate alone, e.g. beside a rate table), href for the tier
  * links (COPY-V2 C7: the AI training cost block), caption (null for none), id, className.
  */
 export function seatsFigure(ctx, { scene = true, tiers = true, controls = false, href = '/services/ai-training/#cost', caption = SEATS_CAPTION, id = null, className = null } = {}) {
   const data = (ctx && ctx.data) || ctx || {};
-  const list = data.tiers ? seatTiers({ tiers: data.tiers, pricing: data.pricing }) : withRows(DEFAULT_TIERS);
+  const list = data.tiers ? seatTiers({ tiers: data.tiers }) : withRows(DEFAULT_TIERS);
   if (caption === SEATS_CAPTION && list.map((t) => t.seats).join(',') !== '25,75,200') {
     throw new Error('seatsFigure(): the default caption names 25, 75 and 200; pass a caption that matches the data');
   }
   const L = seatLayout(list);
   const selected = tiers && controls ? list.at(-1).key : null;
   const row = (t) => {
-    const body = html`${seatSwatch(t.swatch)}<span class="seats-tier__name">${t.name}</span><span class="seats-tier__size">up to ${t.seats}</span>${t.price ? html`<span class="seats-tier__price"><span class="seats-tier__from">from</span> <span class="price">${t.price}</span></span>` : null}`;
+    const body = html`${seatSwatch(t.swatch)}<span class="seats-tier__name">${t.name}</span><span class="seats-tier__size">up to ${t.seats}</span>`;
     const attributes = { class: 'seats-tier', 'data-tier': t.key };
     return controls
       ? html`<li><button ${attrs({ ...attributes, type: 'button', disabled: true, 'aria-pressed': String(t.key === selected) })}>${body}</button></li>`

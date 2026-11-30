@@ -124,12 +124,17 @@
 }
 
 @media (min-width: 80em) {
-  .work-lead {
+  .work-ledger__tools,
+  .work-lead .story {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-gap);
+    column-gap: var(--grid-gap);
   }
-  .work-lead .story { grid-column: 1 / 9; }
+  .work-ledger__tools > [data-work-filters] { grid-column: 1 / 8; }
+  .work-ledger__credit { grid-column: 9 / -1; }
+  .work-lead .story { align-items: start; }
+  .work-lead .story__media { grid-column: 1 / 8; margin-bottom: 0; }
+  .work-lead .story__body { grid-column: 9 / -1; }
   .work-lead .story__title { max-width: 20ch; }
 }
 

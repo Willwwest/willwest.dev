@@ -11,8 +11,8 @@
 // geometry. Data is passed in. Never hand-place a node: change pricing.mjs leadDays and the
 // drawing follows.
 //
-//   scopeServices({ services, pricing, fromPrice })  the plotted list, in service order:
-//       [{ no, slug, name, href, lead: [min, max], leadLabel, price, brg }]
+//   scopeServices({ services, pricing })  the plotted list, in service order:
+//       [{ no, slug, name, href, lead: [min, max], leadLabel, brg, offer, timeline }]
 //   scopeBundles(bundles, pricing)                    [[slugA, slugB], …] chains of services sold together
 //   scopeLayout(kind, services, bundles = [])         pure geometry for 'wide' (960x540) or 'narrow' (400x412)
 //   scopeSvg(layout)                                  one static <svg class="scope__svg scope__svg--<kind>">
@@ -32,8 +32,7 @@
 //         div.fx-host.scope__fx[data-fx="controlroom"][aria-hidden="true"]
 //       nav.scope__nodes[aria-label]
 //         a.scope-node[href][data-node][data-lead="14,21"][data-bearing="38"] x7:
-//           span.scope-node__no, span.scope-node__name,
-//           span.scope-node__meta > span (lead) + span.scope-node__sep + span (price)
+//           span.scope-node__no, span.scope-node__name, span.scope-node__meta (entry lead time)
 //     figcaption.scope__caption
 // Colours, strokes and type come from CSS classes only (no hex in the SVG, C1). The extra
 // data-lead / data-bearing / data-bundles attributes let the scene rebuild the layout from the
@@ -94,16 +93,12 @@ export function leadLabel([min, max]) {
   return min === max ? `${w(min)} wk` : `${w(min)}–${w(max)} wk`;
 }
 
-/**
- * The plotted services from the data, in service order. `fromPrice` (data/index.mjs, also
- * ctx.data.fromPrice) supplies the entry price; without it `price` is null.
- */
-export function scopeServices({ services, pricing, fromPrice = null }) {
+/** The plotted services in publication order, with the entry offer's lead time. */
+export function scopeServices({ services, pricing }) {
   return services.map((s) => {
     const entry = pricing.find((p) => p.key === s.pricingKeys[0]);
     if (!entry || !Array.isArray(entry.leadDays)) throw new Error(`scope: ${s.slug} entry row has no leadDays (pricing.mjs)`);
     if (!(s.slug in BEARINGS)) throw new Error(`scope: no bearing for ${s.slug}`);
-    const from = fromPrice ? fromPrice(s, pricing) : null;
     return {
       no: s.no,
       slug: s.slug,
@@ -113,7 +108,6 @@ export function scopeServices({ services, pricing, fromPrice = null }) {
       timeline: entry.timeline,
       lead: [...entry.leadDays],
       leadLabel: leadLabel(entry.leadDays),
-      price: from ? from.replace(/^From /, 'from ') : null,
       brg: BEARINGS[s.slug],
     };
   });
@@ -366,24 +360,21 @@ export function scopeSvg(L) {
 
 /**
  * The complete static <figure class="scope"> (12.1). ctx is the generator context (ctx.data
- * carries services, pricing, bundles and fromPrice). Options: caption (default SCOPE_CAPTION),
+ * carries services, pricing and bundles). Options: caption (default SCOPE_CAPTION),
  * id (on the figure), className.
  */
 export function scopeFigure(ctx, { scene = true, caption = SCOPE_CAPTION, id = null, className = null } = {}) {
   const data = (ctx && ctx.data) || ctx || {};
-  const list = scopeServices({ services: data.services, pricing: data.pricing, fromPrice: data.fromPrice });
+  const list = scopeServices({ services: data.services, pricing: data.pricing });
   const groups = bundleOffers(data.bundles, data.pricing);
   const pairs = bundlePairs(groups);
   const wide = scopeSvg(scopeLayout('wide', list, pairs));
   const narrow = scopeSvg(scopeLayout('narrow', list, pairs));
   const node = (s) => {
-    const price = s.price?.startsWith('from ')
-      ? html`from <span class="price">${s.price.slice(5)}</span>`
-      : s.price;
     const bundles = groups.filter((group) => group.slugs.includes(s.slug))
       .map((group) => `${group.name} (${group.offers.join(' · ')})`);
     const title = [[s.offer, s.timeline].filter(Boolean).join(' · '), ...bundles].filter(Boolean).join('\n');
-    return html`<a ${attrs({ class: 'scope-node', href: s.href, title: title || null, 'data-node': s.slug, 'data-lead': s.lead.join(','), 'data-bearing': s.brg })}><span class="scope-node__no">${s.no}</span><span class="scope-node__name">${s.name}</span><span class="scope-node__meta"><span>${s.leadLabel}</span>${price ? html`<span class="scope-node__sep"> · </span><span>${price}</span>` : null}</span></a>`;
+    return html`<a ${attrs({ class: 'scope-node', href: s.href, title: title || null, 'data-node': s.slug, 'data-lead': s.lead.join(','), 'data-bearing': s.brg })}><span class="scope-node__no">${s.no}</span><span class="scope-node__name">${s.name}</span><span class="scope-node__meta">${s.leadLabel}</span></a>`;
   };
   return html`<figure ${attrs({ class: ['scope', className].filter(Boolean).join(' '), id, 'data-fx-scope': scene, 'data-bundles': pairs.map((p) => p.join(' ')).join(';') || null })}>
   <div class="scope__frame">

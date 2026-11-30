@@ -1,7 +1,7 @@
 // The seven services, in REDESIGN.md section 1 order. Every word follows COPY-V2.md (binding from
 // Week 3): section D2 for `line` and `highlights`, E1–E7 for the page copy. Lengths (COPY-V2 A3):
 // H1 <= 10 words, ledes <= 2 sentences and 32 words, index lines <= 16 words, list items <= 12 words.
-// Prices are never typed here: copy reads them from pricing.mjs via price() / range().
+// Each service names its own offers. The template reads their rates from pricing.mjs.
 // proof lists work.mjs slugs; empty means no real case exists yet (the page says so plainly).
 //
 // Fields servicePage() reads (src/components/service-page.mjs, ART-DIRECTION.md 13.3):
@@ -19,13 +19,8 @@
 //               headline } (a page's own headline for a story, COPY-V2 E2 "Third item")
 //   cta         the hero and cost-block primary (label through callLabel() where it names a call)
 // summary: kept for the page stubs and older readers; it is the "What you get" intro.
-import { priceFor } from './pricing.mjs';
 import { tiers } from './training.mjs';
 import { bookHref, callLabel } from './site.mjs';
-
-const price = (key) => priceFor(key).priceLabel;
-// The bare range for running text: '$300–$900' (then "a month" in words, COPY-V2 A2 rule 12).
-const range = (key) => price(key).replace(/\/mo$/, '');
 
 const EMAIL = { label: 'Email quotes@willwest.dev', href: 'mailto:quotes@willwest.dev' };
 const PROBLEM = 'To whoever owns the problem,';
@@ -90,7 +85,7 @@ export const services = [
       line: 'Your written quote states the launch price and monthly management separately.',
     },
     faq: [
-      { q: 'What does a website cost?', a: `A launch site is ${price('launch-site')}, paid once. Hosting, updates and edits after launch are ${range('managed-site')} a month, and your written quote states both.` },
+      { q: 'How is the site billed?', a: 'You pay once for the launch. After that, hosting, updates and edits are billed monthly.' },
       { q: 'Can you rebuild the site I already have?', a: 'Yes. I keep what works, move the content over and redirect old links so search engines can follow the move.' },
       { q: 'What does the monthly plan cover?', a: 'Hosting, security updates, uptime monitoring and content edits when you ask for them. One person handles all of it.' },
     ],
@@ -181,7 +176,7 @@ export const services = [
     faq: [
       { q: 'Do you work inside our environment?', a: 'Yes, the build happens in your systems, so your reviewers judge working software in your own environment. I hit the connectors, sign-in, pipelines and access rules early instead of at the end.' },
       { q: 'Can we test an idea first?', a: 'Yes. The one-week Idea Sprint gives you a prototype on your data and the risks in writing before you decide whether to build.' },
-      { q: 'Who runs it after launch?', a: `Your team. During discovery we name who will own the workflow, and the handoff centers on what they need to operate it. For ongoing help, Product Partner is ${range('product-partner')} a month.` },
+      { q: 'Who runs it after launch?', a: 'During discovery we name who on your team will own the workflow, and the handoff centers on what they need to operate it. Product Partner covers ongoing help.' },
     ],
     partner: { title: 'Partners for bigger builds', slugs: ['clearsquare', 'go-ai'] },
     closing: {
@@ -247,9 +242,10 @@ export const services = [
       alt: 'Will West presenting at the Domopalooza 2026 keynote, Josh James watching',
       caption: { lead: 'Domopalooza 2026, the CEO keynote.', text: 'Josh James watching from the right.' },
     },
-    pricingKeys: ['workflow-audit', 'mvp-build'],
+    pricingKeys: ['workflow-audit'],
     cost: {
       line: 'Larger workflows are scoped as an MVP build.',
+      link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#cost' },
     },
     faq: [
       { q: 'Which work suits an agent?', a: 'Classification, extraction, routing and retrieval make up most of the volume. They run below frontier capability, which is why local models keep taking more of them.' },
@@ -320,14 +316,15 @@ export const services = [
       keepLede: 'The audit says so plainly. Run your own numbers before you decide.',
       keepLink: { label: 'Run your numbers', href: '/replace/' },
     },
-    pricingKeys: ['saas-replacement-app', 'product-partner'],
+    pricingKeys: ['saas-replacement-app'],
     cost: {
       line: 'The build price covers one replacement app. Product Partner covers ongoing work after launch.',
+      link: { label: 'Product Partner', href: '/services/forward-deployed-engineering/#cost' },
     },
     faq: [
       { q: 'How much will we save?', a: "It depends on your seats, prices and renewal dates, so I don't quote a savings figure. The calculator on the Replace SaaS page runs on your numbers.", link: { label: 'calculator on the Replace SaaS page', href: '/replace/#calculator' } },
       { q: 'When should we keep the SaaS?', a: "When it's cheap per seat and does the job, when other systems depend on it, or when it carries compliance you'd have to rebuild." },
-      { q: 'Who maintains the app?', a: `Your team, with the code and data in your hands. Or keep me on as a Product Partner at ${range('product-partner')} a month.` },
+      { q: 'Who maintains the app?', a: 'Your team owns the code and data. You can run the app yourselves or keep me on for maintenance.' },
     ],
     partner: null,
     closing: {
@@ -457,7 +454,7 @@ export const services = [
     faq: [
       { q: 'Do people need to code?', a: 'No. Mixed teams pair builders with the people closest to the problem.' },
       { q: 'What do we keep?', a: 'The working prototypes your teams build, and a ranked shortlist of what to fund next.' },
-      { q: 'What happens to the winning idea?', a: `It can become an MVP build, quoted in writing like any other: ${price('mvp-build')} over two to four weeks.` },
+      { q: 'What happens to the winning idea?', a: 'It can become an MVP build over two to four weeks. I scope that work in writing.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#cost' } },
     ],
     partner: null,
     closing: {
@@ -543,15 +540,16 @@ export const services = [
       photo: 'keynote',
       printout: true,
     },
-    pricingKeys: ['strategy-sprint', 'idea-sprint'],
+    pricingKeys: ['strategy-sprint'],
     cost: {
       line: 'If you want to test an idea from the plan, the one-week Idea Sprint is the smallest first build.',
+      link: { label: 'Idea Sprint', href: '/services/forward-deployed-engineering/#cost' },
     },
     faq: [
       { q: 'What should we bring?', a: 'A workflow someone on your team owns, such as an analyst checking dataflows for errors or an ops team classifying and routing records.' },
       { q: 'Who joins the first session?', a: 'The workflow owner and the people responsible for your data and security. They know what blocked earlier attempts.' },
       { q: 'Do we have to build with you?', a: 'No, the plan is yours. If you do build with me, the first builds in it come with fixed quotes.' },
-      { q: 'What does it cost to start a build?', a: `A one-week Idea Sprint is ${price('idea-sprint')}. An MVP build is ${price('mvp-build')} over two to four weeks, scoped in writing before work starts.` },
+      { q: 'How long does an MVP build take?', a: 'An MVP build takes two to four weeks, with the scope agreed in writing before work starts.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#cost' } },
     ],
     partner: { title: 'A team through ClearSquare', slugs: ['clearsquare'] },
     closing: {

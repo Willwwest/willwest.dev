@@ -558,10 +558,6 @@
   color: var(--ink-2);
 }
 
-.svc-band__link {
-  margin-top: 12px;
-}
-
 /* No case photo, no stories (websites): the caption is the band's statement. */
 .svc-proof[data-band="text"] .svc-band__caption {
   max-width: 38ch;
@@ -950,10 +946,6 @@
 @container offers (min-width: 40rem) {
   .svc-cost .offers[data-count="2"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .svc-cost .offers[data-count="2"] .offer__price {
-    font-size: min(var(--text-price-lg), 5cqi);
   }
 
   .svc-cost .offers[data-count="2"] .offer {

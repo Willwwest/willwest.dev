@@ -128,9 +128,6 @@
   max-width: 56ch;
   padding-top: 16px;
   border-top: 1px solid var(--line);
-}
-
-.cover__proof-line {
   font-size: var(--text-base);
   line-height: 1.5;
   color: var(--ink-2);
@@ -143,10 +140,6 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--ink-1);
-}
-
-.cover__proof-note {
-  margin-top: 6px;
 }
 
 .cover__scope {
@@ -652,13 +645,6 @@
    the compound, as with 200% text on a phone; then it may break at its hyphens (WCAG 1.4.4). */
 @container saas-title (max-width: 7em) {
   .home-saas__title .nowrap { white-space: normal; }
-}
-
-.home-saas__price {
-  max-width: 40ch;
-  margin-top: 20px;
-  font-size: var(--text-base);
-  color: var(--ink-2);
 }
 
 .home-saas__cta {

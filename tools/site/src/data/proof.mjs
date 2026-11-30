@@ -215,14 +215,19 @@ export const photos = [
   },
 ];
 
-// Career timeline for /about/ (legacy "Background"). Larger JPEGs exist for lightbox use (fullSrc).
+// Independent biographical thumbnail in the career ledger. F-8/F-9 give no
+// employer, client relationship, date or engagement to associate with this visit.
+export const careerFieldPhoto = photos.find((photo) => photo.key === 'logisteed');
+
+// Career timeline for /about/ (legacy "Background"). fullSrc is image data, never a link.
 export const career = [
   {
     era: '2015 – 2017 · Milwaukee Tool',
     title: '#1 U.S. Sales Representative',
-    body: 'Grew a 250-account distributor territory 130%, past $1M a year.',
+    body: 'I grew a 250-account distributor territory 130%, past $1M a year. I learned to read what a buyer needs and what their team will adopt.',
     photo: {
       src: '/assets/milwaukee-720.e54f7be0.jpg', srcAvif: '/assets/milwaukee-720.dae48c8a.avif',
+      srcAvifSmall: '/assets/milwaukee-360.2af1d7c8.avif', srcAvifSmallWidth: 360,
       fullSrc: '/assets/milwaukee-1400.4c98975e.jpg', fullWidth: 1400, fullHeight: 933,
       alt: 'Will West with a customer and a cart stacked with Milwaukee tools at a demo day',
       caption: 'Milwaukee Tool · demo day', width: 720, height: 480,
@@ -231,9 +236,10 @@ export const career = [
   {
     era: '2020 – 2022 · Turo',
     title: 'Senior Account Executive',
-    body: 'Scaled top accounts past $100K a month; won Account Manager MVP and a SOAR award.',
+    body: 'I grew top accounts past $100K a month and won Account Manager MVP and a SOAR award.',
     photo: {
       src: '/assets/turo-ae-720.1d1339cd.jpg', srcAvif: '/assets/turo-ae-720.d73ff4ed.avif',
+      srcAvifSmall: '/assets/turo-ae-360.58275b76.avif', srcAvifSmallWidth: 360,
       fullSrc: '/assets/turo-ae-1280.029d3837.jpg', fullWidth: 1280, fullHeight: 853,
       alt: 'Turo Top Sales Performer trophy engraved Will West, 2022 H1',
       caption: 'Turo · Top Sales Performer · 2022 H1', width: 720, height: 480,
@@ -242,9 +248,10 @@ export const career = [
   {
     era: '2022 – 2024 · Turo',
     title: 'Host Success Team Lead',
-    body: 'Led nine to thirteen Host Success Managers on the largest account book in the company.',
+    body: 'I led nine to thirteen Host Success Managers on the largest account book in the company.',
     photo: {
       src: '/assets/turo-880.83b915b0.jpg', srcAvif: '/assets/turo-880.80ca4cdd.avif',
+      srcAvifSmall: '/assets/turo-540.6be5f6ac.avif', srcAvifSmallWidth: 540,
       fullSrc: '/assets/turo-880.83b915b0.jpg', fullWidth: 880, fullHeight: 540,
       alt: "A member of Will's Host Success team holding a Turo award",
       caption: 'Turo · an award on my team', width: 880, height: 540,
@@ -253,9 +260,10 @@ export const career = [
   {
     era: '2024 – 2025 · Turo',
     title: 'Data Analyst',
-    body: 'Led the company-wide migration from Salesforce and Tableau to Domo, and built the Redshift logic underneath.',
+    body: 'I led the company-wide migration from Salesforce and Tableau to Domo and built the Redshift logic underneath.',
     photo: {
       src: '/assets/turo-analyst-720.951ca4a0.jpg', srcAvif: '/assets/turo-analyst-720.824a07d1.avif',
+      srcAvifSmall: '/assets/turo-analyst-360.21094e49.avif', srcAvifSmallWidth: 360,
       fullSrc: '/assets/turo-analyst-1200.9a96c472.jpg', fullWidth: 1200, fullHeight: 801,
       alt: "Recognition slide on the Turo CEO's shared screen: Will West, Data Analyst, Phoenix",
       caption: 'Turo · CEO recognition · Dec 2024', width: 720, height: 480,
@@ -264,20 +272,22 @@ export const career = [
   {
     era: '2025 – 2026 · Domo',
     title: 'Senior Technical Consultant',
-    body: 'Full-stack custom applications and API connectors for enterprise accounts, on fixed-timeline contracts.',
+    body: 'I built custom applications and API connectors for enterprise accounts on fixed-timeline contracts.',
     photo: {
       src: '/assets/domo-stc-720.a6fc8e7c.jpg', srcAvif: '/assets/domo-stc-720.10b36fa5.avif',
+      srcAvifSmall: '/assets/domo-stc-360.ccf3fc21.avif', srcAvifSmallWidth: 360,
       fullSrc: '/assets/domo-stc-1200.7bad58ff.jpg', fullWidth: 1200, fullHeight: 800,
       alt: 'Presenting a Claude Code session at Domo, the welcome screen projected behind',
       caption: 'Domo · Claude Code enablement session', width: 720, height: 480,
     },
   },
   {
-    era: '2026 – Present · Domo',
+    era: '2026 · Domo', // F-7: use the dated role until Will confirms present employment.
     title: 'Director of AI Ecosystems',
-    body: 'Production AI built inside enterprise customer environments, and the forward-deployed practice that delivers it.',
+    body: 'I built the forward-deployed practice that delivered production AI inside enterprise customer environments.',
     photo: {
       src: '/assets/podium-720.6d79bd0f.jpg', srcAvif: '/assets/podium-720.470be0d4.avif',
+      srcAvifSmall: '/assets/podium-360.92b1ccea.avif', srcAvifSmallWidth: 360,
       fullSrc: '/assets/podium-1400.a12b4004.jpg', fullWidth: 1400, fullHeight: 933,
       alt: 'Will West presenting at the Domopalooza 2026 keynote, Josh James watching',
       caption: 'Domopalooza 2026 · the keynote', width: 720, height: 480,
@@ -317,14 +327,23 @@ export const pointOfView = [
 // Every line below is legacy wording (L-home, L-audit) or the evidence-532 screenshot, as cited.
 
 // The record (C4): one poster numeral, its label and source, then Will's background.
+const backgroundLead = "Discovery, executive rooms and carrying a number are where I started, and why I'm useful in the room before anyone opens an editor.";
+const backgroundFollow = 'Teams in regulated industries have been burned by something that demoed well and then could not be deployed, so I spend the first sessions with their data and security people.';
+
 export const record = {
   numeral: '67',
   label:
     'people in the delivery practice I built from zero at Domo inside a year: an engineering team of twenty and a forty-seven-person Center of Excellence.',
   source: 'Domo. Those sixty-seven people now run the work.',
   title: 'I came to engineering through sales.',
-  body:
-    "Discovery, executive rooms and carrying a number are where I started, and why I'm useful in the room before anyone opens an editor. Teams in regulated industries have been burned by something that demoed well and then could not be deployed, so I spend the first sessions with their data and security people.",
+  lead: backgroundLead,
+  background: backgroundFollow,
+  body: `${backgroundLead} ${backgroundFollow}`,
+  practice: {
+    title: 'At Domo I built the practice from zero.',
+    body: 'Inside a year, the delivery practice had an engineering team of twenty and a forty-seven-person Center of Excellence. I put a five-phase delivery model, build standards and a hiring bar in place.',
+    training: 'Those teams now run the work. Several hundred more people came through the training beneath them, across departments and inside customer organizations.',
+  },
   link: { label: 'Read my background', href: '/about/' },
 };
 

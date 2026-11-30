@@ -406,7 +406,7 @@ export default {
 </div>`, 'sm 44px (masthead) · md 52px · lg 60px (letter)'),
       sub('Block', html`<div class="sg-narrow">${button({ label: callLabel('a 20-minute call'), variant: 'primary', block: true, href: '#sg-actions' })}</div>`, 'Full width: the bottom bar and the phone hero'),
       sub('Text links', html`<div class="sg-row">
-  ${linkArrow({ label: 'See prices', href: '#sg-actions' })}
+  ${linkArrow({ label: 'See prices', href: '/pricing/' })}
   ${linkArrow({ label: 'Hover', href: '#sg-actions', className: 'is-hover' })}
   ${linkArrow({ label: 'Focus', href: '#sg-actions', className: 'is-focus' })}
   ${linkArrow({ label: 'Watch the keynote', href: 'https://www.youtube.com/' })}
@@ -414,7 +414,7 @@ export default {
 </div>`, 'Internal arrow · external arrow-out with rel="noopener" · quiet keeps a hairline until hover'),
       sub('Inline link in body', html`<p class="measure">The fix log is reset as a real table on <a href="#sg-actions">the audit page</a>, typo included. Ink text, a 1px red underline at 4px; visited is unchanged.</p>`),
       sub('On an inset band', html`<div class="section--band sg-ground">
-  <div class="sg-row">${button({ label: callLabel('a 20-minute call'), variant: 'primary', href: '#sg-actions' })}${linkArrow({ label: 'See all prices', href: '#sg-actions' })}</div>
+  <div class="sg-row">${button({ label: callLabel('a 20-minute call'), variant: 'primary', href: '#sg-actions' })}${linkArrow({ label: 'See all prices', href: '/pricing/' })}</div>
   <p class="small">Red stays a mark on --bg-1: fills and underlines, never text.</p>
 </div>`),
     ]);

@@ -5,7 +5,7 @@ export { pricing, guarantees, guaranteesFor, BUILD_SERVICES, bundles, estimator,
 export { workCategories, workCategoryLabels, work, workBySlug, workNote } from './work.mjs';
 export { partners, partnerBySlug } from './partners.mjs';
 export {
-  stats, headlineStats, logos, logosNote, industries, media, portrait, headshot, photos, career, skills,
+  stats, headlineStats, logos, logosNote, industries, media, portrait, headshot, photos, career, careerFieldPhoto, skills,
   process, pointOfView,
 } from './proof.mjs';
 // The fix log rows for the consulting proof band (sections.mjs printout(); WS3 owns the data).
@@ -14,7 +14,22 @@ export { tiers, hackathon, trainingIntro } from './training.mjs';
 
 import { services } from './services.mjs';
 import { pricing } from './pricing.mjs';
+import { partners } from './partners.mjs';
 import { work, workCategories } from './work.mjs';
+
+// Full rate card: group every offer by its owner, including the three partner referrals.
+export const pricingPanels = [
+  ...services.map(({ slug, short }) => ({ slug, label: short })),
+  { slug: 'partners', label: 'Partners' },
+].map((panel) => ({ ...panel, rows: pricing.filter((row) => row.service === panel.slug) }));
+
+// The option values in the rendered select are also the client's ?topic= allowlist.
+export const bookingTopics = [...services, ...partners].map(({ slug, name }) => ({ value: slug, label: name }));
+
+// The inverse of the partner nameplates actually rendered on service pages.
+export function servicesForPartner(slug) {
+  return services.filter((service) => service.partner?.slugs.includes(slug));
+}
 
 // Pricing rows for a service, in that service's pricingKeys order.
 export function pricingForService(slug) {
@@ -30,8 +45,7 @@ export function proofForService(slug) {
   return s.proof.map((w) => work.find((x) => x.slug === w)).filter(Boolean);
 }
 
-// A service's entry price, read from its FIRST pricingKey only (a later key can be another
-// service's offer listed as a next step, e.g. consulting -> Idea Sprint): 'From $4,000',
+// A service's entry price, read from its first pricingKey: 'From $4,000',
 // 'From $300/mo' for a monthly row, 'Quoted' for a quote-only row, null when nothing is priced.
 // `service` is a slug or a services.mjs entry; `table` defaults to pricing.mjs. This is the one
 // rule: components/sections.mjs fromPrice() delegates here.

@@ -207,7 +207,7 @@ These contrasts come from the legacy site, and both sides are concrete. Use at m
 - **Mobile menu:** titled "Contents"; the five items, then About; then **Set up a call** and
   `quotes@willwest.dev` with "Usually replies same day". The toggle reads "Menu", and "Close" when open.
 - **Phone bottom bar:** **Set up a call** · Pricing. On service pages: **Set up a call** · See prices
-  (to `#cost`).
+  (to `/pricing/`).
 - **Folio strip:** see C0.
 - **Skip link:** Skip to content
 
@@ -227,7 +227,7 @@ happens in one place when `site.bookingUrl` is set (F-15, F-24).
 | Consulting page | Start a strategy sprint | Start a strategy sprint |
 | Partner pages | Set up a payments call · Set up an inference call · Set up a scoping call | Book a … call |
 | `/book/` form | Email this to Will | Pick a time (the form becomes secondary) |
-| Price link | See prices (home `#prices` until Week 5, `#all` on the hub, `#cost` on a service page) | same |
+| Price link | See prices (to `/pricing/` everywhere) | same |
 | Email | Email quotes@willwest.dev, or "or write to quotes@willwest.dev" beside a letter's button | same |
 | Work links | Watch the keynote · Source on GitHub · Read the audit · Listen to the episode · See website builds | same |
 | Partner links | About Blue Finch · About Go.AI · About ClearSquare | same |
@@ -257,7 +257,7 @@ is "Set up"); codex and buyer judges (honest CTA).
 
 | Key | Title | Body | Scope label |
 | --- | --- | --- | --- |
-| day-one, shared (site-wide blocks: home rate card, `/services/` hub, `/book/`) | Day-1 refundable checkpoint | If the first day isn't the direction you want, you stop there and the first payment is refunded. | Every build (websites, engineering, agents, SaaS replacement) |
+| day-one, shared (site-wide blocks: home rate card, services hub, pricing hero, booking letter) | Day-1 refundable checkpoint | If the first day isn't the direction you want, you stop there and the first payment is refunded. | Every build (websites, engineering, agents, SaaS replacement) |
 | day-one, engineering, agents, SaaS replacement | Day-1 refundable checkpoint | At the end of the first day you see working software on your own data. If it isn't the direction you want, you stop there and the first payment is refunded. | Engineering, agents, SaaS replacement |
 | day-one, websites only (**pending Will**, F-3) | Day-1 refundable checkpoint | After day one you see real pages with your own copy. If it isn't the direction you want, you stop there and the first payment is refunded. | Websites |
 | quote-24h | A written, fixed quote within 24 hours | Send a line about the project and you get a written, fixed quote within 24 hours. I read every message myself. | Every service |
@@ -298,7 +298,7 @@ rest is one sentence. Where the table gives a short caption, it is the whole cap
 | milwaukee-720/1400 | Milwaukee Tool · demo day | Will West with a customer and a cart stacked with Milwaukee tools at a demo day | About page only, with "I came to engineering through sales." |
 | headshot-384 | none | "" next to the name (sign-off, signature); "Will West" where it stands alone | |
 | scope figure (home hero) | The square is your company. Distance from it is how long each service's first offer takes, from half a day to six weeks. Dashed lines join services sold together. | n/a (the links are the text equivalent) | C1 |
-| seat chart | One session seats up to 200. Row one is a team of 25; rows one to three, a department of 75. | n/a (tier rows are the text equivalent) | C7, E5 |
+| seat chart | One session seats up to 200. Row one is a team of 25; rows one to three, a department of 75. | n/a (tier rows are the text equivalent) | E5 and /training/. Home uses the shorter C7 caption. |
 | fix log printout | The fix log shown on stage after the five dataflows were saved. | n/a (it is an HTML table) | L-audit caption |
 
 **Sources:** L-home alt texts and figcaptions (listed above); proof.mjs; work.mjs; codex facts audit
@@ -328,6 +328,7 @@ item 2 ("seated" unsupported); R§2 (Third Strand never called shipped).
 | /training/ | Hands-on AI training for teams of up to 25, 75 or 200 people, plus hosted hackathons, with published prices and exercises built on your own tools. | 146 |
 | /about/ | Will West came to engineering through sales, at Milwaukee Tool and Turo, then built a 67-person AI delivery practice from zero at Domo. | 135 |
 | /book/ | Set up a 20-minute call with Will West, or email quotes@willwest.dev for a written, fixed quote within 24 hours. | 114 |
+| /404.html | Find the home page, services, prices or a call with Will West if the address is old or mistyped. | 96 |
 
 Page titles (the generator appends " — Will West"): keep the Week 2 titles, with separate training titles. The service page uses
 "AI training for teams of up to 200" and the `/training/` hub uses "AI training and hackathons".
@@ -360,26 +361,25 @@ in the browser for `America/Phoenix` (MST, UTC−7, no daylight saving), never t
 - **Deck:** Agents and custom apps, built inside your systems and through your security review, then
   handed to the team that will run them. Most scopes reach production in one to four weeks.
 - **Primary:** Set up a 20-minute call (becomes "Book a 20-minute call" once `site.bookingUrl` is set)
-- **Secondary link:** See prices (to `/pricing/` once the generated pricing page is public; until
-  then it jumps to the home rate card, `#prices`)
+- **Secondary link:** See prices (to `/pricing/`)
 - **Sign-off (beside the headshot):** **You talk to the person who writes the code.** A written, fixed
   quote within 24 hours, and a Day-1 refundable checkpoint on every build.
 - **Proof line:** 200+ AI applications in production across 100+ enterprises, from banks and insurers
-  to universities. **Note under it (mono):** Built at Domo and through independent consulting.
+  to universities. Share the C2 credits attribution across these adjacent sections (R10).
 - **Portrait:** alt "Will West on the Domopalooza 2026 mainstage"; caption "**Domopalooza 2026.** Five
   agents built live and unrehearsed, inside Domo's CEO keynote." (F-6)
 - **Scope graph.** Nav label (visually hidden): Services by time to deliver the first offer. Each label
-  is generated from the data: number, short name, entry lead time, entry price.
+  is generated from the data: number, short name and entry lead time (R9).
 
-| No. | Label | Lead (entry offer) | Price |
-| --- | --- | --- | --- |
-| 01 | Websites | 2–3 wk | from $4,000 |
-| 02 | Engineering | 1 wk | from $2,000 |
-| 03 | Agents | 2–3 wk | from $5,000 |
-| 04 | Replace SaaS | 3–6 wk | from $10,000 |
-| 05 | Training | ½–1 day | from $3,500 |
-| 06 | Hackathons | 1–2 days | from $15,000 |
-| 07 | Consulting | 2 wk | from $5,000 |
+| No. | Label | Lead (entry offer) |
+| --- | --- | --- |
+| 01 | Websites | 2–3 wk |
+| 02 | Engineering | 1 wk |
+| 03 | Agents | 2–3 wk |
+| 04 | Replace SaaS | 3–6 wk |
+| 05 | Training | ½–1 day |
+| 06 | Hackathons | 1–2 days |
+| 07 | Consulting | 2 wk |
 
 - **Ring labels:** 1 day · 1 week · 2 weeks · 4 weeks · 6 weeks
 - **Caption:** The square is your company. Distance from it is how long each service's first offer
@@ -410,33 +410,29 @@ proof.mjs `logos`, `industries`, `logosNote`.
 - **H2:** Every service starts with a published price.
 - **Lede:** You talk to the person who writes the code.
 - **Margin notes:** Put the three scoped B2 terms once below this introduction. Use the build-only qualifier and B2's shared body (the refund condition only, no deliverable) on the Day-1 checkpoint, because the note covers the websites row too (F-3). For the quote note, use the canonical title and “I read every message myself.”
-- **Link:** All services
-- **Rate card:** The seven C9 rows, in service order, with service numbers 01–07 and each service’s `data-node` on its link. Use `#services` on the section and `#prices` on the rate card.
+- **Links:** All services · See all prices (to `/pricing/`)
+- **Rate card:** Home gives prices only here (R9). The seven C9 rows, in service order, with service numbers 01–07 and each service’s `data-node` on its link. Use `#services` on the section and `#prices` on the rate card.
 
 **Sources:** B2, pricing.mjs, services.mjs and L-pricing. The one-line service descriptions for the hub and related services are in D2.
 
 ### C4. The record (poster numeral, background, ledger, ruler)
 
 - **Poster numeral:** 67
-- **Its label:** people in the delivery practice I built from zero at Domo inside a year: an
-  engineering team of twenty and a forty-seven-person Center of Excellence.
-- **Its source line (mono):** Domo. Those sixty-seven people now run the work.
+- **Its label:** people in the delivery practice I built from zero at Domo inside a year.
+- **Its source line (mono):** Domo.
 - **H2:** I came to engineering through sales.
 - **Body:** Discovery, executive rooms and carrying a number are where I started, and why I'm useful in
-  the room before anyone opens an editor. Teams in regulated industries have been burned by something
-  that demoed well and then could not be deployed, so I spend the first sessions with their data and
-  security people.
+  the room before anyone opens an editor.
 - **Link:** Read my background (to /about/)
 
-**Ledger** (figure · what it counts · source):
+**Ledger** (figure · what it counts · source). Home gives 200+ and 100+ in the cover and 67
+in the poster. Keep 12 and 100s here. The C5 stories carry the keynote and audit figures.
+Use one attribution per group, at most once per section. Keep it off consecutive rows and sections.
 
 | Figure | What it counts | Source |
 | --- | --- | --- |
-| 200+ | AI applications in production, across 100+ enterprises from banks and insurers to universities | Built at Domo and through independent consulting |
-| 12 | industries, from banking to higher education | Built at Domo and through independent consulting |
+| 12 | industries, from banking to higher education | Domo and independent consulting |
 | 100s | people trained across departments and inside customer organizations, through the training beneath the Domo practice | Domo |
-| 5 | agents built live and unrehearsed inside Domo's CEO keynote at Domopalooza 2026 | Watch the keynote (link) |
-| 25 | fixes across 5 ETLs in a live mortgage pipeline audit, with zero errors applying the changes | Read the audit (link) |
 
 - **Ruler row, label:** How fast a build moves
 - **Marks:** 5–10 min · an agent on your live data / An afternoon · a usable prototype / 1–4 weeks ·
@@ -460,9 +456,8 @@ Never "I built 200+" (F-10), never "I trained hundreds" (F-11).
 **Lead story**
 - **Meta:** Domo · Domopalooza 2026 · 31 March 2026
 - **Headline:** Five agents, built live inside a CEO keynote
-- **Body:** Domo put a live, unrehearsed build inside its CEO keynote. I wired five agents to governed
-  enterprise data with Claude Code, on stage with Josh James, in front of the company's largest audience
-  of the year.
+- **Body:** On stage with Josh James, I wired the agents to governed enterprise data with Claude Code.
+  The build was unrehearsed.
 - **Links:** Watch the keynote · Source on GitHub
 - **Photo caption:** **Domopalooza 2026, the CEO keynote.** Josh James watching from the right.
 
@@ -516,8 +511,7 @@ proof.mjs `media`; L-ts; R§2.
 - **H2:** The build-versus-buy line moved.
 - **Lede:** Most core SaaS functions a company pays for every month can now be rebuilt, fitted to how
   your team works and owned outright. Some tools are still worth keeping.
-- **Price line:** Replacing one tool costs $10,000–$40,000 and takes three to six weeks. (The row
-  covers one replacement app; the six outlines are examples to assess.)
+- Give the one-tool price in C3. The figure caption below scopes the six examples.
 - **CTA:** Run your numbers → `/replace/`.
 - **Note (mono):** No savings figures here. The calculator uses
   your numbers.
@@ -536,12 +530,11 @@ and most companies have not caught up."); R§2 (calculator, no savings figure); 
 
 - **Label:** Training and hackathons · **Note:** Up to 200 people a session
 - **H2 (legacy, verbatim):** The job is finished when the team doesn't need you.
-- **Deck:** Hands-on sessions on your own tools, up to 200 people at a time. Hackathons where mixed
+- **Deck:** Hands-on sessions on your own tools. Hackathons where mixed
   teams build working prototypes on real data in one or two days.
-- **Tier rows (links to /services/ai-training/#cost):** Team · up to 25 · from $3,500 / Department ·
-  up to 75 · from $7,500 / All-hands · up to 200 · from $12,000
-- **Seat chart caption:** One session seats up to 200. Row one is a team of 25; rows one to three, a
-  department of 75.
+- **Tier rows (links to /services/ai-training/#cost):** Team · up to 25 / Department ·
+  up to 75 / All-hands · up to 200
+- **Home seat chart caption:** The first row seats a team and the first three rows seat a department.
 - **Photo captions:** **Customer session.** Tokyo. / **Claude Code, taught live.** Use the B3 alt text for `field-workshop-880` and `field-training-880`. The second photo has no verified location (F-9).
 - **Will's line (once, in the workshop figcaption):** Sitting with a
   customer's team in Japan beats shipping them a runbook.
@@ -568,8 +561,7 @@ No logos, rates, URLs or fit claims. Partner pages use the detail sentences in E
 ### C9. Rate card in the C3 sidebar
 
 Use these rows in the “Services and prices” section. Show the service number and link each service
-to its own `#cost`. “See prices” lands on this table. “See all prices” returns when the generated
-pricing page is public. The introduction, scoped notes and “All services” link are in C3.
+to its own `#cost`. “See prices” and “See all prices” open `/pricing/`. The introduction, scoped notes and “All services” link are in C3.
 
 | Service | Starting offer | Time | Price |
 | --- | --- | --- | --- |
@@ -595,7 +587,7 @@ to the person who writes the code, and the price is fixed before work starts.");
   fits, I scope it in writing before either of us commits.
 - **Primary:** Set up a 20-minute call · **Beside it (mono):** or write to quotes@willwest.dev
 - **Signature:** Will West / Phoenix, Arizona · Usually replies same day · It's {h:mm am} here.
-- **Home letter:** The C3 notes already state the guarantees. Omit the promise rows here (R2).
+- **Home letter:** End the deck after “what has blocked it so far.” Omit the promise rows. The C3 notes state the guarantees.
 
 **Sources:** L-consult ("If this is the shape of the problem you have, I'd like to hear about it.");
 L-home Working together ("A short call about what you are trying to build and what has blocked it so
@@ -612,7 +604,7 @@ B2.
 - **H1:** Seven services, each with a published price
 - **Lede:** Every service starts with a fixed offer you can read before calling.
 - **Primary:** Set up a 20-minute call
-- **Secondary:** See prices (jumps to the seven offers, `#all`)
+- **Secondary:** See prices (to `/pricing/`)
 - **Terms (D5):** heading "Service terms" with no lede. Then the two universal B2 guarantees, each
   scoped "Every service", and the Day-1 checkpoint scoped "Every build". The quote row follows its
   canonical title with "Email me a line about the project. I read every message myself." On phones
@@ -635,8 +627,8 @@ B2.
 
 - **H2:** Where to start if you're not sure
 - **Body:** If the question is whether an idea works on your data, start with a one-week Idea Sprint
-  ($2,000–$3,000): a working prototype, the risks in writing and a fixed quote for the build. If the
-  question is where AI fits at all, start with the two-week strategy sprint ($5,000–$10,000).
+  for a working prototype, the risks in writing and a fixed quote for the build. If the
+  question is where AI fits at all, start with the two-week strategy sprint.
 - **Steps:**
   1. Tell me the workflow, where its data lives and who will own it.
   2. I'll say which service fits, or that none does yet.
@@ -694,7 +686,7 @@ deliverables (offer); training.mjs (tracks, playbook); proof.mjs; R§1, R§6.
 | #proof | per page | Domo items carry "Built at Domo and through independent consulting." |
 | #cost | What it costs | The page's service cost *Line* (below) sits under the heading, then the offer columns, then the scoped guarantees from `guaranteesFor(slug)` beside them, each once per page. The quote note keeps its B2 title with the written trigger and the short body "Email me a line about the project. I read every message myself." Only the four build services show the Day-1 checkpoint |
 | #faq | Questions | No lede and no contact copy (R2: the direct address appears once, in the signed letter) |
-| #related | Related services | Tile line = the service line from D2 |
+| #related | Related services | Each row links by service name. The destination page carries its rates. |
 | #partners | per page | Lines from C8 only |
 | Hero figure caption | per page (below) | One sentence; examples are labelled as examples |
 | Closing letter | per page (below) | Salutation "To whoever owns the problem," unless the page gives another; no promises (the terms sit beside the prices, R2). The direct address appears once, in the letter |
@@ -767,8 +759,7 @@ a step, lede or FAQ, these rendered strings from `src/data/services.mjs` replace
 - *Guarantees:* Day-1 checkpoint (websites wording, pending, F-3) · Price fixed before work starts
 
 **#faq · Questions**
-1. **What does a website cost?** A launch site is $4,000–$8,000, paid once. Hosting, updates and edits
-   after launch are $300–$900 a month, and your written quote states both.
+1. **How is the site billed?** You pay once for the launch. After that, hosting, updates and edits are billed monthly.
 2. **Can you rebuild the site I already have?** Yes. I keep what works, move the content over and
    redirect old links so search engines can follow the move.
 3. **What does the monthly plan cover?** Hosting, security updates, uptime monitoring and content edits
@@ -843,9 +834,8 @@ own data moving.)
    access rules early instead of at the end.
 2. **What if the first day isn't the direction we want?** You stop, and the first payment is refunded.
    At the end of day one you see working software on your own data, so you're judging something real.
-3. **Who runs it after launch?** Your team. During discovery we name who will own the workflow, and
-   the handoff centers on what they need to operate it. For ongoing help, Product Partner is
-   $6,000–$10,000 a month.
+3. **Who runs it after launch?** During discovery we name who on your team will own the workflow,
+   and the handoff centers on what they need to operate it. Product Partner covers ongoing help.
 
 **#partners · Partners for bigger builds**
 - ClearSquare: BI work, and heavier builds that need a team on a shorter timeline.
@@ -1003,8 +993,7 @@ pricing.mjs `workflow-audit` (proposed), `mvp-build`; services.mjs `agentic-work
    savings figure. The calculator on the Replace SaaS page runs on your numbers.
 2. **When should we keep the SaaS?** When it's cheap per seat and does the job, when other systems
    depend on it, or when it carries compliance you'd have to rebuild.
-3. **Who maintains the app?** Your team, with the code and data in your hands. Or keep me on as a
-   Product Partner at $6,000–$10,000 a month.
+3. **Who maintains the app?** Your team owns the code and data. You can run the app yourselves or keep me on for maintenance.
 
 **Closing letter** (salutation "To whoever owns the problem," unless given)
 - **H2:** Start with the tool you'd cancel first.
@@ -1029,7 +1018,7 @@ migrated from the old tool", "Code and data you own"), `product-partner`; servic
 - **CTAs:** Set up a training call · See prices
 - **Spec block:** Start with: Team training, up to 25 · Price: $3,500–$6,000 · Timeline: Half or full
   day · Quote: Written and fixed, within 24 hours
-- **Hero figure:** the 200 seats with the three tier rows (C7 caption).
+- **Hero figure:** the 200 seats with the three tier rows (B3 seat chart caption).
 
 **#who · Who the training is for**
 - Leaders rolling out an AI tool to the whole company
@@ -1068,8 +1057,7 @@ migrated from the old tool", "Code and data you own"), `product-partner`; servic
 **#proof · Sessions I've run**
 - *Photo captions:* Claude Code, taught live · Customer session · Tokyo · Domopalooza mainstage. A mainstage
   hall filling before a session.
-- *Detail link (in the "Claude Code, taught live" caption):* Detail from the Domo session (links
-  `domo-stc-720`, a crop of the same photograph; never a separate captioned photo).
+- *Optional plain caption line:* Detail from the Domo session. Keep the live-session photo and caption together (R12).
 - *Caption:* At Domo I built a 67-person delivery practice from zero, and several hundred more people
   have come through the training beneath it, across departments and inside customer organizations.
 
@@ -1146,8 +1134,7 @@ services.mjs FAQ (Claude Code for builders) (offer); L-home skills (Claude Code)
 1. **Do people need to code?** No. Mixed teams pair builders with the people closest to the problem.
 2. **What do we keep?** The working prototypes your teams build, and a ranked shortlist of what to fund
    next.
-3. **What happens to the winning idea?** It can become an MVP build, quoted in writing like any other:
-   $15,000–$30,000 over two to four weeks.
+3. **What happens to the winning idea?** It can become an MVP build over two to four weeks. I scope that work in writing.
 
 **Closing letter** (salutation "To whoever owns the problem," unless given)
 - **H2:** Pick the problems worth a day of building.
@@ -1224,9 +1211,7 @@ your teams keep", "A ranked shortlist to fund next"), `mvp-build`; services.mjs 
    security. They know what blocked earlier attempts.
 3. **Do we have to build with you?** No, the plan is yours. If you do build with me, the first builds
    in it come with fixed quotes.
-- *Extra FAQ kept from Week 2 (legacy facts):* **What does it cost to start a build?** A one-week Idea
-  Sprint is $2,000–$3,000. An MVP build is $15,000–$30,000 over two to four weeks, scoped in writing
-  before work starts.
+4. **How long does an MVP build take?** An MVP build takes two to four weeks, with the scope agreed in writing before work starts.
 
 **#partners · A team through ClearSquare** (*line:* ClearSquare is my partner for BI work and heavier
 builds that need a team on a shorter timeline.)
@@ -1264,11 +1249,19 @@ and omit repeated promises from the letter.
 | `/partners/blue-finch/` | Payments | Blue Finch | Credit card transaction processing, offered through Blue Finch. Quoted on request. | Set up a payments call |
 | `/partners/go-ai/` | Private inference | Go.AI | Local or private model inference, sold through Go.AI. Quoted on request. | Set up an inference call |
 | `/partners/clearsquare/` | BI and team builds | ClearSquare | ClearSquare is my partner for BI work and heavier builds that need a team on a shorter timeline. Quoted on request. | Set up a scoping call |
-| `/pricing/` | Pricing | Every price on one page | Your scope gets one fixed price in writing within 24 hours of your note. The price is fixed before work starts. | Set up a 20-minute call |
+| `/pricing/` | Pricing | Every price on one page | Choose a service to see what the price covers and how long the work takes. | Set up a 20-minute call |
 | `/training/` | Training and hackathons | Hands-on AI training for up to 200 people | I teach on the tools your team uses. Choose a Team session, a full day on site for a larger group or a hackathon on real data. | Set up a training call |
 | `/about/` | About | I came to engineering through sales. | Discovery, executive rooms and carrying a number are where I started, and why I'm useful in the room before anyone opens an editor. | Set up a 20-minute call (letter) |
-| `/book/` | To whoever owns the problem, | Tell me what you're trying to build. | Send a line about the project and what has blocked it so far. A written, fixed quote comes back within 24 hours, and I read every message myself. | Email this to Will |
+| `/book/` | To whoever owns the problem, | Tell me what you're trying to build. | Send a line about the project and what has blocked it so far. | Email this to Will |
 | `/404.html` | Not found | This page isn't on the map. | The address may be old or mistyped. These are the places people usually mean. | Home · Services · Pricing · Set up a call |
+
+Week 5 placements (R13–R18):
+
+- Pricing uses B2 numbered notes once in the hero. The estimator result says “Fixed in writing within 24 hours” once. All amounts come from pricing.mjs.
+- Partners use the E8 first sentence as the deck and “Quoted on request.” as its own mono line. Use the B1 call for that partner and the heading “Where it comes up”.
+- About carries the full sales background and practice story. Put “Logisteed · Tokyo” under the field thumbnail in the career ledger. Keep the F-7/F-8/F-9 wording.
+- Book puts “A written, fixed quote comes back within 24 hours, and I read every message myself.” beside “Email this to Will”. Use the E8 first line at the top.
+- The 404 ruled list uses the four map labels in the table, with the call label from B1. Its B4 description is for the generated noindex page.
 
 Week 4 fix notes for the table above:
 

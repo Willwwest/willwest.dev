@@ -57,7 +57,7 @@ export function layout(page, body, ctx, { generator } = {}) {
 <head>
 ${head.map((line) => html`${line}\n`)}</head>
 <body ${attrs({ class: page.bodyClass || false })}>
-${skipLink()}
+${skipLink(ctx)}
 ${header(ctx)}
 ${mobileMenu(ctx)}
 <main id="main" tabindex="-1">

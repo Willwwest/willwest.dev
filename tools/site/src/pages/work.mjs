@@ -73,7 +73,7 @@ function workIndex(ctx) {
     </div>
     <div class="work-lead" data-work-categories="${lead.categories.join(' ')}">
       ${workCard(lead, { variant: 'lead', image: data.photos.find((p) => p.key === 'podium-wide'),
-        sizes: '(min-width: 90em) 864px, (min-width: 64em) 58vw, 100vw', eager: true, quietLinks: true })}
+        sizes: '(min-width: 90em) 752px, (min-width: 64em) 53vw, (min-width: 48em) 90vw, 100vw', eager: true, quietLinks: true })}
     </div>
     ${data.work.filter((item) => item !== lead).map((item) => ledgerRow(item, data.fixLog))}
   </section>${closing(ctx)}`;

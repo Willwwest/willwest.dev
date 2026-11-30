@@ -15,6 +15,8 @@ import './folio.js';
 import './saas.js';
 import './work-filters.js';
 import './room-tiers.js';
+import './estimator.js';
+import './book.js';
 
 // html.js tells CSS the client bundle is running (the menu toggle only shows when it works).
 // Imports are hoisted, so this runs after the feature modules; none of them depend on it.

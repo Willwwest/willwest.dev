@@ -842,30 +842,8 @@
   object-fit: cover;
 }
 
-/* A crop of the photo linked from its caption (photoDetailNote(), 9.3): on its own line. The
-   caption column can be narrower than the label (about 214px at 64em on a service band), so the
-   link sets inline: a wrapped label keeps its arrow after the last word instead of at the
-   column's far edge. The block padding keeps the 44px target (14.1). */
 .photo-pair__detail {
   display: block;
-}
-
-.photo-pair__detail .link-arrow {
-  display: inline-block;
-  padding-block: calc((var(--tap) - 1.2em) / 2);
-  text-wrap: balance;
-}
-
-/* A word joiner (U+2060) after the last word: no line break between it and the arrow, so the
-   arrow never wraps alone. */
-.photo-pair__detail .link-arrow__label::after {
-  content: "\2060";
-}
-
-.photo-pair__detail .link-arrow .icon {
-  display: inline-block; /* 10-base.css sets svg to block */
-  margin-left: 6px;
-  vertical-align: -.05em;
 }
 
 /* Sharpness caps for phone shots (9.2): 0.6 x the source width. */

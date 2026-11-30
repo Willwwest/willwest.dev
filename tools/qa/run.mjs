@@ -30,6 +30,8 @@ let OUT = path.join(QA_DIR, 'out');
 let SHOTS = path.join(OUT, 'shots');
 const PROBE = '/404-probe-path';
 const STYLEGUIDE = '/styleguide/';
+const PAGE_AUDIT_MS = 150000;
+const TEARDOWN_GRACE_MS = 2000;
 const SKIPPABLE = ['axe', 'sweep', 'links', 'budget', 'shots', 'menu', 'tab', 'tap', 'fallback', 'webkit'];
 
 const HELP = `Usage: node tools/qa/run.mjs [options]
@@ -304,12 +306,14 @@ async function main() {
         const f = await withTimeout(checkFallback(task.b.browser, { url: origin + task.page, vp: task.vp, scenario: task.scenario, motion: opts.motion, add }), 60000, 'fallback check');
         results.push({ kind: 'fallback', page: task.page, viewport: task.vp.id, browser: task.b.name, scenario: task.scenario, skipped: f.skipped, state: f.state });
       } else {
-        const r = await withTimeout(auditPage(task, add), 150000, 'page audit');
+        task.teardownDeadline = Date.now() + PAGE_AUDIT_MS + TEARDOWN_GRACE_MS;
+        const r = await withTimeout(auditPage(task, add), PAGE_AUDIT_MS, 'page audit');
         results.push(r);
       }
     } catch (err) {
       add('error', 'runner', 'crash', task.kind, `${task.kind} audit failed: ${String(err.message || err).split('\n')[0]}`);
-      await task.context?.close().catch(() => {}); // a timed-out audit is still holding its context
+      task.stopped = true;
+      await task.closeContext?.();
     }
     log(`${task.b.name.padEnd(6)} ${label.padEnd(9)} ${task.page.padEnd(30)} ${String(tally.error).padStart(3)} errors ${String(tally.warn).padStart(3)} warn  ${((Date.now() - t0) / 1000).toFixed(1)}s`);
   }
@@ -332,7 +336,12 @@ async function main() {
       timezoneId: 'America/Phoenix',
       serviceWorkers: 'block',
     });
-    task.context = context;
+    // Closing the context tears down its pages. Share that single close with the
+    // timeout handler, including when the audit times out inside its finally.
+    let closing;
+    task.closeContext = () => closing ??= withTimeout(context.close(),
+      Math.max(0, task.teardownDeadline - Date.now()), 'page teardown').catch(() => {});
+    if (task.stopped) return task.closeContext(); // newContext resolved after the audit timed out
     await context.addInitScript(installQa);
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
@@ -475,7 +484,7 @@ async function main() {
       }
     } finally {
       networkIssues(net, add, { isProbe });
-      await context.close().catch(() => {});
+      await task.closeContext();
     }
     return result;
   }

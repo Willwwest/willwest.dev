@@ -181,6 +181,10 @@
 }
 
 @media (min-width: 64em) {
+  /* The session text ends here. Give the following ruled opener one gap. */
+  .trn-includes { padding-bottom: 0; }
+  .trn-includes + .trn-event { padding-top: var(--space-12); }
+
   .trn-includes__intro {
     position: sticky;
     top: calc(var(--header-h) + var(--space-6));

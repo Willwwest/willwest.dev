@@ -154,10 +154,7 @@ if (hosts.length) {
   const able = 'WebGL2RenderingContext' in window && !(conn && conn.saveData);
   for (const host of hosts) {
     const kind = host.dataset.fx;
-    // The legacy 404 has a lost host but no map. Only the rebuilt figure can draw a route.
-    const map = kind === 'lost' && host.closest('.lost');
-    const hasDrawing = kind !== 'lost' || (map?.querySelector('.lost__svg') && map.querySelector('.lost-place[data-place]'));
-    if (able && Object.hasOwn(scenes, kind) && hasDrawing) eligible.add(host);
+    if (able && Object.hasOwn(scenes, kind) && host.closest('[data-fx-scope]')) eligible.add(host);
     else release(host, able && !Object.hasOwn(scenes, kind) ? `unknown scene "${kind}"` : null);
   }
   function refresh(settled) {

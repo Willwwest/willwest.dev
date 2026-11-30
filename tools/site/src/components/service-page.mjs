@@ -42,11 +42,6 @@ function linkedText(text, link) {
   return html`${nobreak(text.slice(0, at))}<a href="${link.href}">${link.label}</a>${nobreak(text.slice(at + link.label.length))}`;
 }
 
-// The service's own price rows, in pricingKeys order.
-function rowsFor(ctx, service) {
-  return service.pricingKeys.map((k) => ctx.data.pricing.find((p) => p.key === k)).filter(Boolean);
-}
-
 // A <picture> for a proof.mjs photo (AVIF srcset + JPEG), width/height always set (CLS 0).
 function picture(img, { className = null, sizes = null } = {}) {
   if (!img || !img.src) return null;
@@ -91,7 +86,7 @@ function crumb(service) {
 // The spec block (13.3, E0): Start with · Price · Timeline. Read from the entry row
 // (pricingKeys[0]); websites adds its monthly row under the timeline ("then $300–$900/mo").
 function spec(ctx, service) {
-  const rows = rowsFor(ctx, service);
+  const rows = ctx.data.pricingForService(service.slug);
   const entry = rows[0];
   if (!entry) return null;
   const then = service.specThen ? rows.find((r) => r.key === service.specThen) : null;
@@ -116,7 +111,7 @@ function hero(ctx, service) {
       ${spec(ctx, service)}
       <div class="svc-hero__actions">
         ${button({ label: service.cta.label, href: service.cta.href, variant: 'primary', className: 'svc-hero__cta', attrs: { 'data-bottom-bar-yield': true } })}
-        ${linkArrow({ label: 'See prices', href: '#cost', className: 'svc-hero__prices' })}
+        ${linkArrow({ label: 'See prices', href: '/pricing/', className: 'svc-hero__prices' })}
       </div>
     </div>
     ${figure ? html`<div class="svc-hero__figure">${figure}</div>` : null}
@@ -177,7 +172,7 @@ function get(ctx, service) {
 // every page but FDE, or, where the deck gives none (consulting), the entry offer and its timeline
 // from pricing.mjs. FDE carries the durations on its ruler (8.16, WS1's ruler()) under the list.
 function how(ctx, service) {
-  const entry = rowsFor(ctx, service)[0];
+  const entry = ctx.data.pricingForService(service.slug)[0];
   const r = service.ruler;
   const note = service.how.lede || (entry ? `${entry.offer} · ${entry.timeline}` : null);
   return html`<section class="section svc-how" id="how" aria-labelledby="how-title">
@@ -265,7 +260,6 @@ function proof(ctx, service) {
       <h2 class="h2 svc-band__title" id="proof-title">${pb.title}</h2>
       ${note ? html`<p class="meta svc-band__note">${note}</p>` : null}
       <p class="svc-band__caption">${pb.caption}</p>
-      ${pb.link ? html`<p class="svc-band__link">${linkArrow(pb.link)}</p>` : null}
     </div>
     ${aside ? html`<div class="svc-band__aside">${aside}</div>` : null}
     ${main ? html`<div class="svc-band__figure">${main}</div>` : null}
@@ -313,10 +307,10 @@ function cost(ctx, service, terms) {
   <div class="container svc-side svc-side--cost">
     <div class="svc-side__head">
       <h2 class="h2 svc-side__title" id="cost-title">What it costs</h2>
-      <p class="lede svc-side__lede">${nobreak(service.cost.line)}</p>
+      <p class="lede svc-side__lede">${linkedText(service.cost.line, service.cost.link)}</p>
     </div>
     <div class="svc-side__body svc-cost__offers">
-      ${priceCards(rowsFor(ctx, service), { level: 3 })}
+      ${priceCards(ctx.data.pricingForService(service.slug), { pricedInHero: [service.pricingKeys[0], service.specThen] })}
     </div>
     <div class="svc-side__foot">
       ${notes(terms.map(serviceTerm), { className: 'svc-cost__notes' })}
@@ -351,7 +345,7 @@ function related(ctx, service, slugs = []) {
       <h2 class="h2 svc-side__title" id="related-title">Related services</h2>
     </div>
     <div class="svc-side__body">
-      ${list.length ? serviceIndex(ctx, { variant: 'compact', slugs: list, level: 3, className: 'svc-related__idx' }) : null}
+      ${list.length ? serviceIndex(ctx, { variant: 'compact', slugs: list, level: 3, showPrices: false, className: 'svc-related__idx' }) : null}
       ${bench.length ? html`<div class="svc-partner" id="partners">
         <h3 class="svc-partner__title">${service.partner.title}</h3>
         <ul class="nameplates svc-partner__plates" role="list">${bench.map((p) => html`<li class="nameplates__item">${partnerCard(p, { level: 4, cta: 'page' })}</li>`)}</ul>

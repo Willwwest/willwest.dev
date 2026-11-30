@@ -93,7 +93,39 @@ for (const g of guarantees) {
 }
 for (const s of SLUGS) if (!D.guaranteesFor(s).some((g) => /24 hours/.test(g.title))) err(`guarantees: ${s} has no 24-hour quote promise near its price`);
 for (const b of bundles) for (const k of b.includes) if (!pkeys.has(k)) err(`bundle ${b.key}: unknown pricingKey ${k}`);
-if (estimator.base !== 15000 || estimator.cap !== 30000) err('estimator base/cap must equal the MVP build range');
+const mvpRate = pricing.find((r) => r.key === estimator.pricingKey);
+if (mvpRate?.price.min !== estimator.base || mvpRate?.price.max !== estimator.cap) err('estimator base/cap must equal the MVP build range');
+if (!Number.isSafeInteger(estimator.spread) || estimator.spread <= 0 || estimator.spread > estimator.cap - estimator.base) err('estimator: invalid build spread');
+if (![estimator.sprintKey, estimator.partnerKey].every((key) => pricing.some((row) => row.key === key && row.service === mvpRate?.service))) err('estimator: recommendation outside the MVP service');
+let previousThreshold = -1;
+for (const { maxAdd, weeks } of estimator.weeks) {
+  if (!(maxAdd > previousThreshold && (Number.isSafeInteger(maxAdd) || maxAdd === Infinity))) err('estimator: week thresholds must increase');
+  if (!Number.isSafeInteger(weeks) || weeks <= 0) err('estimator: invalid week count');
+  previousThreshold = maxAdd;
+}
+if (previousThreshold !== Infinity) err('estimator: missing final week band');
+const legacyInputs = {
+  goal: ['docs', 'ops', 'bi', 'product', 'unsure'],
+  systems: ['one', 'few', 'many', 'unsure'],
+  security: ['light', 'standard', 'regulated', 'unsure'],
+  users: ['team', 'company', 'customers'],
+  after: ['self', 'partner', 'unsure'],
+};
+if (estimator.inputs.map((input) => input.name).join() !== Object.keys(legacyInputs).join()) err('estimator: legacy scope question order');
+for (const { name, label, options } of estimator.inputs) {
+  if (!isStr(label) || Object.keys(options).join() !== legacyInputs[name]?.join() || !Object.values(options).every(isStr)) err(`estimator input ${name}: label/options`);
+  if (['systems', 'security', 'users'].includes(name)) {
+    for (const value of Object.keys(options).filter((v) => v !== 'unsure')) {
+      const amount = estimator[name]?.[value];
+      if (!Number.isSafeInteger(amount) || amount < 0 || amount > estimator.cap) err(`estimator input ${name}: invalid factor for ${value}`);
+    }
+  }
+}
+if (D.pricingPanels.map((p) => p.slug).join() !== [...SLUGS, 'partners'].join()) err('pricing panel order');
+for (const { slug, label, rows } of D.pricingPanels) {
+  if (!isStr(label) || !rows.length || rows.some((r) => r.service !== slug)) err(`pricing panel ${slug}: label/ownership`);
+}
+if (D.pricingPanels.flatMap((p) => p.rows).length !== pricing.length) err('pricing panels must cover the full rate card');
 const { saasEstimator, saasPlaybooks, keepSaasWhen } = D;
 const replacement = pricing.find((p) => p.key === saasEstimator.pricingKey);
 if (replacement?.service !== 'saas-replacement' || replacement.price.unit !== 'one-time') err('saasEstimator.pricingKey must reference the one-time replacement build');
@@ -173,15 +205,21 @@ services.forEach((s, i) => {
   if (!Array.isArray(s.proof)) err(`service ${s.slug}: proof`);
   for (const w of s.proof) if (!wslugs.has(w)) err(`service ${s.slug}: proof slug ${w} not in work.mjs`);
   if (!arr(s.pricingKeys, 1, 4)) err(`service ${s.slug}: pricingKeys`);
-  for (const k of s.pricingKeys) if (!pkeys.has(k)) err(`service ${s.slug}: unknown pricingKey ${k}`);
+  const ownKeys = pricing.filter((row) => row.service === s.slug).map((row) => row.key);
+  if (new Set(s.pricingKeys).size !== s.pricingKeys.length ||
+      ownKeys.length !== s.pricingKeys.length || s.pricingKeys.some((key) => !ownKeys.includes(key))) {
+    err(`service ${s.slug}: pricingKeys must contain each of its own rates once`);
+  }
   // the hero scope plots the entry row's lead time (12.1), so the entry row must have one
   const entry = pricing.find((p) => p.key === s.pricingKeys[0]);
   if (entry && !Array.isArray(entry.leadDays)) err(`service ${s.slug}: entry row ${entry.key} has no leadDays (the hero scope needs it)`);
 });
-for (const p of pricing) if (p.service !== 'partners' && !services.find((s) => s.slug === p.service).pricingKeys.includes(p.key)) warn(`pricing ${p.key} not listed in its own service's pricingKeys`);
 
 // ---------- partners
 const { partners } = D;
+if (D.bookingTopics.map((t) => t.value).join() !== [...SLUGS, ...partners.map((p) => p.slug)].join() ||
+    new Set(D.bookingTopics.map((t) => t.value)).size !== D.bookingTopics.length ||
+    !D.bookingTopics.every((t) => isStr(t.label))) err('bookingTopics must list each service and partner once');
 for (const p of partners) {
   for (const k of ['slug', 'name', 'category', 'headline', 'subline']) if (!isStr(p[k])) err(`partner ${p.slug}: ${k}`);
   if (p.url !== null) err(`partner ${p.slug}: url must be null`);
@@ -210,6 +248,8 @@ if (!arr(hackathon.steps, 3, 5) || !arr(hackathon.youGet, 3, 6)) err('hackathon 
 
 // ---------- proof
 const { stats, logos } = D;
+if (D.careerFieldPhoto?.key !== 'logisteed' || D.careerFieldPhoto.caption !== 'Logisteed · Tokyo') err('career field photo: neutral Logisteed caption (F-8)');
+if (D.career.some((c) => /present|current/i.test(c.era))) err('career: current employment pending F-7');
 const LEGACY_STATS = ['67', '100s', '12', '4 wks'];
 if (stats.map((s) => s.value).join() !== LEGACY_STATS.join()) err('stats must keep the legacy numbers');
 if (logos.length !== 18) err(`logos: ${logos.length}, legacy has 18`);

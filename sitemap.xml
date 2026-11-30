@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://willwest.dev/</loc></url>
+  <url><loc>https://willwest.dev/about/</loc></url>
+  <url><loc>https://willwest.dev/book/</loc></url>
   <url><loc>https://willwest.dev/consulting/</loc></url>
+  <url><loc>https://willwest.dev/partners/</loc></url>
+  <url><loc>https://willwest.dev/partners/blue-finch/</loc></url>
+  <url><loc>https://willwest.dev/partners/clearsquare/</loc></url>
+  <url><loc>https://willwest.dev/partners/go-ai/</loc></url>
   <url><loc>https://willwest.dev/pricing/</loc></url>
   <url><loc>https://willwest.dev/replace/</loc></url>
   <url><loc>https://willwest.dev/services/</loc></url>

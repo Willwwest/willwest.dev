@@ -250,11 +250,11 @@ copy in COPY-V2.md.
 | `/work/domo-ai-pipeline-audit/` | 13.6 | Week 4, generated |
 | `/replace/` | 13.7 | Week 4, generated |
 | `/training/` | 13.10 | Week 4, generated |
-| `/pricing/` | 13.9 | Week 5 (legacy page until then) |
-| `/partners/` + 3 partner pages | 13.8 | Week 5 (stubs) |
-| `/about/` | 13.11 | Week 5 (stub) |
-| `/book/` | 13.12 | Week 5 (stub) |
-| `/404.html` | 13.13 | Week 5 (legacy page until then) |
+| `/pricing/` | 13.9 | Week 5, generated |
+| `/partners/` + 3 partner pages | 13.8 | Week 5, generated |
+| `/about/` | 13.11 | Week 5, generated |
+| `/book/` | 13.12 | Week 5, generated |
+| `/404.html` | 13.13 | Week 5, generated, `noindex` |
 | `/styleguide/` | 13.14 | Week 3; internal, `noindex`, not in the sitemap |
 
 ## 8. three.js scenes
@@ -288,11 +288,12 @@ if only some do, esbuild emits an empty shared chunk that `check_search.py` reje
 - The home LCP is the heading, deck or eagerly loaded cover photograph. The websites service
   capture is also eligible. The QA check is “a scene is never the LCP element” (ART-DIRECTION 12.0, R3).
   Each page's CSS+JS (excluding three) ≤ 60 KB gzip.
-- `python3 .github/scripts/check_search.py` passes. `tools/qa` report is clean.
+- `python3 .github/scripts/check_search.py --release` passes with zero stubs. Check the noindex 404 at a nested missing address and verify all four map destinations. `tools/qa` report is clean.
 - QA harness (`tools/qa`, see its README): `node tools/qa/run.mjs` audits every published page
   (stubs and noindex pages included, not just the sitemap) in Chrome and WebKit (the iPhone/iPad
   engine) at all 11 viewports, and breaks WebGL six ways on every page with a scene (`fallback`); `--motion reduce` repeats it under reduced motion. Run both, plus
   `node tools/qa/selftest.mjs --webkit`, at every review gate. Shots of pages taller than 12000px are
-  saved in parts (`<page>--part2.jpg`, …).
+  saved in parts (`<page>--part2.jpg`, …). R19 bounds page teardown and `context.close()` after an audit
+  timeout so a stalled WebKit context releases its worker. Keep the checks, viewports and report format.
 - Deliberate effects that clip or overflow on purpose (a marquee) may opt out of named QA checks with
   `data-qa-ignore="overflow clip overlap tap cover"` on the element, with a comment saying why.

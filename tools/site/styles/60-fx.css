@@ -219,19 +219,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.scope-node__meta > span:not(.scope-node__sep) {
-  display: block;
-}
-
-/* Use the compact end of the price scale in the drawing's label columns. */
-.scope-node__meta .price {
-  font-size: 1.125rem;
-}
-
-.scope-node__sep {
-  display: none;
-}
-
 .scope__caption {
   margin-top: var(--space-3);
   max-width: 62ch;
@@ -268,6 +255,7 @@
 
   .scope-node {
     align-self: center;
+    align-content: center;
     min-height: 44px;
     padding-block: var(--space-1);
     border: 0;
@@ -294,15 +282,6 @@
   .scope-node:nth-child(5) { grid-row: 9 / span 4; }
   .scope-node:nth-child(6) { grid-row: 5 / span 4; }
   .scope-node:nth-child(7) { grid-row: 1 / span 4; }
-}
-
-/* The meta on one line ("2–3 wk · from $4,000") only when the columns are wide enough. 12.1 says
-   900px, but there the longest left-hand meta ("1–2 days · from $15,000") ends 2px from its
-   column and 15px from the frame; from 960px it keeps a clear margin. */
-@container scope (min-width: 60rem) {
-  .scope-node__meta { white-space: nowrap; }
-  .scope-node__meta > span:not(.scope-node__sep) { display: inline; }
-  .scope-node__sep { display: inline-block; width: 1em; text-align: center; }
 }
 
 /* The hot state without JS (and under reduced motion): hover or focus a label and its spoke,
@@ -411,11 +390,10 @@
 
 .seats-tier {
   display: grid;
-  grid-template-columns: 12px minmax(0, 1fr) auto;
-  grid-template-areas: "swatch name price" ". size price";
+  grid-template: "swatch name size" / 12px minmax(0, 1fr) auto;
   column-gap: var(--space-3);
-  align-items: baseline;
-  min-height: 64px;
+  align-items: center;
+  min-height: 48px;
   padding: var(--space-3) var(--space-2);
   color: var(--ink-1);
   text-decoration: none;
@@ -447,28 +425,6 @@
   font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--ink-3);
-}
-
-.seats-tier__price {
-  grid-area: price;
-  align-self: center;
-  white-space: nowrap;
-  text-align: right;
-}
-
-.seats-tier__from {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--ink-3);
-}
-
-.seats-tier .price {
-  font-family: var(--font-display);
-  font-size: var(--text-price);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.25;
-  color: var(--ink-1);
 }
 
 .seats-tier:is(:hover, :focus-visible) {
@@ -731,14 +687,19 @@ button.seats-tier {
 
 /* Hover or focus a place (on the map, or any [data-place] link on the page): its route shows
    in place of the wander. The scene draws it from the mark over 1.2 s while live. */
-body:has([data-place="home"]:is(:hover, :focus-visible)) .lm-route[data-to="home"],
-body:has([data-place="services"]:is(:hover, :focus-visible)) .lm-route[data-to="services"],
-body:has([data-place="pricing"]:is(:hover, :focus-visible)) .lm-route[data-to="pricing"],
-body:has([data-place="call"]:is(:hover, :focus-visible)) .lm-route[data-to="call"] {
+body:not(:has(a[data-place]:focus-visible)):has(a[data-place="home"]:hover) .lm-route[data-to="home"],
+body:not(:has(a[data-place]:focus-visible)):has(a[data-place="services"]:hover) .lm-route[data-to="services"],
+body:not(:has(a[data-place]:focus-visible)):has(a[data-place="pricing"]:hover) .lm-route[data-to="pricing"],
+body:not(:has(a[data-place]:focus-visible)):has(a[data-place="call"]:hover) .lm-route[data-to="call"],
+body:has(a[data-place="home"]:focus-visible) .lm-route[data-to="home"],
+body:has(a[data-place="services"]:focus-visible) .lm-route[data-to="services"],
+body:has(a[data-place="pricing"]:focus-visible) .lm-route[data-to="pricing"],
+body:has(a[data-place="call"]:focus-visible) .lm-route[data-to="call"] {
   display: inline;
 }
 
-body:has(a[data-place]:is(:hover, :focus-visible)) .lm-route--wander {
+body:has(a[data-place]:is(:hover, :focus-visible)) .lost:not(.is-live) .lm-route--wander,
+.lost.is-live[data-route] .lm-route--wander {
   display: none;
 }
 

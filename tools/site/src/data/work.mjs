@@ -45,7 +45,7 @@ export const work = [
     figure: { value: '5', unit: 'agents built live' },
     categories: ['agents'],
     summary:
-      "Domo put a live, unrehearsed build inside its CEO keynote. I wired five agents to governed enterprise data with Claude Code, on stage with Josh James, in front of the company's largest audience of the year.",
+      'On stage with Josh James, I wired the agents to governed enterprise data with Claude Code. The build was unrehearsed.',
     result: '5 agents, built live in the CEO keynote',
     href: 'https://www.youtube.com/watch?v=7HvOlSnfubQ',
     external: true,
@@ -184,7 +184,7 @@ export const work = [
       height: 640,
     },
     featured: true,
-    context: 'Website build · Glendale, Arizona',
+    context: 'Website build',
     links: [{ label: 'See website builds', href: '/services/websites/#proof', external: false }],
   },
   // F-8: the Logisteed group photograph lives in proof.mjs. The legacy

@@ -32,7 +32,7 @@
 //   Other links on the page with [data-place="<key>"] (the 404 page's ruled list) drive the
 //   scene too.
 
-import { html, raw, attrs } from '../lib/html.mjs';
+import { html, attrs } from '../lib/html.mjs';
 
 export const LOST_VIEW = { W: 640, H: 400 };
 // the mapped area; the margin right of it (512 to 640) is off the map
@@ -67,25 +67,34 @@ export function lostPlaces(ctx) {
 
 const r1 = (n) => +n.toFixed(1);
 
-// A smooth path through points (Catmull-Rom, as cubic Beziers). Returns { d, points } where
-// points samples the curve (the scene draws from them).
-function smooth(pts, { samples = 10 } = {}) {
-  let d = `M${pts[0].x} ${pts[0].y}`;
-  const out = [{ ...pts[0] }];
+// A road segment between two junctions. The SVG uses the cubic commands and WebGL uses
+// samples of the same curves. A return trip joins segments without smoothing across a turn.
+function road(pts) {
+  const start = pts[0];
+  let curves = '';
+  const samples = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
     const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
     const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
-    d += `C${r1(c1.x)} ${r1(c1.y)} ${r1(c2.x)} ${r1(c2.y)} ${p2.x} ${p2.y}`;
-    for (let k = 1; k <= samples; k++) {
-      const t = k / samples, u = 1 - t;
-      out.push({
+    curves += `C${r1(c1.x)} ${r1(c1.y)} ${r1(c2.x)} ${r1(c2.y)} ${p2.x} ${p2.y}`;
+    for (let k = 1; k <= 10; k++) {
+      const t = k / 10, u = 1 - t;
+      samples.push({
         x: r1(u * u * u * p1.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * p2.x),
         y: r1(u * u * u * p1.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * p2.y),
       });
     }
   }
-  return { d, points: out };
+  return { start, curves, samples };
+}
+
+function pathThrough(...segments) {
+  const start = segments[0].start;
+  return {
+    d: `M${start.x} ${start.y}` + segments.map((s) => s.curves).join(''),
+    points: [start, ...segments.flatMap((s) => s.samples)],
+  };
 }
 
 // a point `d` units from a towards b
@@ -101,56 +110,61 @@ export function lostLayout(places = lostPlaces()) {
     return { ...p, x: s.x, y: s.y, side: s.side };
   });
   const by = Object.fromEntries(placed.map((p) => [p.key, p]));
-  // Roads: a main road down the middle band, a cross road between the rows, spurs to each place,
-  // and two minor roads so the sheet reads as a map rather than a diagram.
-  const roads = [
-    smooth([{ x: 236, y: M.y }, { x: 246, y: 70 }, { x: 232, y: 150 }, { x: 246, y: 230 }, { x: 236, y: 320 }, { x: 250, y: M.y + M.h }]).d,
-    smooth([{ x: M.x, y: 214 }, { x: 96, y: 206 }, { x: 170, y: 196 }, { x: 240, y: 200 }, { x: 330, y: 190 }, { x: 420, y: 198 }, { x: right, y: 186 }]).d,
-    smooth([{ x: by.services.x, y: by.services.y }, { x: 206, y: 112 }, { x: 238, y: 118 }]).d,
-    smooth([{ x: by.call.x, y: by.call.y }, { x: 274, y: 104 }, { x: 243, y: 96 }]).d,
-    smooth([{ x: by.home.x, y: by.home.y }, { x: 206, y: 286 }, { x: 240, y: 280 }]).d,
-    smooth([{ x: by.pricing.x, y: by.pricing.y }, { x: 272, y: 300 }, { x: 239, y: 306 }]).d,
-    smooth([{ x: 420, y: 198 }, { x: 440, y: 250 }, { x: 430, y: 330 }, { x: 452, y: M.y + M.h }]).d,
-    smooth([{ x: M.x, y: 52 }, { x: 80, y: 60 }, { x: 150, y: 48 }, { x: 241, y: 40 }]).d,
-  ];
   const end = (p, from) => toward(p, from, PLACE_R + 2.5);
+  const edge = { x: right, y: 207 };
+  const east = { x: 421, y: 184 };
+  const crossroads = { x: 239, y: 202 };
+  const north = { x: 247, y: 126 };
+  const south = { x: 224, y: 268 };
+  const approach = road([toward(HERE, edge, 11), { x: 546, y: 201 }, edge]);
+  const entryRoad = road([edge, { x: 479, y: 197 }, east]);
+  const crossRoad = road([east, { x: 352, y: 177 }, { x: 301, y: 194 }, crossroads]);
+  const northRoad = road([crossroads, { x: 230, y: 172 }, north]);
+  const southRoad = road([crossroads, { x: 246, y: 227 }, south]);
+  const spur = (junction, bend, place) => road([junction, bend, end(place, bend)]);
+  const turns = {
+    services: [northRoad, spur(north, { x: 209, y: 115 }, by.services)],
+    call: [northRoad, spur(north, { x: 274, y: 118 }, by.call)],
+    home: [southRoad, spur(south, { x: 196, y: 275 }, by.home)],
+    pricing: [southRoad, spur(south, { x: 259, y: 289 }, by.pricing)],
+  };
+  const roads = [
+    entryRoad, crossRoad, northRoad, southRoad,
+    ...Object.values(turns).map(([, branch]) => branch),
+    road([north, { x: 257, y: 77 }, { x: 242, y: 52 }, { x: 250, y: M.y }]),
+    road([south, { x: 225, y: 302 }, { x: 258, y: 346 }, { x: 247, y: M.y + M.h }]),
+    road([crossroads, { x: 167, y: 192 }, { x: 117, y: 207 }, { x: M.x, y: 214 }]),
+    road([east, { x: 444, y: 239 }, { x: 429, y: 311 }, { x: 452, y: M.y + M.h }]),
+    road([{ x: M.x, y: 55 }, { x: 95, y: 65 }, { x: 149, y: 47 }, { x: 242, y: 52 }]),
+  ].map((segment) => pathThrough(segment).d);
   // The wander: out of Home, round the south of the map, then off its right edge to "here".
   const wanderPts = [
     end(by.home, { x: 214, y: 326 }), { x: 214, y: 334 }, { x: 268, y: 356 }, { x: 330, y: 340 },
     { x: 384, y: 356 }, { x: 446, y: 342 }, { x: 476, y: 288 }, { x: 488, y: 236 }, { x: right, y: 212 },
     { x: 548, y: 204 }, toward(HERE, { x: 548, y: 204 }, 11),
   ];
-  const route = smooth(wanderPts);
-  // From "here" back to each place, approaching from the open band between the label rows.
-  const via = {
-    home: [{ x: 512, y: 214 }, { x: 430, y: 236 }, { x: 330, y: 252 }, { x: 236, y: 266 }],
-    services: [{ x: 512, y: 194 }, { x: 420, y: 178 }, { x: 310, y: 160 }, { x: 222, y: 134 }],
-    call: [{ x: 512, y: 190 }, { x: 440, y: 172 }, { x: 360, y: 154 }, { x: 318, y: 130 }],
-    pricing: [{ x: 512, y: 212 }, { x: 440, y: 232 }, { x: 362, y: 252 }, { x: 318, y: 272 }],
-  };
-  const routes = {};
-  for (const p of placed) {
-    const pts = via[p.key];
-    routes[p.key] = smooth([toward(HERE, pts[0], 11), ...pts, end(p, pts[pts.length - 1])]);
-  }
+  const route = pathThrough(road(wanderPts));
+  const routes = Object.fromEntries(placed.map(({ key }) =>
+    [key, pathThrough(approach, entryRoad, crossRoad, ...turns[key])]));
   return { ...LOST_VIEW, map: M, roads, places: placed, route, routes, here: HERE };
 }
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-
-function lostSvg(L) {
-  const M = L.map;
-  let s = `<svg class="lost__svg" viewBox="0 0 ${L.W} ${L.H}" aria-hidden="true" focusable="false"><g class="lm-static">`;
-  s += `<rect class="lm-neat" x="${M.x}" y="${M.y}" width="${M.w}" height="${M.h}"/>`;
-  s += '<g class="lm-roads">';
-  for (const d of L.roads) s += `<path d="${d}"/>`;
-  s += '</g><g class="lm-places">';
-  for (const p of L.places) s += `<circle data-place="${esc(p.key)}" cx="${p.x}" cy="${p.y}" r="${PLACE_R}"/>`;
-  s += `</g><g class="lm-here"><circle class="lm-here__ring" cx="${L.here.x}" cy="${L.here.y}" r="9"/><circle class="lm-here__dot" cx="${L.here.x}" cy="${L.here.y}" r="4"/></g>`;
-  s += '</g><g class="lm-routes">';
-  s += `<path class="lm-route lm-route--wander" d="${L.route.d}"/>`;
-  for (const p of L.places) s += `<path class="lm-route" data-to="${esc(p.key)}" d="${L.routes[p.key].d}"/>`;
-  return `${s}</g></svg>`;
+function lostSvg({ W, H, map, roads, places, route, routes, here }) {
+  return html`<svg class="lost__svg" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">
+    <g class="lm-static">
+      <rect class="lm-neat" x="${map.x}" y="${map.y}" width="${map.w}" height="${map.h}"/>
+      <g class="lm-roads">${roads.map((d) => html`<path d="${d}"/>`)}</g>
+      <g class="lm-places">${places.map((p) => html`<circle data-place="${p.key}" cx="${p.x}" cy="${p.y}" r="${PLACE_R}"/>`)}</g>
+      <g class="lm-here">
+        <circle class="lm-here__ring" cx="${here.x}" cy="${here.y}" r="9"/>
+        <circle class="lm-here__dot" cx="${here.x}" cy="${here.y}" r="4"/>
+      </g>
+    </g>
+    <g class="lm-routes">
+      <path class="lm-route lm-route--wander" d="${route.d}"/>
+      ${places.map(({ key }) => html`<path class="lm-route" data-to="${key}" d="${routes[key].d}"/>`)}
+    </g>
+  </svg>`;
 }
 
 /** The static figure (12.4). ctx.data supplies callLabel() and bookHref(). */
@@ -159,7 +173,7 @@ export function lostMap(ctx, { scene = true, id = null, className = null, captio
   const L = lostLayout(places);
   return html`<figure ${attrs({ class: ['lost', className].filter(Boolean).join(' '), id, 'data-fx-scope': scene })}>
   <div class="lost__plate plate">
-    ${raw(lostSvg(L))}
+    ${lostSvg(L)}
     <nav class="lost__places" aria-label="${LOST_NAV_LABEL}">
       ${L.places.map((p) => html`<a ${attrs({ class: `lost-place lost-place--${p.side}`, href: p.href, 'data-place': p.key })}>${p.label}</a>`)}
     </nav>
@@ -169,3 +183,6 @@ export function lostMap(ctx, { scene = true, id = null, className = null, captio
   ${caption ? html`<figcaption class="lost__caption">${caption}</figcaption>` : null}
 </figure>`;
 }
+
+// Public page contract. The styleguide and scene fixtures still import lostMap.
+export { lostMap as lostmapFigure };

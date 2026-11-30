@@ -26,7 +26,10 @@ const replyNote = (ctx) => ctx.site.replyNote || 'Usually replies same day';
 // The service a page is about (its own URL), so every call link on it carries the topic the
 // hero and the closing letter already pass (?topic=websites); null elsewhere.
 const pageService = (ctx) => services(ctx).find((s) => s.url === ctx.page.path) || null;
-const pageBook = (ctx) => ctx.bookHref(pageService(ctx)?.slug);
+// On the booking page a same-document jump keeps the topic and any written answers.
+const pageBook = (ctx, topic = pageService(ctx)?.slug) => ctx.page.path === '/book/' && !ctx.site.bookingUrl
+  ? '#project-note'
+  : ctx.bookHref(topic);
 
 // aria-current: "page" on the exact page, "true" on the section a page belongs to.
 export function currentFor(href, ctx) {
@@ -48,8 +51,14 @@ export function wordmark(ctx, cls = 'wordmark') {
   return html`<a ${attrs({ class: cls, href: '/', 'aria-current': ctx.page.path === '/' ? 'page' : false })}>${name}</a>`;
 }
 
-export function skipLink() {
-  return html`<a class="skip-link" href="#main">Skip to content</a>`;
+// A missing address can be arbitrarily deep. Even the no-script shell jumps
+// use the generated page path there so they always resolve to real targets.
+function fragment(ctx, id) {
+  return ctx?.page.path === '/404.html' ? `/404.html#${id}` : `#${id}`;
+}
+
+export function skipLink(ctx) {
+  return html`<a class="skip-link" href="${fragment(ctx, 'main')}">Skip to content</a>`;
 }
 
 // "Phoenix, Arizona · 9:41 am MST": the time is written by client/folio.js into every
@@ -88,7 +97,8 @@ const toggleFace = html`<span class="nav-toggle__face nav-toggle__face--closed">
 export function header(ctx) {
   const book = pageBook(ctx);
   const note = ctx.site.mastNote;
-  const yieldPrimary = ctx.page.path === '/' || ['/services/', '/work/', '/replace/'].includes(ctx.page.section);
+  const yieldPrimary = ['/', '/pricing/', '/about/', '/book/'].includes(ctx.page.path)
+    || ['/services/', '/work/', '/replace/', '/partners/'].includes(ctx.page.section);
   return html`<header class="site-header" data-site-header>
   ${folio(ctx)}
   <div class="container site-header__inner">
@@ -107,7 +117,7 @@ export function header(ctx) {
       attrs: { 'aria-current': currentFor(book, ctx), 'data-yield-primary': yieldPrimary },
     })}
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">${toggleFace}</button>
-    <a class="nav-jump" href="#${FOOTER_NAV_ID}"><span class="nav-toggle__face"><span class="nav-toggle__label">Menu</span>${icon('menu', { className: 'nav-toggle__icon' })}</span></a>
+    <a class="nav-jump" href="${fragment(ctx, FOOTER_NAV_ID)}"><span class="nav-toggle__face"><span class="nav-toggle__label">Menu</span>${icon('menu', { className: 'nav-toggle__icon' })}</span></a>
   </div>
 </header>`;
 }
@@ -134,10 +144,10 @@ export function mobileMenu(ctx) {
 
 // Phone bottom bar (8.10, below 48em): the call button and the price link. Hidden while the menu
 // is open, while a text field has focus and while an in-page [data-bottom-bar-yield] action is
-// on screen (nav.js). On a service page the prices are on the page itself (#cost).
+// on screen (nav.js). Every price link in the bar opens the full rate card (R13).
 export function bottomBar(ctx) {
   const service = pageService(ctx);
-  const prices = service ? { href: '#cost', label: 'See prices' } : { href: '/pricing/', label: 'Pricing' };
+  const prices = { href: '/pricing/', label: service ? 'See prices' : 'Pricing' };
   return html`<nav class="bottom-bar" aria-label="Quick actions">
   ${button({ label: callLabel(), href: pageBook(ctx), variant: 'primary', block: true, className: 'bottom-bar__btn bottom-bar__btn--call' })}
   ${button({ label: prices.label, href: prices.href, variant: 'outline', block: true, className: 'bottom-bar__btn', attrs: { 'aria-current': service ? false : currentFor(prices.href, ctx) } })}
@@ -181,7 +191,7 @@ export function footer(ctx) {
   const serviceLinks = services(ctx).map((s) => link({ label: s.name, href: s.url, no: s.no }));
   const start = [
     // The footer's own call link: while it is on screen the phone bar steps aside (one call action at a time).
-    link({ label: callLabel(), href: ctx.bookHref(), yield: true }),
+    link({ label: callLabel(), href: pageBook(ctx, null), yield: true }),
     site.email ? link({ label: site.email, href: `mailto:${site.email}` }) : null,
     html`<li class="site-footer__reply">${replyNote(ctx)}</li>`,
   ];

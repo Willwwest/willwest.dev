@@ -1,641 +1,632 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RTPBaWmatVRpQuWdMxhcTku28GOHV5Zf2XXRgWRsE10='; style-src 'self' 'sha256-SalUukf7yWE2B4wBLZoeEBAkADmJ+IwjeXZE3nU1M/M='; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI MVP Development Cost and Timeline | Will West</title>
-<meta name="description" content="Will West charges $15,000 to $30,000 for an AI MVP delivered in two to four weeks. Published prices for an Idea Sprint, an MVP build and a monthly Product Partner retainer, compared with what other studios publish.">
-<meta property="og:title" content="AI MVP development costs and timelines">
-<meta property="og:description" content="Idea Sprint $2,000–$3,000. MVP build $15,000–$30,000. Product Partner $6,000–$10,000 a month. Fixed quote within 24 hours.">
-<meta property="og:type" content="article">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pricing — Will West</title>
+<meta name="description" content="Published prices for every Will West service, from a $2,000 Idea Sprint to a $15,000 to $30,000 MVP build, with a written, fixed quote within 24 hours.">
 <link rel="canonical" href="https://willwest.dev/pricing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Will West">
+<meta property="og:title" content="Pricing — Will West">
+<meta property="og:description" content="Published prices for every Will West service, from a $2,000 Idea Sprint to a $15,000 to $30,000 MVP build, with a written, fixed quote within 24 hours.">
 <meta property="og:url" content="https://willwest.dev/pricing/">
-<meta name="theme-color" content="#08080a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308080a'/%3E%3Ctext x='32' y='44' font-family='Helvetica,Arial' font-size='36' font-weight='700' fill='white' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/assets/article.css">
-<style>
-  /* tables */
-  .tbl{margin-top:22px;overflow-x:auto;border:1px solid var(--hair);border-radius:12px;background:var(--s1)}
-  table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
-  caption{text-align:left;padding:12px 16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--t4);border-bottom:1px solid var(--hair)}
-  th,td{text-align:left;padding:11px 16px;vertical-align:top}
-  thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);font-weight:500;border-bottom:1px solid var(--hair)}
-  tbody tr+tr td,tbody tr+tr th{border-top:1px solid var(--hair2)}
-  tbody th{color:var(--w);font-weight:600}
-  td.num{font-variant-numeric:tabular-nums;color:var(--t1);white-space:nowrap}
-  .tbl.offers tbody th{font-size:15.5px}
-  .tbl.offers td.num{font-size:15.5px;font-weight:600;color:var(--w)}
-  td a{color:var(--t2)}
-
-  /* quote form (inline and modal share it) */
-  .quote{margin-top:24px;padding:clamp(20px,3vw,30px);border:1px solid var(--hair);border-radius:14px;background:var(--s1);max-width:var(--m-body)}
-  .quote h3{margin-top:0}
-  .fld{margin-top:16px;display:flex;flex-direction:column;gap:7px}
-  .fld>span,.fld legend{font-size:13px;font-weight:600;color:var(--t1)}
-  .fld em{font-style:normal;font-weight:400;color:var(--t4)}
-  fieldset.fld{border:0}
-  fieldset.fld legend{margin-bottom:7px}
-  input,textarea{font:inherit;font-size:15px;color:var(--w);background:var(--s0);border:1px solid var(--hair);
-       border-radius:9px;padding:11px 13px;width:100%;transition:border-color .2s}
-  input::placeholder,textarea::placeholder{color:#6d6d77}
-  input:focus,textarea:focus{outline:none;border-color:rgba(255,255,255,.45)}
-  textarea{min-height:96px;resize:vertical}
-  .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chips label{position:relative}
-  .chips input{position:absolute;opacity:0;width:1px;height:1px}
-  .chips span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--hair);font-size:13.5px;color:var(--t2);cursor:pointer;transition:all .2s}
-  .chips input:checked+span{background:var(--w);color:#0a0a0c;border-color:var(--w)}
-  .chips input:focus-visible+span{outline:2px solid var(--w);outline-offset:3px}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-  .acts{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
-  .acts .note{margin:0}
-  .msg{margin-top:16px;font-size:14.5px}
-  .msg.ok{color:var(--good)} .msg.err{color:var(--bad)}
-  [hidden]{display:none!important}
-
-  /* modal */
-  dialog.qm{margin:auto;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--s1);color:var(--t2);
-       border:1px solid var(--hair);border-radius:16px;padding:0}
-  dialog.qm::backdrop{background:rgba(0,0,0,.66);backdrop-filter:blur(4px)}
-  dialog.qm .quote{margin:0;border:0;max-width:none;background:transparent}
-  .qmh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-  .qmh h3{font-size:22px;letter-spacing:-.02em}
-  .qmh p{margin-top:6px;font-size:14px;color:var(--t3)}
-  .x{width:32px;height:32px;border-radius:50%;border:1px solid var(--hair);display:grid;place-items:center;flex:none}
-  .x:hover{border-color:rgba(255,255,255,.4)}
-  .x svg{width:11px;height:11px;stroke:currentColor;stroke-width:1.6}
-
-  footer{border-top:1px solid var(--hair2);padding-block:26px 46px}
-  footer .col{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:1140px}
-  footer span,footer a{font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--t4)}
-  footer a:hover{color:var(--w)}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--w);color:#0a0a0c;
-       padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:200}
-
-  /* estimator */
-  .est{margin-top:24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:16px;align-items:start}
-  .est-q,.est-r{border:1px solid var(--hair);border-radius:14px;background:var(--s1);padding:clamp(18px,2.6vw,26px)}
-  .est-r{position:sticky;top:calc(var(--hdr) + 16px);background:linear-gradient(180deg,#121217,var(--s1))}
-  .est-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-  .est-no{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
-  .est-prog{flex:1;height:3px;border-radius:3px;background:var(--hair)}
-  .est-prog i{display:block;height:100%;width:0;border-radius:3px;background:var(--w);transition:width .4s cubic-bezier(.22,.61,.36,1)}
-  .est-s{border:0;min-width:0}
-  .est-s legend{font-size:19px;line-height:1.3;font-weight:640;letter-spacing:-.015em;color:var(--w);outline:none}
-  .hint{margin-top:6px!important;font-size:14px;color:var(--t3)}
-  .opts{margin-top:14px;display:grid;gap:8px}
-  .opts label{position:relative;display:block}
-  .opts input,.chips input{position:absolute;opacity:0;width:1px;height:1px}
-  .opts span{display:block;padding:11px 14px;border:1px solid var(--hair);border-radius:10px;font-size:14.5px;line-height:1.45;color:var(--t2);cursor:pointer;transition:border-color .2s,background .2s}
-  .opts span b{color:var(--t1);font-weight:600}
-  .opts label:hover span{border-color:rgba(255,255,255,.28)}
-  .opts input:checked+span{border-color:var(--w);background:rgba(255,255,255,.06)}
-  .opts input:focus-visible+span{outline:2px solid var(--w);outline-offset:2px}
-  .rng{margin-top:16px;display:block}
-  .rng>span{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:600;color:var(--t1)}
-  .rng output{font-variant-numeric:tabular-nums;color:var(--w)}
-  input[type=range]{width:100%;margin-top:8px;padding:0;border:0;background:none;accent-color:#fff}
-  .est-nav{margin-top:20px;display:flex;align-items:center;gap:12px}
-  .est-nav [data-next]{margin-left:auto}
-  .restart{font-size:13.5px;color:var(--t3)}
-  .est-price{margin-top:8px;font-size:clamp(22px,2.5vw,28px);font-weight:700;letter-spacing:-.025em;color:var(--w);font-variant-numeric:tabular-nums;line-height:1.15}
-  .est-time{margin-top:4px;font-size:14.5px;color:var(--t1)}
-  .meter{position:relative;margin-top:16px;height:6px;border-radius:6px;background:var(--hair)}
-  .meter i{position:absolute;top:0;bottom:0;left:0;width:100%;border-radius:6px;background:var(--w);transition:left .45s cubic-bezier(.22,.61,.36,1),width .45s cubic-bezier(.22,.61,.36,1)}
-  .meter-l{display:flex;justify-content:space-between;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--t4)}
-  .why{list-style:none;padding:0!important;margin-top:16px!important;font-size:13.5px}
-  .why li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--hair2);margin:0}
-  .why li b{font-weight:500;color:var(--t1);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .roi{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(184,230,196,.07);border:1px solid rgba(184,230,196,.18);font-size:14px;line-height:1.5;color:var(--t1)}
-  .roi b{color:var(--good)}
-  .anchor{margin-top:14px!important;font-size:12.5px;color:var(--t4)}
-  .rec{font-size:15.5px;color:var(--t1)}
-  .sum-l{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}
-  .sum-l dt{color:var(--t4)} .sum-l dd{color:var(--t1)}
-  @media(max-width:760px){
-    .est{grid-template-columns:1fr}
-    .est-r{position:static;order:-1;padding:16px 18px}
-    .est-r .why,.est-r .anchor{display:none}
-  }
-
-  @media(max-width:640px){
-    .hdr nav .hide-s{display:none}
-    .row2{grid-template-columns:1fr}
-    th,td{padding:10px 12px}
-    td.num{white-space:normal}
-    .tbl:not(.offers) table{min-width:560px}
-  }
-</style>
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#F4F4F1">
+<meta name="color-scheme" content="light">
+<meta name="generator" content="willwest.dev/tools/site">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23F4F4F1&#39;/%3E%3Ccircle cx=&#39;32&#39; cy=&#39;32&#39; r=&#39;22&#39; fill=&#39;none&#39; stroke=&#39;%2314161A&#39; stroke-width=&#39;1.5&#39;/%3E%3Ccircle cx=&#39;47.56&#39; cy=&#39;16.44&#39; r=&#39;7&#39; fill=&#39;%23CC2E1A&#39;/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/libre-franklin-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site/site.f1f23ca97a.css">
+<script type="module" src="/assets/site/site.26c475597a.js"></script>
 </head>
-<body>
-<a class="skip" href="#content">Skip to content</a>
-
-<header class="hdr">
-  <div class="col">
-    <a class="brand" href="../"><i aria-hidden="true">W</i>Will West</a>
-    <nav aria-label="Contact">
-      <button type="button" class="mail hide-s" hidden data-copy="quotes@willwest.dev" title="Copy email address">Copy email</button>
-      <a class="hide-s" href="../">Work</a>
-      <a class="btn solid" href="#quote" data-quote>Get a quote <small>24 h</small></a>
+<body >
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-site-header>
+  <div class="folio">
+    <div class="container folio__inner">
+      <p class="folio__text"><span class="folio__where">Phoenix, Arizona · <span class="clock__when"><span class="clock__time" data-phoenix-clock hidden><span class="clock__value" data-phoenix-time="" data-tz="America/Phoenix"></span> </span>MST</span></span><span class="folio__reply"> · Usually replies same day</span></p>
+      <p class="folio__contact"><a class="folio__mail" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a><span class="folio__mail-text">quotes@willwest.dev</span></p>
+    </div>
+  </div>
+  <div class="container site-header__inner">
+    <div class="site-header__brand">
+      <a class="wordmark" href="/">Will West</a>
+      <span class="site-header__note">Applied AI · Phoenix</span>
+    </div>
+    <nav class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        <li><a class="site-nav__link" href="/services/">Services</a></li><li><a class="site-nav__link" href="/work/">Work</a></li><li><a class="site-nav__link" href="/replace/">Replace SaaS</a></li><li><a class="site-nav__link" href="/partners/">Partners</a></li><li><a class="site-nav__link" href="/pricing/" aria-current="page">Pricing</a></li>
+      </ul>
     </nav>
+    <a data-yield-primary href="/book/" class="btn btn--sm site-header__cta"><span class="btn__label">Set up a call</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="nav-toggle__face nav-toggle__face--closed"><span class="nav-toggle__label">Menu</span><svg class="icon icon--menu nav-toggle__icon" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="nav-toggle__face nav-toggle__face--open"><span class="nav-toggle__label">Close</span><svg class="icon icon--close nav-toggle__icon nav-toggle__icon--close" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span></button>
+    <a class="nav-jump" href="#footer-nav"><span class="nav-toggle__face"><span class="nav-toggle__label">Menu</span><svg class="icon icon--menu nav-toggle__icon" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
   </div>
 </header>
-
-<main id="content">
-<article class="col">
-  <div class="kick">Pricing</div>
-  <h1>AI MVP development costs and timelines</h1>
-  <p class="sum">An MVP build with me costs $15,000 to $30,000 and ships in two to four weeks.</p>
-  <div class="meta"><span>By Will West</span><time datetime="2026-11-18">Last updated 18 November 2026</time></div>
-
-  <p>I publish three offers: a one-week Idea Sprint, an MVP build, and a monthly Product Partner
-  retainer. I'm one person, based in Phoenix, building AI applications inside the customer's own
-  environment. You talk to the person who writes the code, and the price is fixed before work starts.</p>
-  <p><a class="btn ghost" href="#estimate">Estimate your build in about a minute ↓</a></p>
-
-  <h2>My prices and timelines</h2>
-  <div class="tbl offers">
-    <table>
-      <thead><tr><th scope="col">Offer</th><th scope="col">Price</th><th scope="col">Duration or billing</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Idea Sprint</th><td class="num">$2,000 to $3,000</td><td>One week</td></tr>
-        <tr><th scope="row">MVP build</th><td class="num">$15,000 to $30,000</td><td>Two to four weeks</td></tr>
-        <tr><th scope="row">Product Partner</th><td class="num">$6,000 to $10,000</td><td>Per month</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <ul>
-    <li><b>Idea Sprint.</b> A week to test whether the idea holds up on your real data: a working prototype, the risks, and a fixed quote for the build.</li>
-    <li><b>MVP build.</b> A production first version, built where your data already lives, through your security review, and handed to the team that will run it.</li>
-    <li><b>Product Partner.</b> Ongoing building and enablement after launch, billed monthly.</li>
-  </ul>
-
-  <h2 id="estimate">Estimate your build</h2>
-  <p>Six questions, about a minute. The range starts at the full published MVP price and narrows
-  with each answer, using the same factors I use to write a fixed quote.</p>
-  <noscript><p class="note">The estimator needs JavaScript. The published prices above still apply,
-  and a short email to quotes@willwest.dev gets you a written quote.</p></noscript>
-
-  <div class="est" data-est hidden>
-    <div class="est-q">
-      <div class="est-top">
-        <span class="est-no" data-stepno>Question 1 of 6</span>
-        <div class="est-prog" role="progressbar" aria-label="Estimator progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-bar></i></div>
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <nav class="container mobile-menu__inner" aria-labelledby="mobile-menu-title">
+    <p class="mobile-menu__title" id="mobile-menu-title">Contents</p>
+    <ul class="mobile-menu__list">
+      <li><a class="mobile-menu__link" href="/services/">Services</a></li><li><a class="mobile-menu__link" href="/work/">Work</a></li><li><a class="mobile-menu__link" href="/replace/">Replace SaaS</a></li><li><a class="mobile-menu__link" href="/partners/">Partners</a></li><li><a class="mobile-menu__link" href="/pricing/" aria-current="page">Pricing</a></li><li><a class="mobile-menu__link" href="/about/">About</a></li>
+    </ul>
+    <div class="mobile-menu__foot">
+      <a href="/book/" class="btn btn--primary btn--block mobile-menu__cta"><span class="btn__label">Set up a call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+      <a class="mobile-menu__email" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a>
+      <p class="mobile-menu__note"><span class="mobile-menu__where">Phoenix, Arizona · <span class="clock__when"><span class="clock__time" data-phoenix-clock hidden><span class="clock__value" data-phoenix-time="" data-tz="America/Phoenix"></span> </span>MST</span></span><br>Usually replies same day</p>
+    </div>
+  </nav>
+</div>
+<main id="main" tabindex="-1">
+<header class="section section--tight prc-hero">
+    <div class="container grid--12 prc-hero__grid">
+      <div class="prc-hero__intro">
+        <p class="meta">Pricing</p>
+        <h1 class="h1">Every price on one page</h1>
+        <p class="lede">Choose a service to see what the price covers and how long the work takes.</p>
+        <div class="cluster cluster--stack-xs prc-hero__links">
+          <a data-bottom-bar-yield href="/book/" class="btn btn--primary"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+          <a href="#estimate" class="link-arrow link-arrow--quiet"><span class="link-arrow__label">Estimate your project</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+        </div>
       </div>
-
-      <fieldset class="est-s" data-step="goal">
-        <legend tabindex="-1">What do you want AI to do?</legend>
-        <div class="opts">
-          <label><input type="radio" name="goal" value="docs"><span><b>Answer questions</b> from our documents and data</span></label>
-          <label><input type="radio" name="goal" value="ops"><span><b>Take over a workflow</b> people repeat every week</span></label>
-          <label><input type="radio" name="goal" value="bi"><span><b>Give a team an agent</b> on our warehouse or BI</span></label>
-          <label><input type="radio" name="goal" value="product"><span><b>Ship an AI feature</b> to our customers</span></label>
-          <label><input type="radio" name="goal" value="unsure"><span><b>Not sure yet.</b> Help me find the right first project</span></label>
-        </div>
-      </fieldset>
-
-      <fieldset class="est-s" data-step="systems" hidden>
-        <legend tabindex="-1">How many systems does it read from or write to?</legend>
-        <p class="hint">A CRM, a warehouse, a shared drive and a ticketing tool count as four.</p>
-        <div class="opts">
-          <label><input type="radio" name="systems" value="one"><span><b>One</b></span></label>
-          <label><input type="radio" name="systems" value="few"><span><b>Two or three</b></span></label>
-          <label><input type="radio" name="systems" value="many"><span><b>Four or more</b></span></label>
-          <label><input type="radio" name="systems" value="unsure"><span><b>Not sure</b></span></label>
-        </div>
-      </fieldset>
-
-      <fieldset class="est-s" data-step="security" hidden>
-        <legend tabindex="-1">What review will it have to pass?</legend>
-        <div class="opts">
-          <label><input type="radio" name="security" value="light"><span><b>Light.</b> Internal data, a quick sign-off</span></label>
-          <label><input type="radio" name="security" value="standard"><span><b>Standard IT and security review</b></span></label>
-          <label><input type="radio" name="security" value="regulated"><span><b>Regulated.</b> Banking, insurance, health or education</span></label>
-          <label><input type="radio" name="security" value="unsure"><span><b>Not sure</b></span></label>
-        </div>
-      </fieldset>
-
-      <fieldset class="est-s" data-step="users" hidden>
-        <legend tabindex="-1">Who will use it?</legend>
-        <div class="opts">
-          <label><input type="radio" name="users" value="team"><span><b>One team</b></span></label>
-          <label><input type="radio" name="users" value="company"><span><b>People across the company</b></span></label>
-          <label><input type="radio" name="users" value="customers"><span><b>Our customers</b></span></label>
-        </div>
-      </fieldset>
-
-      <fieldset class="est-s" data-step="cost" hidden>
-        <legend tabindex="-1">What does this work cost you today?</legend>
-        <p class="hint">Rough numbers are fine. They stay in your browser unless you send them.</p>
-        <label class="rng"><span>People doing it <output data-out="people"></output></span>
-          <input type="range" name="people" min="1" max="50" step="1" value="3"></label>
-        <label class="rng"><span>Hours each, per week <output data-out="hours"></output></span>
-          <input type="range" name="hours" min="1" max="40" step="1" value="8"></label>
-        <label class="rng"><span>Cost per hour, salary and overhead <output data-out="rate"></output></span>
-          <input type="range" name="rate" min="25" max="200" step="5" value="65"></label>
-        <div class="fld"><span>How much of that could it take back?</span>
-          <div class="chips">
-            <label><input type="radio" name="share" value="25"><span>A quarter</span></label>
-            <label><input type="radio" name="share" value="50" checked><span>About half</span></label>
-            <label><input type="radio" name="share" value="75"><span>Most of it</span></label>
+      <aside class="prc-hero__terms" aria-label="Service terms"><ol class="notes" role="list">
+  <li class="notes__item"><span class="notes__no">1</span><p class="notes__text"><strong class="notes__title">Day-1 refundable checkpoint on every build</strong> If the first day isn&#39;t the direction you want, you stop there and the first payment is refunded.</p></li><li class="notes__item"><span class="notes__no">2</span><p class="notes__text"><strong class="notes__title">A written, fixed quote within 24 hours</strong> Email me a line about the project. I read every message myself.</p></li><li class="notes__item"><span class="notes__no">3</span><p class="notes__text"><strong class="notes__title">Price fixed before work starts</strong> Scope and price are agreed in writing before either of us commits.</p></li>
+</ol></aside>
+    </div>
+  </header><section class="container prc-rates" aria-label="Published rates">
+    <div class="tabs" id="rates" data-tabs>
+  <div class="tabs__rail"><div class="tabs__list" role="tablist" aria-label="Prices by service">
+    <a class="tab" role="tab" id="rates-websites-tab" href="#rates-websites" aria-controls="rates-websites" aria-selected="true">Websites</a><a class="tab" role="tab" id="rates-forward-deployed-engineering-tab" href="#rates-forward-deployed-engineering" aria-controls="rates-forward-deployed-engineering" aria-selected="false">Engineering</a><a class="tab" role="tab" id="rates-agentic-workflows-tab" href="#rates-agentic-workflows" aria-controls="rates-agentic-workflows" aria-selected="false">Agents</a><a class="tab" role="tab" id="rates-saas-replacement-tab" href="#rates-saas-replacement" aria-controls="rates-saas-replacement" aria-selected="false">Replace SaaS</a><a class="tab" role="tab" id="rates-ai-training-tab" href="#rates-ai-training" aria-controls="rates-ai-training" aria-selected="false">Training</a><a class="tab" role="tab" id="rates-hackathons-tab" href="#rates-hackathons" aria-controls="rates-hackathons" aria-selected="false">Hackathons</a><a class="tab" role="tab" id="rates-consulting-tab" href="#rates-consulting" aria-controls="rates-consulting" aria-selected="false">Consulting</a><a class="tab" role="tab" id="rates-partners-tab" href="#rates-partners" aria-controls="rates-partners" aria-selected="false">Partners</a>
+  </div></div>
+  <div class="tabs__panels">
+    <section class="tab-panel" role="tabpanel" id="rates-websites" aria-labelledby="rates-websites-tab" tabindex="0" data-tab-default>
+      <h2 class="h3 tab-panel__title">Websites</h2>
+      <div class="offers" data-count="2">
+  <article class="offer" data-pricing-key="launch-site">
+    <p class="meta offer__kicker offer__kicker--start">Start here</p>
+    <h3 class="offer__name">Launch site</h3>
+    <p class="price price--lg offer__price">$4,000–$8,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>2–3 weeks</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Custom design and copy</li><li>Tested on phone, tablet and desktop</li><li>Search basics: titles, sitemap, speed</li><li>Launch on your domain</li></ul>
+  </article><article class="offer" data-pricing-key="managed-site">
+    <p class="meta offer__kicker">After launch</p>
+    <h3 class="offer__name">Managed site</h3>
+    <p class="price price--lg offer__price">$300–$900<span class="price__unit">/mo</span></p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>Billed monthly</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Hosting and security updates</li><li>Content edits on request</li><li>Uptime monitoring</li><li>One point of contact</li></ul>
+  </article>
+</div>
+      <details class="prc-compare" open>
+        <summary>Full rate table <svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+        <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Websites prices, scope and timeline</caption>
+  <thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">Offer</th><th scope="col" role="columnheader">What it is</th><th scope="col" role="columnheader">Time</th><th scope="col" role="columnheader" class="price-table__num">Price</th></tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="launch-site">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Launch site</th><td role="cell" class="price-table__what">A custom site, written and built to turn visitors into booked calls.</td><td role="cell" class="price-table__time">2–3 weeks</td><td role="cell" class="price-table__price"><span class="price">$4,000–$8,000</span></td>
+    </tr><tr role="row" data-pricing-key="managed-site">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Managed site</th><td role="cell" class="price-table__what">Hosting, security updates and edits after launch, billed monthly.</td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__price"><span class="price">$300–$900<span class="price__unit">/mo</span></span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      </details>
+    </section><section class="tab-panel" role="tabpanel" id="rates-forward-deployed-engineering" aria-labelledby="rates-forward-deployed-engineering-tab" tabindex="0">
+      <h2 class="h3 tab-panel__title">Engineering</h2>
+      <div class="offers" data-count="3">
+  <article class="offer" data-pricing-key="idea-sprint">
+    <p class="meta offer__kicker offer__kicker--start">Start here</p>
+    <h3 class="offer__name">Idea Sprint</h3>
+    <p class="price price--lg offer__price">$2,000–$3,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>1 week</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>A working prototype on your real data</li><li>The risks, in writing</li><li>A fixed quote for the build</li></ul>
+  </article><article class="offer" data-pricing-key="mvp-build">
+    <p class="meta offer__kicker">Next</p>
+    <h3 class="offer__name">MVP build</h3>
+    <p class="price price--lg offer__price">$15,000–$30,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>2–4 weeks</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Built inside your environment</li><li>Through your security review</li><li>Handed to the team that will run it</li></ul>
+  </article><article class="offer" data-pricing-key="product-partner">
+    <p class="meta offer__kicker">Ongoing after launch</p>
+    <h3 class="offer__name">Product Partner</h3>
+    <p class="price price--lg offer__price">$6,000–$10,000<span class="price__unit">/mo</span></p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>Billed monthly</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>A fixed monthly price, agreed up front</li><li>Enablement for your team</li><li>You talk to the person who writes the code</li></ul>
+  </article>
+</div>
+      <details class="prc-compare" open>
+        <summary>Full rate table <svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+        <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Engineering prices, scope and timeline</caption>
+  <thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">Offer</th><th scope="col" role="columnheader">What it is</th><th scope="col" role="columnheader">Time</th><th scope="col" role="columnheader" class="price-table__num">Price</th></tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="idea-sprint">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Idea Sprint</th><td role="cell" class="price-table__what">A week to test whether the idea holds up on your real data.</td><td role="cell" class="price-table__time">1 week</td><td role="cell" class="price-table__price"><span class="price">$2,000–$3,000</span></td>
+    </tr><tr role="row" data-pricing-key="mvp-build">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">MVP build</th><td role="cell" class="price-table__what">A production first version, built where your data already lives.</td><td role="cell" class="price-table__time">2–4 weeks</td><td role="cell" class="price-table__price"><span class="price">$15,000–$30,000</span></td>
+    </tr><tr role="row" data-pricing-key="product-partner">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Product Partner</th><td role="cell" class="price-table__what">Ongoing building and enablement after launch.</td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__price"><span class="price">$6,000–$10,000<span class="price__unit">/mo</span></span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      </details>
+    </section><section class="tab-panel" role="tabpanel" id="rates-agentic-workflows" aria-labelledby="rates-agentic-workflows-tab" tabindex="0">
+      <h2 class="h3 tab-panel__title">Agents</h2>
+      <div class="offers" data-count="1">
+  <article class="offer" data-pricing-key="workflow-audit">
+    
+    <h3 class="offer__name">Workflow audit + 1 agent</h3>
+    <p class="price price--lg offer__price">$5,000–$12,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>2–3 weeks</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>A map of one team&#39;s repeat work</li><li>Ranked automation targets</li><li>One agent in production</li><li>Human checkpoints on judgment calls</li></ul>
+  </article>
+</div>
+      <details class="prc-compare" open>
+        <summary>Full rate table <svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+        <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Agents prices, scope and timeline</caption>
+  <thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">Offer</th><th scope="col" role="columnheader">What it is</th><th scope="col" role="columnheader">Time</th><th scope="col" role="columnheader" class="price-table__num">Price</th></tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="workflow-audit">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Workflow audit + 1 agent</th><td role="cell" class="price-table__what">Map one team&#39;s repeat work, then put the best target on an agent.</td><td role="cell" class="price-table__time">2–3 weeks</td><td role="cell" class="price-table__price"><span class="price">$5,000–$12,000</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      </details>
+    </section><section class="tab-panel" role="tabpanel" id="rates-saas-replacement" aria-labelledby="rates-saas-replacement-tab" tabindex="0">
+      <h2 class="h3 tab-panel__title">Replace SaaS</h2>
+      <div class="offers" data-count="1">
+  <article class="offer" data-pricing-key="saas-replacement-app">
+    
+    <h3 class="offer__name">Custom SaaS replacement app</h3>
+    <p class="price price--lg offer__price">$10,000–$40,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>3–6 weeks</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Audit of the tool you replace</li><li>Custom app on your data</li><li>Data migrated from the old tool</li><li>Code and data you own</li></ul>
+  </article>
+</div>
+      <details class="prc-compare" open>
+        <summary>Full rate table <svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+        <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Replace SaaS prices, scope and timeline</caption>
+  <thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">Offer</th><th scope="col" role="columnheader">What it is</th><th scope="col" role="columnheader">Time</th><th scope="col" role="columnheader" class="price-table__num">Price</th></tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="saas-replacement-app">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Custom SaaS replacement app</th><td role="cell" class="price-table__what">One custom app that does the job you rent a tool for today.</td><td role="cell" class="price-table__time">3–6 weeks</td><td role="cell" class="price-table__price"><span class="price">$10,000–$40,000</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      </details>
+    </section><section class="tab-panel" role="tabpanel" id="rates-ai-training" aria-labelledby="rates-ai-training-tab" tabindex="0">
+      <h2 class="h3 tab-panel__title">Training</h2>
+      <div class="offers" data-count="3">
+  <article class="offer" data-pricing-key="training-team">
+    
+    <h3 class="offer__name">Team training, up to 25</h3>
+    <p class="price price--lg offer__price">$3,500–$6,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>Half or full day</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Up to 25 people</li><li>Hands-on, on your tools</li><li>A prompt and workflow playbook</li></ul>
+  </article><article class="offer" data-pricing-key="training-department">
+    
+    <h3 class="offer__name">Department training, up to 75</h3>
+    <p class="price price--lg offer__price">$7,500–$12,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>Full day</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Up to 75 people</li><li>Exercises built on your workflows</li><li>A prompt and workflow playbook</li><li>A shortlist of ideas worth building</li></ul>
+  </article><article class="offer" data-pricing-key="training-all-hands">
+    
+    <h3 class="offer__name">All-hands training, up to 200</h3>
+    <p class="price price--lg offer__price">$12,000–$25,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>Full day</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Up to 200 people</li><li>Keynote plus hands-on labs</li><li>A prompt and workflow playbook</li><li>A shortlist of ideas worth building</li></ul>
+  </article>
+</div>
+      <details class="prc-compare" open>
+        <summary>Full rate table <svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+        <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Training prices, scope and timeline</caption>
+  <thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">Offer</th><th scope="col" role="columnheader">What it is</th><th scope="col" role="columnheader">Time</th><th scope="col" role="columnheader" class="price-table__num">Price</th></tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="training-team">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Team training, up to 25</th><td role="cell" class="price-table__what">Hands-on training for one team, built on the tools it uses.</td><td role="cell" class="price-table__time">Half or full day</td><td role="cell" class="price-table__price"><span class="price">$3,500–$6,000</span></td>
+    </tr><tr role="row" data-pricing-key="training-department">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Department training, up to 75</th><td role="cell" class="price-table__what">A full day of hands-on training for a whole department.</td><td role="cell" class="price-table__time">Full day</td><td role="cell" class="price-table__price"><span class="price">$7,500–$12,000</span></td>
+    </tr><tr role="row" data-pricing-key="training-all-hands">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">All-hands training, up to 200</th><td role="cell" class="price-table__what">One day that gets the whole company working with AI.</td><td role="cell" class="price-table__time">Full day</td><td role="cell" class="price-table__price"><span class="price">$12,000–$25,000</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      </details>
+    </section><section class="tab-panel" role="tabpanel" id="rates-hackathons" aria-labelledby="rates-hackathons-tab" tabindex="0">
+      <h2 class="h3 tab-panel__title">Hackathons</h2>
+      <div class="offers" data-count="1">
+  <article class="offer" data-pricing-key="hackathon">
+    
+    <h3 class="offer__name">Hosted hackathon</h3>
+    <p class="price price--lg offer__price">$15,000–$40,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>1–2 days plus prep</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Prep with your leads</li><li>Facilitation, judging and the demos</li><li>Working prototypes your teams keep</li><li>A ranked shortlist to fund next</li></ul>
+  </article>
+</div>
+      <details class="prc-compare" open>
+        <summary>Full rate table <svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+        <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Hackathons prices, scope and timeline</caption>
+  <thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">Offer</th><th scope="col" role="columnheader">What it is</th><th scope="col" role="columnheader">Time</th><th scope="col" role="columnheader" class="price-table__num">Price</th></tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="hackathon">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Hosted hackathon</th><td role="cell" class="price-table__what">Your teams build working prototypes on real data. I run the event.</td><td role="cell" class="price-table__time">1–2 days plus prep</td><td role="cell" class="price-table__price"><span class="price">$15,000–$40,000</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      </details>
+    </section><section class="tab-panel" role="tabpanel" id="rates-consulting" aria-labelledby="rates-consulting-tab" tabindex="0">
+      <h2 class="h3 tab-panel__title">Consulting</h2>
+      <div class="offers" data-count="1">
+  <article class="offer" data-pricing-key="strategy-sprint">
+    
+    <h3 class="offer__name">AI strategy sprint</h3>
+    <p class="price price--lg offer__price">$5,000–$10,000</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>2 weeks</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Interviews with leaders and the people doing the work</li><li>Ranked AI opportunities with costs</li><li>A written 90-day plan</li><li>Fixed quotes for the first builds</li></ul>
+  </article>
+</div>
+      <details class="prc-compare" open>
+        <summary>Full rate table <svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+        <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Consulting prices, scope and timeline</caption>
+  <thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">Offer</th><th scope="col" role="columnheader">What it is</th><th scope="col" role="columnheader">Time</th><th scope="col" role="columnheader" class="price-table__num">Price</th></tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="strategy-sprint">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">AI strategy sprint</th><td role="cell" class="price-table__what">Interviews with your leaders and a written 90-day plan for the first AI builds.</td><td role="cell" class="price-table__time">2 weeks</td><td role="cell" class="price-table__price"><span class="price">$5,000–$10,000</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      </details>
+    </section><section class="tab-panel" role="tabpanel" id="rates-partners" aria-labelledby="rates-partners-tab" tabindex="0">
+      <h2 class="h3 tab-panel__title">Partners</h2>
+      <div class="offers" data-count="3">
+  <article class="offer" data-pricing-key="blue-finch">
+    
+    <h3 class="offer__name">Card processing through Blue Finch</h3>
+    <p class="price price--lg offer__price">Quoted on request</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>On request</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Credit card transaction processing</li><li>Offered through Blue Finch</li></ul>
+  </article><article class="offer" data-pricing-key="go-ai">
+    
+    <h3 class="offer__name">Private inference through Go.AI</h3>
+    <p class="price price--lg offer__price">Quoted on request</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>On request</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>Local or private model inference</li><li>Sold through Go.AI</li></ul>
+  </article><article class="offer" data-pricing-key="clearsquare">
+    
+    <h3 class="offer__name">BI and team builds with ClearSquare</h3>
+    <p class="price price--lg offer__price">Quoted on request</p>
+    <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>On request</p>
+    <ul class="offer__list" role="list" aria-label="What's included"><li>BI work</li><li>Heavier builds that need a team on a shorter timeline</li></ul>
+  </article>
+</div>
+      <details class="prc-compare" open>
+        <summary>Full rate table <svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+        <div class="price-table">
+<table class="price-table__table" role="table">
+  <caption class="visually-hidden">Partners prices, scope and timeline</caption>
+  <thead role="rowgroup">
+    <tr role="row"><th scope="col" role="columnheader">Offer</th><th scope="col" role="columnheader">What it is</th><th scope="col" role="columnheader">Time</th><th scope="col" role="columnheader" class="price-table__num">Price</th></tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row" data-pricing-key="blue-finch">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Card processing through Blue Finch</th><td role="cell" class="price-table__what">Credit card transaction processing, offered through Blue Finch.</td><td role="cell" class="price-table__time">On request</td><td role="cell" class="price-table__price"><span class="price">Quoted on request</span></td>
+    </tr><tr role="row" data-pricing-key="go-ai">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Private inference through Go.AI</th><td role="cell" class="price-table__what">Local or private model inference, sold through Go.AI.</td><td role="cell" class="price-table__time">On request</td><td role="cell" class="price-table__price"><span class="price">Quoted on request</span></td>
+    </tr><tr role="row" data-pricing-key="clearsquare">
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">BI and team builds with ClearSquare</th><td role="cell" class="price-table__what">ClearSquare is my partner for BI work and heavier builds that need a team on a shorter timeline.</td><td role="cell" class="price-table__time">On request</td><td role="cell" class="price-table__price"><span class="price">Quoted on request</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+      </details>
+    </section>
+  </div>
+</div>
+  </section><section class="section section--tight section--band prc-est" id="estimate" aria-labelledby="estimate-title">
+    <div class="container">
+      <h2 class="h2" id="estimate-title">Estimate your project</h2>
+      <p class="prc-est__fallback" data-prc-fallback>For a project estimate, write to <a href="mailto:quotes@willwest.dev">quotes@willwest.dev</a>.</p>
+      <form id="prc-estimator" method="dialog" novalidate hidden class="prc-est__form" data-prc-model="{&quot;model&quot;:{&quot;pricingKey&quot;:&quot;mvp-build&quot;,&quot;inputs&quot;:[{&quot;name&quot;:&quot;goal&quot;,&quot;label&quot;:&quot;What do you want AI to do?&quot;,&quot;options&quot;:{&quot;docs&quot;:&quot;Answer questions from our documents and data&quot;,&quot;ops&quot;:&quot;Take over a workflow people repeat every week&quot;,&quot;bi&quot;:&quot;Give a team an agent on our warehouse or BI&quot;,&quot;product&quot;:&quot;Ship an AI feature to our customers&quot;,&quot;unsure&quot;:&quot;Not sure yet&quot;}},{&quot;name&quot;:&quot;systems&quot;,&quot;label&quot;:&quot;How many systems does it read from or write to?&quot;,&quot;options&quot;:{&quot;one&quot;:&quot;One system&quot;,&quot;few&quot;:&quot;Two or three systems&quot;,&quot;many&quot;:&quot;Four or more systems&quot;,&quot;unsure&quot;:&quot;Not sure&quot;}},{&quot;name&quot;:&quot;security&quot;,&quot;label&quot;:&quot;What review will it have to pass?&quot;,&quot;options&quot;:{&quot;light&quot;:&quot;Light review&quot;,&quot;standard&quot;:&quot;Standard IT and security review&quot;,&quot;regulated&quot;:&quot;Regulated review&quot;,&quot;unsure&quot;:&quot;Not sure&quot;}},{&quot;name&quot;:&quot;users&quot;,&quot;label&quot;:&quot;Who will use it?&quot;,&quot;options&quot;:{&quot;team&quot;:&quot;One team&quot;,&quot;company&quot;:&quot;People across the company&quot;,&quot;customers&quot;:&quot;Our customers&quot;}},{&quot;name&quot;:&quot;after&quot;,&quot;label&quot;:&quot;After launch, who runs it?&quot;,&quot;options&quot;:{&quot;self&quot;:&quot;Our team takes it over&quot;,&quot;partner&quot;:&quot;We&#39;d like ongoing help building on it&quot;,&quot;unsure&quot;:&quot;Decide later&quot;}}],&quot;base&quot;:15000,&quot;cap&quot;:30000,&quot;spread&quot;:2500,&quot;systems&quot;:{&quot;one&quot;:0,&quot;few&quot;:4000,&quot;many&quot;:8000},&quot;security&quot;:{&quot;light&quot;:0,&quot;standard&quot;:2500,&quot;regulated&quot;:6000},&quot;users&quot;:{&quot;team&quot;:0,&quot;company&quot;:2000,&quot;customers&quot;:5000},&quot;weeks&quot;:[{&quot;maxAdd&quot;:3000,&quot;weeks&quot;:2},{&quot;maxAdd&quot;:8000,&quot;weeks&quot;:3},{&quot;maxAdd&quot;:null,&quot;weeks&quot;:4}],&quot;sprintKey&quot;:&quot;idea-sprint&quot;,&quot;partnerKey&quot;:&quot;product-partner&quot;},&quot;panels&quot;:[{&quot;slug&quot;:&quot;websites&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;launch-site&quot;,&quot;offer&quot;:&quot;Launch site&quot;,&quot;timeline&quot;:&quot;2–3 weeks&quot;,&quot;priceLabel&quot;:&quot;$4,000–$8,000&quot;,&quot;blurb&quot;:&quot;A custom site, written and built to turn visitors into booked calls.&quot;},{&quot;key&quot;:&quot;managed-site&quot;,&quot;offer&quot;:&quot;Managed site&quot;,&quot;timeline&quot;:&quot;Billed monthly&quot;,&quot;priceLabel&quot;:&quot;$300–$900/mo&quot;,&quot;blurb&quot;:&quot;Hosting, security updates and edits after launch, billed monthly.&quot;}]},{&quot;slug&quot;:&quot;forward-deployed-engineering&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;idea-sprint&quot;,&quot;offer&quot;:&quot;Idea Sprint&quot;,&quot;timeline&quot;:&quot;1 week&quot;,&quot;priceLabel&quot;:&quot;$2,000–$3,000&quot;,&quot;blurb&quot;:&quot;A week to test whether the idea holds up on your real data.&quot;},{&quot;key&quot;:&quot;mvp-build&quot;,&quot;offer&quot;:&quot;MVP build&quot;,&quot;timeline&quot;:&quot;2–4 weeks&quot;,&quot;priceLabel&quot;:&quot;$15,000–$30,000&quot;,&quot;blurb&quot;:&quot;A production first version, built where your data already lives.&quot;},{&quot;key&quot;:&quot;product-partner&quot;,&quot;offer&quot;:&quot;Product Partner&quot;,&quot;timeline&quot;:&quot;Billed monthly&quot;,&quot;priceLabel&quot;:&quot;$6,000–$10,000/mo&quot;,&quot;blurb&quot;:&quot;Ongoing building and enablement after launch.&quot;}]},{&quot;slug&quot;:&quot;agentic-workflows&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;workflow-audit&quot;,&quot;offer&quot;:&quot;Workflow audit + 1 agent&quot;,&quot;timeline&quot;:&quot;2–3 weeks&quot;,&quot;priceLabel&quot;:&quot;$5,000–$12,000&quot;,&quot;blurb&quot;:&quot;Map one team&#39;s repeat work, then put the best target on an agent.&quot;}]},{&quot;slug&quot;:&quot;saas-replacement&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;saas-replacement-app&quot;,&quot;offer&quot;:&quot;Custom SaaS replacement app&quot;,&quot;timeline&quot;:&quot;3–6 weeks&quot;,&quot;priceLabel&quot;:&quot;$10,000–$40,000&quot;,&quot;blurb&quot;:&quot;One custom app that does the job you rent a tool for today.&quot;}]},{&quot;slug&quot;:&quot;ai-training&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;training-team&quot;,&quot;offer&quot;:&quot;Team training, up to 25&quot;,&quot;timeline&quot;:&quot;Half or full day&quot;,&quot;priceLabel&quot;:&quot;$3,500–$6,000&quot;,&quot;blurb&quot;:&quot;Hands-on training for one team, built on the tools it uses.&quot;},{&quot;key&quot;:&quot;training-department&quot;,&quot;offer&quot;:&quot;Department training, up to 75&quot;,&quot;timeline&quot;:&quot;Full day&quot;,&quot;priceLabel&quot;:&quot;$7,500–$12,000&quot;,&quot;blurb&quot;:&quot;A full day of hands-on training for a whole department.&quot;},{&quot;key&quot;:&quot;training-all-hands&quot;,&quot;offer&quot;:&quot;All-hands training, up to 200&quot;,&quot;timeline&quot;:&quot;Full day&quot;,&quot;priceLabel&quot;:&quot;$12,000–$25,000&quot;,&quot;blurb&quot;:&quot;One day that gets the whole company working with AI.&quot;}]},{&quot;slug&quot;:&quot;hackathons&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;hackathon&quot;,&quot;offer&quot;:&quot;Hosted hackathon&quot;,&quot;timeline&quot;:&quot;1–2 days plus prep&quot;,&quot;priceLabel&quot;:&quot;$15,000–$40,000&quot;,&quot;blurb&quot;:&quot;Your teams build working prototypes on real data. I run the event.&quot;}]},{&quot;slug&quot;:&quot;consulting&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;strategy-sprint&quot;,&quot;offer&quot;:&quot;AI strategy sprint&quot;,&quot;timeline&quot;:&quot;2 weeks&quot;,&quot;priceLabel&quot;:&quot;$5,000–$10,000&quot;,&quot;blurb&quot;:&quot;Interviews with your leaders and a written 90-day plan for the first AI builds.&quot;}]},{&quot;slug&quot;:&quot;partners&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;blue-finch&quot;,&quot;offer&quot;:&quot;Card processing through Blue Finch&quot;,&quot;timeline&quot;:&quot;On request&quot;,&quot;priceLabel&quot;:&quot;Quoted on request&quot;,&quot;blurb&quot;:&quot;Credit card transaction processing, offered through Blue Finch.&quot;},{&quot;key&quot;:&quot;go-ai&quot;,&quot;offer&quot;:&quot;Private inference through Go.AI&quot;,&quot;timeline&quot;:&quot;On request&quot;,&quot;priceLabel&quot;:&quot;Quoted on request&quot;,&quot;blurb&quot;:&quot;Local or private model inference, sold through Go.AI.&quot;},{&quot;key&quot;:&quot;clearsquare&quot;,&quot;offer&quot;:&quot;BI and team builds with ClearSquare&quot;,&quot;timeline&quot;:&quot;On request&quot;,&quot;priceLabel&quot;:&quot;Quoted on request&quot;,&quot;blurb&quot;:&quot;ClearSquare is my partner for BI work and heavier builds that need a team on a shorter timeline.&quot;}]}],&quot;rooms&quot;:[{&quot;key&quot;:&quot;training-team&quot;,&quot;seats&quot;:25},{&quot;key&quot;:&quot;training-department&quot;,&quot;seats&quot;:75},{&quot;key&quot;:&quot;training-all-hands&quot;,&quot;seats&quot;:200}]}" data-prc-mailbox="quotes@willwest.dev">
+        <div class="prc-est__scope">
+          <div class="prc-est__picks">
+            <div class="field">
+  <label class="field__label" for="prc-service"><span class="field__name">Service</span></label>
+  <div class="select-wrap"><select id="prc-service" name="service" aria-describedby="prc-service-error" class="select">
+    
+    <option value="websites">Website build &amp; management</option><option value="forward-deployed-engineering" selected>Forward deployed engineering</option><option value="agentic-workflows">Agentic workflow optimization</option><option value="saas-replacement">SaaS replacement</option><option value="ai-training">AI training</option><option value="hackathons">Hackathon hosting</option><option value="consulting">Business consulting</option><option value="partners">Partners</option>
+  </select><svg class="icon icon--chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></div>
+  <p class="form-error" id="prc-service-error"></p>
+</div>
+            <div class="field">
+  <label class="field__label" for="prc-offer"><span class="field__name">Offer</span></label>
+  <div class="select-wrap"><select id="prc-offer" name="offer" aria-describedby="prc-offer-error" class="select">
+    
+    
+  </select><svg class="icon icon--chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></div>
+  <p class="form-error" id="prc-offer-error"></p>
+</div>
+          </div>
+          <div data-prc-questions>
+            <p class="meta prc-est__step" data-prc-step></p>
+            <fieldset class="radio-group" id="prc-goal" aria-describedby="prc-goal-error">
+  <legend class="field__label"><span class="field__name">What do you want AI to do?</span></legend>
+  <div class="radio-group__options">
+    <label class="radio-card" for="prc-goal-0">
+      <input class="radio-card__input" id="prc-goal-0" type="radio" name="goal" value="docs">
+      <span class="radio-card__body"><span class="radio-card__title">Answer questions from our documents and data</span></span>
+      
+    </label><label class="radio-card" for="prc-goal-1">
+      <input class="radio-card__input" id="prc-goal-1" type="radio" name="goal" value="ops">
+      <span class="radio-card__body"><span class="radio-card__title">Take over a workflow people repeat every week</span></span>
+      
+    </label><label class="radio-card" for="prc-goal-2">
+      <input class="radio-card__input" id="prc-goal-2" type="radio" name="goal" value="bi">
+      <span class="radio-card__body"><span class="radio-card__title">Give a team an agent on our warehouse or BI</span></span>
+      
+    </label><label class="radio-card" for="prc-goal-3">
+      <input class="radio-card__input" id="prc-goal-3" type="radio" name="goal" value="product">
+      <span class="radio-card__body"><span class="radio-card__title">Ship an AI feature to our customers</span></span>
+      
+    </label><label class="radio-card" for="prc-goal-4">
+      <input class="radio-card__input" id="prc-goal-4" type="radio" name="goal" value="unsure">
+      <span class="radio-card__body"><span class="radio-card__title">Not sure yet</span></span>
+      
+    </label>
+  </div>
+  <p class="form-error" id="prc-goal-error"></p>
+</fieldset><fieldset class="radio-group" id="prc-systems" aria-describedby="prc-systems-error">
+  <legend class="field__label"><span class="field__name">How many systems does it read from or write to?</span></legend>
+  <div class="radio-group__options">
+    <label class="radio-card" for="prc-systems-0">
+      <input class="radio-card__input" id="prc-systems-0" type="radio" name="systems" value="one">
+      <span class="radio-card__body"><span class="radio-card__title">One system</span></span>
+      
+    </label><label class="radio-card" for="prc-systems-1">
+      <input class="radio-card__input" id="prc-systems-1" type="radio" name="systems" value="few">
+      <span class="radio-card__body"><span class="radio-card__title">Two or three systems</span></span>
+      
+    </label><label class="radio-card" for="prc-systems-2">
+      <input class="radio-card__input" id="prc-systems-2" type="radio" name="systems" value="many">
+      <span class="radio-card__body"><span class="radio-card__title">Four or more systems</span></span>
+      
+    </label><label class="radio-card" for="prc-systems-3">
+      <input class="radio-card__input" id="prc-systems-3" type="radio" name="systems" value="unsure">
+      <span class="radio-card__body"><span class="radio-card__title">Not sure</span></span>
+      
+    </label>
+  </div>
+  <p class="form-error" id="prc-systems-error"></p>
+</fieldset><fieldset class="radio-group" id="prc-security" aria-describedby="prc-security-error">
+  <legend class="field__label"><span class="field__name">What review will it have to pass?</span></legend>
+  <div class="radio-group__options">
+    <label class="radio-card" for="prc-security-0">
+      <input class="radio-card__input" id="prc-security-0" type="radio" name="security" value="light">
+      <span class="radio-card__body"><span class="radio-card__title">Light review</span></span>
+      
+    </label><label class="radio-card" for="prc-security-1">
+      <input class="radio-card__input" id="prc-security-1" type="radio" name="security" value="standard">
+      <span class="radio-card__body"><span class="radio-card__title">Standard IT and security review</span></span>
+      
+    </label><label class="radio-card" for="prc-security-2">
+      <input class="radio-card__input" id="prc-security-2" type="radio" name="security" value="regulated">
+      <span class="radio-card__body"><span class="radio-card__title">Regulated review</span></span>
+      
+    </label><label class="radio-card" for="prc-security-3">
+      <input class="radio-card__input" id="prc-security-3" type="radio" name="security" value="unsure">
+      <span class="radio-card__body"><span class="radio-card__title">Not sure</span></span>
+      
+    </label>
+  </div>
+  <p class="form-error" id="prc-security-error"></p>
+</fieldset><fieldset class="radio-group" id="prc-users" aria-describedby="prc-users-error">
+  <legend class="field__label"><span class="field__name">Who will use it?</span></legend>
+  <div class="radio-group__options">
+    <label class="radio-card" for="prc-users-0">
+      <input class="radio-card__input" id="prc-users-0" type="radio" name="users" value="team">
+      <span class="radio-card__body"><span class="radio-card__title">One team</span></span>
+      
+    </label><label class="radio-card" for="prc-users-1">
+      <input class="radio-card__input" id="prc-users-1" type="radio" name="users" value="company">
+      <span class="radio-card__body"><span class="radio-card__title">People across the company</span></span>
+      
+    </label><label class="radio-card" for="prc-users-2">
+      <input class="radio-card__input" id="prc-users-2" type="radio" name="users" value="customers">
+      <span class="radio-card__body"><span class="radio-card__title">Our customers</span></span>
+      
+    </label>
+  </div>
+  <p class="form-error" id="prc-users-error"></p>
+</fieldset><fieldset class="radio-group" id="prc-after" aria-describedby="prc-after-error">
+  <legend class="field__label"><span class="field__name">After launch, who runs it?</span></legend>
+  <div class="radio-group__options">
+    <label class="radio-card" for="prc-after-0">
+      <input class="radio-card__input" id="prc-after-0" type="radio" name="after" value="self">
+      <span class="radio-card__body"><span class="radio-card__title">Our team takes it over</span></span>
+      
+    </label><label class="radio-card" for="prc-after-1">
+      <input class="radio-card__input" id="prc-after-1" type="radio" name="after" value="partner">
+      <span class="radio-card__body"><span class="radio-card__title">We&#39;d like ongoing help building on it</span></span>
+      
+    </label><label class="radio-card" for="prc-after-2">
+      <input class="radio-card__input" id="prc-after-2" type="radio" name="after" value="unsure">
+      <span class="radio-card__body"><span class="radio-card__title">Decide later</span></span>
+      
+    </label>
+  </div>
+  <p class="form-error" id="prc-after-error"></p>
+</fieldset>
+            <div class="prc-est__nav">
+              <button data-prc-back type="button" class="btn"><span class="btn__label">Back</span></button>
+              <button data-prc-next type="button" class="btn"><span class="btn__label">Next question</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></button>
+            </div>
+          </div>
+          <div data-prc-room hidden class="prc-est__room">
+            <div class="field">
+  <label class="field__label" for="prc-people"><span class="field__name">People in the session</span></label>
+  <input id="prc-people" name="prc-people" type="number" value="25" inputmode="numeric" min="1" max="200" step="1" aria-describedby="prc-people-error" class="input">
+  <p class="form-error" id="prc-people-error"></p>
+</div>
+            <template data-prc-slider><div class="field range-field">
+  <div class="range-field__head">
+    <label class="field__label" for="prc-seats">Adjust group size</label>
+    <output class="range-field__value" id="prc-seats-value" for="prc-seats">25 people</output>
+  </div>
+  <input id="prc-seats" name="prc-seats" type="range" min="1" max="200" step="1" value="25" aria-valuetext="25 people" data-range class="range">
+  <svg class="range-field__ticks" width="100%" height="7" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><line x1="0%" x2="0%" y1="0" y2="7"/><line x1="10%" x2="10%" y1="0" y2="4"/><line x1="20%" x2="20%" y1="0" y2="4"/><line x1="30%" x2="30%" y1="0" y2="4"/><line x1="40%" x2="40%" y1="0" y2="4"/><line x1="50%" x2="50%" y1="0" y2="7"/><line x1="60%" x2="60%" y1="0" y2="4"/><line x1="70%" x2="70%" y1="0" y2="4"/><line x1="80%" x2="80%" y1="0" y2="4"/><line x1="90%" x2="90%" y1="0" y2="4"/><line x1="100%" x2="100%" y1="0" y2="7"/></svg>
+  <div class="range-field__scale" aria-hidden="true"><span>1</span><span>200</span></div>
+  
+</div></template>
           </div>
         </div>
-      </fieldset>
-
-      <fieldset class="est-s" data-step="after" hidden>
-        <legend tabindex="-1">After launch, who runs it?</legend>
-        <div class="opts">
-          <label><input type="radio" name="after" value="self"><span><b>Our team takes it over</b></span></label>
-          <label><input type="radio" name="after" value="partner"><span><b>We'd like ongoing help</b> building on it</span></label>
-          <label><input type="radio" name="after" value="unsure"><span><b>Decide later</b></span></label>
+        <div class="prc-est__quote">
+          <div role="status" aria-atomic="true" data-prc-result>
+            <p class="meta" data-prc-name></p>
+            <p class="price price--lg prc-est__price" data-prc-price></p>
+            <p class="meta" data-prc-time></p>
+            <div class="prc-ruler" data-prc-ruler aria-hidden="true">
+    <svg width="100%" height="17" focusable="false" shape-rendering="crispEdges">
+      <line class="prc-ruler__base" x1="0" x2="100%" y1="9" y2="9"/>
+      <line class="prc-ruler__tick" x1="0%" x2="0%" y1="9" y2="16"/><line class="prc-ruler__tick" x1="10%" x2="10%" y1="9" y2="13"/><line class="prc-ruler__tick" x1="20%" x2="20%" y1="9" y2="13"/><line class="prc-ruler__tick" x1="30%" x2="30%" y1="9" y2="13"/><line class="prc-ruler__tick" x1="40%" x2="40%" y1="9" y2="13"/><line class="prc-ruler__tick" x1="50%" x2="50%" y1="9" y2="16"/><line class="prc-ruler__tick" x1="60%" x2="60%" y1="9" y2="13"/><line class="prc-ruler__tick" x1="70%" x2="70%" y1="9" y2="13"/><line class="prc-ruler__tick" x1="80%" x2="80%" y1="9" y2="13"/><line class="prc-ruler__tick" x1="90%" x2="90%" y1="9" y2="13"/><line class="prc-ruler__tick" x1="100%" x2="100%" y1="9" y2="16"/>
+      <line data-prc-span class="prc-ruler__span" x1="0%" x2="100%" y1="7" y2="7"/>
+    </svg>
+    <div class="range-field__scale"><span>$15,000</span><span>$30,000</span></div>
+  </div>
+            <dl class="prc-est__factors" aria-label="Build price factors" data-prc-factors hidden></dl>
+            <p class="prc-est__advice" data-prc-advice></p>
+            <p class="prc-est__advice" data-prc-after hidden></p>
+            <p class="form-note prc-est__deadline" data-prc-deadline>Fixed in writing within 24 hours</p>
+          </div>
+          <p class="form-error" id="prc-issue" data-prc-error role="status"></p>
+          <div class="prc-est__contact">
+            <div class="field">
+  <label class="field__label" for="prc-note"><span class="field__name">Project notes</span><span class="field__optional">optional</span></label>
+  <textarea id="prc-note" name="note" rows="2" placeholder="A deadline, system names or what has blocked the work" maxlength="800" aria-describedby="prc-note-error" class="input"></textarea>
+  <p class="form-error" id="prc-note-error"></p>
+</div>
+            <div class="field">
+  <label class="field__label" for="prc-email"><span class="field__name">Email for the written quote</span><span class="field__req" aria-hidden="true">required</span></label>
+  <input id="prc-email" name="email" type="email" required placeholder="name@company.com" autocomplete="email" maxlength="254" aria-describedby="prc-email-error" class="input">
+  <p class="form-error" id="prc-email-error"></p>
+</div>
+            <div class="prc-est__send">
+              <a data-prc-send data-bottom-bar-yield href="mailto:quotes@willwest.dev" class="btn btn--primary"><span class="btn__label">Email Will this scope</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+            </div>
+          </div>
         </div>
-      </fieldset>
-
-      <fieldset class="est-s" data-step="done" hidden>
-        <legend tabindex="-1">Your scope</legend>
-        <p class="rec" data-rec></p>
-        <dl class="sum-l" data-summary></dl>
-        <label class="fld"><span>Email for the written quote</span>
-          <input type="email" name="email" maxlength="254" autocomplete="email" placeholder="name@company.com"></label>
-        <label class="fld"><span>Anything else? <em>(optional)</em></span>
-          <textarea name="note" maxlength="800" placeholder="Deadline, the system names, what has blocked it so far"></textarea></label>
-        <div class="acts">
-          <button class="btn solid" type="button" data-send>Send me a fixed quote</button>
-          <button class="btn ghost" type="button" data-copyscope>Copy scope</button>
-        </div>
-        <p class="msg ok" data-eok hidden></p>
-        <p class="msg err" data-eerr hidden></p>
-        <p class="note">A written, fixed quote within 24 hours. Every build starts with a Day-1 checkpoint:
-        if the first day's working software isn't the direction you want, you stop and the first payment is refunded.</p>
-      </fieldset>
-
-      <div class="est-nav">
-        <button class="btn ghost" type="button" data-back>Back</button>
-        <button class="btn solid" type="button" data-next>Next</button>
-        <button class="lnk restart" type="button" data-restart hidden>Start over</button>
-      </div>
+      </form>
     </div>
-
-    <aside class="est-r" aria-label="Your estimate">
-      <span class="kick" data-reclabel>MVP build</span>
-      <div class="est-price" data-price aria-live="polite">$15,000 – $30,000</div>
-      <div class="est-time" data-time>2 to 4 weeks</div>
-      <div class="meter" aria-hidden="true"><i data-band></i></div>
-      <div class="meter-l" aria-hidden="true"><span>$15k</span><span>$30k</span></div>
-      <ul class="why" data-why></ul>
-      <div class="roi" data-roi hidden></div>
-      <p class="anchor">Other studios publish MVP timelines from 2 to 12 weeks. Sources are further down this page.</p>
-    </aside>
+  </section><section class="section prc-faq" aria-labelledby="pricing-questions">
+    <div class="container">
+      <div class="shead shead--titled">
+  <div class="shead__bar"><h2 class="h2 shead__title" id="pricing-questions">Questions</h2></div>
+  
+</div>
+      <div class="faq">
+  <details class="faq__item" name="pricing-questions">
+    <summary class="faq__q"><span class="faq__q-text">What do you need to scope a build?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+    <div class="faq__a"><p>Tell me which workflow you want to change, where its data lives, what access your team can grant and who will own the application.</p></div>
+  </details><details class="faq__item" name="pricing-questions">
+    <summary class="faq__q"><span class="faq__q-text">When should I start with an Idea Sprint?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+    <div class="faq__a"><p>If the main question is whether the idea works on your data, the <span class="nowrap">one-week</span> Idea Sprint gives you a prototype before you commit to a build.</p></div>
+  </details><details class="faq__item" name="pricing-questions">
+    <summary class="faq__q"><span class="faq__q-text">Who will I work with?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+    <div class="faq__a"><p>I&#39;m one person, based in Phoenix. You talk to the person who writes the code.</p></div>
+  </details><details class="faq__item" name="pricing-questions">
+    <summary class="faq__q"><span class="faq__q-text">Can my team take over after launch?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+    <div class="faq__a"><p>I hand the build to the people who will run it. Product Partner is the monthly option for ongoing work.</p></div>
+  </details>
+</div>
+    </div>
+  </section><section class="section letter" aria-labelledby="cta-if-this-is-the-shape-of-the-problem-you-have-id">
+  <div class="container container--narrow letter__inner">
+    <p class="letter__salutation">To whoever owns the problem,</p>
+    <h2 class="h2 letter__title" id="cta-if-this-is-the-shape-of-the-problem-you-have-id">If this is the shape of the problem you have, I&#39;d like to hear about it.</h2>
+    <p class="lede letter__deck">A short call about what you are trying to build and what has blocked it so <span class="letter__last">far.<span class="letter__mark" aria-hidden="true"></span></span></p>
+    <div class="letter__actions">
+      <a data-bottom-bar-yield href="/book/" class="btn btn--primary btn--lg letter__btn"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+      <p class="meta letter__write">or write to <a class="letter__email" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a></p>
+    </div>
+    <div class="letter__signature">
+      <img class="letter__headshot" src="/assets/headshot-384.99da55ca.jpg" alt="" width="56" height="56" loading="lazy" decoding="async">
+      <p class="letter__sign"><span class="letter__name">Will West</span> <span class="meta letter__where"><span class="meta-part">Phoenix, Arizona&nbsp;·</span> Usually replies same day<span data-phoenix-clock hidden>&nbsp;· <span class="meta-part">It's <span data-phoenix-time></span> here.</span></span></span></p>
+    </div>
+    
   </div>
-
-  <h2>How I scope an AI MVP</h2>
-  <p>For a fixed quote, tell me which workflow you want to change, where its data lives,
-  what access your team can grant, and who will own the application. Those details shape
-  the integration, security review, and handoff. If the main question is whether the idea
-  works on your data, the one-week Idea Sprint gives you a prototype before you commit to a build.</p>
-  <p><a class="lnk" href="/consulting/">How an AI consulting engagement works</a></p>
-
-  <h2>A reply within 24 hours, and a Day-1 refundable checkpoint</h2>
-  <p>Send a line about the project and you get a written, fixed quote within 24 hours. I read every
-  message myself.</p>
-  <p>Every build starts with a Day-1 checkpoint. At the end of the first day you see working software
-  on your own data. If it isn't the direction you want, you stop there and the first payment is refunded.</p>
-
-  <h2>What other studios publish</h2>
-  <p>The figures below come from public pages read between 21 August and 18 November 2026. Prices change,
-  so check each studio's own page for current terms.</p>
-  <ul class="note">
-    <li><a class="lnk" href="https://designpixil.com/agencies/mvp-design-agencies" rel="noopener">designpixil, MVP design agencies</a></li>
-    <li><a class="lnk" href="https://rocketech.it/mvp-development-cost" rel="noopener">Rocketech, MVP development cost</a> (updated October 2026)</li>
-    <li><a class="lnk" href="https://rocketech.it/mvp-development-cost-report" rel="noopener">Rocketech, MVP price index</a> (1 October 2026)</li>
-    <li><a class="lnk" href="https://www.startbuilds.com/insights/mvp-development-cost" rel="noopener">StartBuilds, MVP development cost</a> (21 October 2026)</li>
-    <li><a class="lnk" href="https://improvs.com/top-mvp-app-development-agencies" rel="noopener">Improvs, top MVP agencies</a> (21 August 2026)</li>
-    <li><a class="lnk" href="https://wehatevanilla.com/studios/mvp-design-agencies-for-startups" rel="noopener">we hate vanilla, MVP design studios</a> (checked 28 September to 1 November 2026)</li>
-  </ul>
-
-  <div class="tbl">
-    <table>
-      <caption>Published MVP prices</caption>
-      <thead><tr><th scope="col">Studio</th><th scope="col">Published price</th><th scope="col">Scope</th><th scope="col">Source</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Glow</th><td class="num">$12,500</td><td>MVP engagement, free 3-day trial</td><td>designpixil</td></tr>
-        <tr><th scope="row">Phenomenon Studio</th><td class="num">From $20,000 / $40,000</td><td>Rapid MVP / custom MVP, with development</td><td>designpixil</td></tr>
-        <tr><th scope="row">Rocket Farm Studios</th><td class="num">$15,000 to $25,000</td><td>AI prototype sprint</td><td>designpixil</td></tr>
-        <tr><th scope="row">Purrweb</th><td class="num">$30,000 to $45,000</td><td>Simple mobile app</td><td>designpixil</td></tr>
-        <tr><th scope="row">Arounda</th><td class="num">From $6,000</td><td>Typical project</td><td>designpixil</td></tr>
-        <tr><th scope="row">Halo Lab</th><td class="num">From $5,000</td><td>Project</td><td>designpixil</td></tr>
-        <tr><th scope="row">Rocketech</th><td class="num">$5,000 to $15,000</td><td>MVP</td><td>Rocketech</td></tr>
-        <tr><th scope="row">Asper Brothers</th><td class="num">$10,000 fixed</td><td>MVP</td><td>Rocketech</td></tr>
-        <tr><th scope="row">Upsilon</th><td class="num">$25,000 to $75,000</td><td>Average, more for larger scope</td><td>Rocketech</td></tr>
-        <tr><th scope="row">Codica</th><td class="num">About $30,000 to $70,000</td><td>Average</td><td>Rocketech</td></tr>
-        <tr><th scope="row">Ignyt Labs</th><td class="num">From $5,497</td><td>MVP</td><td>StartBuilds</td></tr>
-        <tr><th scope="row">Early Software Studio</th><td class="num">$30,000 to $75,000</td><td>Most builds</td><td>StartBuilds</td></tr>
-        <tr><th scope="row">StartBuilds</th><td class="num">$3,000 to $10,000</td><td>Typical</td><td>StartBuilds</td></tr>
-        <tr><th scope="row">Improvs</th><td class="num">$15,000 to $25,000 fixed</td><td>MVP, after free discovery</td><td>Improvs</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>Timelines</h3>
-  <ul>
-    <li>Rocketech: usually 2 to 4 weeks.</li>
-    <li>Asper Brothers: 4 to 6 weeks.</li>
-    <li>Ignyt Labs: about 21 days.</li>
-    <li>Early Software Studio: 6 to 12 weeks.</li>
-    <li>Improvs: 8 to 12 weeks.</li>
-  </ul>
-
-  <h3>Across the market</h3>
-  <ul>
-    <li><b>designpixil</b> checked 88 agencies: 36 publish a price, and 41 of the 49 that state a minimum
-      start at $10,000 or more. The median minimum is $25,000.</li>
-    <li><b>Rocketech's price index</b> covers 95 agencies, and 57% don't state their own price. Across the
-      71 that show any price, the median starting price is $13,234. The 20 that sell fixed-price packages
-      start at a median of $8,200. As the index puts it, a "from" price is the bottom of a quote.</li>
-    <li><b>we hate vanilla</b> lists 35 design studios. The published one-off starting prices run from
-      $2,200 to $25,000.</li>
-  </ul>
-
-  <h2>What does a monthly retainer cost?</h2>
-  <p>Product Partner is $6,000 to $10,000 a month. For comparison:</p>
-  <ul>
-    <li>Glow: $12,000 a month, three-month minimum (designpixil).</li>
-    <li>Foundey: $7,000 a month, or $6,000 a month on a six-month term (we hate vanilla).</li>
-    <li>Awesomic: a design subscription at $1,799 a month (we hate vanilla).</li>
-  </ul>
-
-  <h2 id="quote">Have a project in mind?</h2>
-  <p>For a written quote within a day, email a short description of your project to
-  <a class="lnk" href="mailto:quotes@willwest.dev?subject=Website%20quote%20request">quotes@willwest.dev</a>.</p>
-
-  <form class="quote" method="dialog" data-form novalidate hidden>
-    <h3>Your project in a line</h3>
-    <label class="fld"><span>Describe the project <em>(rough is fine)</em></span>
-      <textarea name="project" maxlength="1200" required placeholder="An agent that reads our claims inbox and drafts responses from the policy system"></textarea></label>
-    <label class="fld"><span>Email I can reply to</span>
-      <input type="email" name="email" maxlength="254" required autocomplete="email" placeholder="name@company.com"></label>
-    <div class="acts"><button class="btn solid" type="submit">Get a quote</button></div>
-    <p class="msg ok" data-ok hidden></p>
-    <p class="msg err" data-err hidden></p>
-  </form>
-</article>
+</section>
 </main>
-
-<footer>
-  <div class="col">
-    <span>© 2026 Will West</span>
-    <a href="../">Back to the site</a>
-    <span>Phoenix, Arizona</span>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <a class="wordmark site-footer__wordmark" href="/">Will West</a>
+      <p class="site-footer__tagline"><span>Applied AI and forward deployed engineering.</span> <span>Remote from Phoenix, on site when the work earns the trip.</span> </p>
+    </div>
+    <nav class="site-footer__nav" id="footer-nav" aria-label="Footer">
+      <div class="site-footer__col site-footer__col--services">
+        <h2 class="site-footer__title" id="footer-services">Services</h2>
+        <ul class="site-footer__list" aria-labelledby="footer-services">
+          <li><a class="site-footer__link" href="/services/websites/"><span class="site-footer__no">01</span><span class="site-footer__label">Website build &amp; management</span></a></li><li><a class="site-footer__link" href="/services/forward-deployed-engineering/"><span class="site-footer__no">02</span><span class="site-footer__label">Forward deployed engineering</span></a></li><li><a class="site-footer__link" href="/services/agentic-workflows/"><span class="site-footer__no">03</span><span class="site-footer__label">Agentic workflow optimization</span></a></li><li><a class="site-footer__link" href="/services/saas-replacement/"><span class="site-footer__no">04</span><span class="site-footer__label">SaaS replacement</span></a></li><li><a class="site-footer__link" href="/services/ai-training/"><span class="site-footer__no">05</span><span class="site-footer__label">AI training</span></a></li><li><a class="site-footer__link" href="/services/hackathons/"><span class="site-footer__no">06</span><span class="site-footer__label">Hackathon hosting</span></a></li><li><a class="site-footer__link" href="/consulting/"><span class="site-footer__no">07</span><span class="site-footer__label">Business consulting</span></a></li>
+        </ul>
+      </div>
+      <div class="site-footer__col">
+        <h2 class="site-footer__title" id="footer-company">Company</h2>
+        <ul class="site-footer__list" aria-labelledby="footer-company">
+          <li><a class="site-footer__link" href="/work/"><span class="site-footer__label">Work</span></a></li><li><a class="site-footer__link" href="/replace/"><span class="site-footer__label">Replace SaaS</span></a></li><li><a class="site-footer__link" href="/partners/"><span class="site-footer__label">Partners</span></a></li><li><a class="site-footer__link" href="/about/"><span class="site-footer__label">About</span></a></li><li><a class="site-footer__link" href="/pricing/" aria-current="page"><span class="site-footer__label">Pricing</span></a></li>
+        </ul>
+      </div>
+      <div class="site-footer__col">
+        <h2 class="site-footer__title" id="footer-start">Start</h2>
+        <ul class="site-footer__list" aria-labelledby="footer-start">
+          <li><a class="site-footer__link" href="/book/" data-bottom-bar-yield><span class="site-footer__label">Set up a call</span></a></li><li><a class="site-footer__link" href="mailto:quotes@willwest.dev"><span class="site-footer__label">quotes@willwest.dev</span></a></li><li class="site-footer__reply">Usually replies same day</li>
+        </ul>
+      </div>
+    </nav>
+    <div class="site-footer__base">
+      <p class="site-footer__legal">© 2026 Will West · Phoenix, Arizona</p>
+      <ul class="site-footer__social" aria-label="Elsewhere">
+        <li><a class="site-footer__ext" href="https://www.linkedin.com/in/westwill" rel="me noopener"><span>LinkedIn</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></li><li><a class="site-footer__ext" href="https://github.com/Willwwest" rel="me noopener"><span>GitHub</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></li><li><a class="site-footer__ext" href="https://www.youtube.com/watch?v=7HvOlSnfubQ" rel="noopener"><span>Keynote video</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></li><li><a class="site-footer__ext" href="https://open.spotify.com/episode/3UsIQgwNsOesVHUtFTl23L" rel="noopener"><span>Podcast episode</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></li>
+      </ul>
+    </div>
   </div>
 </footer>
-
-<dialog class="qm" id="qm" aria-labelledby="qmt">
-  <form class="quote" method="dialog" data-form novalidate hidden>
-    <div class="qmh">
-      <div><h3 id="qmt">Get a quote</h3><p>Fixed price, quoted within 24 hours. I read every message myself.</p></div>
-      <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11"/></svg></button>
-    </div>
-    <fieldset class="fld"><legend>What can I help with?</legend>
-      <div class="chips">
-        <label><input type="radio" name="offer" value="Idea Sprint"><span>Idea Sprint</span></label>
-        <label><input type="radio" name="offer" value="MVP build"><span>MVP build</span></label>
-        <label><input type="radio" name="offer" value="Product Partner"><span>Product Partner</span></label>
-        <label><input type="radio" name="offer" value="Not sure yet" checked><span>Not sure yet</span></label>
-      </div>
-    </fieldset>
-    <label class="fld"><span>The project</span>
-      <textarea name="project" maxlength="1200" required placeholder="What it should do, whose data it touches, and any deadline"></textarea></label>
-    <div class="row2">
-      <label class="fld"><span>Your name</span><input name="name" maxlength="100" autocomplete="name"></label>
-      <label class="fld"><span>Email for the quote</span><input type="email" name="email" maxlength="254" required autocomplete="email" placeholder="name@company.com"></label>
-    </div>
-    <label class="fld"><span>Budget <em>(if you have one)</em></span><input name="budget" maxlength="80" placeholder="$"></label>
-    <div class="acts"><button class="btn solid" type="submit">Send</button><span class="note">Replies within 24 hours.</span></div>
-    <p class="msg ok" data-ok hidden></p>
-    <p class="msg err" data-err hidden></p>
-  </form>
-</dialog>
-
-<script>
-(function(){
-  var TO = 'quotes@willwest.dev';
-  var qm = document.getElementById('qm');
-  if (qm){
-    qm.querySelector('[data-close]').addEventListener('click', function(){ qm.close(); });
-    qm.addEventListener('click', function(e){ if (e.target === qm) qm.close(); });
-  }
-
-  document.querySelectorAll('[data-copy]').forEach(function(b){
-    b.addEventListener('click', function(){
-      var t = b.getAttribute('data-copy');
-      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
-        .then(function(){ toast('Email copied'); }, function(){ location.href = 'mailto:' + t; });
-    });
-    b.hidden = false;
-  });
-  function toast(s){
-    var d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role','status'); d.textContent = s;
-    document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 1800);
-  }
-
-  document.querySelectorAll('[data-form]').forEach(function(f){
-    var ok = f.querySelector('[data-ok]'), err = f.querySelector('[data-err]');
-    f.addEventListener('submit', function(e){
-      e.preventDefault(); ok.hidden = err.hidden = true;
-      var d = new FormData(f), project = (d.get('project')||'').trim(), email = (d.get('email')||'').trim();
-      if (!project){ return fail('Add a line about the project.', f.elements.project); }
-      if (f.elements.email.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ return fail('Enter an email I can reply to, like name@company.com.', f.elements.email); }
-
-      var lines = [];
-      if (d.get('offer')) lines.push('Help with: ' + d.get('offer'));
-      lines.push('Project: ' + project);
-      if ((d.get('name')||'').trim()) lines.push('Name: ' + d.get('name').trim());
-      lines.push('Reply to: ' + email);
-      if ((d.get('budget')||'').trim()) lines.push('Budget: ' + d.get('budget').trim());
-      location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Website quote request') +
-        '&body=' + encodeURIComponent(lines.join('\n'));
-      done('Your email app should open with this filled in. Send it and you\'ll have a written quote within 24 hours. If nothing opened, email ' + TO + '.');
-    });
-    f.hidden = false;
-    function done(s){ ok.textContent = s; ok.hidden = false; }
-    function fail(s, el){ err.textContent = s; err.hidden = false; if (el) el.focus(); }
-  });
-  if (qm && qm.showModal){
-    document.querySelector('[data-quote]').addEventListener('click', function(e){
-      e.preventDefault();
-      qm.showModal();
-    });
-  }
-
-  /* Build estimator.
-     Pricing factors: every answer maps to a fixed add-on, so the range shown is the range the
-     written quote will land in. Change the numbers here, nowhere else. */
-  var P = {
-    base: 15000, cap: 30000, spread: 2500,
-    systems:  { one: 0, few: 4000, many: 8000 },
-    security: { light: 0, standard: 2500, regulated: 6000 },
-    users:    { team: 0, company: 2000, customers: 5000 }
-  };
-  var L = {
-    goal: { docs: 'Answer questions from documents and data', ops: 'Take over a repeated workflow',
-            bi: 'An agent on the warehouse or BI', product: 'An AI feature for customers', unsure: 'Not sure yet' },
-    systems: { one: 'One system', few: 'Two or three systems', many: 'Four or more systems', unsure: 'Systems not known yet' },
-    security: { light: 'Light review', standard: 'Standard IT and security review', regulated: 'Regulated review', unsure: 'Review not known yet' },
-    users: { team: 'One team', company: 'Across the company', customers: 'Customer-facing' },
-    after: { self: 'Our team takes it over', partner: 'Ongoing help wanted', unsure: 'Decide later' }
-  };
-  var est = document.querySelector('[data-est]');
-  if (est){
-    var KEY = 'ww-estimate-v1';
-    var steps = [].slice.call(est.querySelectorAll('[data-step]'));
-    var names = steps.map(function(s){ return s.getAttribute('data-step'); });
-    var S = { step: 0, people: 3, hours: 8, rate: 65, share: '50', costSeen: false };
-    try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) for (var k in saved) S[k] = saved[k]; } catch (e) {}
-    var q = function(sel){ return est.querySelector(sel); };
-    var money = function(n){ return '$' + Math.round(n).toLocaleString('en-US'); };
-    var r500 = function(n){ return Math.round(n / 500) * 500; };
-    var save = function(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-
-    // restore inputs
-    ['goal','systems','security','users','after','share'].forEach(function(n){
-      if (S[n] == null) return;
-      var el = est.querySelector('input[name="' + n + '"][value="' + S[n] + '"]'); if (el) el.checked = true;
-    });
-    ['people','hours','rate'].forEach(function(n){ est.querySelector('input[name="' + n + '"]').value = S[n]; });
-
-    function range(){
-      var lo = P.base, hi = P.base, known = 0, rows = [['Core build', money(P.base)]];
-      ['systems','security','users'].forEach(function(k){
-        var v = S[k], t = P[k], vals = Object.keys(t).map(function(x){ return t[x]; });
-        if (v && v !== 'unsure'){ lo += t[v]; hi += t[v]; known++; rows.push([L[k][v], t[v] ? '+' + money(t[v]) : 'included']); }
-        else { lo += Math.min.apply(null, vals); hi += Math.max.apply(null, vals);
-               if (v === 'unsure') rows.push([L[k][v], 'up to +' + money(Math.max.apply(null, vals))]); }
-      });
-      if (known === 3) hi = lo + P.spread;
-      return { lo: lo, hi: hi, rows: rows, over: lo > P.cap };
-    }
-    function weeks(x){ var add = x - P.base; return add <= 3000 ? 2 : add <= 8000 ? 3 : 4; }
-    function sprintFirst(r){
-      var unsure = ['goal','systems','security'].filter(function(k){ return S[k] === 'unsure'; }).length;
-      return S.goal === 'unsure' || unsure >= 2 || r.over;
-    }
-    function roi(r){
-      var monthly = S.people * S.hours * S.rate * 52 / 12, back = monthly * Number(S.share) / 100;
-      var mid = (Math.min(r.lo, P.cap) + Math.min(r.hi, P.cap)) / 2, months = mid / back;
-      return { monthly: monthly, back: back, months: months };
-    }
-    function paint(){
-      var r = range(), lo = Math.min(r.lo, P.cap), hi = Math.min(r.hi, P.cap), sprint = sprintFirst(r);
-      q('[data-price]').textContent = r.over ? 'Over ' + money(P.cap) : money(r500(lo)) + ' – ' + money(r500(hi));
-      var w1 = weeks(lo), w2 = weeks(hi);
-      q('[data-time]').textContent = r.over ? 'Best split into phases' : (w1 === w2 ? 'About ' + w1 + ' weeks' : w1 + ' to ' + w2 + ' weeks');
-      q('[data-reclabel]').textContent = sprint ? 'Start with an Idea Sprint · then MVP build' : 'MVP build';
-      var band = q('[data-band]'), span = P.cap - P.base;
-      band.style.left = ((lo - P.base) / span * 100) + '%';
-      band.style.width = Math.max(3, (hi - lo) / span * 100) + '%';
-      var why = q('[data-why]'); why.textContent = '';
-      r.rows.forEach(function(row){ var li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b');
-        s.textContent = row[0]; b.textContent = row[1]; li.appendChild(s); li.appendChild(b); why.appendChild(li); });
-      if (S.after === 'partner'){ var li = document.createElement('li'); li.innerHTML = '<span></span><b></b>';
-        li.firstChild.textContent = 'Product Partner, after launch'; li.lastChild.textContent = '$6,000–$10,000/mo'; why.appendChild(li); }
-      var box = q('[data-roi]');
-      if (S.costSeen){
-        var x = roi(r); box.hidden = false;
-        var pay = x.months < 1 ? 'in under a month' : 'in about ' + (x.months < 10 ? x.months.toFixed(1) : Math.round(x.months)) + ' months';
-        box.innerHTML = 'Today this work costs about <b></b> a month. If the build takes back ' +
-          { '25': 'a quarter', '50': 'half', '75': 'most' }[S.share] + ' of it, it pays for itself <b></b>.';
-        box.querySelectorAll('b')[0].textContent = money(r500(x.monthly));
-        box.querySelectorAll('b')[1].textContent = r.over ? 'once it is phased' : pay;
-      } else box.hidden = true;
-      q('[data-out="people"]').textContent = S.people;
-      q('[data-out="hours"]').textContent = S.hours + ' h';
-      q('[data-out="rate"]').textContent = money(S.rate);
-      if (names[S.step] === 'done') summary(r, sprint, lo, hi);
-    }
-    function summary(r, sprint, lo, hi){
-      q('[data-rec]').textContent = sprint
-        ? (r.over ? 'This is more than one MVP. Start with a one-week Idea Sprint ($2,000 to $3,000) to split it into phases, each with its own fixed price.'
-                  : 'Start with a one-week Idea Sprint ($2,000 to $3,000) to settle the open questions on your real data, then a fixed-price build.')
-        : 'An MVP build fits. Expect a fixed quote between ' + money(r500(lo)) + ' and ' + money(r500(hi)) + '.';
-      var dl = q('[data-summary]'); dl.textContent = '';
-      scopeRows().forEach(function(row){ var dt = document.createElement('dt'), dd = document.createElement('dd');
-        dt.textContent = row[0]; dd.textContent = row[1]; dl.appendChild(dt); dl.appendChild(dd); });
-    }
-    function scopeRows(){
-      var r = range(), x = roi(r), rows = [];
-      if (S.goal) rows.push(['Goal', L.goal[S.goal]]);
-      if (S.systems) rows.push(['Systems', L.systems[S.systems]]);
-      if (S.security) rows.push(['Review', L.security[S.security]]);
-      if (S.users) rows.push(['Users', L.users[S.users]]);
-      if (S.costSeen) rows.push(['Today', S.people + ' people × ' + S.hours + ' h/week at ' + money(S.rate) + '/h ≈ ' + money(r500(x.monthly)) + '/month']);
-      if (S.after) rows.push(['After launch', L.after[S.after]]);
-      rows.push(['Estimate', q('[data-price]').textContent + ', ' + q('[data-time]').textContent.toLowerCase()]);
-      return rows;
-    }
-    function show(i, focus){
-      S.step = Math.max(0, Math.min(steps.length - 1, i)); save();
-      steps.forEach(function(s, n){ s.hidden = n !== S.step; });
-      var name = names[S.step], last = name === 'done', total = steps.length - 1;
-      if (name === 'cost'){ S.costSeen = true; save(); }
-      q('[data-stepno]').textContent = last ? 'Done' : 'Question ' + (S.step + 1) + ' of ' + total;
-      // the bar starts part-filled: a head start makes people likelier to finish (endowed progress)
-      var pct = Math.round(10 + 90 * S.step / total);
-      q('[data-bar]').style.width = pct + '%'; q('.est-prog').setAttribute('aria-valuenow', pct);
-      q('[data-back]').hidden = S.step === 0;
-      q('[data-next]').hidden = last;
-      q('[data-restart]').hidden = !last;
-      q('[data-next]').textContent = names[S.step + 1] === 'done' ? 'See my scope' : 'Next';
-      paint();
-      if (focus) steps[S.step].querySelector('legend').focus({ preventScroll: true });
-    }
-
-    // Choosing an answer with a pointer moves on by itself; arrow keys inside a radio group
-    // change the answer without jumping ahead.
-    var pointer = false;
-    est.addEventListener('pointerdown', function(){ pointer = true; });
-    est.addEventListener('keydown', function(){ pointer = false; });
-    est.addEventListener('change', function(e){
-      var t = e.target, n = t.name;
-      if (t.type === 'radio'){ S[n] = t.value; save(); paint();
-        if (pointer && n !== 'share' && names[S.step] === n) setTimeout(function(){ show(S.step + 1, true); }, 260); }
-    });
-    est.addEventListener('input', function(e){
-      var t = e.target; if (t.type === 'range'){ S[t.name] = Number(t.value); save(); paint(); }
-    });
-    q('[data-next]').addEventListener('click', function(){ show(S.step + 1, true); });
-    q('[data-back]').addEventListener('click', function(){ show(S.step - 1, true); });
-    q('[data-restart]').addEventListener('click', function(){
-      ['goal','systems','security','users','after'].forEach(function(n){ delete S[n]; });
-      S.costSeen = false; est.querySelectorAll('.opts input').forEach(function(i){ i.checked = false; }); show(0, true);
-    });
-
-    function scopeText(){
-      var lines = ['Scope from the willwest.dev estimator', ''];
-      scopeRows().forEach(function(r){ lines.push(r[0] + ': ' + r[1]); });
-      var note = (q('textarea[name="note"]').value || '').trim(); if (note) lines.push('', 'Notes: ' + note);
-      var email = (q('input[name="email"]').value || '').trim(); if (email) lines.push('', 'Reply to: ' + email);
-      return lines.join('\n');
-    }
-    var eok = q('[data-eok]'), eerr = q('[data-eerr]');
-    q('[data-send]').addEventListener('click', function(){
-      eok.hidden = eerr.hidden = true;
-      var em = q('input[name="email"]'), v = (em.value || '').trim();
-      if (em.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ eerr.textContent = 'Enter an email I can reply to, like name@company.com.'; eerr.hidden = false; em.focus(); return; }
-      location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Fixed quote request: ' + (L.goal[S.goal] || 'AI build')) +
-        '&body=' + encodeURIComponent(scopeText());
-      eok.textContent = 'Your email app should open with your scope filled in. Send it and the written quote comes back within 24 hours.'; eok.hidden = false;
-    });
-    q('[data-copyscope]').addEventListener('click', function(){
-      (navigator.clipboard ? navigator.clipboard.writeText(scopeText()) : Promise.reject())
-        .then(function(){ toast('Scope copied'); }, function(){ eerr.textContent = 'Copy didn’t work in this browser. Select the summary above instead.'; eerr.hidden = false; });
-    });
-
-    est.hidden = false;
-    show(S.step, false);
-  }
-})();
-</script>
+<nav class="bottom-bar" aria-label="Quick actions">
+  <a href="/book/" class="btn btn--primary btn--block bottom-bar__btn bottom-bar__btn--call"><span class="btn__label">Set up a call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+  <a aria-current="page" href="/pricing/" class="btn btn--block bottom-bar__btn"><span class="btn__label">Pricing</span></a>
+</nav>
 </body>
 </html>

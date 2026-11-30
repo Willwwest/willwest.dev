@@ -10,7 +10,7 @@
 // 13.2 (hub) and 13.3 (template). Facts policy (REDESIGN.md section 2): every number and claim comes
 // from src/data; prices only from pricing.mjs.
 
-import { html, nobreak } from '../lib/html.mjs';
+import { html } from '../lib/html.mjs';
 import { button, sectionHead, linkArrow, logoStrip, notes, steps } from '../components/ui.mjs';
 import { partnerCard, ctaBand, serviceIndex } from '../components/sections.mjs';
 import { servicePage, serviceTerm } from '../components/service-page.mjs';
@@ -105,7 +105,7 @@ function hubOpening(ctx) {
       <p class="lede svc-hub__lede">${HUB.lede}</p>
       <div class="svc-hero__actions">
         ${button({ label: callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', className: 'svc-hero__cta', attrs: { 'data-bottom-bar-yield': true } })}
-        ${linkArrow({ label: 'See prices', href: '#all', className: 'svc-hero__prices' })}
+        ${linkArrow({ label: 'See prices', href: '/pricing/', className: 'svc-hero__prices' })}
       </div>
     </header>
     <section class="svc-hub__sheets" id="all" aria-labelledby="all-title">
@@ -121,16 +121,14 @@ function hubOpening(ctx) {
 
 // D3: two paths split by a hairline, the three steps under both, then the call.
 function hubStart(ctx) {
-  const idea = priceFor('idea-sprint');
-  const sprint = priceFor('strategy-sprint');
   const fde = serviceBySlug('forward-deployed-engineering');
   const consulting = serviceBySlug('consulting');
   return html`<section class="section svc-start" aria-labelledby="start-title">
   <div class="container">
     ${sectionHead({ type: 'titled', title: HUB.start.title, id: 'start-title', className: 'svc-start__head' })}
     <div class="svc-start__paths">
-      <p class="svc-start__path"><strong class="svc-start__if">If the question is whether an idea works on your data,</strong> start with a <a class="svc-start__link" href="${fde.url}">one-week Idea Sprint</a> (${nobreak(idea.priceLabel)}): a working prototype, the risks in writing and a fixed quote for the build.</p>
-      <p class="svc-start__path"><strong class="svc-start__if">If the question is where AI fits at all,</strong> start with the <a class="svc-start__link" href="${consulting.url}">two-week strategy sprint</a> (${nobreak(sprint.priceLabel)}).</p>
+      <p class="svc-start__path"><strong class="svc-start__if">If the question is whether an idea works on your data,</strong> start with a <a class="svc-start__link" href="${fde.url}">one-week Idea Sprint</a> for a working prototype, the risks in writing and a fixed quote for the build.</p>
+      <p class="svc-start__path"><strong class="svc-start__if">If the question is where AI fits at all,</strong> start with the <a class="svc-start__link" href="${consulting.url}">two-week strategy sprint</a>.</p>
     </div>
     <div class="svc-start__then">
       ${steps(HUB.start.steps, { className: 'svc-start__steps' })}
