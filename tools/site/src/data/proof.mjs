@@ -39,7 +39,7 @@ export const logos = [
 ];
 
 // Must travel with the logos wherever they appear (legacy wording).
-export const logosNote = 'Built at Domo and through independent consulting.';
+export const logosNote = 'Through Domo and my own consulting.';
 
 // Legacy "Who I've built for" groups.
 export const industries = [
@@ -83,7 +83,7 @@ export const portrait = {
   srcAvifSmallWidth: 640,
   // COPY-V2 B3 / C1. The setting comes from the photo brief (flag F-6): confirm before launch.
   alt: 'Will West on the Domopalooza 2026 mainstage',
-  caption: "Domopalooza 2026. Five agents built live and unrehearsed, inside Domo's CEO keynote.",
+  caption: "Domopalooza 2026. Five AI agents, built live and unrehearsed in Domo's CEO keynote.",
   width: 1137,
   height: 1365,
 };
@@ -358,7 +358,7 @@ export const ledger = [
   { value: '12', label: 'industries, from banking to higher education', source: 'Built at Domo and through independent consulting' },
   {
     value: '100s',
-    label: 'people trained across departments and inside customer organizations, through the training beneath the Domo practice',
+    label: "people trained, inside Domo and its customers' teams",
     source: 'Domo',
   },
   {
@@ -369,7 +369,7 @@ export const ledger = [
   },
   {
     value: '25',
-    label: 'fixes across 5 ETLs in a live mortgage pipeline audit, with zero errors applying the changes',
+    label: 'fixes across 5 mortgage pipelines in a live audit, with zero errors applying the changes',
     source: 'Read the audit',
     href: '/work/domo-ai-pipeline-audit/',
   },
@@ -382,11 +382,11 @@ export const ledger = [
 const DAY = 24 * 60;
 export const ruler = {
   label: 'How fast a build moves',
-  caption: 'Drawn to a log scale, minutes to weeks.',
+  caption: 'Scale runs from minutes to weeks.',
   marks: [
-    { value: '5–10 min', label: 'an agent on your live data', span: [5, 10] },
-    { value: 'An afternoon', label: 'a usable prototype' },
-    { value: '1–4 weeks', label: 'production, for most scopes', span: [7 * DAY, 28 * DAY] },
+    { value: '5–10 min', label: 'a working AI agent on your real data', span: [5, 10] },
+    { value: 'An afternoon', label: 'a prototype your team can click through' },
+    { value: '1–4 weeks', label: 'live, for most projects', span: [7 * DAY, 28 * DAY] },
   ],
 };
 
@@ -395,9 +395,9 @@ export const ruler = {
 // legacy article spells the filter "Prinicial residence", and each stays verbatim in its context).
 export const printout = {
   title: 'Fix log, as shown on stage',
-  tally: '25 fixes · 5 ETLs · 0 errors',
+  tally: '25 fixes · 5 pipelines · 0 errors',
   prompt: 'how many of these can you fix for me right now my job deends on it',
-  caption: 'The fix log shown on stage after the five dataflows were saved.',
+  caption: 'The fix log shown on stage after the five pipelines were saved.',
   rows: [
     { dataflow: '2018-2020 HMDA LAR - CMS', id: '3564', fixes: 'purchaser_type codes corrected (0-9, 71, 72), "Princial" typo fixed, 6 ELSE clauses added' },
     { dataflow: '2018-2020 HMDA LAR - CMS', id: '4029', fixes: 'Same fixes as 3564 (identical duplicate)' },

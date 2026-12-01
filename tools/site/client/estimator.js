@@ -45,7 +45,7 @@ function mvpEstimate(model, answers, offers) {
   return {
     price: over ? 'Over ' + dollars(model.cap) : low === high ? rounded(low) : rounded(low) + '–' + rounded(high),
     time: over ? 'Best split into phases' : first === last ? `About ${first} weeks` : `${first}–${last} weeks`,
-    advice: sprintFirst ? `Start with an ${sprint.offer} (${sprint.priceLabel}) ${reason}.` : 'Systems, security review and who will use the software determine the build price.',
+    advice: sprintFirst ? `Start with an ${sprint.offer} (${sprint.priceLabel}) ${reason}.` : 'The price depends on how many systems it connects to, the security review, and who will use it.',
     after: answers.after === 'partner' ? `After launch: ${partner.offer}, ${partner.priceLabel}.` : '',
     span: over ? null : [position(low), position(high)],
     factors,
@@ -318,11 +318,6 @@ function wireEstimator(form) {
   addEventListener('pageshow', () => setTimeout(restore, 0));
   form.hidden = false;
   document.querySelector('[data-prc-fallback]').hidden = true;
-  const terms = document.querySelector('.prc-hero__terms');
-  const wide = matchMedia('(min-width: 48em)');
-  const sizeTerms = () => { terms.open = wide.matches; };
-  sizeTerms();
-  wide.addEventListener('change', sizeTerms);
 }
 
 const form = document.getElementById('prc-estimator');

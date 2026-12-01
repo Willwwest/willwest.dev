@@ -35,6 +35,7 @@
 //   rateCard(ctx, { slugs, caption, className, id }) the entry offers as a rate card: service, starting offer,
 //                                                time, price; build rows carry the Day-1 superscript (8.7, C9)
 //   caption(text, { lead })                      figcaption content: the first phrase in ink (8.17)
+//   decoPhoto(photo, { className, sizes, parallax })  a decorative photo (aria-hidden) in a shape wrapper
 //
 // Blocks sit inside the caller's .container; ctaBand is a whole section with its own container.
 
@@ -49,6 +50,7 @@ import {
   services as allServices,
   pricing as allPricing,
   headshot,
+  careerFieldPhoto,
   fromPrice as entryPrice,
 } from '../data/index.mjs';
 
@@ -107,6 +109,20 @@ export function picture(img, { className = null, sizes = null, eager = false } =
     fetchpriority: eager ? 'high' : null,
     decoding: eager ? null : 'async',
   })}></picture>`;
+}
+
+/**
+ * A decorative photo (the clean design's photo shapes): the same <picture> as picture(), with an
+ * empty alt, inside a wrapper marked data-deco and aria-hidden, so the page text and its reading
+ * order are unchanged. Shapes are classes on the wrapper (styles/30-components.css):
+ *   .photo-card  rounded 28px card      .arch  rounded-top arch      .photo-circle  circle inset
+ * parallax: a number (e.g. -0.06) written as data-parallax; client/motion.js moves the wrapper by
+ * that fraction of its distance from the viewport centre (off under reduced motion).
+ * decoPhoto(photo, { className, sizes, parallax, eager })
+ */
+export function decoPhoto(img, { className = null, sizes = null, parallax = null, eager = false } = {}) {
+  if (!img || !img.src) return null;
+  return html`<div ${attrs({ class: className, 'data-deco': true, 'aria-hidden': 'true', 'data-parallax': parallax ?? null })}>${picture({ ...img, alt: '' }, { sizes, eager })}</div>`;
 }
 
 // Phone shots (proof.mjs sharp: false) never render wider than 0.6 x their source width (9.2).
@@ -177,7 +193,7 @@ function workCtaLabel(item) {
 const STORY_VARIANTS = new Set(['auto', 'lead', 'readout', 'capture', 'plain']);
 
 /**
- * A work.mjs item as a story (8.22): a mono meta line, a Newsreader headline (no full stop), a
+ * A work.mjs item as a story (8.22): a Newsreader headline (no full stop), a
  * Franklin paragraph and one or two text links. The headline is a plain heading; the links are
  * the story's actions (external ones draw arrow-out and never open a new tab).
  * workCard(item, { level = 3, link = true, variant = 'auto', image, sizes, eager, extra, quietLinks, className })
@@ -196,14 +212,17 @@ export function workCard(item, { level = 3, link = true, variant = 'auto', image
       : item.href
         ? [{ label: workCtaLabel(item), href: item.href, external: item.external }]
         : [];
-  const metaLine = item.meta || [item.context, item.date && String(item.date).slice(0, 4)].filter(Boolean).join(' · ');
+  // Ruling C1: no kicker line above the title. item.meta / context / date stay in the data
+  // (the case studies and JSON-LD read them); the story says its context in the summary.
   return html`<article ${attrs({ class: cx('story', `story--${kind}`, className), 'data-work': item.slug || null })}>
   ${withMedia ? html`<figure ${attrs({ class: cx('story__media', kind === 'capture' && 'story__media--capture'), 'data-cap': softCap(img) })}>
-    ${picture(img, { className: 'story__img', sizes, eager })}
+    ${kind === 'capture'
+      // A screen capture sits in a browser frame that tilts toward the pointer (client/motion.js).
+      ? html`<div class="browser" data-tilt><span class="browser__bar" data-deco aria-hidden="true"><i></i><i></i><i></i></span>${picture(img, { className: 'story__img', sizes, eager })}</div>`
+      : picture(img, { className: 'story__img', sizes, eager })}
     ${img.caption ? html`<figcaption class="caption story__caption">${caption(img.caption)}</figcaption>` : null}
   </figure>` : null}
   <div class="story__body">
-    ${metaLine ? html`<p class="meta story__meta">${metaParts(metaLine.split(' · '))}</p>` : null}
     ${kind === 'readout' && figures ? html`<p class="story__figures">${figures.map((f, i) => html`${i ? html`<span class="visually-hidden">, </span>` : null}<span class="story__figure"><span class="story__value">${f.value}</span> <span class="story__unit">${f.unit}</span></span>`)}</p>` : null}
     <${h} ${attrs({ class: cx('story__title', item.titleIsWork && 'story__title--work') })}>${item.headline || item.title}</${h}>
     ${item.summary ? html`<p class="story__text">${item.summary}</p>` : null}
@@ -216,8 +235,8 @@ export function workCard(item, { level = 3, link = true, variant = 'auto', image
 // --- partnerCard: the nameplate (8.22) -------------------------------------------------------
 
 /**
- * A partners.mjs entry as a nameplate row (7.4 `nameplates`): the category in mono, the name in
- * Newsreader, the one allowed line (partner.line, COPY-V2 C8) and one text link. Never a logo.
+ * A partners.mjs entry as a nameplate card: the name in Newsreader (no category kicker, ruling
+ * C1), the one allowed line (partner.line, COPY-V2 C8) and one text link. Never a logo.
  * cta: 'page' links to /partners/<slug>/ ("About Blue Finch"); 'book' (default) is the partner's
  * call (partner.cta). detail: true adds the partner page's first sentence (partner.subline).
  * Wrap rows in <ul class="nameplates" role="list"><li>…</li></ul> for the ruled list.
@@ -229,7 +248,6 @@ export function partnerCard(partner, { level = 3, className = null, detail = fal
   const cta = ctaMode === 'page' ? about : partner.cta || about;
   const line = partner.line || partner.headline || partner.subline;
   return html`<article ${attrs({ class: cx('nameplate', className), 'data-partner': partner.slug })}>
-  ${partner.category ? html`<p class="meta nameplate__category">${partner.category}</p>` : null}
   <${h} class="nameplate__name">${partner.name}</${h}>
   <div class="nameplate__text">
     ${line ? html`<p class="nameplate__line">${line}</p>` : null}
@@ -261,7 +279,7 @@ function withEndMark(text) {
  * ctaBand({ title, lede, primary: { label, href }, secondary: { label, href }, salutation, id,
  *           service, omit, eyebrow (ignored, Week 2) })
  */
-export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow = null, id = null, service = null, omit = [], salutation = null } = {}) {
+export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow = null, id = null, service = null, omit = [], salutation = null, photo = careerFieldPhoto } = {}) {
   void eyebrow; // Week 2 argument: eyebrows are gone (V6)
   if (!title || !primary || !primary.href || !primary.label) throw new Error('ctaBand(): title and primary { label, href } are required');
   const hid = id || slugId('cta', title);
@@ -275,7 +293,8 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
     ? linkArrow({ label: secondary.label, href: secondary.href, className: 'letter__secondary' })
     : null;
   return html`<section class="section letter" aria-labelledby="${hid}">
-  <div class="container container--narrow letter__inner">
+  <div class="container letter__card">
+  <div class="letter__inner">
     ${salutation ? html`<p class="letter__salutation">${salutation}</p>` : null}
     <h2 class="h2 letter__title" id="${hid}">${nobreak(title)}</h2>
     ${lede ? html`<p class="lede letter__deck">${withEndMark(lede)}</p>` : null}
@@ -289,17 +308,22 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
     </div>
     ${promises.length ? html`<ol class="notes notes--mono letter__promises" role="list">${promises.map((t, i) => html`<li class="notes__item"><span class="notes__no" aria-hidden="true">${i + 1}</span><p class="notes__text">${t}</p></li>`)}</ol>` : null}
   </div>
+  ${photo ? decoPhoto(photo, { className: 'letter__photo', sizes: '(min-width: 64em) 520px, 100vw' }) : null}
+  </div>
 </section>`;
 }
+
+// The closing letter's headline, with its italic accent words (the home page uses it too).
+export const LETTER_TITLE = html`Got a problem like this? I'd like to <em>hear about it.</em>`;
 
 // C10 closing letter for the Week 5 pages. A partner's own call can carry its
 // topic through the letter. These pages place any terms next to the relevant offer.
 export function closingLetter(ctx, primary = { label: ctx.data.callLabel('a 20-minute call'), href: ctx.bookHref() }) {
-  const opening = 'A short call about what you are trying to build and what has blocked it so far.';
+  const opening = "Twenty minutes on what you want to build and what's in the way.";
   return ctaBand({
     salutation: 'To whoever owns the problem,',
-    title: "If this is the shape of the problem you have, I'd like to hear about it.",
-    lede: ctx.page?.path === '/pricing/' ? opening : `${opening} If it fits, I scope it in writing before either of us commits.`,
+    title: LETTER_TITLE,
+    lede: ctx.page?.path === '/pricing/' ? opening : `${opening} If it fits, I'll put the scope in writing before either of us commits.`,
     primary,
     omit: guarantees.map((term) => term.key),
   });
@@ -322,7 +346,7 @@ export function proofBand(stats, { caption: cap = 'The record', className = null
 </table>`;
 }
 
-// --- priceCards: offer columns (8.8) ---------------------------------------------------------
+// --- priceCards: offer cards (the step note follows the name: ruling C1, no kicker above it) ---------------------------------------------------------
 
 // The heading can carry a fragment target around its text. Compare the capacity
 // it actually names before omitting that single redundant inclusion.
@@ -355,8 +379,8 @@ export function priceCards(rows, { level = 3, className = null, showKickers = tr
     const label = showKickers ? kicker(r) : null;
     const includes = offerInclusions(r);
     return html`<article ${attrs({ class: 'offer', 'data-pricing-key': r.key })}>
-    ${label ? html`<p class="${cx('meta offer__kicker', label === 'Start here' && 'offer__kicker--start')}">${label}</p>` : null}
     <${h} class="offer__name">${r.offer}</${h}>
+    ${label ? html`<p class="${cx('offer__step', label === 'Start here' && 'offer__step--start')}">${label}</p>` : null}
     ${pricedInHero.includes(r.key) ? null : html`<p class="price price--lg offer__price">${priceMarkup(r.priceLabel)}</p>`}
     ${r.timeline ? html`<p class="meta offer__time"><span class="visually-hidden">Timeline: </span>${r.timeline}</p>` : null}
     ${includes.length ? html`<ul class="offer__list" role="list" aria-label="What's included">${includes.map((x) => html`<li>${x}</li>`)}</ul>` : null}
@@ -499,14 +523,15 @@ function fixTokens(text) {
 
 /**
  * The fix log rebuilt as a printed HTML table (8.13): a straight <figure class="printout">.
- * printout(rows, { prompt, title, tally, caption, className })
+ * printout(rows, { prompt, title, tally, caption, className, qaIgnore })
+ * qaIgnore: QA checks a deliberate crop opts out of (the home card shows the log as a cropped screen).
  * rows: [{ dataflow, id, fixes }] transcribed verbatim from evidence-532 (proof.mjs `printout`),
  * typos included. prompt: the on-stage prompt line, verbatim (COPY-V2 C5, F-21). title / tally:
- * the head row ("Fix log, as shown on stage" / "25 fixes · 5 ETLs · 0 errors"). caption: the
+ * the head row ("Fix log, as shown on stage" / "25 fixes · 5 pipelines · 0 errors"). caption: the
  * figcaption, a plain sentence.
  */
-export function printout(rows, { prompt = null, title = null, tally = null, caption: cap = null, className = null } = {}) {
-  return html`<figure class="${cx('printout', className)}">
+export function printout(rows, { prompt = null, title = null, tally = null, caption: cap = null, className = null, qaIgnore = null } = {}) {
+  return html`<figure ${attrs({ class: cx('printout', className), 'data-qa-ignore': qaIgnore })}>
   <div class="printout__sheet">
     ${title || tally ? html`<div class="printout__head">${title ? html`<p class="printout__title">${title}</p>` : null}${tally ? html`<p class="printout__tally">${tally}</p>` : null}</div>` : null}
     ${prompt ? html`<p class="printout__prompt"><span class="visually-hidden">Prompt typed on stage: </span>${prompt}</p>` : null}

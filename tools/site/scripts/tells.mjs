@@ -16,27 +16,36 @@
 // A builder checks their own work with --pages <their pages> --css <their stylesheets>.
 // Each hit prints as `file:line:col  RULE  message  «excerpt»` (paths relative to the repo root).
 //
+// Clean design (Dec 2026, tools/site/styles/00-tokens.css): rounded cards, soft shadows, radial
+// warmth on the dark grounds and tracked caps on buttons, nav and time labels are the design now,
+// so V1, V2, V3, V6 and M1 were rewritten for it (the Field Notes versions banned all of those).
+//
 // Rules (section 3 unless noted):
-//   V1   colour literal outside 00-tokens.css (hex, rgb()/hsl()/lab()/color-mix() and friends,
-//        named colours; SVG fill/stroke attributes in the pages). Exempt: <meta name="theme-color">
-//        and the favicon <link rel="icon">, which must be literal.
-//   V2   box-shadow, text-shadow, filter: blur()/drop-shadow(), backdrop-filter, radial- and
-//        conic-gradient anywhere; linear-gradient outside a `.plate` rule (the graph paper, 8.5);
-//        SVG blur/shadow filters and gradients in the pages.
-//   V3   border-radius above 2px; 50% / var(--radius-pill) only on a selector naming the headshot
-//        or a node (the two circles the spec allows) or a radio input (8.21's ring marker);
-//        SVG <rect rx|ry> above 2.
-//   V6   eyebrows: text-transform: uppercase, small caps, positive letter-spacing (buttons may use
-//        +0.005em, 5.4), and any `eyebrow` class or selector.
+//   V1   a colour literal outside 00-tokens.css whose colour is not in the palette (any hex or
+//        rgb()/rgba() is fine when its RGB is a token's colour, at any alpha, or pure black/white
+//        for shadows); hsl()/lab()/color-mix() and friends, named colours; SVG fill/stroke
+//        attributes in the pages. Exempt: <meta name="theme-color"> and the favicon.
+//   V2   text-shadow, filter: blur()/drop-shadow(), conic-gradient anywhere; backdrop-filter
+//        outside the stuck header, the phone bar and the caption pill (no glass); SVG
+//        blur/shadow filters and gradients in the pages. Box shadows and radial/linear
+//        gradients are allowed (soft card shadows, the brass sheen, the radial warmth).
+//   V3   retired (everything is rounded in the clean design).
+//   V6   eyebrows (ruling C1): any `eyebrow` or `kicker` class or selector; small caps; and
+//        text-transform: uppercase or positive letter-spacing outside the selectors C1 keeps
+//        tracked caps for (buttons, links with arrows, nav, the status line, footer column heads,
+//        time and unit labels, the letter's small print: TRACKED_OK below).
 //   V11  font-family values: outside 00-tokens.css only var(--font-display|body|mono), the three
 //        families or inherit; @font-face may name the three families and their metric fallbacks.
 //   V13  fake telemetry: `ops-meter`, `eyebrow--live`.
-//   V14  scroll reveal: `data-reveal`.
+//   V14  retired: the clean design's calm reveals (client/motion.js, [data-reveal] opts a block in)
+//        are approved, and they never hide content under reduced motion or before the script runs.
 //   R1   a class section 8 removes (section-header, btn--ghost, chip--sm, tick, card--service,
 //        logo-strip--marquee).
 //   T1   a deprecated alias or removed token (section 4.1: --teal, --amber…, --shadow-*,
 //        --glow-*, --inset-hi, --ease-spring, --dur-4, --z-meter) outside 00-tokens.css.
-//   M1   infinite animation (section 11), in CSS or as an SVG repeatCount="indefinite".
+//   M1   infinite animation, in CSS or as an SVG repeatCount="indefinite", except the two the
+//        clean design keeps: the status dot's pulse (folio-pulse) and the client marquee
+//        (marquee-slide), both off under reduced motion.
 //   C11  a COPY-V2 A5 banned word or phrase in rendered text.
 //   C12  an em dash, an exclamation mark or an emoji in rendered text.
 //   G1   a typed →, ↗ or ▾ (not in the font subsets; draw them with icon(), section 5.1).
@@ -204,6 +213,11 @@ const NON_COLOUR_PROPS = /^(font|font-family|src|content|grid-template-areas|gri
 // Deprecated aliases and removed tokens (ART-DIRECTION.md 4.1).
 const DEPRECATED_TOKENS = /var\(\s*--(teal|amber|amber-hi|on-amber|violet|sky|coral|lime|orchid|shadow-[123]|inset-hi|glow-[\w-]+|ease-spring|dur-4|z-meter)\s*[,)]/;
 
+// Ruling C1: tracked caps live only on buttons, links with arrows, nav, the status line, footer
+// column heads, time and unit labels, and the letter's small print. Every selector of a rule that
+// sets uppercase or positive letter-spacing must name one of these.
+const TRACKED_OK = /\.btn(?![\w-])|\.btn--|bottom-bar|link-arrow|site-nav|nav-toggle|nav-jump|folio|site-header__note|mobile-menu__title|site-footer__title|__time\b|\.unit(?![\w-])|letter__write|letter__where|ledger__source|seats__front|printout__head|:root/;
+
 // Classes section 8 removes. Eyebrows count as V6, the telemetry ones as V13.
 const REMOVED_CLASSES = ['section-header', 'section-header--center', 'btn--ghost', 'chip--sm', 'tick', 'card--service', 'logo-strip--marquee'];
 // The seven icons icon() draws (section 10); 'external' is its deprecated alias.
@@ -211,7 +225,7 @@ const ICONS = new Set(['arrow', 'arrow-out', 'plus', 'minus', 'menu', 'close', '
 const ICON_FONT = /^(fa[srlbdt]?|fa-[\w-]+|bi|bi-[\w-]+|material-(icons|symbols)[\w-]*|lucide|lucide-[\w-]+|ph|ph-[\w-]+|ri-[\w-]+|glyphicon[\w-]*|ion-[\w-]+|feather|feather-[\w-]+)$/;
 const classRule = (cls) => {
   if (cls === 'eyebrow--live' || /ops-meter/.test(cls)) return ['V13', `.${cls} is fake telemetry (8.1, 8.9)`];
-  if (/(^|[-_])eyebrow($|[-_])/.test(cls)) return ['V6', `.${cls} is an eyebrow (8.1: use .meta in an opener)`];
+  if (/(^|[-_])(eyebrow|kicker)($|[-_])/.test(cls)) return ['V6', `.${cls} is an eyebrow (ruling C1: no labels over headlines)`];
   if (REMOVED_CLASSES.includes(cls)) return ['R1', `.${cls} is removed (section 8)`];
   if (/(^|[-_])(badge|ribbon)($|[-_])/.test(cls)) return ['V23', `.${cls} is a badge or ribbon (V23)`];
   if (ICON_FONT.test(cls)) return ['V24', `.${cls} is an icon-font class (section 10 draws seven icons, no set)`];
@@ -289,6 +303,25 @@ function* scanCss(src) {
   }
 }
 
+// The palette: every hex colour in the first :root block of 00-tokens.css, plus black and white.
+function paletteSet(tokens) {
+  const set = new Set(['0,0,0', '255,255,255']);
+  for (const v of Object.values(tokens)) for (const m of String(v).matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) set.add(rgbKey(m[1]));
+  return set;
+}
+
+function rgbKey(hex) {
+  const h = hex.length === 3 || hex.length === 4 ? [...hex.slice(0, 3)].map((c) => c + c).join('') : hex.slice(0, 6);
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',');
+}
+
+// True when every hex and rgb()/rgba() literal in the value is a palette colour.
+function onPalette(value, palette) {
+  for (const m of value.matchAll(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/gi)) if (!palette.has(rgbKey(m[1]))) return false;
+  for (const m of value.matchAll(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/gi)) if (!palette.has(`${+m[1]},${+m[2]},${+m[3]}`)) return false;
+  return !/(?<![\w-])(hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(/i.test(value);
+}
+
 function readTokenValues() {
   const css = stripComments(readFileSync(TOKENS_FILE, 'utf8'));
   const root = /:root\s*\{([\s\S]*?)\}/.exec(css);
@@ -341,6 +374,7 @@ function lintCss(file) {
   const name = path.basename(file);
   const tokensFile = file === TOKENS_FILE;
   const tokens = readTokenValues();
+  const palette = paletteSet(tokens);
   for (const ev of scanCss(src)) {
     if (ev.kind === 'rule') {
       if (IGNORED_RULE.test(ev.prelude) && everySelector(ev.prelude, IGNORED_RULE)) continue;
@@ -351,7 +385,6 @@ function lintCss(file) {
         if (r && !byRule.has(r[0])) byRule.set(r[0], r[1]);
       }
       for (const [rule, why] of byRule) hit(rule, file, src, ev.index, `selector uses ${why}`, ev.prelude);
-      if (/\[data-reveal/.test(ev.prelude)) hit('V14', file, src, ev.index, 'selector targets data-reveal (scroll reveal is removed, section 11)', ev.prelude);
       if (/::?first-letter\b/i.test(ev.prelude)) hit('V17', file, src, ev.index, '::first-letter (a drop cap, V17)', ev.prelude);
       continue;
     }
@@ -363,15 +396,16 @@ function lintCss(file) {
 
     // V1 colour literals
     if (!tokensFile) {
-      if (HEX.test(v)) hit('V1', file, src, d.index, 'hex colour; use a token from 00-tokens.css', show);
-      else if (COLOUR_FN.test(v)) hit('V1', file, src, d.index, `${COLOUR_FN.exec(v)[1]}() colour; use a token from 00-tokens.css`, show);
+      const offPalette = !onPalette(v, palette);
+      if (HEX.test(v) && offPalette) hit('V1', file, src, d.index, 'hex colour outside the palette; add a token to 00-tokens.css', show);
+      else if (COLOUR_FN.test(v) && offPalette) hit('V1', file, src, d.index, `${COLOUR_FN.exec(v)[1]}() colour outside the palette; use a token from 00-tokens.css`, show);
       else if (!NON_COLOUR_PROPS.test(d.prop) && !isCustom) {
         for (const id of v.matchAll(/(?<![\w-])([a-z]+)(?![\w(-])/gi)) {
           if (NAMED_COLOURS.has(id[1].toLowerCase())) { hit('V1', file, src, d.index, `named colour "${id[1]}"; use a token`, show); break; }
         }
       }
       for (const u of d.raw.matchAll(/url\(\s*['"]?(data:[^)]*)\)/gi)) {
-        if (/%23[0-9a-f]{3,8}\b|#[0-9a-f]{3,8}\b|rgba?\(/i.test(u[1])) hit('V1', file, src, d.index, 'colour literal inside a data: URL; draw it with currentColor or a token', show);
+        if (!onPalette(u[1].replace(/%23/gi, '#'), palette)) hit('V1', file, src, d.index, 'colour inside a data: URL is not a palette colour', show);
       }
     }
 
@@ -380,39 +414,24 @@ function lintCss(file) {
 
     // V2 shadows, blur, glass, gradients
     const none = /^(none|initial|inherit|unset|revert)$/i.test(v);
-    if ((d.prop === 'box-shadow' || d.prop === 'text-shadow') && !none) hit('V2', file, src, d.index, `${d.prop} (no shadows anywhere, section 6)`, show);
-    if (/^(-webkit-)?backdrop-filter$/.test(d.prop) && !none) hit('V2', file, src, d.index, 'backdrop-filter (glass)', show);
+    if (d.prop === 'text-shadow' && !none) hit('V2', file, src, d.index, 'text-shadow (no glow)', show);
+    if (/^(-webkit-)?backdrop-filter$/.test(d.prop) && !none && !everySelector(d.selector, /site-header|bottom-bar|story__caption/)) hit('V2', file, src, d.index, 'backdrop-filter (glass) outside the header, phone bar and caption pill', show);
     if (/^(-webkit-)?filter$/.test(d.prop) && /\b(blur|drop-shadow)\(/i.test(v)) hit('V2', file, src, d.index, 'filter blur()/drop-shadow()', show);
-    if (/(radial|conic)-gradient\(/i.test(v)) hit('V2', file, src, d.index, `${/(repeating-)?(radial|conic)-gradient/i.exec(v)[0]}`, show);
-    if (/linear-gradient\(/i.test(v) && !everySelector(d.selector, /\.plate(?![\w-])/)) hit('V2', file, src, d.index, 'linear-gradient outside the .plate graph paper', show);
+    if (/conic-gradient\(/i.test(v)) hit('V2', file, src, d.index, `${/(repeating-)?conic-gradient/i.exec(v)[0]}`, show);
 
-    // V3 radius
-    if (/^border(-[a-z]+)*-radius$/.test(d.prop)) {
-      const circleOk = /headshot|node|\[type=["']?radio/i.test(d.selector);
-      const resolved = resolveVars(v, tokens);
-      if (/var\(/.test(resolved)) hit('V3', file, src, d.index, 'radius from an unknown variable; use --radius-1 (2px) or 0', show);
-      for (const n of resolved.matchAll(/(-?[\d.]+)(px|r?em|%)?/g)) {
-        const num = parseFloat(n[1]);
-        if (!Number.isFinite(num) || num <= 0) continue;
-        if (n[2] === '%') {
-          if (!circleOk) { hit('V3', file, src, d.index, `${n[0]} radius; the circle is for the headshot and the node disc only`, show); break; }
-        } else if ((n[2] === 'em' || n[2] === 'rem' ? num * 16 : num) > 2) {
-          hit('V3', file, src, d.index, `radius ${n[0]} is above 2px`, show);
-          break;
-        }
-      }
-    }
+    // V3 radius: retired (clean design).
 
     // V6 eyebrows
-    if (d.prop === 'text-transform' && /uppercase/i.test(v)) hit('V6', file, src, d.index, 'text-transform: uppercase', show);
+    const trackedOk = everySelector(d.selector, TRACKED_OK);
+    if (d.prop === 'text-transform' && /uppercase/i.test(v) && !trackedOk) hit('V6', file, src, d.index, 'text-transform: uppercase outside buttons, nav and time labels (C1)', show);
     if (/^font-variant(-caps)?$/.test(d.prop) && /small-caps|all-small-caps|petite-caps|unicase|titling-caps/i.test(v)) hit('V6', file, src, d.index, 'small caps (5.4, V17)', show);
     if (d.prop === 'letter-spacing') {
       const r = resolveVars(v, tokens).trim();
       const n = /^(-?[\d.]+)(em|rem|px)?$/.exec(r);
       const num = n ? parseFloat(n[1]) : 0;
       const em = n ? (n[2] === 'px' ? num / 16 : num) : 0;
-      const btnOk = everySelector(d.selector, /\.btn(?![\w-])|\.btn--/) && em <= 0.005;
-      if (num > 0 && !btnOk) hit('V6', file, src, d.index, `positive letter-spacing ${r} (labels are never letter-spaced; buttons +0.005em at most)`, show);
+      void em;
+      if (num > 0 && !trackedOk) hit('V6', file, src, d.index, `positive letter-spacing ${r} outside buttons, nav and time labels (C1)`, show);
     }
 
     // V11 fonts
@@ -425,7 +444,7 @@ function lintCss(file) {
     if (d.prop === 'content' && /\\0*27(13|14|05|17|18)|[\u2713\u2714\u2705\u2717\u2718]/i.test(d.raw)) hit('V9', file, src, d.index, 'a check mark drawn through content (V9)', show);
 
     // M1 infinite animation
-    if (/^(-webkit-)?animation(-iteration-count)?$/.test(d.prop) && /\binfinite\b/i.test(v)) hit('M1', file, src, d.index, 'infinite animation (motion runs once and holds)', show);
+    if (/^(-webkit-)?animation(-iteration-count)?$/.test(d.prop) && /\binfinite\b/i.test(v) && !/\b(folio-pulse|marquee-slide)\b/.test(v)) hit('M1', file, src, d.index, 'infinite animation (motion runs once and holds)', show);
   }
 }
 
@@ -605,9 +624,13 @@ const sentences = (t) => {
 const C18_EXEMPT = [
   'At Domopalooza, I used Claude Code and the Domo API to audit mortgage dataflows that still ran successfully. The live fix log recorded 25 fixes across five ETLs and zero errors applying the changes.',
   "If this is the shape of the problem you have, I'd like to hear about it.",
+  "Got a problem like this? I'd like to hear about it.", // COPY-V4, the closing letter on every page
+  "Custom AI tools and apps that work inside the systems you already use. They go through your security review, and your team runs them when I'm done. Most projects go live in one to four weeks.", // COPY-V4 home deck, approved
   "The job is finished when the team doesn't need you.",
   'Hackathons work better than documentation.',
+  'Hackathons work better than a manual.', // COPY-V4, /training/ and /services/hackathons/
   "Sitting with a customer's team in Japan beats shipping them a runbook.",
+  "Sitting with a customer's team in Japan beats mailing them a manual.", // COPY-V4
   'I hit the connectors, sign-in, pipelines and access rules early instead of at the end.',
 ].map((l) => l.replace(/[\u2018\u2019]/g, "'"));
 const c18Exempt = (text) => C18_EXEMPT.includes(text.replace(/[\u2018\u2019]/g, "'"));
@@ -678,7 +701,6 @@ function lintHtml(file) {
         if (r && !flagged.has(r[0])) { flagged.add(r[0]); hit(r[0], file, doc, t.index, `element uses ${r[1]}`, t.raw); }
       }
       if (!flagged.has('V13') && t.attrs.some((a) => /ops-meter/.test(a.name) || (a.name !== 'class' && /ops-meter/.test(a.value)))) hit('V13', file, doc, t.index, 'ops-meter (fake telemetry, 8.9)', t.raw);
-      if (t.attr('data-reveal') !== null) hit('V14', file, doc, t.index, 'data-reveal (scroll reveal is removed, section 11)', t.raw);
 
       // inline SVG: colours, radius, blur and gradients, endless animation, fonts
       for (const a of t.attrs) {
@@ -687,7 +709,6 @@ function lintHtml(file) {
         if (!v || /^(none|currentcolor|transparent|inherit|context-fill|context-stroke)$/.test(v) || /^url\(#/.test(v)) continue;
         if (/^#|^(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/.test(v) || NAMED_COLOURS.has(v)) hit('V1', file, doc, a.index, `${a.name}="${a.value}" (SVG reads tokens through CSS classes, never a literal)`, t.raw);
       }
-      if (t.name === 'rect') for (const a of ['rx', 'ry']) if (t.attr(a) !== null && parseFloat(t.attr(a)) > 2) hit('V3', file, doc, t.attrAt(a), `<rect ${a}="${t.attr(a)}"> rounds above 2`, t.raw);
       if (SVG_TELLS.has(t.name)) hit('V2', file, doc, t.index, `<${t.name}> in inline SVG`, t.raw);
       if ((t.attr('repeatcount') || '').toLowerCase() === 'indefinite') hit('M1', file, doc, t.index, 'SVG animation repeats forever', t.raw);
       if (t.attr('font-family') !== null) {

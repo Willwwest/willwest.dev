@@ -6,24 +6,25 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Style guide — Will West</title>
-<meta name="description" content="Internal specimen of the Field Notes design system: tokens, type, openers, every component state, icons, figures and the AI-tell checklist.">
+<meta name="description" content="Internal specimen of the clean design system: tokens, type, openers, every component state, icons, figures and the AI-tell checklist.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://willwest.dev/styleguide/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Will West">
 <meta property="og:title" content="Style guide — Will West">
-<meta property="og:description" content="Internal specimen of the Field Notes design system: tokens, type, openers, every component state, icons, figures and the AI-tell checklist.">
+<meta property="og:description" content="Internal specimen of the clean design system: tokens, type, openers, every component state, icons, figures and the AI-tell checklist.">
 <meta property="og:url" content="https://willwest.dev/styleguide/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#F4F4F1">
+<meta name="theme-color" content="#13221D">
 <meta name="color-scheme" content="light">
 <meta name="generator" content="willwest.dev/tools/site">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23F4F4F1&#39;/%3E%3Ccircle cx=&#39;32&#39; cy=&#39;32&#39; r=&#39;22&#39; fill=&#39;none&#39; stroke=&#39;%2314161A&#39; stroke-width=&#39;1.5&#39;/%3E%3Ccircle cx=&#39;47.56&#39; cy=&#39;16.44&#39; r=&#39;7&#39; fill=&#39;%23CC2E1A&#39;/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; rx=&#39;16&#39; fill=&#39;%2313221D&#39;/%3E%3Ctext x=&#39;32&#39; y=&#39;44&#39; text-anchor=&#39;middle&#39; font-family=&#39;Georgia&#39; font-style=&#39;italic&#39; font-size=&#39;34&#39; fill=&#39;%23D7B47A&#39;%3EW%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/libre-franklin-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.a336ba6b9c.css">
-<script type="module" src="/assets/site/site.ef6cb753a7.js"></script>
+<link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-italic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site/site.b9b2e8891c.css">
+<script type="module" src="/assets/site/site.7e9359209f.js"></script>
 </head>
 <body >
 <a class="skip-link" href="#main">Skip to content</a>
@@ -37,7 +38,7 @@
   <div class="container site-header__inner">
     <div class="site-header__brand">
       <a class="wordmark" href="/">Will West</a>
-      <span class="site-header__note">Applied AI · Phoenix</span>
+      <span class="site-header__note">Applied AI</span>
     </div>
     <nav class="site-nav" aria-label="Main">
       <ul class="site-nav__list">
@@ -51,7 +52,7 @@
 </header>
 <div class="mobile-menu" id="mobile-menu" hidden>
   <nav class="container mobile-menu__inner" aria-labelledby="mobile-menu-title">
-    <p class="mobile-menu__title" id="mobile-menu-title">Contents</p>
+    <p class="mobile-menu__title visually-hidden" id="mobile-menu-title">Contents</p>
     <ul class="mobile-menu__list">
       <li><a class="mobile-menu__link" href="/services/">Services</a></li><li><a class="mobile-menu__link" href="/work/">Work</a></li><li><a class="mobile-menu__link" href="/replace/">Replace SaaS</a></li><li><a class="mobile-menu__link" href="/partners/">Partners</a></li><li><a class="mobile-menu__link" href="/pricing/">Pricing</a></li><li><a class="mobile-menu__link" href="/about/">About</a></li>
     </ul>
@@ -63,13 +64,12 @@
   </nav>
 </div>
 <main id="main" tabindex="-1">
-<section class="section section--tight sg-block" aria-labelledby="sg-title">
+<section class="section section--ground hero-under sg-block sg-hero" aria-labelledby="sg-title">
   <div class="container sg-intro">
-    <p class="meta">Internal · not indexed · Art Direction v2, Field Notes</p>
-    <h1 class="h1" id="sg-title">Style guide</h1>
-    <p class="lede">Every token, type style, component and figure of the Field Notes system, with each state shown at once. Colours, sizes and ratios are read from the token file when the site builds.</p>
+    <h1 class="h1" id="sg-title">Style <em>guide</em></h1>
+    <p class="lede">Every colour, type style, component and figure of the clean design, each state shown at once. Colours, sizes and contrast ratios come from the token file at build time.</p>
     <nav aria-label="Style guide sections">
-      <ul class="sg-contents" role="list"><li><a href="#sg-colour">Colour</a></li><li><a href="#sg-type">Type</a></li><li><a href="#sg-space">Space, rules, radius</a></li><li><a href="#sg-openers">Openers</a></li><li><a href="#sg-actions">Buttons and links</a></li><li><a href="#sg-icons">Icons</a></li><li><a href="#sg-tables">Tables and notes</a></li><li><a href="#sg-credits">Credits</a></li><li><a href="#sg-sheets">Steps, ruler, captions</a></li><li><a href="#sg-disclosure">FAQ, tabs, filters</a></li><li><a href="#sg-forms">Forms</a></li><li><a href="#sg-night">Night band</a></li><li><a href="#sg-sections">Shared sections</a></li><li><a href="#sg-figures">Figures</a></li><li><a href="#sg-tells">AI-tell checklist</a></li></ul>
+      <ul class="sg-contents" role="list"><li><a href="#sg-colour">Colour</a></li><li><a href="#sg-type">Type</a></li><li><a href="#sg-space">Space, rules, radius</a></li><li><a href="#sg-openers">Openers</a></li><li><a href="#sg-actions">Buttons and links</a></li><li><a href="#sg-icons">Icons</a></li><li><a href="#sg-tables">Tables and notes</a></li><li><a href="#sg-credits">Credits</a></li><li><a href="#sg-sheets">Steps, ruler, captions</a></li><li><a href="#sg-disclosure">FAQ, tabs, filters</a></li><li><a href="#sg-forms">Forms</a></li><li><a href="#sg-night">Dark grounds</a></li><li><a href="#sg-sections">Shared sections</a></li><li><a href="#sg-figures">Figures</a></li><li><a href="#sg-tells">AI-tell checklist</a></li></ul>
     </nav>
   </div>
 </section><section class="section sg-block" id="sg-colour" aria-labelledby="sg-colour-title">
@@ -79,364 +79,331 @@
   
 </div>
     <div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Paper</h3><p class="sg-sub__note">Opaque grounds for pages, bands and figure plates.</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Grounds</h3><p class="sg-sub__note">Evergreen alternating with cream and paper down every page.</p></div>
   <div class="sg-sub__body"><ul class="sg-swatches" role="list"><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--bg-0"></div>
-  <p class="sg-swatch__name">--bg-0</p>
-  <p class="sg-swatch__value">#F4F4F1</p>
-  <p class="sg-swatch__role">paper: the page ground</p>
-</li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--bg-1"></div>
-  <p class="sg-swatch__name">--bg-1</p>
-  <p class="sg-swatch__value">#E8E9E4</p>
-  <p class="sg-swatch__role">paper-2: footer, inset bands</p>
-</li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--bg-2"></div>
-  <p class="sg-swatch__name">--bg-2</p>
-  <p class="sg-swatch__value">#FBFBF9</p>
-  <p class="sg-swatch__role">plate: figure plates, printout</p>
-</li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--bg-3"></div>
-  <p class="sg-swatch__name">--bg-3</p>
-  <p class="sg-swatch__value">#EEEFEA</p>
-  <p class="sg-swatch__role">tint: hovered row, pressed filter</p>
-</li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--bg-4"></div>
-  <p class="sg-swatch__name">--bg-4</p>
-  <p class="sg-swatch__value">#E2E3DE</p>
-  <p class="sg-swatch__role">tint-2: hover on a tinted control, ink text only</p>
+  <div class="sg-swatch__chip sg-on--ground"></div>
+  <p class="sg-swatch__name">--ground</p>
+  <p class="sg-swatch__value">#13221D</p>
+  <p class="sg-swatch__role">evergreen: dark sections, the header</p>
 </li><li class="sg-swatch">
   <div class="sg-swatch__chip sg-on--night"></div>
   <p class="sg-swatch__name">--night</p>
-  <p class="sg-swatch__value">#17191C</p>
-  <p class="sg-swatch__role">the one dark band per page</p>
+  <p class="sg-swatch__value">#0E1915</p>
+  <p class="sg-swatch__role">deepest evergreen: footer, radial ends</p>
+</li><li class="sg-swatch">
+  <div class="sg-swatch__chip sg-on--raise"></div>
+  <p class="sg-swatch__name">--raise</p>
+  <p class="sg-swatch__value">#1C3028</p>
+  <p class="sg-swatch__role">raised panels on dark</p>
+</li><li class="sg-swatch">
+  <div class="sg-swatch__chip sg-on--cream"></div>
+  <p class="sg-swatch__name">--cream</p>
+  <p class="sg-swatch__value">#F2EBDD</p>
+  <p class="sg-swatch__role">light sections; text on dark</p>
+</li><li class="sg-swatch">
+  <div class="sg-swatch__chip sg-on--paper"></div>
+  <p class="sg-swatch__name">--paper</p>
+  <p class="sg-swatch__value">#F9F5EE</p>
+  <p class="sg-swatch__role">lightest sections, cards</p>
+</li><li class="sg-swatch">
+  <div class="sg-swatch__chip sg-on--white"></div>
+  <p class="sg-swatch__name">--white</p>
+  <p class="sg-swatch__value">#FFFDF9</p>
+  <p class="sg-swatch__role">the price card, form fields</p>
 </li></ul></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Ink</h3><p class="sg-sub__note">Cool near-black. Body copy is --ink-2; captions and meta --ink-3.</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Ink</h3><p class="sg-sub__note">Text on light is --ink; secondary text --muted. On dark, cream at 74% and 56%.</p></div>
   <div class="sg-sub__body"><ul class="sg-swatches" role="list"><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--ink-1"></div>
-  <p class="sg-swatch__name">--ink-1</p>
-  <p class="sg-swatch__value">#14161A</p>
-  <p class="sg-swatch__role">headings, strong, rules, focus ring</p>
+  <div class="sg-swatch__chip sg-on--ink"></div>
+  <p class="sg-swatch__name">--ink</p>
+  <p class="sg-swatch__value">#16211C</p>
+  <p class="sg-swatch__role">headings and body on light</p>
 </li><li class="sg-swatch">
   <div class="sg-swatch__chip sg-on--ink-2"></div>
   <p class="sg-swatch__name">--ink-2</p>
-  <p class="sg-swatch__value">#383C43</p>
-  <p class="sg-swatch__role">body copy, decks</p>
+  <p class="sg-swatch__value">#2F3933</p>
+  <p class="sg-swatch__role">long body copy</p>
 </li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--ink-3"></div>
-  <p class="sg-swatch__name">--ink-3</p>
-  <p class="sg-swatch__value">#5A5F67</p>
-  <p class="sg-swatch__role">captions, meta, mono labels</p>
+  <div class="sg-swatch__chip sg-on--muted"></div>
+  <p class="sg-swatch__name">--muted</p>
+  <p class="sg-swatch__value">#5D655E</p>
+  <p class="sg-swatch__role">ledes, captions, meta on light</p>
 </li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--on-night-1"></div>
-  <p class="sg-swatch__name">--on-night-1</p>
-  <p class="sg-swatch__value">#F4F4F1</p>
-  <p class="sg-swatch__role">headings on night</p>
+  <div class="sg-swatch__chip sg-on--on-dark"></div>
+  <p class="sg-swatch__name">--on-dark</p>
+  <p class="sg-swatch__value">rgba(242, 235, 221, .74)</p>
+  <p class="sg-swatch__role">body on dark</p>
 </li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--on-night-2"></div>
-  <p class="sg-swatch__name">--on-night-2</p>
-  <p class="sg-swatch__value">#C6C9CE</p>
-  <p class="sg-swatch__role">body on night</p>
-</li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--on-night-3"></div>
-  <p class="sg-swatch__name">--on-night-3</p>
-  <p class="sg-swatch__value">#9A9FA6</p>
-  <p class="sg-swatch__role">captions, table heads and form underlines on night</p>
-</li></ul></div>
-</div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Lines</h3><p class="sg-sub__note">--line is decorative. --line-field is the boundary of every control and clears 3:1.</p></div>
-  <div class="sg-sub__body"><ul class="sg-swatches" role="list"><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--line"></div>
-  <p class="sg-swatch__name">--line</p>
-  <p class="sg-swatch__value">rgba(20, 22, 26, .16)</p>
-  <p class="sg-swatch__role">hairlines: row dividers, column rules</p>
-</li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--line-2"></div>
-  <p class="sg-swatch__name">--line-2</p>
-  <p class="sg-swatch__value">#14161A</p>
-  <p class="sg-swatch__role">rules: section rules, table heads, masthead edge</p>
+  <div class="sg-swatch__chip sg-on--on-dark-2"></div>
+  <p class="sg-swatch__name">--on-dark-2</p>
+  <p class="sg-swatch__value">rgba(242, 235, 221, .56)</p>
+  <p class="sg-swatch__role">captions on dark</p>
 </li><li class="sg-swatch">
   <div class="sg-swatch__chip sg-on--line-field"></div>
   <p class="sg-swatch__name">--line-field</p>
-  <p class="sg-swatch__value">#6B7078</p>
-  <p class="sg-swatch__role">input underline, outline button border</p>
-</li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--line-night"></div>
-  <p class="sg-swatch__name">--line-night</p>
-  <p class="sg-swatch__value">rgba(244, 244, 241, .2)</p>
-  <p class="sg-swatch__role">hairlines on night</p>
-</li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--plate-edge"></div>
-  <p class="sg-swatch__name">--plate-edge</p>
-  <p class="sg-swatch__value">rgba(20, 22, 26, .22)</p>
-  <p class="sg-swatch__role">the 1px frame of a figure plate</p>
-</li><li class="sg-swatch">
-  <div class="sg-swatch__chip plate sg-on--grid"></div>
-  <p class="sg-swatch__name">--grid-major</p>
-  <p class="sg-swatch__value">#EEEEEC</p>
-  <p class="sg-swatch__role">graph paper every 80px, plates only</p>
+  <p class="sg-swatch__value">#6F756C</p>
+  <p class="sg-swatch__role">form control boundary (3:1)</p>
 </li></ul></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Signal</h3><p class="sg-sub__note">The only colour. Live, or do this next: at most three red marks per screen.</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">The accent</h3><p class="sg-sub__note">One accent: brass on dark, brass ink on light. The italic word in every headline.</p></div>
   <div class="sg-sub__body"><ul class="sg-swatches" role="list"><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--signal"></div>
-  <p class="sg-swatch__name">--signal</p>
-  <p class="sg-swatch__value">#CC2E1A</p>
-  <p class="sg-swatch__role">primary fill, live mark, link underline, red text</p>
+  <div class="sg-swatch__chip sg-on--brass"></div>
+  <p class="sg-swatch__name">--brass</p>
+  <p class="sg-swatch__value">#D7B47A</p>
+  <p class="sg-swatch__role">accent on dark: italic words, bars, dots</p>
 </li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--signal-hi"></div>
-  <p class="sg-swatch__name">--signal-hi</p>
-  <p class="sg-swatch__value">#A8240F</p>
-  <p class="sg-swatch__role">primary hover</p>
+  <div class="sg-swatch__chip sg-on--brass-hi"></div>
+  <p class="sg-swatch__name">--brass-hi</p>
+  <p class="sg-swatch__value">#EBD3A3</p>
+  <p class="sg-swatch__role">light end of the sheen; hover on dark</p>
 </li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--on-signal"></div>
-  <p class="sg-swatch__name">--on-signal</p>
-  <p class="sg-swatch__value">#FBFBF9</p>
-  <p class="sg-swatch__role">text on a red fill</p>
+  <div class="sg-swatch__chip sg-on--brass-deep"></div>
+  <p class="sg-swatch__name">--brass-deep</p>
+  <p class="sg-swatch__value">#B98C50</p>
+  <p class="sg-swatch__role">dark end of the sheen</p>
 </li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--signal-night"></div>
-  <p class="sg-swatch__name">--signal-night</p>
-  <p class="sg-swatch__value">#FF6B57</p>
-  <p class="sg-swatch__role">red on the night band</p>
+  <div class="sg-swatch__chip sg-on--brass-ink"></div>
+  <p class="sg-swatch__name">--brass-ink</p>
+  <p class="sg-swatch__value">#7E5626</p>
+  <p class="sg-swatch__role">accent on light: italic words, numerals, links</p>
 </li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--signal-night-hi"></div>
-  <p class="sg-swatch__name">--signal-night-hi</p>
-  <p class="sg-swatch__value">#FF8E7D</p>
-  <p class="sg-swatch__role">its hover</p>
+  <div class="sg-swatch__chip sg-on--line"></div>
+  <p class="sg-swatch__name">--line</p>
+  <p class="sg-swatch__value">#E2D8C6</p>
+  <p class="sg-swatch__role">hairlines on paper and cream</p>
 </li><li class="sg-swatch">
-  <div class="sg-swatch__chip sg-on--on-signal-night"></div>
-  <p class="sg-swatch__name">--on-signal-night</p>
-  <p class="sg-swatch__value">#17191C</p>
-  <p class="sg-swatch__role">text on --signal-night</p>
+  <div class="sg-swatch__chip sg-on--line-2"></div>
+  <p class="sg-swatch__name">--line-2</p>
+  <p class="sg-swatch__value">#C9BBA2</p>
+  <p class="sg-swatch__role">stronger rules: table heads</p>
 </li></ul></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Contrast of every pair the CSS may use</h3><p class="sg-sub__note">Section 4.2 · computed by scripts/contrast.mjs at build time · no red text on --bg-1</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Contrast of every pair the CSS may use</h3><p class="sg-sub__note">Section 4.2 · computed by scripts/contrast.mjs at build time</p></div>
   <div class="sg-sub__body"><table class="sg-pairs">
   <caption class="visually-hidden">Contrast of every colour pair the CSS may use</caption>
   <thead><tr><th scope="col"><span class="visually-hidden">Sample</span></th><th scope="col">Pair</th><th scope="col" class="sg-pairs__ratio">Ratio</th><th scope="col">Needs</th><th scope="col">Where</th></tr></thead>
-  <tbody><tr class="sg-pairs__group"><th scope="colgroup" colspan="5">Ink on paper</th></tr><tr>
+  <tbody><tr class="sg-pairs__group"><th scope="colgroup" colspan="5">Ink on paper and cream</th></tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-0 sg-fg--ink-1" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-1 on bg-0</td>
-      <td class="sg-pairs__ratio">16.44</td>
+      <td class="sg-pairs__ratio">15.23</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">headings, strong, nav, table text, scope labels, hovered row</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-1 sg-fg--ink-1" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-1 on bg-1</td>
-      <td class="sg-pairs__ratio">14.84</td>
+      <td class="sg-pairs__ratio">13.96</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">headings, strong, nav, table text, scope labels, hovered row</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-2 sg-fg--ink-1" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-1 on bg-2</td>
-      <td class="sg-pairs__ratio">17.48</td>
+      <td class="sg-pairs__ratio">16.30</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">headings, strong, nav, table text, scope labels, hovered row</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-3 sg-fg--ink-1" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-1 on bg-3</td>
-      <td class="sg-pairs__ratio">15.67</td>
+      <td class="sg-pairs__ratio">13.12</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">headings, strong, nav, table text, scope labels, hovered row</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-0 sg-fg--ink-2" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-2 on bg-0</td>
-      <td class="sg-pairs__ratio">10.05</td>
+      <td class="sg-pairs__ratio">11.02</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">body, decks, footer tagline, plate and printout body</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-1 sg-fg--ink-2" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-2 on bg-1</td>
-      <td class="sg-pairs__ratio">9.08</td>
+      <td class="sg-pairs__ratio">10.09</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">body, decks, footer tagline, plate and printout body</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-2 sg-fg--ink-2" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-2 on bg-2</td>
-      <td class="sg-pairs__ratio">10.69</td>
+      <td class="sg-pairs__ratio">11.79</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">body, decks, footer tagline, plate and printout body</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-3 sg-fg--ink-2" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-2 on bg-3</td>
-      <td class="sg-pairs__ratio">9.59</td>
+      <td class="sg-pairs__ratio">9.49</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">body, decks, footer tagline, plate and printout body</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-0 sg-fg--ink-3" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-3 on bg-0</td>
-      <td class="sg-pairs__ratio">5.83</td>
+      <td class="sg-pairs__ratio">5.54</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">captions, mono meta, footer column heads, drawing annotations</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-1 sg-fg--ink-3" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-3 on bg-1</td>
-      <td class="sg-pairs__ratio">5.27</td>
+      <td class="sg-pairs__ratio">5.07</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">captions, mono meta, footer column heads, drawing annotations</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-2 sg-fg--ink-3" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-3 on bg-2</td>
-      <td class="sg-pairs__ratio">6.20</td>
+      <td class="sg-pairs__ratio">5.93</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">captions, mono meta, footer column heads, drawing annotations</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-3 sg-fg--ink-3" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-3 on bg-3</td>
-      <td class="sg-pairs__ratio">5.56</td>
+      <td class="sg-pairs__ratio">4.77</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">captions, mono meta, footer column heads, drawing annotations</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample plate sg-fg--ink-1" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-1 on plate graph paper</td>
-      <td class="sg-pairs__ratio">15.59</td>
+      <td class="sg-pairs__ratio">16.30</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">labels over graph paper</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample plate sg-fg--ink-3" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-3 on plate graph paper</td>
-      <td class="sg-pairs__ratio">5.53</td>
+      <td class="sg-pairs__ratio">5.93</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">annotations over graph paper</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-4 sg-fg--ink-1" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">ink-1 on bg-4</td>
-      <td class="sg-pairs__ratio">14.04</td>
+      <td class="sg-pairs__ratio">11.85</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">ink text on a hovered tinted control (--bg-4 is ink text only)</td>
-    </tr><tr class="sg-pairs__group"><th scope="colgroup" colspan="5">Signal red</th></tr><tr>
+    </tr><tr class="sg-pairs__group"><th scope="colgroup" colspan="5">The accent (brass ink)</th></tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample plate sg-fg--signal" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">signal on plate graph paper</td>
-      <td class="sg-pairs__ratio">4.55</td>
+      <td class="sg-pairs__ratio">6.37</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">hovered or focused link over graph paper</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-0 sg-fg--signal" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">signal on bg-0</td>
-      <td class="sg-pairs__ratio">4.80</td>
+      <td class="sg-pairs__ratio">5.95</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
-      <td class="sg-pairs__use">red text: hot label, &quot;Start here&quot;, guarantee numerals, form errors</td>
+      <td class="sg-pairs__use">accent text: hot label, &quot;Start here&quot;, guarantee numerals, form errors</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-2 sg-fg--signal" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">signal on bg-2</td>
-      <td class="sg-pairs__ratio">5.10</td>
+      <td class="sg-pairs__ratio">6.37</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">hot label inside a plate</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-3 sg-fg--signal" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">signal on bg-3</td>
-      <td class="sg-pairs__ratio">4.57</td>
+      <td class="sg-pairs__ratio">5.13</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
-      <td class="sg-pairs__use">red number on a hovered row (13px and up)</td>
+      <td class="sg-pairs__use">accent number on a hovered row (13px and up)</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-1 sg-fg--signal" aria-hidden="true"><span class="sg-sample__mark"></span></span></td>
       <td class="sg-pairs__pair">signal on bg-1</td>
-      <td class="sg-pairs__ratio">4.33</td>
+      <td class="sg-pairs__ratio">5.45</td>
       <td class="sg-pairs__needs">needs 3:1</td>
-      <td class="sg-pairs__use">red marks on paper-2 (no red text on --bg-1)</td>
+      <td class="sg-pairs__use">accent marks on cream</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--signal sg-fg--on-signal" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">on-signal on signal</td>
-      <td class="sg-pairs__ratio">5.10</td>
+      <td class="sg-pairs__ratio">5.95</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">.btn--primary label</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--signal-hi sg-fg--on-signal" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">on-signal on signal-hi</td>
-      <td class="sg-pairs__ratio">6.93</td>
+      <td class="sg-pairs__ratio">8.31</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">.btn--primary:hover label</td>
     </tr><tr class="sg-pairs__group"><th scope="colgroup" colspan="5">Boundaries and focus (3:1)</th></tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-0 sg-fg--line-field" aria-hidden="true"><span class="sg-sample__rule"></span></span></td>
       <td class="sg-pairs__pair">line-field on bg-0</td>
-      <td class="sg-pairs__ratio">4.52</td>
+      <td class="sg-pairs__ratio">4.36</td>
       <td class="sg-pairs__needs">needs 3:1</td>
       <td class="sg-pairs__use">input underline, outline button border (1.4.11)</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-1 sg-fg--line-field" aria-hidden="true"><span class="sg-sample__rule"></span></span></td>
       <td class="sg-pairs__pair">line-field on bg-1</td>
-      <td class="sg-pairs__ratio">4.08</td>
+      <td class="sg-pairs__ratio">3.99</td>
       <td class="sg-pairs__needs">needs 3:1</td>
       <td class="sg-pairs__use">input underline, outline button border (1.4.11)</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-2 sg-fg--line-field" aria-hidden="true"><span class="sg-sample__rule"></span></span></td>
       <td class="sg-pairs__pair">line-field on bg-2</td>
-      <td class="sg-pairs__ratio">4.81</td>
+      <td class="sg-pairs__ratio">4.66</td>
       <td class="sg-pairs__needs">needs 3:1</td>
       <td class="sg-pairs__use">input underline, outline button border (1.4.11)</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-3 sg-fg--line-field" aria-hidden="true"><span class="sg-sample__rule"></span></span></td>
       <td class="sg-pairs__pair">line-field on bg-3</td>
-      <td class="sg-pairs__ratio">4.31</td>
+      <td class="sg-pairs__ratio">3.75</td>
       <td class="sg-pairs__needs">needs 3:1</td>
       <td class="sg-pairs__use">input underline, outline button border (1.4.11)</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-0 sg-fg--focus" aria-hidden="true"><span class="sg-sample__ring"></span></span></td>
       <td class="sg-pairs__pair">focus on bg-0</td>
-      <td class="sg-pairs__ratio">16.44</td>
+      <td class="sg-pairs__ratio">15.23</td>
       <td class="sg-pairs__needs">needs 3:1</td>
       <td class="sg-pairs__use">focus ring (2px ink, 3px offset)</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-1 sg-fg--focus" aria-hidden="true"><span class="sg-sample__ring"></span></span></td>
       <td class="sg-pairs__pair">focus on bg-1</td>
-      <td class="sg-pairs__ratio">14.84</td>
+      <td class="sg-pairs__ratio">13.96</td>
       <td class="sg-pairs__needs">needs 3:1</td>
       <td class="sg-pairs__use">focus ring (2px ink, 3px offset)</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-2 sg-fg--focus" aria-hidden="true"><span class="sg-sample__ring"></span></span></td>
       <td class="sg-pairs__pair">focus on bg-2</td>
-      <td class="sg-pairs__ratio">17.48</td>
+      <td class="sg-pairs__ratio">16.30</td>
       <td class="sg-pairs__needs">needs 3:1</td>
       <td class="sg-pairs__use">focus ring (2px ink, 3px offset)</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--bg-3 sg-fg--focus" aria-hidden="true"><span class="sg-sample__ring"></span></span></td>
       <td class="sg-pairs__pair">focus on bg-3</td>
-      <td class="sg-pairs__ratio">15.67</td>
+      <td class="sg-pairs__ratio">13.12</td>
       <td class="sg-pairs__needs">needs 3:1</td>
       <td class="sg-pairs__use">focus ring (2px ink, 3px offset)</td>
-    </tr><tr class="sg-pairs__group"><th scope="colgroup" colspan="5">The night band</th></tr><tr>
+    </tr><tr class="sg-pairs__group"><th scope="colgroup" colspan="5">Dark grounds</th></tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--night sg-fg--on-night-1" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">on-night-1 on night</td>
-      <td class="sg-pairs__ratio">15.98</td>
+      <td class="sg-pairs__ratio">15.15</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
-      <td class="sg-pairs__use">night headings</td>
+      <td class="sg-pairs__use">dark headings</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--night sg-fg--on-night-2" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">on-night-2 on night</td>
-      <td class="sg-pairs__ratio">10.61</td>
+      <td class="sg-pairs__ratio">9.53</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
-      <td class="sg-pairs__use">night body</td>
+      <td class="sg-pairs__use">dark body</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--night sg-fg--on-night-3" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">on-night-3 on night</td>
-      <td class="sg-pairs__ratio">6.61</td>
+      <td class="sg-pairs__ratio">6.43</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
-      <td class="sg-pairs__use">night captions, table heads</td>
+      <td class="sg-pairs__use">dark captions, table heads</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--night sg-fg--signal-night" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">signal-night on night</td>
-      <td class="sg-pairs__ratio">6.28</td>
+      <td class="sg-pairs__ratio">9.16</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
-      <td class="sg-pairs__use">red text and outlines on night</td>
+      <td class="sg-pairs__use">accent text and outlines on dark</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--signal-night sg-fg--on-signal-night" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">on-signal-night on signal-night</td>
-      <td class="sg-pairs__ratio">6.28</td>
+      <td class="sg-pairs__ratio">8.40</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">.btn--night label</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--signal-night-hi sg-fg--on-signal-night" aria-hidden="true">Aa</span></td>
       <td class="sg-pairs__pair">on-signal-night on signal-night-hi</td>
-      <td class="sg-pairs__ratio">7.90</td>
+      <td class="sg-pairs__ratio">11.28</td>
       <td class="sg-pairs__needs">needs 4.5:1</td>
       <td class="sg-pairs__use">.btn--night:hover label</td>
     </tr><tr>
       <td class="sg-pairs__sample"><span class="sg-sample sg-on--night sg-fg--on-night-1" aria-hidden="true"><span class="sg-sample__ring"></span></span></td>
       <td class="sg-pairs__pair">on-night-1 on night</td>
-      <td class="sg-pairs__ratio">15.98</td>
+      <td class="sg-pairs__ratio">15.15</td>
       <td class="sg-pairs__needs">needs 3:1</td>
-      <td class="sg-pairs__use">focus ring on night</td>
+      <td class="sg-pairs__use">focus ring on dark</td>
     </tr></tbody>
 </table></div>
 </div>
@@ -451,161 +418,161 @@
   <li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Home H1</p>
-      <p class="unit">.display · --text-hero</p>
-      <p class="unit">45 / 66 / 96px</p>
-      <p class="unit">Newsreader 400 · 1.04 · −0.03em · max 16ch</p>
+      <p class="sg-spec">.display · --text-hero</p>
+      <p class="sg-spec"></p>
+      <p class="sg-spec">Newsreader 400 · 1.04 · −0.03em · max 16ch</p>
     </div>
-    <div class="sg-specimen__sample"><p class="display">I build AI where your data already lives.</p></div>
+    <div class="sg-specimen__sample"><p class="display">I build AI where your data already <em>lives.</em></p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Service H1</p>
-      <p class="unit">.h1 · --text-display</p>
-      <p class="unit">41 / 57 / 80px</p>
-      <p class="unit">Newsreader 400 · 1.04 · −0.03em · max 15ch</p>
+      <p class="sg-spec">.h1 · --text-display</p>
+      <p class="sg-spec">40 / 56 / 79px</p>
+      <p class="sg-spec">Newsreader 400 · 1.04 · −0.03em · max 15ch</p>
     </div>
-    <div class="sg-specimen__sample"><p class="h1">I build your website and keep it running.</p></div>
+    <div class="sg-specimen__sample"><p class="h1">I build your website and keep it <em>running.</em></p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">h2</p>
-      <p class="unit">.h2 · --text-3xl</p>
-      <p class="unit">35 / 47 / 64px</p>
-      <p class="unit">Newsreader 400 · 1.06 · −0.022em · max 18ch</p>
+      <p class="sg-spec">.h2 · --text-3xl</p>
+      <p class="sg-spec"></p>
+      <p class="sg-spec">Newsreader 400 · 1.06 · −0.022em · max 18ch</p>
     </div>
-    <div class="sg-specimen__sample"><p class="h2">Every service starts with a published price.</p></div>
+    <div class="sg-specimen__sample"><p class="h2">Every service starts with a published <em>price.</em></p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Poster numeral</p>
-      <p class="unit">.poster · --text-poster</p>
-      <p class="unit">164 / 228 / 320px</p>
-      <p class="unit">Newsreader 300 tabular · 0.8 · −0.04em · one per page</p>
+      <p class="sg-spec">.poster · --text-poster</p>
+      <p class="sg-spec">111 / 162 / 176px</p>
+      <p class="sg-spec">Newsreader italic, brass · one per page</p>
     </div>
     <div class="sg-specimen__sample"><p class="poster">67</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Ledger figure</p>
-      <p class="unit">.stat__value · --text-stat</p>
-      <p class="unit">41 / 50 / 64px</p>
-      <p class="unit">Newsreader 300 tabular · 0.95 · unit at 0.4em, roman</p>
+      <p class="sg-spec">.stat__value · --text-stat</p>
+      <p class="sg-spec">54 / 63 / 72px</p>
+      <p class="sg-spec">Newsreader 300 tabular · 0.95 · unit at 0.4em, roman</p>
     </div>
     <div class="sg-specimen__sample"><p><span class="stat__value">25</span><span class="stat__unit">fixes</span></p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Story headline, nameplate</p>
-      <p class="unit">.headline · --text-2xl</p>
-      <p class="unit">28 / 33 / 40px</p>
-      <p class="unit">Newsreader 400 · 1.1 · −0.015em</p>
+      <p class="sg-spec">.headline · --text-2xl</p>
+      <p class="sg-spec">28 / 33 / 40px</p>
+      <p class="sg-spec">Newsreader 400 · 1.1 · −0.015em</p>
     </div>
     <div class="sg-specimen__sample"><p class="headline">Five agents, built live inside a CEO keynote</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">h3, FAQ question</p>
-      <p class="unit">.h3 · --text-xl</p>
-      <p class="unit">24 / 27 / 30px</p>
-      <p class="unit">Newsreader 400 · 1.15 · −0.01em</p>
+      <p class="sg-spec">.h3 · --text-xl</p>
+      <p class="sg-spec">24 / 27 / 30px</p>
+      <p class="sg-spec">Newsreader 400 · 1.15 · −0.01em</p>
     </div>
     <div class="sg-specimen__sample"><p class="h3">What does a website cost?</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Index name</p>
-      <p class="unit">.idx__name</p>
-      <p class="unit">22 / 23 / 24px</p>
-      <p class="unit">Newsreader 400 · 1.15 · −0.01em (55-sections.css)</p>
+      <p class="sg-spec">.idx__name</p>
+      <p class="sg-spec">22 / 23 / 24px</p>
+      <p class="sg-spec">Newsreader 400 · 1.15 · −0.01em (55-sections.css)</p>
     </div>
     <div class="sg-specimen__sample"><p class="sg-t-index">Website build &amp; management</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Deck, lede</p>
-      <p class="unit">.lede · --text-deck</p>
-      <p class="unit">20 / 22 / 24px</p>
-      <p class="unit">Newsreader 400 · 1.4 · --ink-2 · max 36ch</p>
+      <p class="sg-spec">.lede · --text-deck</p>
+      <p class="sg-spec"></p>
+      <p class="sg-spec">Libre Franklin 380 · 1.65 · --muted</p>
     </div>
-    <div class="sg-specimen__sample"><p class="lede">Agents and custom apps, built inside your systems and through your security review, then handed to the team that will run them. Most scopes reach production in one to four weeks.</p></div>
+    <div class="sg-specimen__sample"><p class="lede">Custom AI tools and apps that work inside the systems you already use. They go through your security review, and your team runs them when I&#39;m done. Most projects go live in one to four weeks.</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Price</p>
-      <p class="unit">.price · --text-price</p>
-      <p class="unit">18 / 20 / 22px</p>
-      <p class="unit">Newsreader 500 tabular · nowrap · /mo in mono 12</p>
+      <p class="sg-spec">.price · --text-price</p>
+      <p class="sg-spec">20 / 22 / 25px</p>
+      <p class="sg-spec">Newsreader 500 tabular · nowrap · /mo in mono 12</p>
     </div>
     <div class="sg-specimen__sample"><p class="sg-row"><span class="price">$4,000–$8,000</span><span class="price">$300–$900<span class="price__unit">/mo</span></span></p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Large price</p>
-      <p class="unit">.price--lg · --text-price-lg</p>
-      <p class="unit">32 / 37 / 44px</p>
-      <p class="unit">Newsreader 400 tabular · 1.05 · the cost block only</p>
+      <p class="sg-spec">.price--lg · --text-price-lg</p>
+      <p class="sg-spec">32 / 37 / 44px</p>
+      <p class="sg-spec">Newsreader 400 tabular · 1.05 · the cost block only</p>
     </div>
     <div class="sg-specimen__sample"><p><span class="price price--lg">$15,000–$30,000</span></p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Body</p>
-      <p class="unit">body · --text-base</p>
-      <p class="unit">17 / 17 / 17px</p>
-      <p class="unit">Libre Franklin 400 · 1.6 · --ink-2 · max 62ch</p>
+      <p class="sg-spec">body · --text-base</p>
+      <p class="sg-spec">17 / 17 / 17px</p>
+      <p class="sg-spec">Libre Franklin 380 · 1.6 · --ink · max 62ch</p>
     </div>
-    <div class="sg-specimen__sample"><p class="measure">Discovery, executive rooms and carrying a number are where I started, and why I'm useful in the room before anyone opens an editor. <strong>Emphasis in body is Franklin 600.</strong> An inline link reads <a href="#sg-type">like this</a>.</p></div>
+    <div class="sg-specimen__sample"><p class="measure">Discovery calls, executive meetings, a quota to hit. That's why I can help you decide what's worth building before anyone writes code. <strong>Emphasis in body is Franklin 600.</strong> An inline link reads <a href="#sg-type">like this</a>.</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Long-form body</p>
-      <p class="unit">.prose · --text-lg</p>
-      <p class="unit">18 / 19 / 20px</p>
-      <p class="unit">Libre Franklin 400 · 1.65 · 62ch</p>
+      <p class="sg-spec">.prose · --text-lg</p>
+      <p class="sg-spec"></p>
+      <p class="sg-spec">Libre Franklin 400 · 1.65 · 62ch</p>
     </div>
-    <div class="sg-specimen__sample"><div class="prose"><p>Two mortgage dataflows ran without an error and still produced wrong numbers. Eleven branches of one rule tested the same value, and a filter written as "Prinicial residence" dropped every matching record.</p></div></div>
+    <div class="sg-specimen__sample"><div class="prose"><p>Two mortgage pipelines ran without a single error and still gave wrong numbers. One typo in a filter, "Prinicial residence", was quietly dropping every matching record.</p></div></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Small body, list rows</p>
-      <p class="unit">.small · --text-sm</p>
-      <p class="unit">14 / 14 / 15px</p>
-      <p class="unit">Libre Franklin 400 · 1.5</p>
+      <p class="sg-spec">.small · --text-sm</p>
+      <p class="sg-spec">15 / 15 / 15px</p>
+      <p class="sg-spec">Libre Franklin 400 · 1.5</p>
     </div>
     <div class="sg-specimen__sample"><p class="small">Tested on phone, tablet and desktop</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Nav, buttons, text links</p>
-      <p class="unit">.btn, .link-arrow</p>
-      <p class="unit">15 to 16px</p>
-      <p class="unit">Libre Franklin 500 · 1.2 · +0.005em on buttons</p>
+      <p class="sg-spec">.btn, .link-arrow</p>
+      <p class="sg-spec">12 to 14px</p>
+      <p class="sg-spec">Libre Franklin 600 · tracked caps .2em · buttons, nav and time labels only</p>
     </div>
     <div class="sg-specimen__sample"><p class="sg-t-nav">Services · Work · Replace SaaS · Partners · Pricing</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
-      <p class="meta sg-specimen__name">Mono meta, captions</p>
-      <p class="unit">.meta · --text-mono</p>
-      <p class="unit">13 / 13 / 13px</p>
-      <p class="unit">IBM Plex Mono 400 · 1.5 · --ink-3 · never uppercase or tracked</p>
+      <p class="meta sg-specimen__name">Meta, captions</p>
+      <p class="sg-spec">.meta · --text-sm</p>
+      <p class="sg-spec">15 / 15 / 15px</p>
+      <p class="sg-spec">Libre Franklin 380 · 15px · --muted · sentence case, never tracked</p>
     </div>
     <div class="sg-specimen__sample"><p class="meta"><b class="sg-swatch__name">Phoenix, Arizona</b> · Usually replies same day</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Units, times, lead times</p>
-      <p class="unit">.unit · --text-xs</p>
-      <p class="unit">12 / 12 / 12px</p>
-      <p class="unit">IBM Plex Mono 400 · 1.4</p>
+      <p class="sg-spec">.unit · --text-xs</p>
+      <p class="sg-spec">12 / 12 / 12px</p>
+      <p class="sg-spec">Small factual labels only</p>
     </div>
     <div class="sg-specimen__sample"><p class="unit">2–3 weeks · ½–1 day · 39 min</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Drawing annotations</p>
-      <p class="unit">.annot · --text-drawing</p>
-      <p class="unit">11 / 11 / 11px</p>
-      <p class="unit">IBM Plex Mono 400 · 1.3 · never below 11px on screen</p>
+      <p class="sg-spec">.annot · --text-drawing</p>
+      <p class="sg-spec">11 / 11 / 11px</p>
+      <p class="sg-spec">IBM Plex Mono 400 · 1.3 · never below 11px on screen</p>
     </div>
     <div class="sg-specimen__sample"><p class="annot">6 weeks · 4 weeks · 2 weeks · 1 week · 1 day</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Wordmark</p>
-      <p class="unit">.site-header wordmark</p>
-      <p class="unit">22 / 24 / 24px</p>
-      <p class="unit">Newsreader 500 · 1 · −0.02em · no mark (20-layout.css)</p>
+      <p class="sg-spec">.site-header wordmark</p>
+      <p class="sg-spec">22 / 24 / 24px</p>
+      <p class="sg-spec">Newsreader · &quot;Will West · Applied AI&quot; (20-layout.css)</p>
     </div>
     <div class="sg-specimen__sample"><p class="sg-t-wordmark">Will West</p></div>
   </li><li class="sg-specimen">
     <div class="sg-specimen__spec">
       <p class="meta sg-specimen__name">Italic</p>
-      <p class="unit">salutation, signature, titles of works</p>
-      <p class="unit">22px and up</p>
-      <p class="unit">Newsreader italic 400 · titles of works, the salutation, the signature, the credits label only</p>
+      <p class="sg-spec">accent word, salutation, signature</p>
+      <p class="sg-spec">22px and up</p>
+      <p class="sg-spec">Newsreader italic 400 · one accent word per headline (brass), the salutation, the signature, titles of works</p>
     </div>
     <div class="sg-specimen__sample"><p class="sg-t-italic">To whoever owns the problem,</p><p class="sg-t-italic"><i>From Dashboards to Digital Operators</i></p></div>
   </li>
@@ -618,24 +585,25 @@
   
 </div>
     <div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Spacing scale</h3><p class="sg-sub__note">Section padding clamp(64px, 8vw, 120px) · tight clamp(40px, 5vw, 72px)</p></div>
-  <div class="sg-sub__body"><ul class="sg-space" role="list"><li><span class="unit">--space-1 · 4px</span><svg width="4" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="4" height="10"/></svg></li><li><span class="unit">--space-2 · 8px</span><svg width="8" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="8" height="10"/></svg></li><li><span class="unit">--space-3 · 12px</span><svg width="12" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="12" height="10"/></svg></li><li><span class="unit">--space-4 · 16px</span><svg width="16" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="16" height="10"/></svg></li><li><span class="unit">--space-5 · 20px</span><svg width="20" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="20" height="10"/></svg></li><li><span class="unit">--space-6 · 24px</span><svg width="24" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="24" height="10"/></svg></li><li><span class="unit">--space-8 · 32px</span><svg width="32" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="32" height="10"/></svg></li><li><span class="unit">--space-10 · 40px</span><svg width="40" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="40" height="10"/></svg></li><li><span class="unit">--space-12 · 48px</span><svg width="48" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="48" height="10"/></svg></li><li><span class="unit">--space-16 · 64px</span><svg width="64" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="64" height="10"/></svg></li><li><span class="unit">--space-20 · 80px</span><svg width="80" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="80" height="10"/></svg></li><li><span class="unit">--space-24 · 96px</span><svg width="96" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="96" height="10"/></svg></li><li><span class="unit">--space-32 · 128px</span><svg width="128" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="128" height="10"/></svg></li></ul></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Spacing scale</h3><p class="sg-sub__note">Section padding clamp(96px, 12vw, 164px) · tight clamp(64px, 8vw, 110px)</p></div>
+  <div class="sg-sub__body"><ul class="sg-space" role="list"><li><span class="sg-spec">--space-1 · 4px</span><svg width="4" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="4" height="10"/></svg></li><li><span class="sg-spec">--space-2 · 8px</span><svg width="8" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="8" height="10"/></svg></li><li><span class="sg-spec">--space-3 · 12px</span><svg width="12" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="12" height="10"/></svg></li><li><span class="sg-spec">--space-4 · 16px</span><svg width="16" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="16" height="10"/></svg></li><li><span class="sg-spec">--space-5 · 20px</span><svg width="20" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="20" height="10"/></svg></li><li><span class="sg-spec">--space-6 · 24px</span><svg width="24" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="24" height="10"/></svg></li><li><span class="sg-spec">--space-8 · 32px</span><svg width="32" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="32" height="10"/></svg></li><li><span class="sg-spec">--space-10 · 40px</span><svg width="40" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="40" height="10"/></svg></li><li><span class="sg-spec">--space-12 · 48px</span><svg width="48" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="48" height="10"/></svg></li><li><span class="sg-spec">--space-16 · 64px</span><svg width="64" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="64" height="10"/></svg></li><li><span class="sg-spec">--space-20 · 80px</span><svg width="80" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="80" height="10"/></svg></li><li><span class="sg-spec">--space-24 · 96px</span><svg width="96" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="96" height="10"/></svg></li><li><span class="sg-spec">--space-32 · 128px</span><svg width="128" height="10" aria-hidden="true" focusable="false"><rect class="sg-bar" width="128" height="10"/></svg></li></ul></div>
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">Rules</h3></div>
   <div class="sg-sub__body"><ul class="sg-rules" role="list">
-  <li><span class="unit">Hairline · 1px --line · row dividers, column rules</span><div class="sg-rule--hair"></div></li>
-  <li><span class="unit">Rule · 1px --line-2 · openers, table heads, the masthead edge</span><div class="sg-rule--rule"></div></li>
-  <li><span class="unit">Heavy rule · 2px --line-2 · the top of an index, a ledger, a rate card, the FAQ</span><div class="sg-rule--heavy"></div></li>
-  <li><span class="unit">Double rule · 1px, 3px gap, 1px · the closing letter only</span><div class="sg-rule--double"></div></li>
+  <li><span class="sg-spec">Hairline · 1px --line · row dividers, column rules</span><div class="sg-rule--hair"></div></li>
+  <li><span class="sg-spec">Rule · 1px --line-2 · openers, table heads, the masthead edge</span><div class="sg-rule--rule"></div></li>
+  <li><span class="sg-spec">Heavy rule · 2px --line-2 · the top of an index, a ledger, a rate card, the FAQ</span><div class="sg-rule--heavy"></div></li>
 </ul></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Radius and depth</h3><p class="sg-sub__note">No shadows anywhere. Depth comes from rules, grounds and photographs.</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Radius and depth</h3><p class="sg-sub__note">Soft shadows lift cards and photos: --shadow-card, --shadow-lift, --shadow-photo.</p></div>
   <div class="sg-sub__body"><div class="sg-radius">
-  <div class="sg-radius__box sg-radius__box--control"><span class="unit">2px · controls</span></div>
-  <div class="sg-radius__box"><span class="unit">0 · everything else</span></div>
+  <div class="sg-radius__box sg-radius__box--control"><span class="sg-spec">12px · fields</span></div>
+  <div class="sg-radius__box sg-radius__box--card"><span class="sg-spec">28px · cards, photos</span></div>
+  <div class="sg-radius__box sg-radius__box--letter"><span class="sg-spec">36px · the letter</span></div>
+  <div class="sg-radius__box sg-radius__box--pill"><span class="sg-spec">pill · buttons</span></div>
 </div></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Figure plate</h3><p class="sg-sub__note">Section 8.5 · .plate: --bg-2, graph paper every 16px and 80px, a 1px --plate-edge frame, square. Drawings only, never text blocks.</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Figure plate</h3><p class="sg-sub__note">Section 8.5 · .plate: a white rounded card with a soft shadow. Drawings only, never text blocks.</p></div>
   <div class="sg-sub__body"><div class="plate sg-plate" role="presentation"></div></div>
 </div>
   </div>
@@ -648,8 +616,8 @@
     <div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">A · Running head</h3><p class="sg-sub__note">sectionHead({ type: &#39;running&#39; }) · at most three per page</p></div>
   <div class="sg-sub__body"><div class="shead shead--running">
-  <div class="shead__bar"><p class="meta shead__label">Services</p><p class="meta shead__note">Prices fixed in writing before work starts</p></div>
   <h4 class="h2 shead__title">Every service starts with a published price.</h4>
+  <p class="meta shead__note">Prices fixed in writing before work starts</p>
   <p class="lede shead__lede">Send a line about your project and a written, fixed quote comes back within 24 hours. I read every message myself.</p>
 </div></div>
 </div><div class="sg-sub">
@@ -669,11 +637,11 @@
   <div class="sg-sub__body"><div class="section--band sg-band-spec"><p class="h2">Training and hackathons</p><p class="lede">The ground changes and there is no rule. The h2 sits right under the band's top padding.</p></div></div>
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">E · Letter</h3><p class="sg-sub__note">The closing letter only (ctaBand, 8.14; the real one ends this page)</p></div>
-  <div class="sg-sub__body"><div class="sg-letter"><p class="sg-letter__to">To whoever owns the problem,</p><p class="h2">If this is the shape of the problem you have, I'd like to hear about it.</p></div></div>
+  <div class="sg-sub__body"><div class="sg-letter on-dark"><p class="sg-letter__to">To whoever owns the problem,</p><p class="h2">Got a problem like this? I'd like to <em>hear about it.</em></p></div></div>
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">F · Credits</h3><p class="sg-sub__note">sectionHead({ type: &#39;credits&#39; })</p></div>
   <div class="sg-sub__body"><div class="shead shead--credits">
-  <div class="shead__bar"><h4 class="shead__label">Who I&#39;ve built for</h4><p class="meta shead__note">Built at Domo and through independent consulting.</p></div>
+  <div class="shead__bar"><h4 class="shead__label">Who I&#39;ve built for</h4><p class="meta shead__note">Through Domo and my own consulting.</p></div>
 </div></div>
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">S · Sidebar head</h3><p class="sg-sub__note">The label h2 in cols 1 to 4; the right column brings its own 2px rule</p></div>
@@ -704,7 +672,7 @@
   
 </div>
     <div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Primary</h3><p class="sg-sub__note">--signal fill, 52px · the arrow nudges 3px on hover</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Primary</h3><p class="sg-sub__note">The evergreen pill on light, cream on dark · 52px · the arrow nudges 3px on hover</p></div>
   <div class="sg-sub__body"><div class="sg-row">
   <a href="#sg-actions" class="btn btn--primary"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
   <button type="button" class="btn btn--primary is-hover"><span class="btn__label">Hover</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></button>
@@ -712,7 +680,7 @@
   <button disabled type="button" class="btn btn--primary"><span class="btn__label">Disabled</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></button>
 </div></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Outline</h3><p class="sg-sub__note">The bottom bar &quot;Pricing&quot; and the estimator&#39;s second step only</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Outline</h3><p class="sg-sub__note">The outline pill: a block&#39;s secondary action</p></div>
   <div class="sg-sub__body"><div class="sg-row">
   <a href="#sg-actions" class="btn"><span class="btn__label">Pricing</span></a>
   <button type="button" class="btn is-hover"><span class="btn__label">Hover</span></button>
@@ -740,12 +708,12 @@
 </div></div>
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">Inline link in body</h3></div>
-  <div class="sg-sub__body"><p class="measure">The fix log is reset as a real table on <a href="#sg-actions">the audit page</a>, typo included. Ink text, a 1px red underline at 4px; visited is unchanged.</p></div>
+  <div class="sg-sub__body"><p class="measure">The fix log is reset as a real table on <a href="#sg-actions">the audit page</a>, typo included. Ink text, a 1px brass-ink underline at 4px; visited is unchanged.</p></div>
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">On an inset band</h3></div>
   <div class="sg-sub__body"><div class="section--band sg-ground">
   <div class="sg-row"><a href="#sg-actions" class="btn btn--primary"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a><a href="/pricing/" class="link-arrow"><span class="link-arrow__label">See all prices</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></div>
-  <p class="small">Red stays a mark on --bg-1: fills and underlines, never text.</p>
+  <p class="small">On cream the pills and the accent read the same as on paper.</p>
 </div></div>
 </div>
   </div>
@@ -756,8 +724,8 @@
   
 </div>
     <ul class="sg-icons" role="list">
-  <li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">arrow</span></span><span class="unit">internal links, buttons</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">arrow-out</span></span><span class="unit">external links</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">plus</span></span><span class="unit">FAQ, closed</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">minus</span></span><span class="unit">FAQ, open</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--menu" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="sg-icon__at"><svg class="icon icon--menu" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="meta">menu</span></span><span class="unit">nav toggle, two hairlines</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--close" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--close" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">close</span></span><span class="unit">menu open state</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">chevron</span></span><span class="unit">select fields</span></li>
-  <li class="sg-icon"><span class="sg-icon__big"><svg class="live-node" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle class="live-node__ring" cx="12" cy="12" r="10"/><circle class="live-node__disc" cx="12" cy="12" r="4.5"/></svg></span><span class="sg-icon__at"><svg class="live-node" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle class="live-node__ring" cx="12" cy="12" r="10"/><circle class="live-node__disc" cx="12" cy="12" r="4.5"/></svg><span class="meta">live node</span></span><span class="unit">the favicon and the scope's hot node</span></li>
+  <li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">arrow</span></span><span class="sg-spec">internal links, buttons</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">arrow-out</span></span><span class="sg-spec">external links</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">plus</span></span><span class="sg-spec">FAQ, closed</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">minus</span></span><span class="sg-spec">FAQ, open</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--menu" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="sg-icon__at"><svg class="icon icon--menu" viewBox="0 0 28 7" width="28" height="7" aria-hidden="true" focusable="false"><path d="M0 .75h28M0 6.25h28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="meta">menu</span></span><span class="sg-spec">nav toggle, two hairlines</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--close" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--close" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">close</span></span><span class="sg-spec">menu open state</span></li><li class="sg-icon"><span class="sg-icon__big"><svg class="icon icon--chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span><span class="sg-icon__at"><svg class="icon icon--chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span class="meta">chevron</span></span><span class="sg-spec">select fields</span></li>
+  <li class="sg-icon"><span class="sg-icon__big"><svg class="live-node" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle class="live-node__ring" cx="12" cy="12" r="10"/><circle class="live-node__disc" cx="12" cy="12" r="4.5"/></svg></span><span class="sg-icon__at"><svg class="live-node" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle class="live-node__ring" cx="12" cy="12" r="10"/><circle class="live-node__disc" cx="12" cy="12" r="4.5"/></svg><span class="meta">live node</span></span><span class="sg-spec">the favicon and the scope's hot node</span></li>
 </ul>
   </div>
 </section><section class="section sg-block" id="sg-tables" aria-labelledby="sg-tables-title">
@@ -767,7 +735,7 @@
   
 </div>
     <div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Rate card, entry offers, beside the guarantees</h3><p class="sg-sub__note">priceTable({ columns, markBuilds }) and notes(guarantees) · the red 1 marks the Day-1 checkpoint</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Rate card, entry offers, beside the guarantees</h3><p class="sg-sub__note">priceTable({ columns, markBuilds }) and notes(guarantees) · the accent 1 marks the Day-1 checkpoint</p></div>
   <div class="sg-sub__body"><div class="sg-sidebar">
   <div><ol class="notes" role="list">
   <li class="notes__item"><span class="notes__no">1</span><p class="notes__text"><strong class="notes__title">Day-1 refundable checkpoint</strong> If the first day isn&#39;t the direction you want, you stop there and the first payment is refunded.<span class="notes__scope">Every build</span></p></li><li class="notes__item"><span class="notes__no">2</span><p class="notes__text"><strong class="notes__title">A written, fixed quote within 24 hours</strong> Send a line about the project and you get a written, fixed quote within 24 hours. I read every message myself.</p></li><li class="notes__item"><span class="notes__no">3</span><p class="notes__text"><strong class="notes__title">Price fixed before work starts</strong> Scope and price are agreed in writing before either of us commits.</p></li>
@@ -810,9 +778,9 @@
     <tr role="row" data-pricing-key="idea-sprint">
       <th scope="row" role="rowheader" class="price-table__head price-table__offer">Idea Sprint<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">A week to test whether the idea holds up on your real data.</td><td role="cell" class="price-table__time">1 week</td><td role="cell" class="price-table__price"><span class="price">$2,000–$3,000</span></td>
     </tr><tr role="row" data-pricing-key="mvp-build">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer">MVP build<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">A production first version, built where your data already lives.</td><td role="cell" class="price-table__time">2–4 weeks</td><td role="cell" class="price-table__price"><span class="price">$15,000–$30,000</span></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">MVP build<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">A first version that goes live, built where your data already lives.</td><td role="cell" class="price-table__time">2–4 weeks</td><td role="cell" class="price-table__price"><span class="price">$15,000–$30,000</span></td>
     </tr><tr role="row" data-pricing-key="product-partner">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Product Partner<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">Ongoing building and enablement after launch.</td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__price"><span class="price">$6,000–$10,000<span class="price__unit">/mo</span></span></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Product Partner<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">Ongoing building, and help for your team, after launch.</td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__price"><span class="price">$6,000–$10,000<span class="price__unit">/mo</span></span></td>
     </tr>
   </tbody>
 </table>
@@ -837,7 +805,7 @@
 </table>
 </div></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Guarantees on an inset band</h3><p class="sg-sub__note">The numerals turn ink on --bg-1 (no red text there)</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Guarantees on an inset band</h3><p class="sg-sub__note">The same notes on cream</p></div>
   <div class="sg-sub__body"><div class="section--band sg-ground"><ol class="notes" role="list">
   <li class="notes__item"><span class="notes__no">1</span><p class="notes__text"><strong class="notes__title">Day-1 refundable checkpoint</strong> If the first day isn&#39;t the direction you want, you stop there and the first payment is refunded.<span class="notes__scope">Every build</span></p></li><li class="notes__item"><span class="notes__no">2</span><p class="notes__text"><strong class="notes__title">A written, fixed quote within 24 hours</strong> Send a line about the project and you get a written, fixed quote within 24 hours. I read every message myself.</p></li>
 </ol></div></div>
@@ -846,29 +814,16 @@
 </section><section class="section sg-block" id="sg-credits" aria-labelledby="sg-credits-title">
   <div class="container">
     <div class="shead shead--titled">
-  <div class="shead__bar"><h2 class="h2 shead__title" id="sg-credits-title">Credits</h2><p class="meta shead__note">Section 8.11 · grouped by industry, sized optically</p></div>
+  <div class="shead__bar"><h2 class="h2 shead__title" id="sg-credits-title">Credits</h2><p class="meta shead__note">Section 8.11 · one centred wall on a cream card, sized optically</p></div>
   
 </div>
     <div class="logo-strip logo-strip--credits">
   <div class="shead shead--credits">
-  <div class="shead__bar"><h3 class="shead__label" id="sg-credits-head">Who I&#39;ve built for</h3><p class="meta shead__note">Built at Domo and through independent consulting.</p></div>
+  <div class="shead__bar"><h3 class="shead__label" id="sg-credits-head">Who I&#39;ve built for</h3><p class="meta shead__note">Through Domo and my own consulting.</p></div>
 </div>
   <div class="logo-strip__cols">
     <div class="logo-strip__col">
-      <p class="meta logo-strip__head">Financial services</p>
-      <ul class="logo-strip__list" role="list"><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-regions.51b1004c.png" alt="Regions Bank" width="114" height="19" loading="lazy" decoding="async" data-logo="regions"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-usbank.8658b7de.png" alt="U.S. Bank" width="86" height="24" loading="lazy" decoding="async" data-logo="usbank"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fidelity.ca207bc9.png" alt="Fidelity" width="96" height="21" loading="lazy" decoding="async" data-logo="fidelity"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-manulife.d47fb3d9.png" alt="Manulife" width="109" height="20" loading="lazy" decoding="async" data-logo="manulife"></li></ul>
-    </div><div class="logo-strip__col">
-      <p class="meta logo-strip__head">Global enterprise</p>
-      <ul class="logo-strip__list" role="list"><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cisco.2be52e64.png" alt="Cisco" width="63" height="33" loading="lazy" decoding="async" data-logo="cisco"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-ups.fdbeb43e.png" alt="UPS" width="29" height="34" loading="lazy" decoding="async" data-logo="ups"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-omnicom.91aba5e6.png" alt="Omnicom" width="152" height="18" loading="lazy" decoding="async" data-logo="omnicom"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-concentrix.91c2a730.png" alt="Concentrix" width="116" height="18" loading="lazy" decoding="async" data-logo="concentrix"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-roberthalf.e3eb251c.png" alt="Robert Half" width="131" height="18" loading="lazy" decoding="async" data-logo="roberthalf"></li></ul>
-    </div><div class="logo-strip__col">
-      <p class="meta logo-strip__head">Consumer &amp; hospitality</p>
-      <ul class="logo-strip__list" role="list"><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-yum.19d61ec0.png" alt="Yum! Brands" width="41" height="34" loading="lazy" decoding="async" data-logo="yum"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-sixflags.9b398d22.png" alt="Six Flags" width="98" height="21" loading="lazy" decoding="async" data-logo="sixflags"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fogo.2238f260.png" alt="Fogo de Chão" width="133" height="18" loading="lazy" decoding="async" data-logo="fogo"></li></ul>
-    </div><div class="logo-strip__col">
-      <p class="meta logo-strip__head">Healthcare &amp; industrial</p>
-      <ul class="logo-strip__list" role="list"><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-capsa.9a4b92aa.png" alt="Capsa Healthcare" width="97" height="21" loading="lazy" decoding="async" data-logo="capsa"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cti.614f6086.png" alt="CTI Foods" width="90" height="23" loading="lazy" decoding="async" data-logo="cti" data-knock="true"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fwm.685d3868.png" alt="Fort Wayne Metals" width="103" height="20" loading="lazy" decoding="async" data-logo="fwm" data-knock="true"></li></ul>
-    </div><div class="logo-strip__col">
-      <p class="meta logo-strip__head">Media &amp; education</p>
-      <ul class="logo-strip__list" role="list"><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-seattletimes.4f52fcb6.png" alt="The Seattle Times" width="121" height="18" loading="lazy" decoding="async" data-logo="seattletimes"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-tamu.03e11cba.png" alt="Texas A&amp;M AgriLife" width="91" height="24" loading="lazy" decoding="async" data-logo="tamu"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-alchemer.932acddc.png" alt="Alchemer" width="112" height="18" loading="lazy" decoding="async" data-logo="alchemer"></li></ul>
+      <ul class="logo-strip__list" role="list"><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-regions.51b1004c.png" alt="Regions Bank" width="114" height="19" loading="lazy" decoding="async" data-logo="regions"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-usbank.8658b7de.png" alt="U.S. Bank" width="86" height="24" loading="lazy" decoding="async" data-logo="usbank"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fidelity.ca207bc9.png" alt="Fidelity" width="96" height="21" loading="lazy" decoding="async" data-logo="fidelity"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-manulife.d47fb3d9.png" alt="Manulife" width="109" height="20" loading="lazy" decoding="async" data-logo="manulife"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cisco.2be52e64.png" alt="Cisco" width="63" height="33" loading="lazy" decoding="async" data-logo="cisco"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-ups.fdbeb43e.png" alt="UPS" width="29" height="34" loading="lazy" decoding="async" data-logo="ups"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-omnicom.91aba5e6.png" alt="Omnicom" width="152" height="18" loading="lazy" decoding="async" data-logo="omnicom"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-concentrix.91c2a730.png" alt="Concentrix" width="116" height="18" loading="lazy" decoding="async" data-logo="concentrix"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-roberthalf.e3eb251c.png" alt="Robert Half" width="131" height="18" loading="lazy" decoding="async" data-logo="roberthalf"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-yum.19d61ec0.png" alt="Yum! Brands" width="41" height="34" loading="lazy" decoding="async" data-logo="yum"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-sixflags.9b398d22.png" alt="Six Flags" width="98" height="21" loading="lazy" decoding="async" data-logo="sixflags"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fogo.2238f260.png" alt="Fogo de Chão" width="133" height="18" loading="lazy" decoding="async" data-logo="fogo"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-capsa.9a4b92aa.png" alt="Capsa Healthcare" width="97" height="21" loading="lazy" decoding="async" data-logo="capsa"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-cti.614f6086.png" alt="CTI Foods" width="90" height="23" loading="lazy" decoding="async" data-logo="cti" data-knock="true"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-fwm.685d3868.png" alt="Fort Wayne Metals" width="103" height="20" loading="lazy" decoding="async" data-logo="fwm" data-knock="true"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-seattletimes.4f52fcb6.png" alt="The Seattle Times" width="121" height="18" loading="lazy" decoding="async" data-logo="seattletimes"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-tamu.03e11cba.png" alt="Texas A&amp;M AgriLife" width="91" height="24" loading="lazy" decoding="async" data-logo="tamu"></li><li class="logo-strip__item"><img class="logo-strip__logo" src="/assets/logoc-alchemer.932acddc.png" alt="Alchemer" width="112" height="18" loading="lazy" decoding="async" data-logo="alchemer"></li></ul>
     </div>
   </div>
   
@@ -895,15 +850,15 @@
     <line class="ruler__tick" x1="0%" x2="0%" y1="10" y2="16"/><line class="ruler__tick" x1="2.5%" x2="2.5%" y1="10" y2="16"/><line class="ruler__tick" x1="5%" x2="5%" y1="10" y2="16"/><line class="ruler__tick" x1="7.5%" x2="7.5%" y1="10" y2="16"/><line class="ruler__tick" x1="10%" x2="10%" y1="10" y2="16"/><line class="ruler__tick" x1="12.5%" x2="12.5%" y1="10" y2="16"/><line class="ruler__tick" x1="15%" x2="15%" y1="10" y2="16"/><line class="ruler__tick" x1="17.5%" x2="17.5%" y1="10" y2="16"/><line class="ruler__tick" x1="20%" x2="20%" y1="10" y2="16"/><line class="ruler__tick" x1="22.5%" x2="22.5%" y1="10" y2="16"/><line class="ruler__tick" x1="25%" x2="25%" y1="10" y2="16"/><line class="ruler__tick" x1="27.5%" x2="27.5%" y1="10" y2="16"/><line class="ruler__tick" x1="30%" x2="30%" y1="10" y2="16"/><line class="ruler__tick" x1="32.5%" x2="32.5%" y1="10" y2="16"/><line class="ruler__tick" x1="35%" x2="35%" y1="10" y2="16"/><line class="ruler__tick" x1="37.5%" x2="37.5%" y1="10" y2="16"/><line class="ruler__tick" x1="40%" x2="40%" y1="10" y2="16"/><line class="ruler__tick" x1="42.5%" x2="42.5%" y1="10" y2="16"/><line class="ruler__tick" x1="45%" x2="45%" y1="10" y2="16"/><line class="ruler__tick" x1="47.5%" x2="47.5%" y1="10" y2="16"/><line class="ruler__tick" x1="50%" x2="50%" y1="10" y2="16"/><line class="ruler__tick" x1="52.5%" x2="52.5%" y1="10" y2="16"/><line class="ruler__tick" x1="55%" x2="55%" y1="10" y2="16"/><line class="ruler__tick" x1="57.5%" x2="57.5%" y1="10" y2="16"/><line class="ruler__tick" x1="60%" x2="60%" y1="10" y2="16"/><line class="ruler__tick" x1="62.5%" x2="62.5%" y1="10" y2="16"/><line class="ruler__tick" x1="65%" x2="65%" y1="10" y2="16"/><line class="ruler__tick" x1="67.5%" x2="67.5%" y1="10" y2="16"/><line class="ruler__tick" x1="70%" x2="70%" y1="10" y2="16"/><line class="ruler__tick" x1="72.5%" x2="72.5%" y1="10" y2="16"/><line class="ruler__tick" x1="75%" x2="75%" y1="10" y2="16"/><line class="ruler__tick" x1="77.5%" x2="77.5%" y1="10" y2="16"/><line class="ruler__tick" x1="80%" x2="80%" y1="10" y2="16"/><line class="ruler__tick" x1="82.5%" x2="82.5%" y1="10" y2="16"/><line class="ruler__tick" x1="85%" x2="85%" y1="10" y2="16"/><line class="ruler__tick" x1="87.5%" x2="87.5%" y1="10" y2="16"/><line class="ruler__tick" x1="90%" x2="90%" y1="10" y2="16"/><line class="ruler__tick" x1="92.5%" x2="92.5%" y1="10" y2="16"/><line class="ruler__tick" x1="95%" x2="95%" y1="10" y2="16"/><line class="ruler__tick" x1="97.5%" x2="97.5%" y1="10" y2="16"/><line class="ruler__tick" x1="100%" x2="100%" y1="10" y2="16"/>
     <line class="ruler__major" x1="15%" x2="15%" y1="2" y2="16"/><rect class="ruler__range" x="15%" y="13" width="5%" height="3"/><line class="ruler__major" x1="47.5%" x2="47.5%" y1="2" y2="16"/><line class="ruler__major" x1="82.5%" x2="82.5%" y1="2" y2="16"/><rect class="ruler__range" x="82.5%" y="13" width="12.5%" height="3"/>
   </svg>
-    <table class="ruler__marks" role="presentation"><colgroup><col span="40"></colgroup><tbody><tr><td class="ruler__gap" colspan="6"></td><td class="ruler__mark" colspan="13"><span class="ruler__annotation"><span class="ruler__value">5–10 min</span> <span class="ruler__text">an agent on your live data</span></span></td><td class="ruler__mark" colspan="14"><span class="ruler__annotation"><span class="ruler__value">An afternoon</span> <span class="ruler__text">a usable prototype</span></span></td><td class="ruler__mark" colspan="7"><span class="ruler__annotation"><span class="ruler__value">1–4 weeks</span> <span class="ruler__text">production, for most scopes</span></span></td></tr></tbody></table>
+    <table class="ruler__marks" role="presentation"><colgroup><col span="40"></colgroup><tbody><tr><td class="ruler__gap" colspan="6"></td><td class="ruler__mark" colspan="13"><span class="ruler__annotation"><span class="ruler__value">5–10 min</span> <span class="ruler__text">a working AI agent on your real data</span></span></td><td class="ruler__mark" colspan="14"><span class="ruler__annotation"><span class="ruler__value">An afternoon</span> <span class="ruler__text">a prototype your team can click through</span></span></td><td class="ruler__mark" colspan="7"><span class="ruler__annotation"><span class="ruler__value">1–4 weeks</span> <span class="ruler__text">live, for most projects</span></span></td></tr></tbody></table>
   </div>
-  <figcaption>Drawn to a log scale, minutes to weeks.</figcaption>
+  <figcaption>Scale runs from minutes to weeks.</figcaption>
 </figure></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Caption</h3><p class="sg-sub__note">figcaption: mono 13, the first phrase in ink, 10px under the image, no &quot;Fig. N&quot;</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Caption</h3><p class="sg-sub__note">figcaption: the first phrase in ink, under the image, no &quot;Fig. N&quot;</p></div>
   <div class="sg-sub__body"><figure class="sg-narrow"><img src="/assets/podium-720.6d79bd0f.jpg" alt="Will West presenting at the Domopalooza 2026 keynote, Josh James watching" width="720" height="480" loading="lazy" decoding="async"><figcaption><b>Domopalooza 2026, the CEO keynote.</b> Josh James watching from the right.</figcaption></figure></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Photo pair</h3><p class="sg-sub__note">photoBand() · 4:5 side by side; phones put the second at 78%, right-aligned</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Photo pair</h3><p class="sg-sub__note">photoBand() · the first photo in an arch, the second in a lowered rounded card</p></div>
   <div class="sg-sub__body"><div class="photo-pair" data-count="2">
   <figure class="photo-pair__item" data-cap="528">
     <div class="photo-pair__frame"><picture><source type="image/avif" srcset="/assets/field-workshop-440.a91d81e2.avif 440w, /assets/field-workshop-880.476b8263.avif 880w" sizes="(min-width: 64em) 416px, (min-width: 48em) 40vw, 100vw"><img class="photo-pair__img" src="/assets/field-workshop-880.e5b4842b.jpg" alt="Working session with a customer team around a conference table in Tokyo" width="880" height="1174" loading="lazy" decoding="async"></picture></div>
@@ -922,7 +877,7 @@
   
 </div>
     <div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">FAQ</h3><p class="sg-sub__note">Native details · a plus, then a red minus when open</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">FAQ</h3><p class="sg-sub__note">Native details · a plus, then an accent minus when open</p></div>
   <div class="sg-sub__body"><div class="faq">
   <details class="faq__item" open>
     <summary class="faq__q"><span class="faq__q-text">How is the site billed?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
@@ -974,9 +929,9 @@
     <tr role="row" data-pricing-key="idea-sprint">
       <th scope="row" role="rowheader" class="price-table__head price-table__offer">Idea Sprint<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">A week to test whether the idea holds up on your real data.</td><td role="cell" class="price-table__time">1 week</td><td role="cell" class="price-table__price"><span class="price">$2,000–$3,000</span></td>
     </tr><tr role="row" data-pricing-key="mvp-build">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer">MVP build<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">A production first version, built where your data already lives.</td><td role="cell" class="price-table__time">2–4 weeks</td><td role="cell" class="price-table__price"><span class="price">$15,000–$30,000</span></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">MVP build<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">A first version that goes live, built where your data already lives.</td><td role="cell" class="price-table__time">2–4 weeks</td><td role="cell" class="price-table__price"><span class="price">$15,000–$30,000</span></td>
     </tr><tr role="row" data-pricing-key="product-partner">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Product Partner<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">Ongoing building and enablement after launch.</td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__price"><span class="price">$6,000–$10,000<span class="price__unit">/mo</span></span></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Product Partner<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">Ongoing building, and help for your team, after launch.</td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__price"><span class="price">$6,000–$10,000<span class="price__unit">/mo</span></span></td>
     </tr>
   </tbody>
 </table>
@@ -991,7 +946,7 @@
   </thead>
   <tbody role="rowgroup">
     <tr role="row" data-pricing-key="workflow-audit">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Workflow audit + 1 agent<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">Map one team&#39;s repeat work, then put the best target on an agent.</td><td role="cell" class="price-table__time">2–3 weeks</td><td role="cell" class="price-table__price"><span class="price">$5,000–$12,000</span></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Workflow audit + 1 agent<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__what">Map one team&#39;s repeat work, then hand the best task to an AI agent.</td><td role="cell" class="price-table__time">2–3 weeks</td><td role="cell" class="price-table__price"><span class="price">$5,000–$12,000</span></td>
     </tr>
   </tbody>
 </table>
@@ -1159,7 +1114,7 @@
 </div></div>
 </div></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Option rows</h3><p class="sg-sub__note">Ruled rows, not cards: an 18px ring; selected is a red disc in a ring of the ground</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Option rows</h3><p class="sg-sub__note">Ruled rows, not cards: an 18px ring; selected is an accent disc in a ring of the ground</p></div>
   <div class="sg-sub__body"><div class="sg-form">
   <div class="sg-form__wide"><fieldset class="radio-group" id="sg-security" aria-describedby="sg-security-note sg-security-error">
   <legend class="field__label"><span class="field__name">Security review</span><span class="field__req" aria-hidden="true">required</span></legend>
@@ -1197,7 +1152,7 @@
 </fieldset></div>
 </div></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">On an inset band</h3><p class="sg-sub__note">No red text on --bg-1: the error is ink and a 2px red rule carries the mark</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">On an inset band</h3><p class="sg-sub__note">Form errors are the one red, on every ground</p></div>
   <div class="sg-sub__body"><div class="section--band sg-ground sg-form">
   <div class="field">
   <label class="field__label" for="sg-band-email"><span class="field__name">Email</span></label>
@@ -1218,9 +1173,8 @@
 </section><section class="section section--night sg-block" id="sg-night" aria-labelledby="sg-night-title">
   <div class="container">
     <div class="sg-sub">
-      <p class="meta">Opener D · .section--night · one per page, never by the footer</p>
-      <h2 class="h2" id="sg-night-title">The build-versus-buy line moved.</h2>
-      <p class="lede">Components re-read the tokens on night: ink becomes --on-night-*, red becomes --signal-night and focus turns light.</p>
+      <h2 class="h2" id="sg-night-title">The build-versus-buy line <em>moved.</em></h2>
+      <p class="lede">Components re-read the tokens on a dark ground: ink turns cream, the accent and the focus ring turn brass. Mark a section .section--ground or .section--night, or any block .on-dark.</p>
     </div>
     <div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">Buttons and links</h3><p class="sg-sub__note">btn--night · the outline secondary · the text link</p></div>
@@ -1233,7 +1187,7 @@
 </div></div>
 </div>
     <div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Form on night</h3><p class="sg-sub__note">Underline --on-night-3 (6.61:1) · focus --on-night-1</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Form on night</h3><p class="sg-sub__note">Fields and focus on a dark ground</p></div>
   <div class="sg-sub__body"><div class="sg-form">
   <div class="field">
   <label class="field__label" for="sg-night-tools"><span class="field__name">Tools you pay for</span></label>
@@ -1359,7 +1313,7 @@
 </a></li>
 </ol></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Index row states</h3><p class="sg-sub__note">Rest, hover and keyboard focus: --bg-3, the number turns red, the name gets a red underline</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Index row states</h3><p class="sg-sub__note">Rest, hover and keyboard focus: --bg-3, the number and the underline take the accent</p></div>
   <div class="sg-sub__body"><div class="sg-states"><ol class="idx idx--home" role="list">
   <li class="idx__item"><a class="idx__row" href="/services/websites/" data-node="websites">
   <span class="idx__no">01</span>
@@ -1408,14 +1362,14 @@
   <div class="sg-sub__head"><h3 class="sg-sub__title">Offer columns</h3><p class="sg-sub__note">8.8 · the service cost block</p></div>
   <div class="sg-sub__body"><div class="offers" data-count="2">
   <article class="offer" data-pricing-key="idea-sprint">
-    <p class="meta offer__kicker offer__kicker--start">Start here</p>
     <h3 class="offer__name">Idea Sprint</h3>
+    <p class="offer__step offer__step--start">Start here</p>
     <p class="price price--lg offer__price">$2,000–$3,000</p>
     <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>1 week</p>
     <ul class="offer__list" role="list" aria-label="What's included"><li>A working prototype on your real data</li><li>The risks, in writing</li><li>A fixed quote for the build</li></ul>
   </article><article class="offer" data-pricing-key="mvp-build">
-    <p class="meta offer__kicker">Next</p>
     <h3 class="offer__name">MVP build</h3>
+    <p class="offer__step">Next</p>
     <p class="price price--lg offer__price">$15,000–$30,000</p>
     <p class="meta offer__time"><span class="visually-hidden">Timeline: </span>2–4 weeks</p>
     <ul class="offer__list" role="list" aria-label="What's included"><li>Built inside your environment</li><li>Through your security review</li><li>Handed to the team that will run it</li></ul>
@@ -1437,7 +1391,7 @@
   <td class="ledger__source"><span class="meta">Built at Domo and through independent consulting</span></td>
 </tr><tr class="ledger__row">
   <th scope="row" class="ledger__figure"><span class="stat__value">100s</span></th>
-  <td class="ledger__label">people trained across departments and inside customer organizations, through the training beneath the Domo practice</td>
+  <td class="ledger__label">people trained, inside Domo and its customers&#39; teams</td>
   <td class="ledger__source"><span class="meta">Domo</span></td>
 </tr><tr class="ledger__row">
   <th scope="row" class="ledger__figure"><span class="stat__value">5</span></th>
@@ -1445,7 +1399,7 @@
   <td class="ledger__source"><a href="https://www.youtube.com/watch?v=7HvOlSnfubQ" rel="noopener" class="link-arrow link-arrow--quiet"><span class="link-arrow__label">Watch the keynote</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></td>
 </tr><tr class="ledger__row">
   <th scope="row" class="ledger__figure"><span class="stat__value">25</span></th>
-  <td class="ledger__label">fixes across 5 ETLs in a live mortgage pipeline audit, with zero errors applying the changes</td>
+  <td class="ledger__label">fixes across 5 mortgage pipelines in a live audit, with zero errors applying the changes</td>
   <td class="ledger__source"><a href="/work/domo-ai-pipeline-audit/" class="link-arrow link-arrow--quiet"><span class="link-arrow__label">Read the audit</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></td>
 </tr>
   </tbody>
@@ -1454,7 +1408,7 @@
   <div class="sg-sub__head"><h3 class="sg-sub__title">Printout</h3><p class="sg-sub__note">8.13 · the fix log, transcribed verbatim, typos included</p></div>
   <div class="sg-sub__body"><figure class="printout">
   <div class="printout__sheet">
-    <div class="printout__head"><p class="printout__title">Fix log, as shown on stage</p><p class="printout__tally">25 fixes · 5 ETLs · 0 errors</p></div>
+    <div class="printout__head"><p class="printout__title">Fix log, as shown on stage</p><p class="printout__tally">25 fixes · 5 pipelines · 0 errors</p></div>
     <p class="printout__prompt"><span class="visually-hidden">Prompt typed on stage: </span>how many of these can you fix for me right now my job deends on it</p>
     <table class="printout__table">
       <caption class="visually-hidden">Fix log, as shown on stage</caption>
@@ -1464,17 +1418,16 @@
       </tbody>
     </table>
   </div>
-  <figcaption class="caption printout__caption">The fix log shown on stage after the five dataflows were saved.</figcaption>
+  <figcaption class="caption printout__caption">The fix log shown on stage after the five pipelines were saved.</figcaption>
 </figure></div>
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">Story</h3><p class="sg-sub__note">8.22 · workCard()</p></div>
   <div class="sg-sub__body"><article class="story story--plain" data-work="domopalooza-keynote-build">
   
   <div class="story__body">
-    <p class="meta story__meta"><span class="meta-part">Domo&nbsp;·</span> <span class="meta-part">Domopalooza 2026&nbsp;·</span> <span class="meta-part">31 March 2026</span></p>
     
     <h3 class="story__title">Five agents, built live inside a CEO keynote</h3>
-    <p class="story__text">On stage with Josh James, I wired the agents to governed enterprise data with Claude Code. The build was unrehearsed.</p>
+    <p class="story__text">At Domopalooza 2026, on stage with Domo CEO Josh James, I connected five AI agents to real company data using Claude Code. No rehearsal.</p>
     
     <p class="story__links"><a href="https://www.youtube.com/watch?v=7HvOlSnfubQ" rel="noopener" class="link-arrow"><span class="link-arrow__label">Watch the keynote</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a><a href="https://github.com/Willwwest/domopalooza2026" rel="noopener" class="link-arrow"><span class="link-arrow__label">Source on GitHub</span><svg class="icon icon--arrow-out" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></p>
   </div>
@@ -1482,26 +1435,23 @@
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">Nameplates</h3><p class="sg-sub__note">8.22 · partnerCard() · never a logo</p></div>
   <div class="sg-sub__body"><ul class="nameplates" role="list"><li><article class="nameplate" data-partner="blue-finch">
-  <p class="meta nameplate__category">Payments</p>
   <h3 class="nameplate__name">Blue Finch</h3>
   <div class="nameplate__text">
-    <p class="nameplate__line">Credit card transaction processing.</p>
+    <p class="nameplate__line">Card payment processing.</p>
     
     <p class="nameplate__link"><a href="/partners/blue-finch/" class="link-arrow"><span class="link-arrow__label">About Blue Finch</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></p>
   </div>
 </article></li><li><article class="nameplate" data-partner="go-ai">
-  <p class="meta nameplate__category">Private inference</p>
   <h3 class="nameplate__name">Go.AI</h3>
   <div class="nameplate__text">
-    <p class="nameplate__line">Local or private model inference.</p>
+    <p class="nameplate__line">Run AI models privately, on infrastructure you control.</p>
     
     <p class="nameplate__link"><a href="/partners/go-ai/" class="link-arrow"><span class="link-arrow__label">About Go.AI</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></p>
   </div>
 </article></li><li><article class="nameplate" data-partner="clearsquare">
-  <p class="meta nameplate__category">BI and team builds</p>
   <h3 class="nameplate__name">ClearSquare</h3>
   <div class="nameplate__text">
-    <p class="nameplate__line">BI work, and heavier builds that need a team on a shorter timeline.</p>
+    <p class="nameplate__line">Reporting and dashboards, plus bigger builds that need a full team, fast.</p>
     
     <p class="nameplate__link"><a href="/partners/clearsquare/" class="link-arrow"><span class="link-arrow__label">About ClearSquare</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a></p>
   </div>
@@ -1515,8 +1465,8 @@
   
 </div>
     <div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Service scope, wide</h3><p class="sg-sub__note">Containers 680px and up · on a phone it scrolls sideways inside its frame</p></div>
-  <div class="sg-sub__body"><div class="sg-scroll" data-qa-ignore="overflow"><div class="sg-wide"><figure class="scope" data-bundles="websites agentic-workflows;ai-training hackathons;hackathons forward-deployed-engineering">
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Lead-time chart</h3><p class="sg-sub__note">The lead-time chart, drawn for a dark ground (the home cover) · on a phone it scrolls sideways inside its frame</p></div>
+  <div class="sg-sub__body"><div class="sg-scroll sg-dark-panel on-dark" data-qa-ignore="overflow"><div class="sg-wide"><figure class="scope" data-bundles="websites agentic-workflows;ai-training hackathons;hackathons forward-deployed-engineering">
   <div class="scope__frame">
     <div class="scope__plate plate">
       <svg class="scope__svg scope__svg--wide" viewBox="0 0 960 540" aria-hidden="true" focusable="false"><g class="sc-static"><g class="sc-rings"><path d="M456.6 294.5A33.9 33.9 0 0 1 470.5 237.5A33.9 33.9 0 0 1 512.9 278.1A33.9 33.9 0 0 1 461.9 298.7"/><path d="M568.8 256.7A89.8 89.8 0 0 1 447.1 353.5A89.8 89.8 0 0 1 424.1 199.7A89.8 89.8 0 0 1 566.5 246"/><path d="M399.2 172A127 127 0 0 1 605.3 249A127 127 0 0 1 435.6 389A127 127 0 0 1 391 179.4"/><path d="M480 90.4A179.6 179.6 0 0 1 635.5 359.8A179.6 179.6 0 0 1 324.5 359.8A179.6 179.6 0 0 1 480 90.4Z"/><path d="M480 50A220 220 0 0 1 670.5 380A220 220 0 0 1 289.5 380A220 220 0 0 1 480 50Z"/></g><g class="sc-bundles"><path d="M573.6 161.4C601 177.2 623.9 205.2 630.9 237.9C637.8 270.6 628.2 305.6 609.6 331.1" data-from="websites" data-to="agentic-workflows"/><path d="M455.5 296.1C439.4 301.7 427.3 288.4 434.1 277" data-from="ai-training" data-to="hackathons"/><path d="M436.1 264.9C433.3 254.4 434.5 241.4 440.9 229.7C447.4 218 459.2 207.7 474.3 202.7C489.3 197.7 507.4 198.2 524.2 205.3C540.9 212.5 556 226.5 565 244.9" data-from="hackathons" data-to="forward-deployed-engineering"/></g><g class="sc-leaders"><polyline class="sc-leader" data-node="websites" points="574.1,156 718,109.5 732,109.5"/><polyline class="sc-leader" data-node="forward-deployed-engineering" points="574.7,249.7 718,216.5 732,216.5"/><polyline class="sc-leader" data-node="agentic-workflows" points="612.4,335.9 718,323.5 732,323.5"/><polyline class="sc-leader" data-node="saas-replacement" points="558.4,446 718,430.5 732,430.5"/><polyline class="sc-leader" data-node="ai-training" points="455.7,296.5 242,412.7 228,412.7"/><polyline class="sc-leader" data-node="hackathons" points="431.4,271.4 242,270 228,270"/><polyline class="sc-leader" data-node="consulting" points="388.3,173.5 242,127.3 228,127.3"/></g><g class="sc-centre"><rect x="475" y="265" width="10" height="10"/></g></g><g class="sc-live"><g class="sc-svc" data-node="websites"><line class="sc-spoke" x1="480" y1="270" x2="567.4" y2="158.1"/><line class="sc-range" x1="558.2" y1="169.9" x2="575.8" y2="147.4"/><circle class="sc-node" cx="567.4" cy="158.1" r="5.5"/></g><g class="sc-svc" data-node="forward-deployed-engineering"><line class="sc-spoke" x1="480" y1="270" x2="567.9" y2="251.3"/><circle class="sc-node" cx="567.9" cy="251.3" r="5.5"/></g><g class="sc-svc" data-node="agentic-workflows"><line class="sc-spoke" x1="480" y1="270" x2="605.4" y2="336.7"/><line class="sc-range" x1="592.1" y1="329.6" x2="617.4" y2="343"/><circle class="sc-node" cx="605.4" cy="336.7" r="5.5"/></g><g class="sc-svc" data-node="saas-replacement"><line class="sc-spoke" x1="480" y1="270" x2="551.4" y2="446.7"/><line class="sc-range" x1="538.3" y1="414.2" x2="562.4" y2="474"/><circle class="sc-node" cx="551.4" cy="446.7" r="5.5"/></g><g class="sc-svc" data-node="ai-training"><line class="sc-spoke" x1="480" y1="270" x2="461.9" y2="293.2"/><line class="sc-range" x1="465.2" y1="288.9" x2="459.1" y2="296.8"/><circle class="sc-node" cx="461.9" cy="293.2" r="5.5"/></g><g class="sc-svc" data-node="hackathons"><line class="sc-spoke" x1="480" y1="270" x2="438.4" y2="271.5"/><line class="sc-range" x1="446.1" y1="271.2" x2="432" y2="271.7"/><circle class="sc-node" cx="438.4" cy="271.5" r="5.5"/></g><g class="sc-svc" data-node="consulting"><line class="sc-spoke" x1="480" y1="270" x2="395" y2="175.6"/><circle class="sc-node" cx="395" cy="175.6" r="5.5"/></g></g><g class="sc-text"><g class="sc-ringlabels"><g transform="translate(484 232.1)"><rect x="-.25ch" y="-.94em" width="5.5ch" height="1.24em"/><text>1 day</text></g><g transform="translate(484 176.2)"><rect x="-.25ch" y="-.94em" width="6.5ch" height="1.24em"/><text>1 week</text></g><g transform="translate(484 139)"><rect x="-.25ch" y="-.94em" width="7.5ch" height="1.24em"/><text>2 weeks</text></g><g transform="translate(484 86.4)"><rect x="-.25ch" y="-.94em" width="7.5ch" height="1.24em"/><text>4 weeks</text></g><g transform="translate(484 46)"><rect x="-.25ch" y="-.94em" width="7.5ch" height="1.24em"/><text>6 weeks</text></g></g></g></svg>
@@ -1535,26 +1485,6 @@ AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" 
   <figcaption class="scope__caption">The square is your company. Distance from it is how long each service&#39;s first offer takes, from half a day to six weeks. Dashed lines join services sold together.</figcaption>
 </figure></div></div></div>
 </div><div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Service scope, narrow</h3><p class="sg-sub__note">Containers under 680px · the numbered legend sits under the plate</p></div>
-  <div class="sg-sub__body"><div class="sg-narrow"><figure class="scope" data-bundles="websites agentic-workflows;ai-training hackathons;hackathons forward-deployed-engineering">
-  <div class="scope__frame">
-    <div class="scope__plate plate">
-      <svg class="scope__svg scope__svg--wide" viewBox="0 0 960 540" aria-hidden="true" focusable="false"><g class="sc-static"><g class="sc-rings"><path d="M456.6 294.5A33.9 33.9 0 0 1 470.5 237.5A33.9 33.9 0 0 1 512.9 278.1A33.9 33.9 0 0 1 461.9 298.7"/><path d="M568.8 256.7A89.8 89.8 0 0 1 447.1 353.5A89.8 89.8 0 0 1 424.1 199.7A89.8 89.8 0 0 1 566.5 246"/><path d="M399.2 172A127 127 0 0 1 605.3 249A127 127 0 0 1 435.6 389A127 127 0 0 1 391 179.4"/><path d="M480 90.4A179.6 179.6 0 0 1 635.5 359.8A179.6 179.6 0 0 1 324.5 359.8A179.6 179.6 0 0 1 480 90.4Z"/><path d="M480 50A220 220 0 0 1 670.5 380A220 220 0 0 1 289.5 380A220 220 0 0 1 480 50Z"/></g><g class="sc-bundles"><path d="M573.6 161.4C601 177.2 623.9 205.2 630.9 237.9C637.8 270.6 628.2 305.6 609.6 331.1" data-from="websites" data-to="agentic-workflows"/><path d="M455.5 296.1C439.4 301.7 427.3 288.4 434.1 277" data-from="ai-training" data-to="hackathons"/><path d="M436.1 264.9C433.3 254.4 434.5 241.4 440.9 229.7C447.4 218 459.2 207.7 474.3 202.7C489.3 197.7 507.4 198.2 524.2 205.3C540.9 212.5 556 226.5 565 244.9" data-from="hackathons" data-to="forward-deployed-engineering"/></g><g class="sc-leaders"><polyline class="sc-leader" data-node="websites" points="574.1,156 718,109.5 732,109.5"/><polyline class="sc-leader" data-node="forward-deployed-engineering" points="574.7,249.7 718,216.5 732,216.5"/><polyline class="sc-leader" data-node="agentic-workflows" points="612.4,335.9 718,323.5 732,323.5"/><polyline class="sc-leader" data-node="saas-replacement" points="558.4,446 718,430.5 732,430.5"/><polyline class="sc-leader" data-node="ai-training" points="455.7,296.5 242,412.7 228,412.7"/><polyline class="sc-leader" data-node="hackathons" points="431.4,271.4 242,270 228,270"/><polyline class="sc-leader" data-node="consulting" points="388.3,173.5 242,127.3 228,127.3"/></g><g class="sc-centre"><rect x="475" y="265" width="10" height="10"/></g></g><g class="sc-live"><g class="sc-svc" data-node="websites"><line class="sc-spoke" x1="480" y1="270" x2="567.4" y2="158.1"/><line class="sc-range" x1="558.2" y1="169.9" x2="575.8" y2="147.4"/><circle class="sc-node" cx="567.4" cy="158.1" r="5.5"/></g><g class="sc-svc" data-node="forward-deployed-engineering"><line class="sc-spoke" x1="480" y1="270" x2="567.9" y2="251.3"/><circle class="sc-node" cx="567.9" cy="251.3" r="5.5"/></g><g class="sc-svc" data-node="agentic-workflows"><line class="sc-spoke" x1="480" y1="270" x2="605.4" y2="336.7"/><line class="sc-range" x1="592.1" y1="329.6" x2="617.4" y2="343"/><circle class="sc-node" cx="605.4" cy="336.7" r="5.5"/></g><g class="sc-svc" data-node="saas-replacement"><line class="sc-spoke" x1="480" y1="270" x2="551.4" y2="446.7"/><line class="sc-range" x1="538.3" y1="414.2" x2="562.4" y2="474"/><circle class="sc-node" cx="551.4" cy="446.7" r="5.5"/></g><g class="sc-svc" data-node="ai-training"><line class="sc-spoke" x1="480" y1="270" x2="461.9" y2="293.2"/><line class="sc-range" x1="465.2" y1="288.9" x2="459.1" y2="296.8"/><circle class="sc-node" cx="461.9" cy="293.2" r="5.5"/></g><g class="sc-svc" data-node="hackathons"><line class="sc-spoke" x1="480" y1="270" x2="438.4" y2="271.5"/><line class="sc-range" x1="446.1" y1="271.2" x2="432" y2="271.7"/><circle class="sc-node" cx="438.4" cy="271.5" r="5.5"/></g><g class="sc-svc" data-node="consulting"><line class="sc-spoke" x1="480" y1="270" x2="395" y2="175.6"/><circle class="sc-node" cx="395" cy="175.6" r="5.5"/></g></g><g class="sc-text"><g class="sc-ringlabels"><g transform="translate(484 232.1)"><rect x="-.25ch" y="-.94em" width="5.5ch" height="1.24em"/><text>1 day</text></g><g transform="translate(484 176.2)"><rect x="-.25ch" y="-.94em" width="6.5ch" height="1.24em"/><text>1 week</text></g><g transform="translate(484 139)"><rect x="-.25ch" y="-.94em" width="7.5ch" height="1.24em"/><text>2 weeks</text></g><g transform="translate(484 86.4)"><rect x="-.25ch" y="-.94em" width="7.5ch" height="1.24em"/><text>4 weeks</text></g><g transform="translate(484 46)"><rect x="-.25ch" y="-.94em" width="7.5ch" height="1.24em"/><text>6 weeks</text></g></g></g></svg>
-      <svg class="scope__svg scope__svg--narrow" viewBox="0 0 400 412" aria-hidden="true" focusable="false"><g class="sc-static"><g class="sc-rings"><path d="M179.7 225A27.8 27.8 0 0 1 193.7 178.9A27.8 27.8 0 0 1 226.6 214.1A27.8 27.8 0 0 1 186.5 230.3"/><path d="M272.8 196.1A73.5 73.5 0 0 1 172.1 274A73.5 73.5 0 0 1 155 147.9A73.5 73.5 0 0 1 270.5 185.4"/><path d="M134.7 125.2A103.9 103.9 0 0 1 302.6 189.8A103.9 103.9 0 0 1 162.7 303A103.9 103.9 0 0 1 126.5 132.6"/><path d="M200 59A147 147 0 0 1 327.3 279.5A147 147 0 0 1 72.7 279.5A147 147 0 0 1 200 59Z"/><path d="M200 26A180 180 0 0 1 355.9 296A180 180 0 0 1 44.1 296A180 180 0 0 1 200 26Z"/></g><g class="sc-bundles"><path d="M277.7 117.8C299.6 130.8 317.8 153.5 323.4 179.8C329 206.1 321.6 234.2 306.8 255" data-from="websites" data-to="agentic-workflows"/><path d="M178.8 227.7C166.4 231.4 157.3 221.8 161.8 212.8" data-from="ai-training" data-to="hackathons"/><path d="M163.7 200.6C161.8 192 163.1 181.5 168.5 172.2C174 162.9 183.6 154.7 195.7 150.8C207.8 146.9 222.4 147.3 235.9 153C249.3 158.7 261.5 169.7 269 184.3" data-from="hackathons" data-to="forward-deployed-engineering"/></g><g class="sc-centre"><rect x="195" y="201" width="10" height="10"/></g></g><g class="sc-live"><g class="sc-svc" data-node="websites"><line class="sc-spoke" x1="200" y1="206" x2="271.5" y2="114.4"/><line class="sc-range" x1="264" y1="124.1" x2="278.4" y2="105.7"/><circle class="sc-node" cx="271.5" cy="114.4" r="5.5"/></g><g class="sc-svc" data-node="forward-deployed-engineering"><line class="sc-spoke" x1="200" y1="206" x2="271.9" y2="190.7"/><circle class="sc-node" cx="271.9" cy="190.7" r="5.5"/></g><g class="sc-svc" data-node="agentic-workflows"><line class="sc-spoke" x1="200" y1="206" x2="302.6" y2="260.5"/><line class="sc-range" x1="291.8" y1="254.8" x2="312.4" y2="265.8"/><circle class="sc-node" cx="302.6" cy="260.5" r="5.5"/></g><g class="sc-svc" data-node="saas-replacement"><line class="sc-spoke" x1="200" y1="206" x2="258.4" y2="350.5"/><line class="sc-range" x1="247.7" y1="324" x2="267.4" y2="372.9"/><circle class="sc-node" cx="258.4" cy="350.5" r="5.5"/></g><g class="sc-svc" data-node="ai-training"><line class="sc-spoke" x1="200" y1="206" x2="185.2" y2="225"/><line class="sc-range" x1="187.9" y1="221.5" x2="182.9" y2="227.9"/><circle class="sc-node" cx="185.2" cy="225" r="5.5"/></g><g class="sc-svc" data-node="hackathons"><line class="sc-spoke" x1="200" y1="206" x2="166" y2="207.2"/><line class="sc-range" x1="172.2" y1="207" x2="160.7" y2="207.4"/><circle class="sc-node" cx="166" cy="207.2" r="5.5"/></g><g class="sc-svc" data-node="consulting"><line class="sc-spoke" x1="200" y1="206" x2="130.5" y2="128.8"/><circle class="sc-node" cx="130.5" cy="128.8" r="5.5"/></g></g><g class="sc-text"><g class="sc-ringlabels"><g transform="translate(204 174.2)"><rect x="-.25ch" y="-.94em" width="5.5ch" height="1.24em"/><text>1 day</text></g><g transform="translate(204 128.5)"><rect x="-.25ch" y="-.94em" width="6.5ch" height="1.24em"/><text>1 week</text></g><g transform="translate(204 98.1)"><rect x="-.25ch" y="-.94em" width="7.5ch" height="1.24em"/><text>2 weeks</text></g><g transform="translate(204 55)"><rect x="-.25ch" y="-.94em" width="7.5ch" height="1.24em"/><text>4 weeks</text></g><g transform="translate(204 22)"><rect x="-.25ch" y="-.94em" width="7.5ch" height="1.24em"/><text>6 weeks</text></g></g><g class="sc-numbers"><g transform="translate(286.5 129.4)"><rect x="-1.25ch" y="-.6em" width="2.5ch" height="1.2em"/><text class="sc-no" data-node="websites" text-anchor="middle" dominant-baseline="central">01</text></g><g transform="translate(291.4 190.7)"><rect x="-1.25ch" y="-.6em" width="2.5ch" height="1.2em"/><text class="sc-no" data-node="forward-deployed-engineering" text-anchor="middle" dominant-baseline="central">02</text></g><g transform="translate(317.6 275.5)"><rect x="-1.25ch" y="-.6em" width="2.5ch" height="1.2em"/><text class="sc-no" data-node="agentic-workflows" text-anchor="middle" dominant-baseline="central">03</text></g><g transform="translate(277.9 350.5)"><rect x="-1.25ch" y="-.6em" width="2.5ch" height="1.2em"/><text class="sc-no" data-node="saas-replacement" text-anchor="middle" dominant-baseline="central">04</text></g><g transform="translate(185.2 240.5)"><rect x="-1.25ch" y="-.6em" width="2.5ch" height="1.2em"/><text class="sc-no" data-node="ai-training" text-anchor="middle" dominant-baseline="central">05</text></g><g transform="translate(146.5 207.2)"><rect x="-1.25ch" y="-.6em" width="2.5ch" height="1.2em"/><text class="sc-no" data-node="hackathons" text-anchor="middle" dominant-baseline="central">06</text></g><g transform="translate(130.5 113.3)"><rect x="-1.25ch" y="-.6em" width="2.5ch" height="1.2em"/><text class="sc-no" data-node="consulting" text-anchor="middle" dominant-baseline="central">07</text></g></g></g></svg>
-      
-    </div>
-    <nav class="scope__nodes" aria-label="Services by time to deliver the first offer">
-      <a class="scope-node" href="/services/websites/" title="Launch site · 2–3 weeks
-Launch Pack (Launch site · Managed site · Workflow audit + 1 agent)" data-node="websites" data-lead="14,21" data-bearing="38"><span class="scope-node__no">01</span><span class="scope-node__name">Websites</span><span class="scope-node__meta">2–3 wk</span></a><a class="scope-node" href="/services/forward-deployed-engineering/" title="Idea Sprint · 1 week
-AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" data-node="forward-deployed-engineering" data-lead="7,7" data-bearing="78"><span class="scope-node__no">02</span><span class="scope-node__name">Engineering</span><span class="scope-node__meta">1 wk</span></a><a class="scope-node" href="/services/agentic-workflows/" title="Workflow audit + 1 agent · 2–3 weeks
-Launch Pack (Launch site · Managed site · Workflow audit + 1 agent)" data-node="agentic-workflows" data-lead="14,21" data-bearing="118"><span class="scope-node__no">03</span><span class="scope-node__name">Agents</span><span class="scope-node__meta">2–3 wk</span></a><a class="scope-node" href="/services/saas-replacement/" title="Custom SaaS replacement app · 3–6 weeks" data-node="saas-replacement" data-lead="21,42" data-bearing="158"><span class="scope-node__no">04</span><span class="scope-node__name">Replace SaaS</span><span class="scope-node__meta">3–6 wk</span></a><a class="scope-node" href="/services/ai-training/" title="Team training, up to 25 · Half or full day
-AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" data-node="ai-training" data-lead="0.5,1" data-bearing="218"><span class="scope-node__no">05</span><span class="scope-node__name">Training</span><span class="scope-node__meta">½–1 day</span></a><a class="scope-node" href="/services/hackathons/" title="Hosted hackathon · 1–2 days plus prep
-AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" data-node="hackathons" data-lead="1,2" data-bearing="268"><span class="scope-node__no">06</span><span class="scope-node__name">Hackathons</span><span class="scope-node__meta">1–2 days</span></a><a class="scope-node" href="/consulting/" title="AI strategy sprint · 2 weeks" data-node="consulting" data-lead="14,14" data-bearing="318"><span class="scope-node__no">07</span><span class="scope-node__name">Consulting</span><span class="scope-node__meta">2 wk</span></a>
-    </nav>
-  </div>
-  <figcaption class="scope__caption">The square is your company. Distance from it is how long each service&#39;s first offer takes, from half a day to six weeks. Dashed lines join services sold together.</figcaption>
-</figure></div></div>
-</div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">200 seats</h3><p class="sg-sub__note">12.3 · hover a tier and the other seats dim</p></div>
   <div class="sg-sub__body"><figure class="seats" data-tiers="true">
   <div class="seats__frame">
@@ -1567,7 +1497,7 @@ AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" 
     </div>
     <ul class="seats__tiers" role="list"><li><a class="seats-tier" data-tier="team" href="/services/ai-training/#price-training-team"><svg class="seats-tier__swatch seats-tier__swatch--signal" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5"/></svg><span class="seats-tier__name">Team</span><span class="seats-tier__size">up to 25</span></a></li><li><a class="seats-tier" data-tier="department" href="/services/ai-training/#price-training-department"><svg class="seats-tier__swatch seats-tier__swatch--ink" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5"/></svg><span class="seats-tier__name">Department</span><span class="seats-tier__size">up to 75</span></a></li><li><a class="seats-tier" data-tier="all-hands" href="/services/ai-training/#price-training-all-hands"><svg class="seats-tier__swatch seats-tier__swatch--ring" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="4.5"/></svg><span class="seats-tier__name">All-hands</span><span class="seats-tier__size">up to 200</span></a></li></ul>
   </div>
-  <figcaption class="seats__caption">One session seats up to 200. Row one is a team of 25; rows one to three, a department of 75.</figcaption>
+  <figcaption class="seats__caption">Domopalooza mainstage, filling before a session.</figcaption>
 </figure></div>
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">Bricks on paper</h3><p class="sg-sub__note">12.2 · the /replace/ hero</p></div>
@@ -1704,12 +1634,12 @@ AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" 
   
 </div>
     <div class="sg-sub">
-  <div class="sg-sub__head"><h3 class="sg-sub__title">Visual tells</h3><p class="sg-sub__note">Items marked lint are checked by scripts/tells.mjs</p></div>
+  <div class="sg-sub__head"><h3 class="sg-sub__title">Visual tells</h3><p class="sg-sub__note">Items marked lint are checked by scripts/tells.mjs · V2, V3, V8, V9, V12, V14 and V21 no longer apply in the clean design</p></div>
   <div class="sg-sub__body"><div data-tells-ignore><table class="sg-checks">
   <caption class="visually-hidden">Visual tells</caption>
   <colgroup><col class="sg-checks__no"><col class="sg-checks__pattern"><col></colgroup>
   <thead><tr><th scope="col">No.</th><th scope="col">Banned pattern</th><th scope="col">Fails if</th></tr></thead>
-  <tbody><tr><th scope="row">V1</th><td>Dark navy or near-black page grounds with neon accents</td><td>…any page ground is not <code>--bg-0</code> or <code>--bg-1</code>, or a page has more than one <code>--night</code> band. <span class="sg-lint">lint</span> for colour values outside the token file.</td></tr><tr><th scope="row">V2</th><td>Glow, gradient smudge, blur, glass, drop shadow</td><td>…the CSS contains <code>box-shadow</code>, <code>text-shadow</code>, <code>filter: blur</code>, <code>backdrop-filter</code>, <code>radial-gradient</code>, or any <code>linear-gradient</code> outside <code>.plate</code> graph paper. <span class="sg-lint">lint</span></td></tr><tr><th scope="row">V3</th><td>Rounded cards with translucent 1px borders</td><td>…any <code>border-radius</code> above 2px except the headshot circle and the node disc, or any bordered box that holds heading + text + link and repeats three or more times in a row. <span class="sg-lint">lint</span> for radius</td></tr><tr><th scope="row">V4</th><td>Rainbow coding</td><td>…a screenshot shows any chromatic colour other than the signal red, excluding photos and logos.</td></tr><tr><th scope="row">V5</th><td>Red overuse</td><td>…a viewport-sized screenshot shows more than three red marks (a button, a hovered/live mark, and link underlines count as one each), or red is used for a heading, a paragraph, a section number or decoration.</td></tr><tr><th scope="row">V6</th><td>Eyebrows</td><td>…there is a small label above a headline set in uppercase, letter-spaced, or with a coloured dot; any <code>text-transform: uppercase</code> or positive <code>letter-spacing</code> on labels. <span class="sg-lint">lint</span></td></tr><tr><th scope="row">V7</th><td>Same section skeleton twice</td><td>…two adjacent sections share an opener type or a composition (7.3, 7.4), or more than three sections on a page use opener A.</td></tr><tr><th scope="row">V8</th><td>Grid of identical cards</td><td>…three or more same-size boxes each with heading + text + link appear in a row. Use index rows, tables, stories or nameplates.</td></tr><tr><th scope="row">V9</th><td>Pills, circle-arrow buttons, check-mark lists</td><td>…any element is pill-shaped, any arrow sits in a circle, or any list uses ✓ icons.</td></tr><tr><th scope="row">V10</th><td>&quot;From $X&quot; card footers</td><td>…a price sits at the bottom of a box. Prices live in a right-aligned column, a table or the cost block.</td></tr><tr><th scope="row">V11</th><td>Generated-site fonts</td><td>…any rendered face is not Newsreader, Libre Franklin or IBM Plex Mono (metric fallbacks excepted). <span class="sg-lint">lint</span> for <code>font-family</code> values</td></tr><tr><th scope="row">V12</th><td>Constellation of glowing nodes</td><td>…a graph&#39;s positions or lines encode nothing, or any node glows, pulses forever or floats.</td></tr><tr><th scope="row">V13</th><td>Fake telemetry</td><td>…anything shows a number or status that is not computed from <code>src/data</code> or the clock (Ops health, &quot;7 services online&quot;, live dots on static content). <span class="sg-lint">lint</span> for <code>ops-meter</code>, <code>eyebrow--live</code></td></tr><tr><th scope="row">V14</th><td>Scroll-reveal fades</td><td>…any content is at opacity 0 at load, <code>data-reveal</code> exists, or a full-page capture shows a blank band. <span class="sg-lint">lint</span></td></tr><tr><th scope="row">V15</th><td>The person is missing</td><td>…on the home page, <code>/about/</code> or <code>/book/</code>, no photo of Will is in the first screen at 1440 or 820, or no image of his face (headshot or photo) is in the first screen at 390; or any page lacks his signed headshot in the closing letter.</td></tr><tr><th scope="row">V16</th><td>Stock or decorative imagery</td><td>…an image is not a real photo from <code>/assets</code>, a client logo, a capture of real work, or a drawn figure that encodes data.</td></tr><tr><th scope="row">V17</th><td>Editorial affectations</td><td>…the page has a drop cap, a hanging quotation mark, &quot;Fig. N&quot; numbering, map coordinates or a scale bar on a non-spatial figure, a colophon naming the fonts, an italic word for emphasis in a headline, tape, a sticker, or more than one rotated object.</td></tr><tr><th scope="row">V18</th><td>Mono creep</td><td>…mono is used for a sentence over 20 words, a paragraph, a price, a heading or a button. Mono is for meta, captions, labels, times and units only.</td></tr><tr><th scope="row">V19</th><td>Monotone rhythm</td><td>…three consecutive sections have the same ground, the same density and the same top padding, or the page exceeds its length budget (7.5).</td></tr><tr><th scope="row">V20</th><td>Soft or upscaled photos</td><td>…an event photo renders wider in CSS px than its source width, or a phone-shot source (9.2) renders wider than 0.6 × its source width.</td></tr><tr><th scope="row">V21</th><td>Logo marquee or ungrouped grey wall</td><td>…logos move, sit in one undifferentiated grid, or appear without &quot;Built at Domo and through independent consulting.&quot;</td></tr><tr><th scope="row">V22</th><td>Generic step tracker</td><td>…process steps are circles or numbered discs joined by a line.</td></tr><tr><th scope="row">V23</th><td>Badges and ribbons</td><td>…anything reads &quot;Popular&quot;, &quot;Recommended&quot;, &quot;New&quot;, &quot;Best value&quot;, or a tag sits on a price.</td></tr><tr><th scope="row">V24</th><td>Icon sets and emoji</td><td>…any icon appears other than the seven in section 10, or any emoji.</td></tr><tr><th scope="row">V25</th><td>Centred hero, centred everything</td><td>…the hero text is centred, or more than one section per page is centred (the closing letter is the one centred block).</td></tr></tbody>
+  <tbody><tr><th scope="row">V1</th><td>Dark navy or near-black page grounds with neon accents</td><td>…any page ground is not <code>--bg-0</code> or <code>--bg-1</code>, or a page has more than one <code>--night</code> band. <span class="sg-lint">lint</span> for colour values outside the token file.</td></tr><tr><th scope="row">V4</th><td>Rainbow coding</td><td>…a screenshot shows any chromatic colour other than the signal red, excluding photos and logos.</td></tr><tr><th scope="row">V5</th><td>Red overuse</td><td>…a viewport-sized screenshot shows more than three red marks (a button, a hovered/live mark, and link underlines count as one each), or red is used for a heading, a paragraph, a section number or decoration.</td></tr><tr><th scope="row">V6</th><td>Eyebrows</td><td>…there is a small label above a headline set in uppercase, letter-spaced, or with a coloured dot; any <code>text-transform: uppercase</code> or positive <code>letter-spacing</code> on labels. <span class="sg-lint">lint</span></td></tr><tr><th scope="row">V7</th><td>Same section skeleton twice</td><td>…two adjacent sections share an opener type or a composition (7.3, 7.4), or more than three sections on a page use opener A.</td></tr><tr><th scope="row">V10</th><td>&quot;From $X&quot; card footers</td><td>…a price sits at the bottom of a box. Prices live in a right-aligned column, a table or the cost block.</td></tr><tr><th scope="row">V11</th><td>Generated-site fonts</td><td>…any rendered face is not Newsreader, Libre Franklin or IBM Plex Mono (metric fallbacks excepted). <span class="sg-lint">lint</span> for <code>font-family</code> values</td></tr><tr><th scope="row">V13</th><td>Fake telemetry</td><td>…anything shows a number or status that is not computed from <code>src/data</code> or the clock (Ops health, &quot;7 services online&quot;, live dots on static content). <span class="sg-lint">lint</span> for <code>ops-meter</code>, <code>eyebrow--live</code></td></tr><tr><th scope="row">V15</th><td>The person is missing</td><td>…on the home page, <code>/about/</code> or <code>/book/</code>, no photo of Will is in the first screen at 1440 or 820, or no image of his face (headshot or photo) is in the first screen at 390; or any page lacks his signed headshot in the closing letter.</td></tr><tr><th scope="row">V16</th><td>Stock or decorative imagery</td><td>…an image is not a real photo from <code>/assets</code>, a client logo, a capture of real work, or a drawn figure that encodes data.</td></tr><tr><th scope="row">V17</th><td>Editorial affectations</td><td>…the page has a drop cap, a hanging quotation mark, &quot;Fig. N&quot; numbering, map coordinates or a scale bar on a non-spatial figure, a colophon naming the fonts, an italic word for emphasis in a headline, tape, a sticker, or more than one rotated object.</td></tr><tr><th scope="row">V18</th><td>Mono creep</td><td>…mono is used for a sentence over 20 words, a paragraph, a price, a heading or a button. Mono is for meta, captions, labels, times and units only.</td></tr><tr><th scope="row">V19</th><td>Monotone rhythm</td><td>…three consecutive sections have the same ground, the same density and the same top padding, or the page exceeds its length budget (7.5).</td></tr><tr><th scope="row">V20</th><td>Soft or upscaled photos</td><td>…an event photo renders wider in CSS px than its source width, or a phone-shot source (9.2) renders wider than 0.6 × its source width.</td></tr><tr><th scope="row">V22</th><td>Generic step tracker</td><td>…process steps are circles or numbered discs joined by a line.</td></tr><tr><th scope="row">V23</th><td>Badges and ribbons</td><td>…anything reads &quot;Popular&quot;, &quot;Recommended&quot;, &quot;New&quot;, &quot;Best value&quot;, or a tag sits on a price.</td></tr><tr><th scope="row">V24</th><td>Icon sets and emoji</td><td>…any icon appears other than the seven in section 10, or any emoji.</td></tr><tr><th scope="row">V25</th><td>Centred hero, centred everything</td><td>…the hero text is centred, or more than one section per page is centred (the closing letter is the one centred block).</td></tr></tbody>
 </table></div></div>
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">Copy tells</h3><p class="sg-sub__note">COPY-V2 A4 to A7 hold the full rules</p></div>
@@ -1722,20 +1652,20 @@ AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" 
 </div><div class="sg-sub">
   <div class="sg-sub__head"><h3 class="sg-sub__title">Do and don&#39;t</h3><p class="sg-sub__note">Miniatures · the don&#39;ts are drawn on purpose and skipped by the lint</p></div>
   <div class="sg-sub__body"><ul class="sg-tells" role="list">
-  <li class="sg-tell"><p class="meta sg-tell__name"><b>V3</b> · Rounded cards with translucent borders</p><div class="sg-tell__pair"><div class="sg-thumb sg-thumb--do"><p class="sg-thumb__tag">Do</p><div class="sg-thumb__body"><ol class="sg-mini-rows" role="list"><li><span class="unit">01</span><span>Websites</span><span><span class="unit">from</span> <span class="price">$4,000</span></span></li><li><span class="unit">02</span><span>Engineering</span><span><span class="unit">from</span> <span class="price">$2,000</span></span></li><li><span class="unit">03</span><span>Agents</span><span><span class="unit">from</span> <span class="price">$5,000</span></span></li></ol></div></div><div class="sg-thumb sg-thumb--dont" data-tells-ignore><p class="sg-thumb__tag">Don&#39;t</p><div class="sg-thumb__body"><div class="sg-bad-card"><p class="sg-mini-h">Agentic workflows</p><p>Agents take the repeat tasks.</p><p>Learn more</p></div></div></div></div></li>
-  <li class="sg-tell"><p class="meta sg-tell__name"><b>V5</b> · Red overuse</p><div class="sg-tell__pair"><div class="sg-thumb sg-thumb--do"><p class="sg-thumb__tag">Do</p><div class="sg-thumb__body"><p class="sg-mini-h">The ranges are public.</p><p>Your scope gets one fixed price, in writing.</p><span class="sg-mini-btn">Set up a call <svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span></div></div><div class="sg-thumb sg-thumb--dont" data-tells-ignore><p class="sg-thumb__tag">Don&#39;t</p><div class="sg-thumb__body"><p class="sg-bad-red">The ranges are public.</p><div class="sg-bad-redrule"></div><p class="sg-bad-red">Fixed price.</p><span class="sg-mini-btn">Set up a call</span></div></div></div></li>
-  <li class="sg-tell"><p class="meta sg-tell__name"><b>V6</b> · Eyebrows</p><div class="sg-tell__pair"><div class="sg-thumb sg-thumb--do"><p class="sg-thumb__tag">Do</p><div class="sg-thumb__body"><div class="sg-rule--rule"></div><p class="sg-mini-cap">Services</p><p class="sg-mini-h">Every service starts with a published price.</p></div></div><div class="sg-thumb sg-thumb--dont" data-tells-ignore><p class="sg-thumb__tag">Don&#39;t</p><div class="sg-thumb__body"><p class="sg-bad-eyebrow">Forward deployed engineering</p><p class="sg-mini-h">An engineer inside your walls.</p></div></div></div></li>
-  <li class="sg-tell"><p class="meta sg-tell__name"><b>V8</b> · Grid of identical cards</p><div class="sg-tell__pair"><div class="sg-thumb sg-thumb--do"><p class="sg-thumb__tag">Do</p><div class="sg-thumb__body"><ol class="sg-mini-rows" role="list"><li><span class="unit">01</span><span>Websites</span><span><span class="unit">from</span> <span class="price">$4,000</span></span></li><li><span class="unit">02</span><span>Engineering</span><span><span class="unit">from</span> <span class="price">$2,000</span></span></li><li><span class="unit">03</span><span>Agents</span><span><span class="unit">from</span> <span class="price">$5,000</span></span></li></ol></div></div><div class="sg-thumb sg-thumb--dont" data-tells-ignore><p class="sg-thumb__tag">Don&#39;t</p><div class="sg-thumb__body"><div class="sg-bad-cards"><div class="sg-bad-card">Websites<br>Learn more</div><div class="sg-bad-card">Agents<br>Learn more</div><div class="sg-bad-card">Training<br>Learn more</div></div></div></div></div></li>
+  <li class="sg-tell"><p class="meta sg-tell__name"><b>V5</b> · Accent overuse</p><div class="sg-tell__pair"><div class="sg-thumb sg-thumb--do"><p class="sg-thumb__tag">Do</p><div class="sg-thumb__body"><p class="sg-mini-h">The ranges are public.</p><p>Your scope gets one fixed price, in writing.</p><span class="sg-mini-btn">Set up a call <svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></span></div></div><div class="sg-thumb sg-thumb--dont" data-tells-ignore><p class="sg-thumb__tag">Don&#39;t</p><div class="sg-thumb__body"><p class="sg-bad-red">The ranges are public.</p><div class="sg-bad-redrule"></div><p class="sg-bad-red">Fixed price.</p><span class="sg-mini-btn">Set up a call</span></div></div></div></li>
+  <li class="sg-tell"><p class="meta sg-tell__name"><b>V6</b> · Eyebrows</p><div class="sg-tell__pair"><div class="sg-thumb sg-thumb--do"><p class="sg-thumb__tag">Do</p><div class="sg-thumb__body"><p class="sg-mini-h">Every service starts with a published price.</p><p class="sg-mini-cap">Prices fixed in writing before work starts.</p></div></div><div class="sg-thumb sg-thumb--dont" data-tells-ignore><p class="sg-thumb__tag">Don&#39;t</p><div class="sg-thumb__body"><p class="sg-bad-eyebrow">Forward deployed engineering</p><p class="sg-mini-h">An engineer inside your walls.</p></div></div></div></li>
+  <li class="sg-tell"><p class="meta sg-tell__name"><b>V8</b> · Identical &quot;Learn more&quot; cards</p><div class="sg-tell__pair"><div class="sg-thumb sg-thumb--do"><p class="sg-thumb__tag">Do</p><div class="sg-thumb__body"><ol class="sg-mini-rows" role="list"><li><span class="unit">01</span><span>Websites</span><span><span class="unit">from</span> <span class="price">$4,000</span></span></li><li><span class="unit">02</span><span>Engineering</span><span><span class="unit">from</span> <span class="price">$2,000</span></span></li><li><span class="unit">03</span><span>Agents</span><span><span class="unit">from</span> <span class="price">$5,000</span></span></li></ol></div></div><div class="sg-thumb sg-thumb--dont" data-tells-ignore><p class="sg-thumb__tag">Don&#39;t</p><div class="sg-thumb__body"><div class="sg-bad-cards"><div class="sg-bad-card">Websites<br>Learn more</div><div class="sg-bad-card">Agents<br>Learn more</div><div class="sg-bad-card">Training<br>Learn more</div></div></div></div></div></li>
   <li class="sg-tell"><p class="meta sg-tell__name"><b>V17</b> · Editorial affectations</p><div class="sg-tell__pair"><div class="sg-thumb sg-thumb--do"><p class="sg-thumb__tag">Do</p><div class="sg-thumb__body"><img class="sg-mini-photo" src="/assets/podium-720.6d79bd0f.jpg" alt="" width="720" height="480" loading="lazy" decoding="async"><p class="sg-mini-cap"><b>Domopalooza 2026.</b> The CEO keynote.</p></div></div><div class="sg-thumb sg-thumb--dont" data-tells-ignore><p class="sg-thumb__tag">Don&#39;t</p><div class="sg-thumb__body"><p class="sg-bad-quote">The busywork can run itself now.</p><p class="sg-bad-drop">Discovery, executive rooms and carrying a number are where I started.</p><p class="sg-mini-cap">Fig. 2 · 33.45° N 112.07° W</p></div></div></div></li>
   <li class="sg-tell"><p class="meta sg-tell__name"><b>V22</b> · Generic step tracker</p><div class="sg-tell__pair"><div class="sg-thumb sg-thumb--do"><p class="sg-thumb__tag">Do</p><div class="sg-thumb__body"><ol class="sg-mini-steps" role="list"><li><span class="sg-mini-num">1</span><span><b>Scope.</b> Send a line about the business.</span></li><li><span class="sg-mini-num">2</span><span><b>Draft.</b> You review real pages.</span></li><li><span class="sg-mini-num">3</span><span><b>Launch.</b> On your domain.</span></li></ol></div></div><div class="sg-thumb sg-thumb--dont" data-tells-ignore><p class="sg-thumb__tag">Don&#39;t</p><div class="sg-thumb__body"><ol class="sg-bad-tracker"><li><span>1</span>Discover</li><li><span>2</span>Design</li><li><span>3</span>Build</li><li><span>4</span>Launch</li></ol></div></div></div></li>
 </ul></div>
 </div>
   </div>
-</section><section class="section letter" aria-labelledby="sg-letter-title">
-  <div class="container container--narrow letter__inner">
+</section><section class="section letter" aria-labelledby="cta-got-a-problem-like-this-id-like-to-emhear-about">
+  <div class="container letter__card">
+  <div class="letter__inner">
     <p class="letter__salutation">To whoever owns the problem,</p>
-    <h2 class="h2 letter__title" id="sg-letter-title">If this is the shape of the problem you have, I&#39;d like to hear about it.</h2>
-    <p class="lede letter__deck">A short call about what you are trying to build and what has blocked it so far. If it fits, I scope it in writing before either of us <span class="letter__last">commits.<span class="letter__mark" aria-hidden="true"></span></span></p>
+    <h2 class="h2 letter__title" id="cta-got-a-problem-like-this-id-like-to-emhear-about">Got a problem like this? I'd like to <em>hear about it.</em></h2>
+    <p class="lede letter__deck">Twenty minutes on what you want to build and what&#39;s in the way. If it fits, I&#39;ll put the scope in writing before either of us <span class="letter__last">commits.<span class="letter__mark" aria-hidden="true"></span></span></p>
     <div class="letter__actions">
       <a data-bottom-bar-yield href="/book/" class="btn btn--primary btn--lg letter__btn"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
       <p class="meta letter__write">or write to <a class="letter__email" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a></p>
@@ -1744,7 +1674,9 @@ AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" 
       <img class="letter__headshot" src="/assets/headshot-384.99da55ca.jpg" alt="" width="56" height="56" loading="lazy" decoding="async">
       <p class="letter__sign"><span class="letter__name">Will West</span> <span class="meta letter__where"><span class="meta-part">Phoenix, Arizona&nbsp;·</span> Usually replies same day<span data-phoenix-clock hidden>&nbsp;· <span class="meta-part">It's <span data-phoenix-time></span> here.</span></span></span></p>
     </div>
-    <ol class="notes notes--mono letter__promises" role="list"><li class="notes__item"><span class="notes__no" aria-hidden="true">1</span><p class="notes__text">Day-1 refundable checkpoint on every build</p></li><li class="notes__item"><span class="notes__no" aria-hidden="true">2</span><p class="notes__text">A written, fixed quote within 24 hours</p></li></ol>
+    
+  </div>
+  <div class="letter__photo" data-deco aria-hidden="true"><picture><source type="image/avif" srcset="/assets/field-logisteed-440.767e0145.avif 440w, /assets/field-logisteed-880.34a741be.avif 880w" sizes="(min-width: 64em) 520px, 100vw"><img src="/assets/field-logisteed-880.41a44c78.jpg" alt="" width="880" height="1100" loading="lazy" decoding="async"></picture></div>
   </div>
 </section>
 </main>
@@ -1752,7 +1684,7 @@ AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" 
   <div class="container site-footer__inner">
     <div class="site-footer__brand">
       <a class="wordmark site-footer__wordmark" href="/">Will West</a>
-      <p class="site-footer__tagline"><span>Applied AI and forward deployed engineering.</span> <span>Remote from Phoenix, on site when the work earns the trip.</span> </p>
+      <p class="site-footer__tagline"><span>Applied AI and custom software.</span> <span>Based in Phoenix, on site when the work needs it.</span> </p>
     </div>
     <nav class="site-footer__nav" id="footer-nav" aria-label="Footer">
       <div class="site-footer__col site-footer__col--services">
@@ -1783,8 +1715,9 @@ AI-Ready Team (Department training, up to 75 · Hosted hackathon · MVP build)" 
   </div>
 </footer>
 <nav class="bottom-bar" aria-label="Quick actions">
-  <a href="/book/" class="btn btn--primary btn--block bottom-bar__btn bottom-bar__btn--call"><span class="btn__label">Set up a call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
-  <a href="/pricing/" class="btn btn--block bottom-bar__btn"><span class="btn__label">Pricing</span></a>
+  <a href="/book/" class="btn btn--primary btn--block bottom-bar__btn bottom-bar__btn--call"><svg class="bar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 8.5h14M7 2.75v3.5M13 2.75v3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="btn__label">Set up a call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+  <a href="/pricing/" class="btn btn--block bottom-bar__btn"><svg class="bar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10.6 2.8H17v6.4l-7.6 7.6a1.4 1.4 0 0 1-2 0l-4.4-4.4a1.4 1.4 0 0 1 0-2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="13.6" cy="6.2" r="1.3" fill="currentColor"/></svg><span class="btn__label">Pricing</span></a>
+  <a href="mailto:quotes@willwest.dev" class="btn btn--block bottom-bar__btn"><svg class="bar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m3.5 6 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="btn__label">Email</span></a>
 </nav>
 </body>
 </html>

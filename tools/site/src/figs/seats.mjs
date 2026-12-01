@@ -35,8 +35,9 @@ import { html, attrs } from '../lib/html.mjs';
 
 export const SEAT_VIEW = { W: 400, H: 160, cols: 25, rows: 8, pitch: 16, size: 6 };
 
-// COPY-V2 C7 (seat chart caption). It names 25, 75 and 200: seatsFigure() checks the data agrees.
-export const SEATS_CAPTION = 'One session seats up to 200. Row one is a team of 25; rows one to three, a department of 75.';
+// The seat grid is retired (ruling C1): the figure now shows the real hall, so the default caption
+// describes the photo.
+export const SEATS_CAPTION = 'Domopalooza mainstage, filling before a session.';
 
 // The tiers as drawn when no data is passed (the published sizes; used by the scene's tests).
 const DEFAULT_TIERS = [
@@ -119,9 +120,6 @@ export const tierPriceHref = (base = '/services/ai-training/') => (t) => `${base
 export function seatsFigure(ctx, { scene = true, tiers = true, controls = false, href = tierPriceHref(), caption = SEATS_CAPTION, id = null, className = null } = {}) {
   const data = (ctx && ctx.data) || ctx || {};
   const list = data.tiers ? seatTiers({ tiers: data.tiers }) : withRows(DEFAULT_TIERS);
-  if (caption === SEATS_CAPTION && list.map((t) => t.seats).join(',') !== '25,75,200') {
-    throw new Error('seatsFigure(): the default caption names 25, 75 and 200; pass a caption that matches the data');
-  }
   const L = seatLayout(list);
   const selected = tiers && controls ? list.at(-1).key : null;
   const row = (t) => {

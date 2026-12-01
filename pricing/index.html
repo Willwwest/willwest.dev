@@ -15,14 +15,15 @@
 <meta property="og:url" content="https://willwest.dev/pricing/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#F4F4F1">
+<meta name="theme-color" content="#13221D">
 <meta name="color-scheme" content="light">
 <meta name="generator" content="willwest.dev/tools/site">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; fill=&#39;%23F4F4F1&#39;/%3E%3Ccircle cx=&#39;32&#39; cy=&#39;32&#39; r=&#39;22&#39; fill=&#39;none&#39; stroke=&#39;%2314161A&#39; stroke-width=&#39;1.5&#39;/%3E%3Ccircle cx=&#39;47.56&#39; cy=&#39;16.44&#39; r=&#39;7&#39; fill=&#39;%23CC2E1A&#39;/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 64 64&#39;%3E%3Crect width=&#39;64&#39; height=&#39;64&#39; rx=&#39;16&#39; fill=&#39;%2313221D&#39;/%3E%3Ctext x=&#39;32&#39; y=&#39;44&#39; text-anchor=&#39;middle&#39; font-family=&#39;Georgia&#39; font-style=&#39;italic&#39; font-size=&#39;34&#39; fill=&#39;%23D7B47A&#39;%3EW%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/libre-franklin-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.a336ba6b9c.css">
-<script type="module" src="/assets/site/site.ef6cb753a7.js"></script>
+<link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-italic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site/site.b9b2e8891c.css">
+<script type="module" src="/assets/site/site.7e9359209f.js"></script>
 </head>
 <body >
 <a class="skip-link" href="#main">Skip to content</a>
@@ -36,7 +37,7 @@
   <div class="container site-header__inner">
     <div class="site-header__brand">
       <a class="wordmark" href="/">Will West</a>
-      <span class="site-header__note">Applied AI · Phoenix</span>
+      <span class="site-header__note">Applied AI</span>
     </div>
     <nav class="site-nav" aria-label="Main">
       <ul class="site-nav__list">
@@ -50,7 +51,7 @@
 </header>
 <div class="mobile-menu" id="mobile-menu" hidden>
   <nav class="container mobile-menu__inner" aria-labelledby="mobile-menu-title">
-    <p class="mobile-menu__title" id="mobile-menu-title">Contents</p>
+    <p class="mobile-menu__title visually-hidden" id="mobile-menu-title">Contents</p>
     <ul class="mobile-menu__list">
       <li><a class="mobile-menu__link" href="/services/">Services</a></li><li><a class="mobile-menu__link" href="/work/">Work</a></li><li><a class="mobile-menu__link" href="/replace/">Replace SaaS</a></li><li><a class="mobile-menu__link" href="/partners/">Partners</a></li><li><a class="mobile-menu__link" href="/pricing/" aria-current="page">Pricing</a></li><li><a class="mobile-menu__link" href="/about/">About</a></li>
     </ul>
@@ -62,19 +63,26 @@
   </nav>
 </div>
 <main id="main" tabindex="-1">
-<div class="prc-hero">
-    <div class="container grid--12 prc-hero__grid">
+<section class="prc-hero hero-under on-dark" aria-labelledby="pricing-title">
+    <div class="container prc-hero__grid">
       <header class="prc-hero__intro">
-        <p class="meta">Pricing</p>
-        <h1 class="h1">Every price on one page</h1>
-        <p class="lede">Choose a service to see what the price covers and how long the work takes.</p>
-        <div class="cluster cluster--stack-xs prc-hero__links">
+        <h1 class="h1 prc-hero__title" id="pricing-title">Every price on one <em>page.</em></h1>
+        <p class="lede prc-hero__lede">Pick a service to see what&#39;s included, what it costs and how long it takes.</p>
+        <div class="prc-hero__links">
           <a data-bottom-bar-yield href="/book/" class="btn btn--primary"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
-          <a href="#estimate" class="link-arrow link-arrow--quiet"><span class="link-arrow__label">Estimate your project</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+          <a href="#estimate" class="link-arrow link-arrow--pill"><span class="link-arrow__label">Estimate your project</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
         </div>
       </header>
-      <section class="prc-rates" aria-label="Published rates">
-    <div class="tabs" id="rates" data-tabs>
+      <div class="prc-hero__terms">
+        <h2 class="visually-hidden">Build and quote terms</h2>
+        <ol class="notes" role="list">
+  <li class="notes__item"><span class="notes__no">1</span><p class="notes__text"><strong class="notes__title">Day one of every build is refundable.</strong> If the first day isn&#39;t what you want, stop there and get your first payment back.</p></li><li class="notes__item"><span class="notes__no">2</span><p class="notes__text"><strong class="notes__title">A fixed quote in writing within 24 hours.</strong> I read every message myself.</p></li><li class="notes__item"><span class="notes__no">3</span><p class="notes__text"><strong class="notes__title">No surprise invoices.</strong> We agree on scope and price in writing before work starts.</p></li>
+</ol>
+      </div>
+    </div>
+  </section><section class="section section--paper prc-rates" aria-label="Published rates">
+    <div class="container prc-rates__inner">
+      <div class="tabs" id="rates" data-tabs>
   <div class="tabs__rail"><nav class="tabs__list" aria-label="Prices by service">
     <a class="tab" id="rates-websites-tab" href="#rates-websites" data-service="websites">Websites</a><a class="tab" id="rates-forward-deployed-engineering-tab" href="#rates-forward-deployed-engineering" data-service="forward-deployed-engineering">Engineering</a><a class="tab" id="rates-agentic-workflows-tab" href="#rates-agentic-workflows" data-service="agentic-workflows">Agents</a><a class="tab" id="rates-saas-replacement-tab" href="#rates-saas-replacement" data-service="saas-replacement">Replace SaaS</a><a class="tab" id="rates-ai-training-tab" href="#rates-ai-training" data-service="ai-training">Training</a><a class="tab" id="rates-hackathons-tab" href="#rates-hackathons" data-service="hackathons">Hackathons</a><a class="tab" id="rates-consulting-tab" href="#rates-consulting" data-service="consulting">Consulting</a><a class="tab" id="rates-partners-tab" href="#rates-partners" data-service="partners">Partners</a>
   </nav><button class="tabs__next" type="button" hidden aria-label="Next tab"><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></button></div>
@@ -90,9 +98,9 @@
   </thead>
   <tbody role="rowgroup">
     <tr role="row" data-pricing-key="launch-site">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="meta offer__kicker offer__kicker--start">Start here</span>Launch site<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$4,000–$8,000</span></td><td role="cell" class="price-table__time">2–3 weeks</td><td role="cell" class="price-table__what">A custom site, written and built to turn visitors into booked calls.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Custom design and copy</li><li>Tested on phone, tablet and desktop</li><li>Search basics: titles, sitemap, speed</li><li>Launch on your domain</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="offer__step offer__step--start">Start here</span><span class="prc-offers__name">Launch site</span><sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$4,000–$8,000</span></td><td role="cell" class="price-table__time">2–3 weeks</td><td role="cell" class="price-table__what">A custom site, written and built to turn visitors into booked calls.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Custom design and copy</li><li>Tested on phone, tablet and desktop</li><li>Search basics: titles, sitemap, speed</li><li>Launch on your domain</li></ul></td>
     </tr><tr role="row" data-pricing-key="managed-site">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="meta offer__kicker">After launch</span>Managed site<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$300–$900<span class="price__unit">/mo</span></span></td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__what">Hosting, security updates and edits after launch, billed monthly.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Hosting and security updates</li><li>Content edits on request</li><li>Uptime monitoring</li><li>One point of contact</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="offer__step">After launch</span><span class="prc-offers__name">Managed site</span><sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$300–$900<span class="price__unit">/mo</span></span></td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__what">Hosting, security updates and edits after launch, billed monthly.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Hosting and security updates</li><li>Content edits on request</li><li>Uptime monitoring</li><li>One point of contact</li></ul></td>
     </tr>
   </tbody>
 </table>
@@ -108,11 +116,11 @@
   </thead>
   <tbody role="rowgroup">
     <tr role="row" data-pricing-key="idea-sprint">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="meta offer__kicker offer__kicker--start">Start here</span>Idea Sprint<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$2,000–$3,000</span></td><td role="cell" class="price-table__time">1 week</td><td role="cell" class="price-table__what">A week to test whether the idea holds up on your real data.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>A working prototype on your real data</li><li>The risks, in writing</li><li>A fixed quote for the build</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="offer__step offer__step--start">Start here</span><span class="prc-offers__name">Idea Sprint</span><sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$2,000–$3,000</span></td><td role="cell" class="price-table__time">1 week</td><td role="cell" class="price-table__what">A week to test whether the idea holds up on your real data.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>A working prototype on your real data</li><li>The risks, in writing</li><li>A fixed quote for the build</li></ul></td>
     </tr><tr role="row" data-pricing-key="mvp-build">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="meta offer__kicker">Next</span>MVP build<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$15,000–$30,000</span></td><td role="cell" class="price-table__time">2–4 weeks</td><td role="cell" class="price-table__what">A production first version, built where your data already lives.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Built inside your environment</li><li>Through your security review</li><li>Handed to the team that will run it</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="offer__step">Next</span><span class="prc-offers__name">MVP build</span><sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$15,000–$30,000</span></td><td role="cell" class="price-table__time">2–4 weeks</td><td role="cell" class="price-table__what">A first version that goes live, built where your data already lives.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Built inside your environment</li><li>Through your security review</li><li>Handed to the team that will run it</li></ul></td>
     </tr><tr role="row" data-pricing-key="product-partner">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="meta offer__kicker">Ongoing after launch</span>Product Partner<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$6,000–$10,000<span class="price__unit">/mo</span></span></td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__what">Ongoing building and enablement after launch.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>A fixed monthly price, agreed up front</li><li>Enablement for your team</li><li>You talk to the person who writes the code</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="offer__step">Ongoing after launch</span><span class="prc-offers__name">Product Partner</span><sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$6,000–$10,000<span class="price__unit">/mo</span></span></td><td role="cell" class="price-table__time">Billed monthly</td><td role="cell" class="price-table__what">Ongoing building, and help for your team, after launch.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>A fixed monthly price, agreed up front</li><li>Hands-on help for your team</li><li>You talk to the person who writes the code</li></ul></td>
     </tr>
   </tbody>
 </table>
@@ -128,7 +136,7 @@
   </thead>
   <tbody role="rowgroup">
     <tr role="row" data-pricing-key="workflow-audit">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="meta offer__kicker offer__kicker--start">Start here</span>Workflow audit + 1 agent<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$5,000–$12,000</span></td><td role="cell" class="price-table__time">2–3 weeks</td><td role="cell" class="price-table__what">Map one team&#39;s repeat work, then put the best target on an agent.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>A map of one team&#39;s repeat work</li><li>Ranked automation targets</li><li>One agent in production</li><li>Human checkpoints on judgment calls</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="offer__step offer__step--start">Start here</span><span class="prc-offers__name">Workflow audit + 1 agent</span><sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$5,000–$12,000</span></td><td role="cell" class="price-table__time">2–3 weeks</td><td role="cell" class="price-table__what">Map one team&#39;s repeat work, then hand the best task to an AI agent.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>A map of one team&#39;s repeat work</li><li>A ranked list of what to automate</li><li>One AI agent, live</li><li>A person signs off on judgment calls</li></ul></td>
     </tr>
   </tbody>
 </table>
@@ -144,7 +152,7 @@
   </thead>
   <tbody role="rowgroup">
     <tr role="row" data-pricing-key="saas-replacement-app">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="meta offer__kicker offer__kicker--start">Start here</span>Custom SaaS replacement app<sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$10,000–$40,000</span></td><td role="cell" class="price-table__time">3–6 weeks</td><td role="cell" class="price-table__what">One custom app that does the job you rent a tool for today.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Audit of the tool you replace</li><li>Custom app on your data</li><li>Data migrated from the old tool</li><li>Code and data you own</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="offer__step offer__step--start">Start here</span><span class="prc-offers__name">Custom SaaS replacement app</span><sup class="price-table__mark" aria-hidden="true">1</sup><span class="visually-hidden"> (Day-1 refundable checkpoint)</span></th><td role="cell" class="price-table__price"><span class="price">$10,000–$40,000</span></td><td role="cell" class="price-table__time">3–6 weeks</td><td role="cell" class="price-table__what">One custom app that does the job you rent a tool for today.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Audit of the tool you replace</li><li>Custom app on your data</li><li>Data migrated from the old tool</li><li>Code and data you own</li></ul></td>
     </tr>
   </tbody>
 </table>
@@ -160,11 +168,11 @@
   </thead>
   <tbody role="rowgroup">
     <tr role="row" data-pricing-key="training-team">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Team training, up to 25</th><td role="cell" class="price-table__price"><span class="price">$3,500–$6,000</span></td><td role="cell" class="price-table__time">Half or full day</td><td role="cell" class="price-table__what">Hands-on training for one team, built on the tools it uses.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Hands-on, on your tools</li><li>A prompt and workflow playbook</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="prc-offers__name">Team training, up to 25</span></th><td role="cell" class="price-table__price"><span class="price">$3,500–$6,000</span></td><td role="cell" class="price-table__time">Half or full day</td><td role="cell" class="price-table__what">Hands-on training for one team, built on the tools it uses.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Hands-on, on your tools</li><li>A prompt and workflow playbook</li></ul></td>
     </tr><tr role="row" data-pricing-key="training-department">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer">Department training, up to 75</th><td role="cell" class="price-table__price"><span class="price">$7,500–$12,000</span></td><td role="cell" class="price-table__time">Full day</td><td role="cell" class="price-table__what">A full day of hands-on training for a whole department.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Exercises built on your workflows</li><li>A prompt and workflow playbook</li><li>A shortlist of ideas worth building</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="prc-offers__name">Department training, up to 75</span></th><td role="cell" class="price-table__price"><span class="price">$7,500–$12,000</span></td><td role="cell" class="price-table__time">Full day</td><td role="cell" class="price-table__what">A full day of hands-on training for a whole department.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Exercises built on your workflows</li><li>A prompt and workflow playbook</li><li>A shortlist of ideas worth building</li></ul></td>
     </tr><tr role="row" data-pricing-key="training-all-hands">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer">All-hands training, up to 200</th><td role="cell" class="price-table__price"><span class="price">$12,000–$25,000</span></td><td role="cell" class="price-table__time">Full day</td><td role="cell" class="price-table__what">A full day on site for up to 200 people, with a keynote and hands-on labs.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Keynote plus hands-on labs</li><li>A prompt and workflow playbook</li><li>A shortlist of ideas worth building</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="prc-offers__name">All-hands training, up to 200</span></th><td role="cell" class="price-table__price"><span class="price">$12,000–$25,000</span></td><td role="cell" class="price-table__time">Full day</td><td role="cell" class="price-table__what">A full day on site for up to 200 people, with a keynote and hands-on labs.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Keynote plus hands-on labs</li><li>A prompt and workflow playbook</li><li>A shortlist of ideas worth building</li></ul></td>
     </tr>
   </tbody>
 </table>
@@ -180,7 +188,7 @@
   </thead>
   <tbody role="rowgroup">
     <tr role="row" data-pricing-key="hackathon">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="meta offer__kicker offer__kicker--start">Start here</span>Hosted hackathon</th><td role="cell" class="price-table__price"><span class="price">$15,000–$40,000</span></td><td role="cell" class="price-table__time">1–2 days plus prep</td><td role="cell" class="price-table__what">Your teams build working prototypes on real data. I run the event.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Prep with your leads</li><li>Facilitation, judging and the demos</li><li>Working prototypes your teams keep</li><li>A ranked shortlist to fund next</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="offer__step offer__step--start">Start here</span><span class="prc-offers__name">Hosted hackathon</span></th><td role="cell" class="price-table__price"><span class="price">$15,000–$40,000</span></td><td role="cell" class="price-table__time">1–2 days plus prep</td><td role="cell" class="price-table__what">Your teams build working prototypes on real data. I run the event.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Prep with your leads</li><li>Facilitation, judging and the demos</li><li>Working prototypes your teams keep</li><li>A ranked shortlist to fund next</li></ul></td>
     </tr>
   </tbody>
 </table>
@@ -196,7 +204,7 @@
   </thead>
   <tbody role="rowgroup">
     <tr role="row" data-pricing-key="strategy-sprint">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="meta offer__kicker offer__kicker--start">Start here</span>AI strategy sprint</th><td role="cell" class="price-table__price"><span class="price">$5,000–$10,000</span></td><td role="cell" class="price-table__time">2 weeks</td><td role="cell" class="price-table__what">Interviews with your leaders and a written 90-day plan for the first AI builds.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Interviews with leaders and the people doing the work</li><li>Ranked AI opportunities with costs</li><li>A written 90-day plan</li><li>Fixed quotes for the first builds</li></ul></td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><span class="offer__step offer__step--start">Start here</span><span class="prc-offers__name">AI strategy sprint</span></th><td role="cell" class="price-table__price"><span class="price">$5,000–$10,000</span></td><td role="cell" class="price-table__time">2 weeks</td><td role="cell" class="price-table__what">Interviews with your leaders and a written 90-day plan for the first AI builds.</td><td role="cell" class="price-table__what price-table__list"><ul class="price-table__includes" role="list"><li>Interviews with leaders and the people doing the work</li><li>Ranked AI opportunities with costs</li><li>A written 90-day plan</li><li>Fixed quotes for the first builds</li></ul></td>
     </tr>
   </tbody>
 </table>
@@ -212,11 +220,11 @@
   </thead>
   <tbody role="rowgroup">
     <tr role="row" data-pricing-key="blue-finch">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><a href="/partners/blue-finch/">Blue Finch</a></th><td role="cell" class="price-table__what">Credit card transaction processing, offered through Blue Finch.</td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><a href="/partners/blue-finch/">Blue Finch</a></th><td role="cell" class="price-table__what">Card payment processing, through Blue Finch.</td>
     </tr><tr role="row" data-pricing-key="go-ai">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><a href="/partners/go-ai/">Go.AI</a></th><td role="cell" class="price-table__what">Local or private model inference, sold through Go.AI.</td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><a href="/partners/go-ai/">Go.AI</a></th><td role="cell" class="price-table__what">Run AI models privately, on infrastructure you control. Through Go.AI.</td>
     </tr><tr role="row" data-pricing-key="clearsquare">
-      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><a href="/partners/clearsquare/">ClearSquare</a></th><td role="cell" class="price-table__what">ClearSquare is my partner for BI work and heavier builds that need a team on a shorter timeline.</td>
+      <th scope="row" role="rowheader" class="price-table__head price-table__offer"><a href="/partners/clearsquare/">ClearSquare</a></th><td role="cell" class="price-table__what">Reporting and dashboards, plus bigger builds that need a full team, fast.</td>
     </tr>
   </tbody>
 </table>
@@ -224,19 +232,15 @@
     </section>
   </div>
 </div>
-  </section>
-      <details class="prc-hero__terms" open>
-        <summary>Build and quote terms</summary>
-        <ol class="notes" role="list">
-  <li class="notes__item"><span class="notes__no">1</span><p class="notes__text"><strong class="notes__title">Day-1 refundable checkpoint on every build</strong> If the first day isn&#39;t the direction you want, you stop there and the first payment is refunded.</p></li><li class="notes__item"><span class="notes__no">2</span><p class="notes__text"><strong class="notes__title">A written, fixed quote within 24 hours</strong> Send a line about the project and you get a written, fixed quote within 24 hours. I read every message myself.</p></li><li class="notes__item"><span class="notes__no">3</span><p class="notes__text"><strong class="notes__title">Price fixed before work starts</strong> Scope and price are agreed in writing before either of us commits.</p></li>
-</ol>
-      </details>
     </div>
-  </div><section class="section section--tight section--band prc-est" id="estimate" aria-labelledby="estimate-title">
+  </section><section class="section section--cream prc-est" id="estimate" aria-labelledby="estimate-title">
     <div class="container" id="quote">
-      <h2 class="h2" id="estimate-title">Estimate your project</h2>
+      <div class="prc-est__head" data-reveal>
+        <h2 class="h2" id="estimate-title">Estimate your <em>project</em></h2>
+        <p class="lede">Pick a service and an offer to see the range. For an MVP build, five quick questions narrow it down.</p>
+      </div>
       <p class="prc-est__fallback" data-prc-fallback>For a project estimate, write to <a href="mailto:quotes@willwest.dev">quotes@willwest.dev</a>.</p>
-      <form id="prc-estimator" method="dialog" novalidate hidden class="prc-est__form" data-prc-model="{&quot;model&quot;:{&quot;pricingKey&quot;:&quot;mvp-build&quot;,&quot;inputs&quot;:[{&quot;name&quot;:&quot;goal&quot;,&quot;label&quot;:&quot;What do you want AI to do?&quot;,&quot;options&quot;:{&quot;docs&quot;:&quot;Answer questions from our documents and data&quot;,&quot;ops&quot;:&quot;Take over a workflow people repeat every week&quot;,&quot;bi&quot;:&quot;Give a team an agent on our warehouse or BI&quot;,&quot;product&quot;:&quot;Ship an AI feature to our customers&quot;,&quot;unsure&quot;:&quot;Not sure yet&quot;}},{&quot;name&quot;:&quot;systems&quot;,&quot;label&quot;:&quot;How many systems does it read from or write to?&quot;,&quot;options&quot;:{&quot;one&quot;:&quot;One system&quot;,&quot;few&quot;:&quot;Two or three systems&quot;,&quot;many&quot;:&quot;Four or more systems&quot;,&quot;unsure&quot;:&quot;Not sure&quot;}},{&quot;name&quot;:&quot;security&quot;,&quot;label&quot;:&quot;What review will it have to pass?&quot;,&quot;options&quot;:{&quot;light&quot;:&quot;Light review&quot;,&quot;standard&quot;:&quot;Standard IT and security review&quot;,&quot;regulated&quot;:&quot;Regulated review&quot;,&quot;unsure&quot;:&quot;Not sure&quot;}},{&quot;name&quot;:&quot;users&quot;,&quot;label&quot;:&quot;Who will use it?&quot;,&quot;options&quot;:{&quot;team&quot;:&quot;One team&quot;,&quot;company&quot;:&quot;People across the company&quot;,&quot;customers&quot;:&quot;Our customers&quot;}},{&quot;name&quot;:&quot;after&quot;,&quot;label&quot;:&quot;After launch, who runs it?&quot;,&quot;options&quot;:{&quot;self&quot;:&quot;Our team takes it over&quot;,&quot;partner&quot;:&quot;We&#39;d like ongoing help building on it&quot;,&quot;unsure&quot;:&quot;Decide later&quot;}}],&quot;base&quot;:15000,&quot;cap&quot;:30000,&quot;spread&quot;:2500,&quot;systems&quot;:{&quot;one&quot;:0,&quot;few&quot;:4000,&quot;many&quot;:8000},&quot;security&quot;:{&quot;light&quot;:0,&quot;standard&quot;:2500,&quot;regulated&quot;:6000},&quot;users&quot;:{&quot;team&quot;:0,&quot;company&quot;:2000,&quot;customers&quot;:5000},&quot;weeks&quot;:[{&quot;maxAdd&quot;:3000,&quot;weeks&quot;:2},{&quot;maxAdd&quot;:8000,&quot;weeks&quot;:3},{&quot;maxAdd&quot;:null,&quot;weeks&quot;:4}],&quot;sprintKey&quot;:&quot;idea-sprint&quot;,&quot;partnerKey&quot;:&quot;product-partner&quot;},&quot;panels&quot;:[{&quot;slug&quot;:&quot;websites&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;launch-site&quot;,&quot;offer&quot;:&quot;Launch site&quot;,&quot;timeline&quot;:&quot;2–3 weeks&quot;,&quot;priceLabel&quot;:&quot;$4,000–$8,000&quot;,&quot;blurb&quot;:&quot;A custom site, written and built to turn visitors into booked calls.&quot;},{&quot;key&quot;:&quot;managed-site&quot;,&quot;offer&quot;:&quot;Managed site&quot;,&quot;timeline&quot;:&quot;Billed monthly&quot;,&quot;priceLabel&quot;:&quot;$300–$900/mo&quot;,&quot;blurb&quot;:&quot;Hosting, security updates and edits after launch, billed monthly.&quot;}]},{&quot;slug&quot;:&quot;forward-deployed-engineering&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;idea-sprint&quot;,&quot;offer&quot;:&quot;Idea Sprint&quot;,&quot;timeline&quot;:&quot;1 week&quot;,&quot;priceLabel&quot;:&quot;$2,000–$3,000&quot;,&quot;blurb&quot;:&quot;A week to test whether the idea holds up on your real data.&quot;},{&quot;key&quot;:&quot;mvp-build&quot;,&quot;offer&quot;:&quot;MVP build&quot;,&quot;timeline&quot;:&quot;2–4 weeks&quot;,&quot;priceLabel&quot;:&quot;$15,000–$30,000&quot;,&quot;blurb&quot;:&quot;A production first version, built where your data already lives.&quot;},{&quot;key&quot;:&quot;product-partner&quot;,&quot;offer&quot;:&quot;Product Partner&quot;,&quot;timeline&quot;:&quot;Billed monthly&quot;,&quot;priceLabel&quot;:&quot;$6,000–$10,000/mo&quot;,&quot;blurb&quot;:&quot;Ongoing building and enablement after launch.&quot;}]},{&quot;slug&quot;:&quot;agentic-workflows&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;workflow-audit&quot;,&quot;offer&quot;:&quot;Workflow audit + 1 agent&quot;,&quot;timeline&quot;:&quot;2–3 weeks&quot;,&quot;priceLabel&quot;:&quot;$5,000–$12,000&quot;,&quot;blurb&quot;:&quot;Map one team&#39;s repeat work, then put the best target on an agent.&quot;}]},{&quot;slug&quot;:&quot;saas-replacement&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;saas-replacement-app&quot;,&quot;offer&quot;:&quot;Custom SaaS replacement app&quot;,&quot;timeline&quot;:&quot;3–6 weeks&quot;,&quot;priceLabel&quot;:&quot;$10,000–$40,000&quot;,&quot;blurb&quot;:&quot;One custom app that does the job you rent a tool for today.&quot;}]},{&quot;slug&quot;:&quot;ai-training&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;training-team&quot;,&quot;offer&quot;:&quot;Team training, up to 25&quot;,&quot;timeline&quot;:&quot;Half or full day&quot;,&quot;priceLabel&quot;:&quot;$3,500–$6,000&quot;,&quot;blurb&quot;:&quot;Hands-on training for one team, built on the tools it uses.&quot;},{&quot;key&quot;:&quot;training-department&quot;,&quot;offer&quot;:&quot;Department training, up to 75&quot;,&quot;timeline&quot;:&quot;Full day&quot;,&quot;priceLabel&quot;:&quot;$7,500–$12,000&quot;,&quot;blurb&quot;:&quot;A full day of hands-on training for a whole department.&quot;},{&quot;key&quot;:&quot;training-all-hands&quot;,&quot;offer&quot;:&quot;All-hands training, up to 200&quot;,&quot;timeline&quot;:&quot;Full day&quot;,&quot;priceLabel&quot;:&quot;$12,000–$25,000&quot;,&quot;blurb&quot;:&quot;A full day on site for up to 200 people, with a keynote and hands-on labs.&quot;}]},{&quot;slug&quot;:&quot;hackathons&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;hackathon&quot;,&quot;offer&quot;:&quot;Hosted hackathon&quot;,&quot;timeline&quot;:&quot;1–2 days plus prep&quot;,&quot;priceLabel&quot;:&quot;$15,000–$40,000&quot;,&quot;blurb&quot;:&quot;Your teams build working prototypes on real data. I run the event.&quot;}]},{&quot;slug&quot;:&quot;consulting&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;strategy-sprint&quot;,&quot;offer&quot;:&quot;AI strategy sprint&quot;,&quot;timeline&quot;:&quot;2 weeks&quot;,&quot;priceLabel&quot;:&quot;$5,000–$10,000&quot;,&quot;blurb&quot;:&quot;Interviews with your leaders and a written 90-day plan for the first AI builds.&quot;}]},{&quot;slug&quot;:&quot;partners&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;blue-finch&quot;,&quot;offer&quot;:&quot;Blue Finch&quot;,&quot;timeline&quot;:&quot;On request&quot;,&quot;priceLabel&quot;:&quot;Quoted on request&quot;,&quot;blurb&quot;:&quot;Credit card transaction processing, offered through Blue Finch.&quot;},{&quot;key&quot;:&quot;go-ai&quot;,&quot;offer&quot;:&quot;Go.AI&quot;,&quot;timeline&quot;:&quot;On request&quot;,&quot;priceLabel&quot;:&quot;Quoted on request&quot;,&quot;blurb&quot;:&quot;Local or private model inference, sold through Go.AI.&quot;},{&quot;key&quot;:&quot;clearsquare&quot;,&quot;offer&quot;:&quot;ClearSquare&quot;,&quot;timeline&quot;:&quot;On request&quot;,&quot;priceLabel&quot;:&quot;Quoted on request&quot;,&quot;blurb&quot;:&quot;ClearSquare is my partner for BI work and heavier builds that need a team on a shorter timeline.&quot;}]}],&quot;rooms&quot;:[{&quot;key&quot;:&quot;training-team&quot;,&quot;seats&quot;:25},{&quot;key&quot;:&quot;training-department&quot;,&quot;seats&quot;:75},{&quot;key&quot;:&quot;training-all-hands&quot;,&quot;seats&quot;:200}]}" data-prc-mailbox="quotes@willwest.dev">
+      <form id="prc-estimator" method="dialog" novalidate hidden class="prc-est__form" data-prc-model="{&quot;model&quot;:{&quot;pricingKey&quot;:&quot;mvp-build&quot;,&quot;inputs&quot;:[{&quot;name&quot;:&quot;goal&quot;,&quot;label&quot;:&quot;What do you want AI to do?&quot;,&quot;options&quot;:{&quot;docs&quot;:&quot;Answer questions from our documents and data&quot;,&quot;ops&quot;:&quot;Take over a workflow people repeat every week&quot;,&quot;bi&quot;:&quot;Give a team an AI agent on our reports and data&quot;,&quot;product&quot;:&quot;Ship an AI feature to our customers&quot;,&quot;unsure&quot;:&quot;Not sure yet&quot;}},{&quot;name&quot;:&quot;systems&quot;,&quot;label&quot;:&quot;How many systems does it read from or write to?&quot;,&quot;options&quot;:{&quot;one&quot;:&quot;One system&quot;,&quot;few&quot;:&quot;Two or three systems&quot;,&quot;many&quot;:&quot;Four or more systems&quot;,&quot;unsure&quot;:&quot;Not sure&quot;}},{&quot;name&quot;:&quot;security&quot;,&quot;label&quot;:&quot;What review will it have to pass?&quot;,&quot;options&quot;:{&quot;light&quot;:&quot;Light review&quot;,&quot;standard&quot;:&quot;Standard IT and security review&quot;,&quot;regulated&quot;:&quot;Regulated review&quot;,&quot;unsure&quot;:&quot;Not sure&quot;}},{&quot;name&quot;:&quot;users&quot;,&quot;label&quot;:&quot;Who will use it?&quot;,&quot;options&quot;:{&quot;team&quot;:&quot;One team&quot;,&quot;company&quot;:&quot;People across the company&quot;,&quot;customers&quot;:&quot;Our customers&quot;}},{&quot;name&quot;:&quot;after&quot;,&quot;label&quot;:&quot;After launch, who runs it?&quot;,&quot;options&quot;:{&quot;self&quot;:&quot;Our team takes it over&quot;,&quot;partner&quot;:&quot;We&#39;d like ongoing help building on it&quot;,&quot;unsure&quot;:&quot;Decide later&quot;}}],&quot;base&quot;:15000,&quot;cap&quot;:30000,&quot;spread&quot;:2500,&quot;systems&quot;:{&quot;one&quot;:0,&quot;few&quot;:4000,&quot;many&quot;:8000},&quot;security&quot;:{&quot;light&quot;:0,&quot;standard&quot;:2500,&quot;regulated&quot;:6000},&quot;users&quot;:{&quot;team&quot;:0,&quot;company&quot;:2000,&quot;customers&quot;:5000},&quot;weeks&quot;:[{&quot;maxAdd&quot;:3000,&quot;weeks&quot;:2},{&quot;maxAdd&quot;:8000,&quot;weeks&quot;:3},{&quot;maxAdd&quot;:null,&quot;weeks&quot;:4}],&quot;sprintKey&quot;:&quot;idea-sprint&quot;,&quot;partnerKey&quot;:&quot;product-partner&quot;},&quot;panels&quot;:[{&quot;slug&quot;:&quot;websites&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;launch-site&quot;,&quot;offer&quot;:&quot;Launch site&quot;,&quot;timeline&quot;:&quot;2–3 weeks&quot;,&quot;priceLabel&quot;:&quot;$4,000–$8,000&quot;,&quot;blurb&quot;:&quot;A custom site, written and built to turn visitors into booked calls.&quot;},{&quot;key&quot;:&quot;managed-site&quot;,&quot;offer&quot;:&quot;Managed site&quot;,&quot;timeline&quot;:&quot;Billed monthly&quot;,&quot;priceLabel&quot;:&quot;$300–$900/mo&quot;,&quot;blurb&quot;:&quot;Hosting, security updates and edits after launch, billed monthly.&quot;}]},{&quot;slug&quot;:&quot;forward-deployed-engineering&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;idea-sprint&quot;,&quot;offer&quot;:&quot;Idea Sprint&quot;,&quot;timeline&quot;:&quot;1 week&quot;,&quot;priceLabel&quot;:&quot;$2,000–$3,000&quot;,&quot;blurb&quot;:&quot;A week to test whether the idea holds up on your real data.&quot;},{&quot;key&quot;:&quot;mvp-build&quot;,&quot;offer&quot;:&quot;MVP build&quot;,&quot;timeline&quot;:&quot;2–4 weeks&quot;,&quot;priceLabel&quot;:&quot;$15,000–$30,000&quot;,&quot;blurb&quot;:&quot;A first version that goes live, built where your data already lives.&quot;},{&quot;key&quot;:&quot;product-partner&quot;,&quot;offer&quot;:&quot;Product Partner&quot;,&quot;timeline&quot;:&quot;Billed monthly&quot;,&quot;priceLabel&quot;:&quot;$6,000–$10,000/mo&quot;,&quot;blurb&quot;:&quot;Ongoing building, and help for your team, after launch.&quot;}]},{&quot;slug&quot;:&quot;agentic-workflows&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;workflow-audit&quot;,&quot;offer&quot;:&quot;Workflow audit + 1 agent&quot;,&quot;timeline&quot;:&quot;2–3 weeks&quot;,&quot;priceLabel&quot;:&quot;$5,000–$12,000&quot;,&quot;blurb&quot;:&quot;Map one team&#39;s repeat work, then hand the best task to an AI agent.&quot;}]},{&quot;slug&quot;:&quot;saas-replacement&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;saas-replacement-app&quot;,&quot;offer&quot;:&quot;Custom SaaS replacement app&quot;,&quot;timeline&quot;:&quot;3–6 weeks&quot;,&quot;priceLabel&quot;:&quot;$10,000–$40,000&quot;,&quot;blurb&quot;:&quot;One custom app that does the job you rent a tool for today.&quot;}]},{&quot;slug&quot;:&quot;ai-training&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;training-team&quot;,&quot;offer&quot;:&quot;Team training, up to 25&quot;,&quot;timeline&quot;:&quot;Half or full day&quot;,&quot;priceLabel&quot;:&quot;$3,500–$6,000&quot;,&quot;blurb&quot;:&quot;Hands-on training for one team, built on the tools it uses.&quot;},{&quot;key&quot;:&quot;training-department&quot;,&quot;offer&quot;:&quot;Department training, up to 75&quot;,&quot;timeline&quot;:&quot;Full day&quot;,&quot;priceLabel&quot;:&quot;$7,500–$12,000&quot;,&quot;blurb&quot;:&quot;A full day of hands-on training for a whole department.&quot;},{&quot;key&quot;:&quot;training-all-hands&quot;,&quot;offer&quot;:&quot;All-hands training, up to 200&quot;,&quot;timeline&quot;:&quot;Full day&quot;,&quot;priceLabel&quot;:&quot;$12,000–$25,000&quot;,&quot;blurb&quot;:&quot;A full day on site for up to 200 people, with a keynote and hands-on labs.&quot;}]},{&quot;slug&quot;:&quot;hackathons&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;hackathon&quot;,&quot;offer&quot;:&quot;Hosted hackathon&quot;,&quot;timeline&quot;:&quot;1–2 days plus prep&quot;,&quot;priceLabel&quot;:&quot;$15,000–$40,000&quot;,&quot;blurb&quot;:&quot;Your teams build working prototypes on real data. I run the event.&quot;}]},{&quot;slug&quot;:&quot;consulting&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;strategy-sprint&quot;,&quot;offer&quot;:&quot;AI strategy sprint&quot;,&quot;timeline&quot;:&quot;2 weeks&quot;,&quot;priceLabel&quot;:&quot;$5,000–$10,000&quot;,&quot;blurb&quot;:&quot;Interviews with your leaders and a written 90-day plan for the first AI builds.&quot;}]},{&quot;slug&quot;:&quot;partners&quot;,&quot;rows&quot;:[{&quot;key&quot;:&quot;blue-finch&quot;,&quot;offer&quot;:&quot;Blue Finch&quot;,&quot;timeline&quot;:&quot;On request&quot;,&quot;priceLabel&quot;:&quot;Quoted on request&quot;,&quot;blurb&quot;:&quot;Card payment processing, through Blue Finch.&quot;},{&quot;key&quot;:&quot;go-ai&quot;,&quot;offer&quot;:&quot;Go.AI&quot;,&quot;timeline&quot;:&quot;On request&quot;,&quot;priceLabel&quot;:&quot;Quoted on request&quot;,&quot;blurb&quot;:&quot;Run AI models privately, on infrastructure you control. Through Go.AI.&quot;},{&quot;key&quot;:&quot;clearsquare&quot;,&quot;offer&quot;:&quot;ClearSquare&quot;,&quot;timeline&quot;:&quot;On request&quot;,&quot;priceLabel&quot;:&quot;Quoted on request&quot;,&quot;blurb&quot;:&quot;Reporting and dashboards, plus bigger builds that need a full team, fast.&quot;}]}],&quot;rooms&quot;:[{&quot;key&quot;:&quot;training-team&quot;,&quot;seats&quot;:25},{&quot;key&quot;:&quot;training-department&quot;,&quot;seats&quot;:75},{&quot;key&quot;:&quot;training-all-hands&quot;,&quot;seats&quot;:200}]}" data-prc-mailbox="quotes@willwest.dev">
         <div class="prc-est__scope">
           <div class="prc-est__picks">
             <div class="field">
@@ -257,8 +261,8 @@
 </div>
           </div>
           <button data-prc-switch hidden type="button" class="btn prc-est__switch"><span class="btn__label">Estimate this service</span></button>
-          <div data-prc-questions>
-            <p class="meta prc-est__step" data-prc-step></p>
+          <div class="prc-est__questions" data-prc-questions>
+            <p class="prc-est__step" data-prc-step></p>
             <fieldset class="radio-group" id="prc-goal" aria-describedby="prc-goal-error">
   <legend class="field__label"><span class="field__name">What do you want AI to do?</span></legend>
   <div class="radio-group__options">
@@ -272,7 +276,7 @@
       
     </label><label class="radio-card" for="prc-goal-2">
       <input class="radio-card__input" id="prc-goal-2" type="radio" name="goal" value="bi">
-      <span class="radio-card__body"><span class="radio-card__title">Give a team an agent on our warehouse or BI</span></span>
+      <span class="radio-card__body"><span class="radio-card__title">Give a team an AI agent on our reports and data</span></span>
       
     </label><label class="radio-card" for="prc-goal-3">
       <input class="radio-card__input" id="prc-goal-3" type="radio" name="goal" value="product">
@@ -381,10 +385,10 @@
           <p class="form-error" id="prc-scope-issue" data-prc-scope-error role="status"></p>
         </div>
         <div class="prc-est__quote">
-          <div role="status" aria-atomic="true" data-prc-result>
-            <p class="meta" data-prc-name></p>
+          <div class="prc-est__result" role="status" aria-atomic="true" data-prc-result>
+            <p class="prc-est__name" data-prc-name></p>
             <p class="price price--lg prc-est__price" data-prc-price></p>
-            <p class="meta" data-prc-time></p>
+            <p class="prc-est__time" data-prc-time></p>
             <figure class="prc-ruler" data-prc-ruler>
     <svg aria-hidden="true" width="100%" height="17" focusable="false" shape-rendering="crispEdges">
       <line class="prc-ruler__base" x1="0" x2="100%" y1="9" y2="9"/>
@@ -393,7 +397,7 @@
       <circle data-prc-point class="prc-ruler__point" cx="100%" cy="7" r="4" visibility="hidden"/>
     </svg>
     <div class="range-field__scale"><span>$15,000</span><span>$30,000</span></div>
-    <figcaption class="caption">The scale shows the published MVP range. The mark shows your estimate.</figcaption>
+    <figcaption class="caption">The scale is the published MVP range. The bar is your estimate.</figcaption>
   </figure>
             <dl class="prc-est__factors" aria-label="Build price factors" data-prc-factors hidden></dl>
             <p class="prc-est__advice" data-prc-advice></p>
@@ -404,11 +408,11 @@
           <div class="prc-est__contact">
             <div class="field">
   <label class="field__label" for="prc-note"><span class="field__name">Project notes</span><span class="field__optional">optional</span></label>
-  <textarea id="prc-note" name="note" rows="2" placeholder="A deadline, system names or what has blocked the work" maxlength="800" aria-describedby="prc-note-error" class="input"></textarea>
+  <textarea id="prc-note" name="note" rows="2" placeholder="A deadline, the systems involved, or what&#39;s in the way" maxlength="800" aria-describedby="prc-note-error" class="input"></textarea>
   <p class="form-error" id="prc-note-error"></p>
 </div>
             <div class="field">
-  <label class="field__label" for="prc-email"><span class="field__name">Email for the written quote</span><span class="field__req" aria-hidden="true">required</span></label>
+  <label class="field__label" for="prc-email"><span class="field__name">Your email, for the written quote</span><span class="field__req" aria-hidden="true">required</span></label>
   <input id="prc-email" name="email" type="email" required autocomplete="email" maxlength="254" aria-describedby="prc-email-error" class="input">
   <p class="form-error" id="prc-email-error"></p>
 </div>
@@ -421,33 +425,31 @@
         </div>
       </form>
     </div>
-  </section><section class="section prc-faq" aria-labelledby="pricing-questions">
-    <div class="container">
-      <div class="shead shead--titled">
-  <div class="shead__bar"><h2 class="h2 shead__title" id="pricing-questions">Questions</h2></div>
-  
-</div>
-      <div class="faq">
+  </section><section class="section section--paper prc-faq" aria-labelledby="pricing-questions">
+    <div class="container prc-faq__grid">
+      <h2 class="h2 prc-faq__title" id="pricing-questions" data-reveal>Common <em>questions</em></h2>
+      <div class="faq prc-faq__list">
   <details class="faq__item" name="pricing-questions">
-    <summary class="faq__q"><span class="faq__q-text">What do you need to scope a build?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
-    <div class="faq__a"><p>Tell me which workflow you want to change, where its data lives, what access your team can grant and who will own the application.</p></div>
+    <summary class="faq__q"><span class="faq__q-text">What do you need from me to quote a build?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
+    <div class="faq__a"><p>Which task you want to change, where its data lives, what access your team can give, and who will own the finished app.</p></div>
   </details><details class="faq__item" name="pricing-questions">
     <summary class="faq__q"><span class="faq__q-text">When should I start with an Idea Sprint?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
-    <div class="faq__a"><p>If the main question is whether the idea works on your data, the <span class="nowrap">one-week</span> Idea Sprint gives you a prototype before you commit to a build.</p></div>
+    <div class="faq__a"><p>When the big question is whether the idea works on your data. The <span class="nowrap">one-week</span> Idea Sprint gets you a prototype before you commit to a build.</p></div>
   </details><details class="faq__item" name="pricing-questions">
     <summary class="faq__q"><span class="faq__q-text">Who will I work with?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
-    <div class="faq__a"><p>I&#39;m one person, based in Phoenix. You talk to the person who writes the code.</p></div>
+    <div class="faq__a"><p>Me. I&#39;m one person, based in Phoenix. You talk to the person who writes the code.</p></div>
   </details><details class="faq__item" name="pricing-questions">
     <summary class="faq__q"><span class="faq__q-text">Can my team take over after launch?</span><svg class="icon icon--plus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1.5v9M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><svg class="icon icon--minus" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></summary>
-    <div class="faq__a"><p>I hand the build to the people who will run it. Product Partner is the monthly option for ongoing work.</p></div>
+    <div class="faq__a"><p>Yes. I hand the build to the people who will run it. If you want ongoing help, Product Partner is the monthly option.</p></div>
   </details>
 </div>
     </div>
-  </section><section class="section letter" aria-labelledby="cta-if-this-is-the-shape-of-the-problem-you-have-id">
-  <div class="container container--narrow letter__inner">
+  </section><section class="section letter" aria-labelledby="cta-got-a-problem-like-this-id-like-to-emhear-about">
+  <div class="container letter__card">
+  <div class="letter__inner">
     <p class="letter__salutation">To whoever owns the problem,</p>
-    <h2 class="h2 letter__title" id="cta-if-this-is-the-shape-of-the-problem-you-have-id">If this is the shape of the problem you have, I&#39;d like to hear about it.</h2>
-    <p class="lede letter__deck">A short call about what you are trying to build and what has blocked it so <span class="letter__last">far.<span class="letter__mark" aria-hidden="true"></span></span></p>
+    <h2 class="h2 letter__title" id="cta-got-a-problem-like-this-id-like-to-emhear-about">Got a problem like this? I'd like to <em>hear about it.</em></h2>
+    <p class="lede letter__deck">Twenty minutes on what you want to build and what&#39;s in the <span class="letter__last">way.<span class="letter__mark" aria-hidden="true"></span></span></p>
     <div class="letter__actions">
       <a data-bottom-bar-yield href="/book/" class="btn btn--primary btn--lg letter__btn"><span class="btn__label">Set up a 20-minute call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
       <p class="meta letter__write">or write to <a class="letter__email" href="mailto:quotes@willwest.dev">quotes@willwest.dev</a></p>
@@ -458,13 +460,15 @@
     </div>
     
   </div>
+  <div class="letter__photo" data-deco aria-hidden="true"><picture><source type="image/avif" srcset="/assets/field-logisteed-440.767e0145.avif 440w, /assets/field-logisteed-880.34a741be.avif 880w" sizes="(min-width: 64em) 520px, 100vw"><img src="/assets/field-logisteed-880.41a44c78.jpg" alt="" width="880" height="1100" loading="lazy" decoding="async"></picture></div>
+  </div>
 </section>
 </main>
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <div class="site-footer__brand">
       <a class="wordmark site-footer__wordmark" href="/">Will West</a>
-      <p class="site-footer__tagline"><span>Applied AI and forward deployed engineering.</span> <span>Remote from Phoenix, on site when the work earns the trip.</span> </p>
+      <p class="site-footer__tagline"><span>Applied AI and custom software.</span> <span>Based in Phoenix, on site when the work needs it.</span> </p>
     </div>
     <nav class="site-footer__nav" id="footer-nav" aria-label="Footer">
       <div class="site-footer__col site-footer__col--services">
@@ -495,8 +499,9 @@
   </div>
 </footer>
 <nav class="bottom-bar" aria-label="Quick actions">
-  <a href="/book/" class="btn btn--primary btn--block bottom-bar__btn bottom-bar__btn--call"><span class="btn__label">Set up a call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
-  <a href="#rates" class="btn btn--block bottom-bar__btn"><span class="btn__label">Pricing</span></a>
+  <a href="/book/" class="btn btn--primary btn--block bottom-bar__btn bottom-bar__btn--call"><svg class="bar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 8.5h14M7 2.75v3.5M13 2.75v3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="btn__label">Set up a call</span><svg class="icon icon--arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 6h8.5M6.5 2.5 10 6 6.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+  <a href="#rates" class="btn btn--block bottom-bar__btn"><svg class="bar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10.6 2.8H17v6.4l-7.6 7.6a1.4 1.4 0 0 1-2 0l-4.4-4.4a1.4 1.4 0 0 1 0-2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="13.6" cy="6.2" r="1.3" fill="currentColor"/></svg><span class="btn__label">Pricing</span></a>
+  <a href="mailto:quotes@willwest.dev" class="btn btn--block bottom-bar__btn"><svg class="bar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m3.5 6 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="btn__label">Email</span></a>
 </nav>
 </body>
 </html>

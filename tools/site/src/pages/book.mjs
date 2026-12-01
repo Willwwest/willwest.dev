@@ -1,8 +1,30 @@
-import { html } from '../lib/html.mjs';
+// /book/ (clean design, Dec 2026; prototype v3/clean, copy to the COPY-V4 standard).
+//
+//   1 Hero   dark, under the transparent header: the letter's salutation, the h1 with its accent
+//            word, the deck and the signature; an arch photo of Will at work with his headshot
+//            in a circle (decorative; the caption is the photo's own)
+//   2 Form   paper: the project note on a white card; "What happens next" beside it
+//
+// Ruling C1: no eyebrows; the two terms are plain notes, said once. Every fact comes from
+// src/data (facts policy); only wording is set here.
+import { html, attrs } from '../lib/html.mjs';
 import { callLabel } from '../data/site.mjs';
-import { button, field, notes, selectField, textareaField } from '../components/ui.mjs';
-import { signoff } from '../components/sections.mjs';
+import { accent, button, field, notes, selectField, textareaField } from '../components/ui.mjs';
+import { caption, decoPhoto, signoff } from '../components/sections.mjs';
 import { phoenixClock } from '../components/shell.mjs';
+
+const COPY = {
+  salutation: 'To whoever owns the problem,',
+  h1: accent("Tell me what you're trying to build.", 'build.'),
+  deck: "A line or two about the project and what's in the way is enough to start.",
+  instruction: "Fill this in and your email app opens a draft to send me. That's how we set up the call.",
+  deadline: 'You get a fixed quote in writing within 24 hours. I read every message myself.',
+  next: accent('What happens next', 'next'),
+  terms: {
+    'fixed-price': { title: 'No surprise invoices.', body: 'We agree on scope and price in writing before work starts.' },
+    'day-one': { title: 'Day one of every build is refundable.', body: "If the first day isn't what you want, stop there and get your first payment back." },
+  },
+};
 
 function bookingForm(ctx) {
   const email = ctx.site.email;
@@ -13,7 +35,7 @@ function bookingForm(ctx) {
     attrs: { 'data-bottom-bar-yield': true },
   };
   return html`<form class="bk-form" id="project-note" tabindex="-1" method="dialog" data-book-form aria-labelledby="book-title">
-    ${ctx.site.bookingUrl ? null : html`<p class="bk-instruction">To arrange a call, send me the draft that opens in your email app.</p>`}
+    ${ctx.site.bookingUrl ? null : html`<p class="bk-instruction">${COPY.instruction}</p>`}
     <fieldset class="bk-fields" data-book-fields disabled>
       <legend class="visually-hidden">Project details</legend>
       ${field({ id: 'book-name', name: 'name', label: 'Name', autocomplete: 'name' })}
@@ -21,12 +43,12 @@ function bookingForm(ctx) {
       ${field({ id: 'book-company', name: 'company', label: 'Company', autocomplete: 'organization' })}
       ${selectField({ id: 'book-topic', name: 'topic', label: 'Topic', options: [{ value: '', label: 'Choose a topic' }, ...ctx.data.bookingTopics] })}
       ${textareaField({ id: 'book-build', name: 'build', label: 'What are you trying to build?', rows: 3, className: 'field--wide' })}
-      ${textareaField({ id: 'book-blocker', name: 'blocker', label: 'What has blocked it so far?', rows: 3, className: 'field--wide' })}
+      ${textareaField({ id: 'book-blocker', name: 'blocker', label: "What's in the way so far?", rows: 3, className: 'field--wide' })}
     </fieldset>
     <div class="bk-action">
       ${button({ ...emailAction, type: 'submit', attrs: { ...emailAction.attrs, 'data-book-submit': true, hidden: true } })}
       ${button({ ...emailAction, href: `mailto:${email}`, attrs: { ...emailAction.attrs, 'data-book-plain': true } })}
-      <p class="bk-deadline">A written, fixed quote comes back within 24 hours, and I read every message myself.</p>
+      <p class="bk-deadline">${COPY.deadline}</p>
     </div>
     <div role="status" aria-atomic="true">
       <p class="form-note bk-error" data-book-error hidden>For a longer draft, copy your answers into an email to <a href="mailto:${email}">${email}</a>.</p>
@@ -35,30 +57,54 @@ function bookingForm(ctx) {
 }
 
 function margin(ctx) {
-  const fixed = ctx.data.guaranteesFor().find((term) => term.key === 'fixed-price');
-  const checkpoint = ctx.data.guarantees.find((term) => term.key === 'day-one');
-  return html`<aside class="bk-margin" aria-labelledby="book-next">
-    <h2 class="h3" id="book-next">What happens next</h2>
-    ${notes([fixed, { title: `${checkpoint.title} on every build`, body: checkpoint.body }])}
-    <p class="bk-local meta">${phoenixClock(ctx)}<br>${ctx.site.replyNote}</p>
+  const order = ['fixed-price', 'day-one'];
+  const terms = order.map((key) => ctx.data.guarantees.find((g) => g.key === key)).filter(Boolean)
+    .map((g) => ({ title: COPY.terms[g.key].title, body: COPY.terms[g.key].body }));
+  return html`<aside class="bk-margin" aria-labelledby="book-next" data-reveal>
+    <h2 class="h3" id="book-next">${COPY.next}</h2>
+    ${notes(terms)}
+    <p class="bk-local">${phoenixClock(ctx)}<br>${ctx.site.replyNote}</p>
   </aside>`;
+}
+
+// Will at work between customer meetings in Tokyo (proof.mjs `transit`, caption kept), with his
+// headshot in a circle. Decorative: the page text is the same without it.
+function heroPhoto(ctx) {
+  const photo = (ctx.data.photos || []).find((p) => p.key === 'transit');
+  if (!photo) return null;
+  const shot = ctx.data.headshot;
+  return html`<figure class="bk-hero__photo">
+    <div class="bk-hero__frame">
+      ${decoPhoto(photo, { className: 'arch bk-hero__arch', sizes: '(min-width: 64em) 420px, (min-width: 40em) 40vw, 90vw' })}
+      ${shot ? html`<div class="photo-circle bk-hero__face" data-deco aria-hidden="true"><img ${attrs({ src: shot.src, alt: '', width: shot.width, height: shot.height, decoding: 'async' })}></div>` : null}
+    </div>
+    <figcaption class="caption bk-hero__caption">${caption(photo.caption)}</figcaption>
+  </figure>`;
 }
 
 export default {
   path: '/book/',
+  bottomBar: false,
   title: callLabel(),
   description: 'Set up a 20-minute call with Will West, or email quotes@willwest.dev for a written, fixed quote within 24 hours.',
   render(ctx) {
-    return html`<section class="bk-letter section container grid--12" aria-labelledby="book-title">
-      <header class="bk-opening letter__inner">
-        <p class="letter__salutation">To whoever owns the problem,</p>
-        <h1 class="h1 letter__title" id="book-title">Tell me what you're trying to build.</h1>
-        <p class="lede letter__deck">Send a line about the project and what has blocked it so far.</p>
-        ${signoff(ctx, { lead: ctx.site.name, line: null })}
-        ${ctx.site.bookingUrl ? button({ label: 'Pick a time', href: ctx.bookHref(), variant: 'primary', attrs: { 'data-bottom-bar-yield': true } }) : null}
-      </header>
-      ${bookingForm(ctx)}
-      ${margin(ctx)}
+    return html`<section class="bk-hero hero-under on-dark" aria-labelledby="book-title">
+      <div class="container bk-hero__grid">
+        <header class="bk-opening">
+          <p class="letter__salutation bk-salutation">${COPY.salutation}</p>
+          <h1 class="h1 bk-title" id="book-title">${COPY.h1}</h1>
+          <p class="lede bk-deck">${COPY.deck}</p>
+          ${signoff(ctx, { lead: ctx.site.name, line: null, className: 'bk-signoff' })}
+          ${ctx.site.bookingUrl ? button({ label: 'Pick a time', href: ctx.bookHref(), variant: 'primary', attrs: { 'data-bottom-bar-yield': true } }) : null}
+        </header>
+        ${heroPhoto(ctx)}
+      </div>
+    </section>
+    <section class="section section--paper bk-body" aria-label="Project note">
+      <div class="container bk-grid">
+        <div class="bk-card">${bookingForm(ctx)}</div>
+        ${margin(ctx)}
+      </div>
     </section>`;
   },
 };

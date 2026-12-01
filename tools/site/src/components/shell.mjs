@@ -4,7 +4,7 @@
 // Styles: styles/20-layout.css. Behaviour: client/nav.js (menu, bar, stuck header) and
 // client/folio.js (the Phoenix time). Class names are the REDESIGN.md §5 shell contract.
 
-import { html, attrs } from '../lib/html.mjs';
+import { html, attrs, raw } from '../lib/html.mjs';
 import { button, icon } from './ui.mjs';
 import { callLabel } from '../data/site.mjs';
 
@@ -124,14 +124,14 @@ export function header(ctx) {
 </header>`;
 }
 
-// Mobile menu (8.10): a full-screen paper sheet under the masthead titled "Contents": the nav
+// Mobile menu: a full-screen evergreen sheet under the masthead titled "Contents": the nav
 // items and About as ruled serif rows, then the call button, the email and the folio line.
 export function mobileMenu(ctx) {
   const book = pageBook(ctx);
   const email = ctx.site.email;
   return html`<div class="mobile-menu" id="mobile-menu" hidden>
   <nav class="container mobile-menu__inner" aria-labelledby="mobile-menu-title">
-    <p class="mobile-menu__title" id="mobile-menu-title">Contents</p>
+    <p class="mobile-menu__title visually-hidden" id="mobile-menu-title">Contents</p>
     <ul class="mobile-menu__list">
       ${menuItems(ctx).map((item) => html`<li>${navLink(item, ctx, 'mobile-menu__link')}</li>`)}
     </ul>
@@ -144,15 +144,26 @@ export function mobileMenu(ctx) {
 </div>`;
 }
 
-// Phone bottom bar (8.10, below 48em): the call button and the price link. Hidden while the menu
-// is open, while a text field has focus and while an in-page [data-bottom-bar-yield] action is
-// on screen (nav.js). Every price link in the bar opens the full rate card (R13).
+// Phone action bar (below 699px, where the header CTA hides): a floating pill with the call button (wider), the price link
+// and the email, each over a small line icon. Hidden while the menu is open, while a text field
+// has focus and while an in-page [data-bottom-bar-yield] action is on screen (nav.js). Every
+// price link in the bar opens the full rate card (R13).
+const BAR_ICON = {
+  call: raw('<svg class="bar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="14" height="12.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 8.5h14M7 2.75v3.5M13 2.75v3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'),
+  price: raw('<svg class="bar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10.6 2.8H17v6.4l-7.6 7.6a1.4 1.4 0 0 1-2 0l-4.4-4.4a1.4 1.4 0 0 1 0-2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="13.6" cy="6.2" r="1.3" fill="currentColor"/></svg>'),
+  mail: raw('<svg class="bar-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m3.5 6 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'),
+};
+
 export function bottomBar(ctx) {
+  // A page that is itself the call page (/book/) sets bottomBar: false: no bar offering a call there.
+  if (ctx.page.bottomBar === false) return '';
   const service = pageService(ctx);
   const prices = { href: ctx.page.path === '/pricing/' ? '#rates' : '/pricing/', label: service ? 'See prices' : 'Pricing' };
+  const email = ctx.site.email;
   return html`<nav class="bottom-bar" aria-label="Quick actions">
-  ${button({ label: callLabel(), href: pageBook(ctx), variant: 'primary', block: true, className: 'bottom-bar__btn bottom-bar__btn--call' })}
-  ${button({ label: prices.label, href: prices.href, variant: 'outline', block: true, className: 'bottom-bar__btn', attrs: { 'aria-current': service ? false : currentFor(prices.href, ctx) } })}
+  <a ${attrs({ href: pageBook(ctx), class: 'btn btn--primary btn--block bottom-bar__btn bottom-bar__btn--call' })}>${BAR_ICON.call}<span class="btn__label">${callLabel()}</span>${icon('arrow')}</a>
+  <a ${attrs({ href: prices.href, class: 'btn btn--block bottom-bar__btn', 'aria-current': service ? false : currentFor(prices.href, ctx) })}>${BAR_ICON.price}<span class="btn__label">${prices.label}</span></a>
+  ${email ? html`<a href="mailto:${email}" class="btn btn--block bottom-bar__btn">${BAR_ICON.mail}<span class="btn__label">Email</span></a>` : null}
 </nav>`;
 }
 

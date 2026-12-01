@@ -1,51 +1,100 @@
-/* /replace/: a paper comparison, a night worksheet and the terms of a single build. */
-.rep-hero__grid,
-.rep-calc__grid,
-.rep-keep__grid {
-  row-gap: var(--space-8);
+/* /replace/ (clean design): an evergreen hero with the bricks card, the worksheet on cream, the six
+   playbooks as cards on paper, the keep list on deep evergreen, the priced build on cream. */
+
+/* --------------------------------------------------------------------------
+   Hero: headline, deck and the primary on the left; the "6 renewals -> Your
+   app" card on the right (as on the home page).
+   -------------------------------------------------------------------------- */
+.rep-hero.hero-under {
+  /* .section's padding comes later in the cascade than .hero-under's: restate it. */
+  padding-top: calc(var(--folio-h) + var(--header-h) + clamp(40px, 7vw, 104px));
+  padding-bottom: clamp(72px, 9vw, 128px);
 }
 
-.rep-hero__grid { row-gap: var(--space-5); }
-
-.rep-hero__title .h1 {
-  margin-top: var(--space-4);
-  text-wrap: wrap;
-}
-
-.rep-hero__copy .btn {
-  margin-top: var(--space-6);
-}
-
-/* Keep the host measurable for lazy mount and restart. Only one figure is visible
-   or exposed to assistive technology at a time. */
-.rep-calc__illustration {
+.rep-hero__grid {
   display: grid;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 64px);
+  align-items: center;
 }
 
-.rep-calc__illustration > .bricks {
-  grid-area: 1 / 1;
+.rep-hero__title {
+  max-width: 11em;
+  font-size: clamp(42px, 7.6vw, 64px);
+  line-height: 1.04;
+}
+
+@media (min-width: 56em) {
+  .rep-hero__title { font-size: clamp(42px, 4.5vw, 66px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rep-hero__copy { animation: load-up 1.2s var(--ease) .15s both; }
+  .rep-hero__figure { animation: load-up 1.4s var(--ease) .35s both; }
+}
+
+.rep-hero__lede {
+  max-width: 31em;
+  margin-top: 26px;
+  color: var(--on-dark);
+}
+
+.rep-hero__actions {
+  margin-top: 34px;
+}
+
+.rep-hero__note {
+  margin-top: 22px;
+  color: var(--on-dark-2);
+  font-size: 14px;
+}
+
+.rep-hero__figure {
   min-width: 0;
 }
 
-.rep-calc__illustration:has(.rep-calc__static) .rep-calc__figure { visibility: hidden; }
-.rep-calc[data-tools] .rep-calc__illustration .rep-calc__figure.is-live { visibility: visible; }
-.rep-calc[data-tools] .rep-calc__figure.is-live + .rep-calc__static,
-.rep-calc[data-tools] .rep-calc__previous { display: none; }
+/* --------------------------------------------------------------------------
+   Worksheet: the heading left, a white card with the fields and the readout.
+   -------------------------------------------------------------------------- */
+.rep-calc__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 56px);
+  align-items: start;
+}
 
 .rep-calc__intro {
-  margin-top: var(--space-4);
-  max-width: 44ch;
+  margin-top: 22px;
+  max-width: 26em;
+}
+
+.rep-calc__sheet {
+  min-width: 0;
+  padding: clamp(24px, 4vw, 48px);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
 }
 
 .rep-calc__inputs {
   display: grid;
   gap: var(--space-5);
-  margin-top: var(--space-8);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
 
 .rep-calc__readout {
   margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.rep-calc__label {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .rep-calc__amount {
@@ -56,69 +105,165 @@
   overflow-wrap: anywhere;
 }
 
-.rep-calc__reference {
-  margin-top: var(--space-3);
-}
-
 .rep-calc__basis {
   display: block;
+  margin-top: var(--space-2);
+  color: var(--muted);
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
-.rep-calc__email {
-  margin-top: var(--space-2);
+.rep-calc__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-6);
 }
 
-.rep-playbooks__table {
-  margin-top: var(--space-8);
+/* --------------------------------------------------------------------------
+   Playbooks: six cards, the sign then the build.
+   -------------------------------------------------------------------------- */
+.rep-playbooks__head .lede {
+  margin-top: 22px;
+  max-width: 34em;
 }
 
-.rep-playbooks__key {
-  display: block;
-  margin-block: var(--space-3) var(--space-1);
-}
-
-.rep-keep .rep-keep__list {
-  display: block;
-  border-top: 2px solid var(--line-2);
-}
-
-.rep-cost {
-  padding-bottom: var(--space-8);
-}
-
-.rep-cost__row {
+.rep-plays {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4) var(--grid-gap);
-  padding-block: var(--space-8);
+  gap: clamp(16px, 2vw, 24px);
+  margin: clamp(40px, 5vw, 64px) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.rep-cost__row .offer__list {
-  grid-column: 1 / -1;
+.rep-play {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(24px, 2.6vw, 34px);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+
+@media (hover: hover) {
+  .rep-play:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.rep-play__name {
   margin: 0;
+  color: var(--ink);
+  font: 440 clamp(24px, 2.1vw, 28px)/1.15 var(--font-display);
+  letter-spacing: -0.01em;
 }
 
-.rep-cost__price .price { white-space: normal; }
+.rep-play__sign,
+.rep-play__build {
+  font-size: 15.5px;
+  line-height: 1.6;
+}
 
-.rep-cost__price .meta {
-  margin-top: var(--space-2);
+.rep-play__sign {
+  margin-top: 14px;
+  color: var(--muted);
+}
+
+.rep-play__build {
+  margin-top: auto;
+  padding-top: 16px;
+  color: var(--ink);
+}
+
+.rep-play__sign + .rep-play__build {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.rep-play__lead {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rep-play__build .rep-play__lead {
+  color: var(--brass-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Keep the subscription: the four reasons in a row, brass rules.
+   -------------------------------------------------------------------------- */
+.rep-keep__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 56px);
+}
+
+.rep-keep__head .lede {
+  margin-top: 20px;
+  max-width: 30em;
+  color: var(--on-dark);
+}
+
+.rep-keep__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rep-keep__item {
+  min-width: 0;
+  padding-left: 16px;
+  border-left: 1px solid rgba(215, 180, 122, .45);
+  color: var(--on-dark);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   Cost: the heading and the three terms left, the white offer card right.
+   -------------------------------------------------------------------------- */
+.rep-cost__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 64px);
+  align-items: start;
+}
+
+.rep-cost__head .lede {
+  margin-top: 20px;
 }
 
 .rep-cost__terms {
-  padding-top: var(--space-6);
+  margin-top: clamp(28px, 3vw, 40px);
+  padding-top: 26px;
   border-top: 1px solid var(--line-2);
 }
 
-.rep-cost__terms .notes__no { color: var(--ink-3); }
-
 .rep-cost__terms .notes__item {
-  max-width: none;
+  max-width: 34em;
 }
 
+.rep-cost__card .offer__price {
+  white-space: normal;
+}
+
+/* The closing letter sits on paper after the cream cost block. */
+.page-replace .letter {
+  background: var(--paper);
+}
+
+/* --------------------------------------------------------------------------
+   Breakpoints
+   -------------------------------------------------------------------------- */
 @media (max-width: 29.99em) {
-  .rep-hero__copy .btn { width: 100%; }
+  .rep-hero__actions .btn { width: 100%; }
 }
 
 @media (min-width: 34em) {
@@ -127,55 +272,62 @@
     align-items: end;
   }
 
-  .rep-cost__row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
+  .rep-plays,
+  .rep-keep__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .rep-cost__price { text-align: end; }
 }
 
-@media (min-width: 48em) {
-  .rep-hero__title, .rep-hero__copy { grid-column: 1 / -1; }
-  .rep-hero__copy { max-width: 55ch; }
+@media (min-width: 56em) {
+  .rep-hero__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: clamp(40px, 6vw, 100px);
+  }
 
-  .rep-calc__grid { align-items: center; }
-  .rep-calc__sheet { grid-column: 1 / 7; }
-  .rep-calc__illustration { grid-column: 7 / 13; }
+  .rep-calc__grid,
+  .rep-cost__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(40px, 6vw, 100px);
+  }
 
-  .rep-playbooks__key { display: none; }
+  .rep-calc__head,
+  .rep-cost__head {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-8));
+  }
 
-  .rep-keep__head { grid-column: 1 / 5; }
-  .rep-keep__list { grid-column: 5 / 13; }
+  .rep-playbooks__head {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(40px, 6vw, 100px);
+    align-items: end;
+  }
 
-  .rep-cost__terms {
-    grid-template-columns: 1.35fr 1fr 1fr;
-    column-gap: var(--grid-gap);
+  .rep-playbooks__head .lede { margin-top: 0; }
+
+  .rep-plays {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 64em) {
-  .rep-hero__grid { align-items: end; }
-  .rep-hero__title { grid-column: 1 / 8; }
-  .rep-hero__copy { grid-column: 8 / 13; }
-
   .rep-keep__head {
-    position: sticky;
-    align-self: start;
-    top: calc(var(--header-h) + var(--space-6));
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(40px, 6vw, 100px);
+    align-items: end;
+  }
+
+  .rep-keep__head .lede { margin-top: 0; }
+
+  .rep-keep__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: 34px;
+    border-top: 1px solid var(--hair-dark);
   }
 }
 
-/* A classic scrollbar can put a 1280px window below 80em and its half column below
-   560px. Borrow a few pixels from the gap so these laptops keep the wide diagram. */
-@media (min-width: 78em) {
-  .rep-calc__illustration {
-    width: 100%;
-    min-width: 560px;
-    justify-self: end;
-  }
-}
-
-@media (min-width: 80em) {
-  .rep-calc__sheet { grid-column-end: 6; }
+/* Phones: the h1's "build-versus-buy" may break, so "The" is not left alone on line one. */
+@media (max-width: 47.9375em) {
+  .rep-hero .nowrap { white-space: normal; }
 }

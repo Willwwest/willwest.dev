@@ -1,334 +1,281 @@
 /* ==========================================================================
-   60-fx.css: the drawn figures and their three.js scene hosts (ART-DIRECTION.md 12; WS5)
+   60-fx.css: the drawn figures (src/figs/), clean design. No three.js: no
+   page loads a scene, so every figure is its static drawing (or, on the
+   home page, a photo). Figures from src/figs/ may still carry an empty
+   .fx-host when a page passes scene: true; it is hidden here.
 
-   Markup comes from the pure modules in src/figs/ (scope.mjs, seats.mjs, bricks.mjs,
-   lostmap.mjs); the scenes in tools/fx/src/ draw over the same geometry. Rules shared by all:
-
-   - A figure's static SVG is complete: it is the no-WebGL, Save-Data and reduced-motion design,
-     and it is the scene's first frame. Nothing waits on a scene to look finished.
-   - Strokes are set in CSS px (vector-effect: non-scaling-stroke), so a 1px rule stays 1px at
-     any plate size. Type inside a drawing is counter-scaled to a fixed rendered size with a
-     per-drawing unit, --<fig>-u = viewBox width / rendered width. Typed division (400px / 348px)
-     where the browser has it, else tan(atan2()) divides the two lengths. WebKit computes
-     tan(atan2(…, 100cqi)) as 0 in font-size (the scope and brick labels vanished in WebKit at the
-     Week 3 gate), so that branch is kept from WebKit (`font: -apple-system-body` is WebKit-only)
-     and the typed-division block comes last. Without either the unit is 1 and the text scales
-     with its drawing; the narrow drawings are capped in width, so it never grows past 13px (12.1).
-   - Hover and focus states are pure CSS (:has()); the scenes mirror them while live.
-   - Colours only from tokens (00-tokens.css); no shadows, glows or gradients (the graph paper
-     is .plate's, 30-components.css).
-
-   Scene state (tools/fx/src/boot.js): html.fx while a scene runs or is on its way, html.no-fx
-   when none will, .is-live on a host (and on its [data-fx-scope] figure) once its canvas has
-   drawn the first frame, .is-static on a figure whose scene will not run. The canvas sits
-   under the SVG (z-index -1 inside an isolated plate), so the words and rules a scene does not
-   draw stay crisp SVG and HTML above it.
+   - The lead-time chart (home): the scope's seven links as rows, a brass bar
+     from the company square to each service's lead time on a log scale,
+     dashed brackets joining the services sold together.
+   - The seats (training): the seat drawing with the tier pills; on the home
+     page a hall photo replaces the drawing (50-home.css hides .seats__art).
+   - The bricks (SaaS): six white pills and the evergreen "your app" block on
+     a cream card.
+   - The 404 field map.
    ========================================================================== */
+
+.fx-host {
+  display: none;
+}
 
 :where([data-fx-scope]) {
   position: relative;
 }
 
-.fx-host {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-below);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* The first frame matches the static SVG exactly, so the swap is instant: no fade. */
-.fx-host > canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-}
-
-.fx-host.is-live > canvas {
-  opacity: 1;
-}
-
 /* ==========================================================================
-   The service scope (12.1; src/figs/scope.mjs, tools/fx/src/controlroom.js)
+   The lead-time chart (src/figs/scope.mjs links + the .lead-scale drawn in
+   home.mjs). The caption sits above the chart.
    ========================================================================== */
 .scope {
-  container: scope / inline-size;
-}
-
-.scope__frame {
-  position: relative;
-}
-
-.scope__plate {
-  isolation: isolate; /* the canvas (z -1) paints above the graph paper, below the SVG */
-}
-
-.scope__svg {
-  --sc-u: 1;
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.scope__svg--wide {
-  display: none;
-  aspect-ratio: 960 / 540;
-}
-
-/* capped so a browser without container queries never scales its type up (the 1024 bug) */
-.scope__svg--narrow {
-  max-width: 440px;
-  margin-inline: auto;
-  aspect-ratio: 400 / 412;
-}
-
-@supports (width: 1cqi) and (scale: tan(atan2(1px, 2px))) and (not (font: -apple-system-body)) {
-  .scope__svg--wide { --sc-u: tan(atan2(960px, 100cqi - 2px)); }
-  .scope__svg--narrow { --sc-u: tan(atan2(400px, min(100cqi - 2px, 440px))); }
-}
-
-@supports (width: 1cqi) and (scale: calc(1px / 1px)) {
-  .scope__svg--wide { --sc-u: calc(960px / (100cqi - 2px)); }
-  .scope__svg--narrow { --sc-u: calc(400px / min(100cqi - 2px, 440px)); }
-}
-
-/* Drawing (12.1): rings 1px ink at 28%, bundles 1px dashed at 50%, spokes 1px at 70%, range
-   bars 3px, nodes a 1.5px ring over plate, leaders 0.75px at 45%, the centre square ink. */
-.sc-rings path {
-  fill: none;
-  stroke: var(--ink-1);
-  stroke-width: 1px;
-  opacity: .28;
-  vector-effect: non-scaling-stroke;
-}
-
-.sc-bundles path {
-  fill: none;
-  stroke: var(--ink-1);
-  stroke-width: 1px;
-  stroke-dasharray: 2 5;
-  opacity: .5;
-  vector-effect: non-scaling-stroke;
-}
-
-.sc-leader {
-  fill: none;
-  stroke: var(--ink-1);
-  stroke-width: .75px;
-  opacity: .45;
-  vector-effect: non-scaling-stroke;
-}
-
-.sc-centre rect {
-  fill: var(--ink-1);
-}
-
-.sc-svc .sc-spoke {
-  stroke: var(--sc-ink, var(--ink-1));
-  stroke-width: var(--sc-spoke-w, 1px);
-  opacity: var(--sc-spoke-o, .7);
-  vector-effect: non-scaling-stroke;
-}
-
-.sc-svc .sc-range {
-  stroke: var(--sc-ink, var(--ink-1));
-  stroke-width: 3px;
-  stroke-linecap: butt;
-  vector-effect: non-scaling-stroke;
-}
-
-.sc-svc .sc-node {
-  fill: var(--sc-fill, var(--bg-2));
-  stroke: var(--sc-ink, var(--ink-1));
-  stroke-width: 1.5px;
-  vector-effect: non-scaling-stroke;
-}
-
-/* The label and its paper backing share the same rendered type size. The backing clears
-   even the spaces between letters, over both static linework and the live canvas. */
-.sc-text {
-  font-family: var(--font-mono);
-  fill: var(--ink-3);
-}
-
-.sc-text rect { fill: var(--bg-2); }
-
-.sc-ringlabels {
-  font-size: calc(11px * var(--sc-u));
-}
-
-.sc-numbers {
-  font-size: calc(12px * var(--sc-u));
-}
-
-/* While the scene draws spokes, ranges and nodes on its canvas. */
-.scope.is-live .sc-live {
-  visibility: hidden;
-}
-
-/* The labels: a two-column legend under the plate (narrow), each link at least 48px tall. */
-.scope__nodes {
+  grid-area: scope;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(4, auto);
-  grid-auto-flow: column;
-  gap: 0 var(--space-4);
-  margin-top: var(--space-3);
-}
-
-.scope-node {
-  display: grid;
-  grid-template-columns: 1.75rem minmax(0, 1fr);
-  align-items: baseline;
-  align-content: start;
-  min-height: 48px;
-  padding-block: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--line);
-  color: var(--ink-1);
-  text-decoration: none;
-}
-
-.scope-node__no {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1;
-  color: var(--ink-3);
-}
-
-.scope-node__name {
-  font-family: var(--font-body);
-  font-size: .9375rem;
-  font-weight: 500;
-  line-height: 1.25;
-  text-decoration-line: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-  transition: color var(--dur-1) var(--ease-out), text-decoration-color var(--dur-1) var(--ease-out);
-}
-
-.scope-node__meta {
-  grid-column: 2;
-  margin-top: 2px;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
+  grid-template-areas: "cap" "frame";
+  gap: 28px;
+  margin: clamp(56px, 6vw, 80px) 0 0;
+  padding: clamp(28px, 4vw, 56px);
+  border-radius: 32px;
+  background: linear-gradient(180deg, rgba(242, 235, 221, .055), rgba(242, 235, 221, .025));
+  box-shadow: inset 0 0 0 1px rgba(242, 235, 221, .09);
 }
 
 .scope__caption {
-  margin-top: var(--space-3);
-  max-width: 62ch;
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.55;
-  color: var(--ink-3);
+  grid-area: cap;
+  max-width: 40em;
+  margin: 0;
+  color: var(--on-dark);
+  font: italic 400 clamp(18px, 1.6vw, 22px)/1.45 var(--font-display);
 }
 
-@container scope (width < 18.75rem) {
-  .scope__nodes {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-auto-flow: row;
-  }
+.scope__frame {
+  --lab: 300px;
+  --lgut: 64px;
+  --rowH: 58px;
+  --barY: 29px;
+  --pt: 40px;
+  grid-area: frame;
+  position: relative;
+  padding-top: var(--pt);
 }
 
-/* At the default text size a 680px plate fits both label columns. Larger type needs a
-   proportionally wider plate before the links can leave the flowing legend below it. */
-@container scope (min-width: 42.5rem) {
-  .scope__svg--wide { display: block; }
-  .scope__svg--narrow { display: none; }
-
-  .scope__nodes {
-    position: absolute;
-    inset: 10.37% 1.5%;
-    margin: 0;
-    gap: 0;
-    grid-auto-flow: row;
-    grid-template-columns: 21.8% minmax(0, 1fr) 21.8%;
-    grid-template-rows: repeat(12, minmax(0, 1fr));
-    pointer-events: none;
-  }
-
-  .scope-node {
-    align-self: center;
-    align-content: center;
-    min-height: 44px;
-    padding-block: var(--space-1);
-    border: 0;
-    grid-template-columns: 1.75rem auto;
-    pointer-events: auto;
-  }
-
-  .scope-node:nth-child(-n+4) { grid-column: 3; justify-self: start; }
-  .scope-node:nth-child(1) { grid-row: 1 / span 3; }
-  .scope-node:nth-child(2) { grid-row: 4 / span 3; }
-  .scope-node:nth-child(3) { grid-row: 7 / span 3; }
-  .scope-node:nth-child(4) { grid-row: 10 / span 3; }
-
-  .scope-node:nth-child(n+5) {
-    grid-column: 1;
-    justify-self: end;
-    grid-template-columns: auto 1.75rem;
-    text-align: right;
-  }
-
-  .scope-node:nth-child(n+5) .scope-node__no { grid-column: 2; grid-row: 1; text-align: right; }
-  .scope-node:nth-child(n+5) .scope-node__name,
-  .scope-node:nth-child(n+5) .scope-node__meta { grid-column: 1; }
-  .scope-node:nth-child(5) { grid-row: 9 / span 4; }
-  .scope-node:nth-child(6) { grid-row: 5 / span 4; }
-  .scope-node:nth-child(7) { grid-row: 1 / span 4; }
+.scope__plate {
+  display: none;
 }
 
-/* The hot state without JS (and under reduced motion): hover or focus a label and its spoke,
-   range and node turn red (1.75px spoke, filled node); the label goes red and underlined.
-   While the scene is live it draws the same state on the canvas. */
-.scope:has(.scope-node[data-node="websites"]:is(:hover, :focus-visible)) .sc-svc[data-node="websites"],
-.scope:has(.scope-node[data-node="forward-deployed-engineering"]:is(:hover, :focus-visible)) .sc-svc[data-node="forward-deployed-engineering"],
-.scope:has(.scope-node[data-node="agentic-workflows"]:is(:hover, :focus-visible)) .sc-svc[data-node="agentic-workflows"],
-.scope:has(.scope-node[data-node="saas-replacement"]:is(:hover, :focus-visible)) .sc-svc[data-node="saas-replacement"],
-.scope:has(.scope-node[data-node="ai-training"]:is(:hover, :focus-visible)) .sc-svc[data-node="ai-training"],
-.scope:has(.scope-node[data-node="hackathons"]:is(:hover, :focus-visible)) .sc-svc[data-node="hackathons"],
-.scope:has(.scope-node[data-node="consulting"]:is(:hover, :focus-visible)) .sc-svc[data-node="consulting"] {
-  --sc-ink: var(--signal);
-  --sc-fill: var(--signal);
-  --sc-spoke-w: 1.75px;
-  --sc-spoke-o: 1;
+.scope__nodes {
+  position: relative;
+  z-index: 1;
+}
+
+.scope-node {
+  --T: (100% - var(--lab) - var(--lgut));
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--rowH);
+  padding-right: calc(100% - var(--lab));
+  border-top: 1px solid var(--hair-dark);
+  color: var(--cream);
+  text-decoration: none;
+  background: linear-gradient(rgba(242, 235, 221, .14), rgba(242, 235, 221, .14)) no-repeat var(--lab) var(--barY) / calc(var(--T)) 1px;
+}
+
+.scope-node:last-child {
+  border-bottom: 1px solid var(--hair-dark);
+}
+
+.scope-node__no {
+  flex: none;
+  width: 22px;
+  color: var(--brass);
+  font: 400 11.5px/1 var(--font-mono);
+}
+
+.scope-node__name {
+  flex: 1;
+  font: 460 22px/1 var(--font-display);
+  white-space: nowrap;
+  transition: color var(--dur-1);
+}
+
+.scope-node__meta {
+  margin-right: 18px;
+  color: var(--on-dark-2);
+  font: 400 12px/1 var(--font-mono);
+  white-space: nowrap;
+}
+
+.scope-node::before,
+.scope-node::after {
+  content: "";
+  position: absolute;
+  top: var(--barY);
+  border-radius: 99px;
+  transform: translateY(-50%);
+  transition: height .45s var(--ease), box-shadow .45s, background-color var(--dur-1);
+}
+
+.scope-node::before {
+  left: var(--lab);
+  width: calc(var(--s) * var(--T));
+  height: 2px;
+  background: rgba(215, 180, 122, .42);
+}
+
+.scope-node::after {
+  left: calc(var(--lab) + var(--s) * var(--T) - 7px);
+  width: calc((var(--e) - var(--s)) * var(--T) + 14px);
+  height: 14px;
+  background: linear-gradient(90deg, var(--brass-deep), var(--brass) 60%, var(--brass-hi));
+  box-shadow: 0 0 0 4px rgba(19, 34, 29, .9);
 }
 
 .scope-node:is(:hover, :focus-visible) .scope-node__name {
-  color: var(--signal);
-  text-decoration-color: currentColor;
+  color: var(--brass-hi);
+}
+
+.scope-node:hover::after {
+  height: 18px;
+}
+
+.scope-node:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Each service's span on the log scale (the same positions as the ticks below). */
+.scope-node[data-node="websites"] { --s: .752; --e: .844; }
+.scope-node[data-node="forward-deployed-engineering"] { --s: .596; --e: .596; }
+.scope-node[data-node="agentic-workflows"] { --s: .752; --e: .844; }
+.scope-node[data-node="saas-replacement"] { --s: .844; --e: 1; }
+.scope-node[data-node="ai-training"] { --s: 0; --e: .156; }
+.scope-node[data-node="hackathons"] { --s: .156; --e: .313; }
+.scope-node[data-node="consulting"] { --s: .752; --e: .752; }
+
+.lead-scale {
+  position: absolute;
+  left: var(--lab);
+  right: var(--lgut);
+  top: 0;
+  bottom: 0;
+  color: var(--on-dark-2);
+  font: 400 11px/1 var(--font-mono);
+  pointer-events: none;
+}
+
+.lead-scale__origin {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 0;
+  border-left: 1px solid rgba(215, 180, 122, .5);
+}
+
+.lead-scale__origin::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: var(--brass);
+}
+
+.lead-scale__tick {
+  position: absolute;
+  top: 8px;
+  bottom: 0;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.lead-scale__tick::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  bottom: 0;
+  border-left: 1px dashed rgba(242, 235, 221, .13);
+}
+
+.lead-scale__tick[data-t="d1"] { left: 15.6%; }
+.lead-scale__tick[data-t="w1"] { left: 59.6%; }
+.lead-scale__tick[data-t="w2"] { left: 75.2%; }
+.lead-scale__tick[data-t="w4"] { left: 90.8%; }
+.lead-scale__tick[data-t="w6"] { left: 100%; transform: translateX(-80%); }
+
+.lead-bundle {
+  position: absolute;
+  left: calc(100% + 10px);
+  border: 1.5px dashed var(--brass);
+  border-left: 0;
+  border-radius: 0 10px 10px 0;
+  opacity: .8;
+}
+
+.lead-bundle::before,
+.lead-bundle::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  width: 10px;
+  border-top: 1.5px dashed var(--brass);
+}
+
+.lead-bundle::before { top: -1.5px; }
+.lead-bundle::after { bottom: -1.5px; }
+
+.lead-bundle--a { top: calc(var(--pt) + var(--barY)); width: 16px; height: calc(2 * var(--rowH)); }
+.lead-bundle--b { top: calc(var(--pt) + var(--rowH) + var(--barY)); width: 34px; height: calc(4 * var(--rowH)); }
+.lead-bundle--c { top: calc(var(--pt) + 4 * var(--rowH) + var(--barY)); width: 16px; height: var(--rowH); }
+
+@media (max-width: 63.9375em) {
+  .scope__frame { --lab: 250px; }
+  .scope-node__name { font-size: 20px; }
+}
+
+/* "4 weeks" and "6 weeks" collide while the chart is narrow; keep the end label. */
+@media (max-width: 79.9375em) {
+  .lead-scale__tick[data-t="w4"] { color: transparent; }
+}
+
+@media (max-width: 43.6875em) {
+  .scope { padding: 24px 18px 26px; border-radius: 24px; }
+  .scope__frame { --lab: 0px; --lgut: 40px; --rowH: 72px; --barY: 52px; --pt: 34px; }
+  .scope-node { align-items: flex-start; gap: 10px; padding-top: 14px; padding-right: 0; }
+  .scope-node__name { font-size: 19px; }
+  .scope-node__meta { margin-right: var(--lgut); }
+  .lead-scale__tick[data-t="w2"],
+  .lead-scale__tick[data-t="w4"] { color: transparent; }
+  .lead-scale__tick[data-t="w6"] { transform: translateX(-92%); }
+  .lead-bundle { left: calc(100% + 6px); }
+  .lead-bundle--a,
+  .lead-bundle--c { width: 12px; }
+  .lead-bundle--b { width: 26px; }
 }
 
 /* ==========================================================================
-   The 200 seats (12.3; src/figs/seats.mjs)
+   The seats (src/figs/seats.mjs): the seat drawing and the tier pills.
    ========================================================================== */
 .seats {
   container: seats / inline-size;
+  margin: 0;
 }
 
 .seats__frame {
+  position: relative;
   display: grid;
   gap: var(--space-6);
 }
 
 .seats__plate {
-  isolation: isolate; /* contain the canvas below the SVG, including the entry area in the padding */
-  padding: clamp(12px, 5%, 24px) clamp(12px, 4%, 24px);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(12px, 5%, 28px) clamp(12px, 4%, 28px);
 }
 
 .seats__art {
   position: relative;
-}
-
-/* Only the filing sequence replaces the seats. The held plan keeps its crisp SVG rings. */
-.seats.is-filing .seats__band {
-  visibility: hidden;
 }
 
 .seats__svg {
@@ -340,99 +287,89 @@
 }
 
 .seats__stage {
-  stroke: var(--ink-1);
+  stroke: var(--line-2);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 
-/* "Front" sits on the stage rule, the rule broken behind it */
 .seats__front {
   position: absolute;
-  top: 13.75%; /* the stage rule: y 22 of 160 */
+  top: 13.75%;
   left: 50%;
-  transform: translate(-50%, -50%);
   padding-inline: var(--space-2);
   background: var(--bg-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.2;
   color: var(--ink-3);
+  font: 600 10px/1.2 var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  transform: translate(-50%, -50%);
 }
 
 .seats__band {
-  transition: opacity var(--dur-2) var(--ease-out);
+  transition: opacity var(--dur-2) var(--ease);
 }
 
 .seats__band--signal circle,
-.seats-tier__swatch--signal circle { fill: var(--signal); }
+.seats-tier__swatch--signal circle { fill: var(--brass-deep); }
 
 .seats__band--ink circle,
-.seats-tier__swatch--ink circle { fill: var(--ink-1); }
+.seats-tier__swatch--ink circle { fill: var(--ground); }
 
 .seats__band--ring circle,
 .seats-tier__swatch--ring circle {
   fill: none;
-  stroke: var(--ink-1);
-  stroke-width: 1px;
+  stroke: var(--ground);
+  stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
 
 .seats__tiers {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 2px solid var(--line-2);
-}
-
-.seats__tiers > li + li {
-  border-top: 1px solid var(--line);
 }
 
 .seats-tier {
-  display: grid;
-  grid-template: "swatch name size" / 12px minmax(0, 1fr) auto;
-  column-gap: var(--space-3);
+  display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: var(--space-3) var(--space-2);
-  color: var(--ink-1);
+  gap: 9px;
+  min-height: var(--tap);
+  padding: 11px 16px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  box-shadow: 0 10px 30px -14px rgba(22, 33, 28, .45), inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1;
   text-decoration: none;
-  transition: background-color var(--dur-1) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease), background-color var(--dur-1), box-shadow var(--dur-1);
 }
 
 .seats-tier__swatch {
-  grid-area: swatch;
-  align-self: center;
-  width: 12px;
-  height: 12px;
+  flex: none;
+  width: 10px;
+  height: 10px;
 }
 
 .seats-tier__name {
-  grid-area: name;
-  font-family: var(--font-body);
-  font-size: .9375rem;
-  font-weight: 500;
-  line-height: 1.25;
-  text-decoration-line: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
+  font-weight: 640;
+  color: var(--ink);
 }
 
 .seats-tier__size {
-  grid-area: size;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--ink-3);
+  color: var(--muted);
 }
 
-.seats-tier:is(:hover, :focus-visible) {
-  background-color: var(--bg-3);
+@media (hover: hover) {
+  .seats-tier:hover { transform: translateY(-2px); background: #fff; }
 }
 
-.seats-tier:is(:hover, :focus-visible) .seats-tier__name {
-  text-decoration-color: var(--signal);
+.seats-tier:focus-visible {
+  background: #fff;
 }
 
 /* hover or focus a tier: the seats outside it dim (a department keeps rows 1-3) */
@@ -444,56 +381,106 @@
 }
 
 button.seats-tier {
-  width: 100%;
   border: 0;
-  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
   text-align: start;
 }
 
-.seats-tier[aria-pressed="true"] .seats-tier__name {
-  text-decoration: underline;
-  text-underline-offset: .2em;
+.seats-tier[aria-pressed="true"] {
+  background: var(--ground);
+  box-shadow: none;
+}
+
+.seats-tier[aria-pressed="true"] :is(.seats-tier__name, .seats-tier__size) {
+  color: var(--cream);
 }
 
 .seats__caption {
-  margin-top: var(--space-3);
   max-width: 62ch;
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.55;
+  margin-top: 16px;
   color: var(--ink-3);
+  font-size: 13.5px;
 }
 
 @container seats (min-width: 600px) {
-  .seats[data-tiers] .seats__frame {
+  .seats[data-tiers] .seats__frame:not(:has(.seats__photo)) {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-items: end;
   }
 }
 
+/* The room as a photo (home): the hall photo with the tier pills over its foot. */
+.seats__photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.5 / 1;
+  border-radius: var(--radius-2);
+  box-shadow: 0 50px 100px -50px rgba(22, 33, 28, .6);
+}
+
+.seats__photo :is(picture, img) {
+  width: 100%;
+  height: 100%;
+}
+
+.seats__photo img {
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+
+.seats__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(14, 25, 21, .55), transparent 45%);
+}
+
+.seats__frame:has(.seats__photo) {
+  display: block;
+}
+
+.seats__frame:has(.seats__photo) .seats__art {
+  display: none;
+}
+
+.seats__frame:has(.seats__photo) .seats__plate {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.seats__frame:has(.seats__photo) .seats__tiers {
+  position: absolute;
+  left: 28px;
+  bottom: 26px;
+}
+
+@media (max-width: 43.6875em) {
+  .seats__photo { aspect-ratio: 4 / 3; border-radius: 22px; }
+  .seats__photo::after { display: none; }
+  .seats__frame:has(.seats__photo) .seats__tiers { position: static; gap: 8px; margin-top: 14px; }
+  .seats-tier { padding: 10px 13px 9px; font-size: 12.5px; }
+}
+
 /* ==========================================================================
-   The bricks (12.2; src/figs/bricks.mjs): night band or paper plate
+   The bricks (src/figs/bricks.mjs): six rented tools as white pills, the
+   arrows in brass-ink, "your app" as an evergreen block, on a cream card.
    ========================================================================== */
 .bricks {
-  --bk-line: var(--ink-1);
-  --bk-text: var(--ink-1);
-  --bk-arrow: var(--ink-2);
-  --bk-own: var(--signal);
-  --bk-meta: var(--ink-3);
-  --bk-pad: 0px;
   container: bricks / inline-size;
+  margin: 0;
+  padding: clamp(22px, 3vw, 40px);
+  border-radius: var(--radius-2);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: var(--shadow-photo);
 }
 
-.bricks--night {
-  --bk-line: var(--on-night-1);
-  --bk-text: var(--on-night-1);
-  --bk-arrow: var(--on-night-2);
-  --bk-own: var(--signal-night);
-  --bk-meta: var(--on-night-3);
-}
-
-.bricks--paper {
-  --bk-pad: clamp(12px, 4cqi, 28px);
+:is(.section--cream, .section--band) .bricks {
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
 }
 
 .bricks__plate {
@@ -501,12 +488,7 @@ button.seats-tier {
   isolation: isolate;
 }
 
-.bricks--paper .bricks__plate {
-  padding: var(--bk-pad);
-}
-
 .bricks__svg {
-  --bk-u: 1;
   display: block;
   width: 100%;
   height: auto;
@@ -515,108 +497,79 @@ button.seats-tier {
 
 .bricks__svg--wide {
   display: none;
-  aspect-ratio: 640 / 300;
 }
 
 .bricks__svg--tall {
-  max-width: 400px;
-  aspect-ratio: 340 / 460;
+  max-width: 360px;
+  margin: 0 auto;
 }
 
-@supports (width: 1cqi) and (scale: tan(atan2(1px, 2px))) and (not (font: -apple-system-body)) {
-  .bricks--night .bricks__svg--wide { --bk-u: tan(atan2(640px, 100cqi)); }
-  .bricks--night .bricks__svg--tall { --bk-u: tan(atan2(340px, min(100cqi, 400px))); }
-  .bricks--paper .bricks__svg--wide { --bk-u: tan(atan2(640px, 100cqi - 2px - 2 * var(--bk-pad))); }
-  .bricks--paper .bricks__svg--tall { --bk-u: tan(atan2(340px, min(100cqi - 2px - 2 * var(--bk-pad), 400px))); }
-}
-
-@supports (width: 1cqi) and (scale: calc(1px / 1px)) {
-  .bricks--night .bricks__svg--wide { --bk-u: calc(640px / 100cqi); }
-  .bricks--night .bricks__svg--tall { --bk-u: calc(340px / min(100cqi, 400px)); }
-  .bricks--paper .bricks__svg--wide { --bk-u: calc(640px / (100cqi - 2px - 2 * var(--bk-pad))); }
-  .bricks--paper .bricks__svg--tall { --bk-u: calc(340px / min(100cqi - 2px - 2 * var(--bk-pad), 400px)); }
-}
-
-@container bricks (min-width: 560px) {
+@container bricks (min-width: 420px) {
   .bricks__svg--wide { display: block; }
   .bricks__svg--tall { display: none; }
 }
 
+.bk-brick {
+  transform: none;
+}
+
 .bk-brick rect {
-  fill: none;
-  stroke: var(--bk-line);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
+  fill: #fff;
+  stroke: var(--pill-edge);
+  stroke-width: 1;
+  rx: 19px;
 }
 
-.bk-brick text,
-.bk-line,
+.bk-brick text {
+  fill: var(--ink);
+  font: 500 16px var(--font-body);
+}
+
 .bk-note {
-  font-family: var(--font-mono);
-  font-size: calc(12px * var(--bk-u));
+  fill: var(--muted);
+  font: 400 12px var(--font-mono);
 }
-
-.bk-brick text { fill: var(--bk-text); }
-.bk-line,
-.bk-note { fill: var(--bk-meta); }
 
 .bk-arrow {
   fill: none;
-  stroke: var(--bk-arrow);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
+  stroke: var(--brass-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .bk-own {
-  fill: none;
-  stroke: var(--bk-own);
-  stroke-width: 1.8px;
-  vector-effect: non-scaling-stroke;
+  fill: var(--ground);
+  rx: 24px;
 }
 
 .bk-name {
-  font-family: var(--font-display);
-  font-size: calc(24px * var(--bk-u));
-  fill: var(--bk-text);
+  fill: var(--brass-hi);
+  font: italic 400 30px var(--font-display);
 }
 
-/* The SVG supplies every word before and after motion. During the merge HTML labels
-   follow the same rectangle centres as the canvas. The plate always keeps its SVG footprint. */
-.bricks.is-merging .bk-own {
-  visibility: hidden;
-}
-
-/* The moving outlines join the app. Their source positions and labels remain as a key. */
-.bricks:is(.is-merging, .is-merged) .bk-brick {
-  transform: none;
-  --bk-line: var(--bk-meta);
-  --bk-text: var(--bk-meta);
-}
-
-.bricks.is-merged .bk-own {
-  stroke-width: 2.4px;
+.bk-line {
+  fill: rgba(242, 235, 221, .8);
+  font: 400 14px var(--font-body);
 }
 
 .bricks__label {
-  position: absolute;
-  inset: 0 auto auto 0;
-  transform-origin: 0 0;
-  font: 400 12px/1 var(--font-mono);
-  white-space: nowrap;
-  color: var(--bk-text);
+  display: none;
 }
 
 .bricks__caption {
-  margin-top: var(--space-3);
   max-width: 62ch;
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.55;
-  color: var(--bk-meta);
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+@media (max-width: 43.6875em) {
+  .bricks { padding: 20px 16px; border-radius: 22px; }
 }
 
 /* ==========================================================================
-   The 404 field map (12.4; src/figs/lostmap.mjs, tools/fx/src/lost.js)
+   The 404 field map (src/figs/lostmap.mjs)
    ========================================================================== */
 .lost {
   container: lost / inline-size;

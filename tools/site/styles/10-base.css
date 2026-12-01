@@ -1,13 +1,11 @@
 /* ==========================================================================
-   10-base.css: fonts, reset, element defaults (WS1, ART-DIRECTION.md 5 and 6)
+   10-base.css: fonts, reset, element defaults (clean design)
    Element rules sit inside :where() so any class wins without a fight.
-   Paper, ink and one red: the page ground is --bg-0, flat. No glows, no grid
-   behind the page (graph paper lives on .plate only, 8.5).
    ========================================================================== */
 
-/* Fonts (5.1 to 5.3): Newsreader (opsz pinned at 48), Libre Franklin and IBM Plex Mono, self-hosted
-   latin subsets (assets/fonts/LICENSES.md). Preloaded: the Newsreader roman and Franklin files
-   (layout.mjs FONT_PRELOADS). The subsets have no arrows or chevrons: draw them with icon(). */
+/* Fonts: Newsreader (opsz 48, roman 300-600 and italic 400), Libre Franklin and IBM Plex Mono,
+   self-hosted latin subsets (assets/fonts/LICENSES.md). Preloaded: Newsreader roman + italic and
+   Franklin (layout.mjs FONT_PRELOADS). The subsets have no arrows: draw them with icon(). */
 @font-face { font-family: 'Newsreader'; src: url('/assets/fonts/newsreader-opsz48-latin-wght.woff2') format('woff2');
   font-weight: 300 600; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Newsreader'; src: url('/assets/fonts/newsreader-opsz48-latin-italic-400.woff2') format('woff2');
@@ -16,8 +14,7 @@
   font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: 'IBM Plex Mono'; src: url('/assets/fonts/ibm-plex-mono-latin-400.woff2') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap; }
-
-/* Metric-matched local fallbacks (5.3), so the swap does not reflow the hero. */
+/* Metric-matched local fallbacks, so the swap does not reflow the hero. */
 @font-face { font-family: 'Newsreader Fallback'; src: local('Georgia');
   size-adjust: 97.4%; ascent-override: 75.5%; descent-override: 27.2%; line-gap-override: 0%; }
 @font-face { font-family: 'Libre Franklin Fallback'; src: local('Arial'), local('ArialMT'), local('Liberation Sans');
@@ -36,9 +33,9 @@
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   tab-size: 2;
-  accent-color: var(--ink-1);
-  scroll-padding-top: calc(var(--header-h) + var(--space-4));
-  scrollbar-color: var(--ink-3) var(--bg-1);
+  accent-color: var(--ground);
+  scroll-padding-top: 96px;
+  background: var(--ground);     /* the overscroll above the header and below the footer */
 }
 
 :where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ol, ul, pre, fieldset, legend) {
@@ -61,34 +58,54 @@
   min-height: 100dvh;
   font-family: var(--font-body);
   font-size: var(--text-base);
-  font-weight: 400;
+  font-weight: 380;
   line-height: var(--leading-body);
-  color: var(--ink-2);
-  background-color: var(--bg-0);
+  color: var(--ink);
+  background-color: var(--paper);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   font-kerning: normal;
   overflow-wrap: break-word;
 }
 
-/* Typography defaults (5.4) ----------------------------------------------- */
-/* Headings: Newsreader 400, sentence case, balanced. break-word (not anywhere) so a heading in a
-   flex row never collapses to one letter per line; long tokens still wrap. */
+@media (max-width: 43.6875em) {
+  :where(body) { font-size: 1rem; }
+}
+
+/* Typography defaults ------------------------------------------------------ */
+
+/* Headings: Newsreader 440, sentence case. One italic accent word per headline (<em>): brass-ink
+   on light grounds, the brass sheen on dark ones (dark grounds are listed in 30-components.css). */
 :where(h1, h2, h3) {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 440;
+  font-optical-sizing: auto;
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
   color: var(--ink-1);
-  text-wrap: balance;
   overflow-wrap: break-word;
 }
 
-:where(h1) { font-size: var(--text-display); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+:where(h1) { font-size: var(--text-display); line-height: var(--leading-display); }
 :where(h2) { font-size: var(--text-3xl); }
-:where(h3) { font-size: var(--text-xl); line-height: 1.15; letter-spacing: -0.01em; }
+:where(h3) { font-size: var(--text-xl); line-height: 1.12; letter-spacing: -0.01em; }
 
-/* Below the opsz-48 cut's 19px floor (5.4) small headings are Franklin. */
+:where(h1, h2, h3) :where(em) {
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--signal);
+  padding-right: .04em;
+}
+
+/* Display headings balance their lines, so no accent word is left alone on the last line. */
+:where(h1, h2) {
+  text-wrap: balance;
+}
+
+/* Small headings are Franklin. */
 :where(h4, h5, h6) {
   font-family: var(--font-body);
   font-size: var(--text-base);
@@ -130,30 +147,30 @@
   border-top: 1px solid var(--line);
 }
 
-/* Captions (8.17): mono 13/1.55 --ink-3, max 62ch, 10px under the image. The first phrase (place and
-   date) is set in <b> and reads --ink-1 at the same weight. caption() in sections.mjs writes it. */
+/* Captions: Franklin 13.5/1.55 muted. The first phrase (place and date) is set in <b>, ink 600.
+   caption() in sections.mjs writes it. */
 :where(figcaption) {
   max-width: 62ch;
-  margin-top: 10px;
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
+  margin-top: 14px;
+  font-family: var(--font-body);
+  font-size: .84375rem;
   line-height: 1.55;
   color: var(--ink-3);
 }
 
 :where(figcaption) :where(b, strong) {
-  font-weight: 400;
+  font-weight: 600;
   color: var(--ink-1);
 }
 
-/* Links (8.2): ink text, a 1px red underline at 4px offset; visited unchanged. */
+/* Links in running text: ink, a 1px brass-ink underline. Components set their own. */
 :where(a) {
-  color: var(--link);
+  color: inherit;
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: var(--link-underline);
   text-underline-offset: 4px;
-  transition: text-decoration-thickness var(--dur-2) var(--ease-out), color var(--dur-1) var(--ease-out);
+  transition: text-decoration-thickness var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
 }
 
 @media (hover: hover) {
@@ -162,9 +179,8 @@
   }
 }
 
-/* A plain email address in running text is that sentence's action (the no-JS pricing fallback,
-   the booking draft note). On phones its line grows to the full 44px tap target (14.1), so the
-   hit area never overlaps the line above or below; the address is one word, so it never splits. */
+/* A plain email address in running text is that sentence's action. On phones its line grows to
+   the full 44px tap target, so the hit area never overlaps the line above or below. */
 @media (width < 48em) {
   :where(p) > a[href^="mailto:"]:not([class]) {
     display: inline-block;
@@ -176,11 +192,12 @@
   }
 }
 
-/* Focus is ink, never red (4.3): one 2px ring, keyboard only. On night it is --on-night-1
-   (.section--night redefines --focus). */
+/* Focus: one 2px ring, keyboard only. Ink on light grounds; brass on dark ones (the dark grounds
+   redefine --focus). */
 :focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 3px;
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 :focus:not(:focus-visible) {
@@ -188,8 +205,8 @@
 }
 
 ::selection {
-  background: var(--ink-1);
-  color: var(--bg-0);
+  background: var(--ground);
+  color: var(--cream);
 }
 
 /* Media ------------------------------------------------------------------ */
@@ -203,7 +220,7 @@
 }
 
 :where(img) {
-  color: var(--ink-3);           /* alt text, if the image fails */
+  color: var(--ink-3);
 }
 
 /* Forms inherit type; components style the rest. ------------------------- */
@@ -244,24 +261,9 @@
   display: none !important;
 }
 
-/* Scrollbars (engines without scrollbar-color): square, quiet. ------------ */
-@supports not (scrollbar-color: auto) {
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: var(--bg-1); }
-  ::-webkit-scrollbar-thumb {
-    background: var(--ink-3);
-    border: 2px solid var(--bg-1);
-    border-radius: 0;
-  }
-}
-
-/* Motion (11): still by default. ---------------------------------------- */
-@media (prefers-reduced-motion: no-preference) {
-  :where(html) { scroll-behavior: smooth; }
-}
-
-/* Reduced motion: strip every transition and animation. State still changes instantly; only the
-   movement goes. Scenes have their own still-frame path in tools/fx. */
+/* Motion: page jumps are instant (programmatic scrolling must land where it asks, or the scroll
+   reveals in client/motion.js never fire). Reduced motion strips every transition and animation
+   (state still changes instantly; only the movement goes). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

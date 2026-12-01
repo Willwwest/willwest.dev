@@ -154,15 +154,31 @@ export function button({
 }
 
 /**
- * The text link (8.2): Franklin 500 with a red underline and a drawn arrow.
- * linkArrow({ label, href, external, quiet, className, attrs })
+ * The text link: small tracked caps in the accent colour with a drawn arrow; the underline grows
+ * on hover. pill: true sets it as an outline pill (a section-level secondary action beside a
+ * primary button). linkArrow({ label, href, external, quiet, pill, className, attrs })
  * `external` (default: an http(s) URL off willwest.dev) draws arrow-out and adds rel="noopener";
  * it never opens a new tab. `quiet` keeps the underline in --line until hover.
  */
-export function linkArrow({ label, href, external = null, quiet = false, className = null, attrs: extra = {} }) {
+export function linkArrow({ label, href, external = null, quiet = false, pill = false, className = null, attrs: extra = {} }) {
   if (!label || !href) throw new Error('linkArrow(): label and href are required');
   const ext = external ?? (/^https?:\/\//i.test(String(href)) && !/^https:\/\/willwest\.dev(\/|$)/i.test(String(href)));
-  return html`<a ${mergeAttrs({ class: cx('link-arrow', quiet && 'link-arrow--quiet', className), href, rel: ext ? 'noopener' : null }, extra)}><span class="link-arrow__label">${label}</span>${icon(ext ? 'arrow-out' : 'arrow')}</a>`;
+  return html`<a ${mergeAttrs({ class: cx('link-arrow', quiet && 'link-arrow--quiet', pill && 'link-arrow--pill', className), href, rel: ext ? 'noopener' : null }, extra)}><span class="link-arrow__label">${label}</span>${icon(ext ? 'arrow-out' : 'arrow')}</a>`;
+}
+
+// --- accent word ---------------------------------------------------------------------------
+
+/**
+ * The clean design's one italic accent word per headline: accent(text, word) returns the text with
+ * the last occurrence of `word` (a word or short phrase, punctuation included) set in <em>, which
+ * CSS fills with brass. accent("I build AI where your data already lives.", 'lives.')
+ * Throws when the word is missing, so a copy change cannot silently drop the accent.
+ */
+export function accent(text, word) {
+  const s = String(text);
+  const i = s.lastIndexOf(word);
+  if (!word || i < 0) throw new Error(`accent(): "${word}" is not in "${s}"`);
+  return html`${s.slice(0, i)}<em>${word}</em>${s.slice(i + word.length)}`;
 }
 
 // --- openers and meta --------------------------------------------------------------------------
@@ -172,7 +188,7 @@ const SHEAD_TYPES = new Set(['running', 'titled', 'credits']);
 /**
  * Section opener (ART-DIRECTION.md 7.3, 8.3). Types C (poster), D (band) and E (letter) are page
  * compositions, not this helper.
- *   running  A: rule, mono label left + optional mono note right, then the h2 (a sentence) and lede.
+ *   running  A: the h2 (a sentence), then the optional note and the lede (label kept as an argument, never printed: C1).
  *            sectionHead({ type: 'running', label: 'Services', note: 'Prices fixed…', title, lede })
  *   titled   B: rule, the h2 (a label) with the mono note on its first baseline, then the lede.
  *            sectionHead({ type: 'titled', title: 'Recent work', note: 'Built at Domo…' })
@@ -189,10 +205,12 @@ export function sectionHead({ type = 'running', label = null, note = null, title
   const ledeEl = lede ? html`<p class="lede shead__lede">${lede}</p>` : null;
   const cls = cx('shead', `shead--${type}`, className);
   if (type === 'running') {
+    // Ruling C1 (no eyebrows): the label is no longer printed above the heading. It is still
+    // required so call sites keep saying what the section is; the note follows the heading.
     if (!label || !title) throw new Error('sectionHead(): a running head needs label and title');
     return html`<div class="${cls}">
-  <div class="shead__bar"><p class="meta shead__label">${label}</p>${noteEl}</div>
   <${h} ${attrs({ class: 'h2 shead__title', id: hid })}>${title}</${h}>
+  ${noteEl}
   ${ledeEl}
 </div>`;
   }
@@ -543,7 +561,7 @@ export function logoSize(logo) {
 }
 
 /**
- * Credits (8.11): logos grouped by industry like film credits.
+ * Credits: one centred wall of logos on a rounded cream card (ruling C1: no industry heads).
  * logoStrip(logos, { industries, label, note, level = 2, id, className })
  * `industries` (proof.mjs, in data order) is required: an opener F (sectionHead credits) when
  * `label` is given, then one column per industry with a mono head and its logos stacked, sized by
@@ -570,13 +588,13 @@ export function logoStrip(logos, { industries = null, label = null, note = null,
       'data-knock': logo.knock ? 'true' : null,
     })}></li>`;
   };
+  // Ruling C1: one centred logo wall, no industry heads. The logos keep the industry order.
   return html`<div class="${cx('logo-strip', 'logo-strip--credits', className)}">
   ${label ? sectionHead({ type: 'credits', label, note, level, id }) : null}
   <div class="logo-strip__cols">
-    ${cols.map(({ ind, list }) => html`<div class="logo-strip__col">
-      <p class="meta logo-strip__head">${ind.name}</p>
-      <ul class="logo-strip__list" role="list">${list.map(img)}</ul>
-    </div>`)}
+    <div class="logo-strip__col">
+      <ul class="logo-strip__list" role="list">${cols.flatMap(({ list }) => list).map(img)}</ul>
+    </div>
   </div>
   ${!label && note ? html`<p class="meta logo-strip__note">${note}</p>` : null}
 </div>`;

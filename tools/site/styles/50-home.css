@@ -1,485 +1,647 @@
 /* ==========================================================================
-   50-home.css: the home page (WS3; ART-DIRECTION.md 13.1, visual target for
-   the cover: art-direction/reference/v2/hero-sketch.html).
-
-   Compositions, top to bottom: front (cover) · credits · sidebar (services and prices)
-   · poster (record) · newspaper (work) · band (night, Replace SaaS) · spread
-   (training) · nameplates (partners, inset band) ·
-   letter (55-sections.css). Shared parts (index, sign-off, ledger, printout,
-   stories, nameplates, photo pair, letter) live in 55-sections.css; the
-   scope's drawing and labels in 60-fx.css (WS5).
-
-   Still page: no reveal, no scroll effects (rule 9). Mobile-first; the hero
-   keeps the tablet arrangement until 80em so the scope stays wide (14.3).
+   50-home.css: the home page (src/pages/home.mjs), clean design, ported from
+   the approved prototype (v3/clean). Shared parts: 30-components.css and
+   55-sections.css; the lead-time chart, the bricks and the seats in
+   60-fx.css. Grounds down the page: evergreen hero, marquee band, paper
+   (credits, services), evergreen record, cream work, night SaaS, paper
+   training, cream partners and letter.
    ========================================================================== */
 
+/* Section-level secondary links read as outline pills (the same look as .link-arrow--pill). */
+:is(.cover__actions, .home-side__link, .home-side__main > p, .record__link, .home-work__all, .home-train__link) .link-arrow {
+  min-height: 52px;
+  padding: 16px 26px 15px;
+  border: 1px solid rgba(22, 33, 28, .22);
+  border-radius: var(--radius-pill);
+  color: var(--ink-1);
+}
+
+:is(.cover__actions, .home-side__link, .home-side__main > p, .record__link, .home-work__all, .home-train__link) .link-arrow__label {
+  padding: 0;
+  background: none;
+}
+
+@media (hover: hover) {
+  :is(.cover__actions, .home-side__link, .home-side__main > p, .record__link, .home-work__all, .home-train__link) .link-arrow:hover {
+    border-color: var(--ink-1);
+    transform: translateY(-2px);
+  }
+}
+
+/* (two classes plus an element, to beat the :is() list above, whose `> p` adds an element) */
+:is(.cover .cover__actions, .home-record .record__link) .link-arrow {
+  border-color: rgba(242, 235, 221, .34);
+  color: var(--cream);
+}
+
+@media (hover: hover) {
+  :is(.cover .cover__actions, .home-record .record__link) .link-arrow:hover { border-color: var(--cream); }
+}
+
+.page-home .section {
+  padding-block: clamp(96px, 12vw, 164px);
+}
+
 /* --------------------------------------------------------------------------
-   Opener A's bar on its own (home.mjs runningBar): the h2 sits in a column
-   under it, 40px below (56px from 48em).
-   -------------------------------------------------------------------------- */
-.home-bar {
-  margin-block-end: 40px;
-}
-
-@media (min-width: 48em) {
-  .home-bar { margin-block-end: 56px; }
-}
-
-/* --------------------------------------------------------------------------
-   Rhythm (7.5): one gap between sections, as in the reference. Paper sections
-   take their top padding only; a section that runs into a band keeps a tight
-   bottom; the inset band is tight on both sides. The record continues the
-   services argument, so it opens tight (7.5 rule 5).
-   -------------------------------------------------------------------------- */
-.home-services,
-.home-record {
-  padding-bottom: 0;
-}
-
-.home-work,
-.home-train {
-  padding-bottom: var(--section-y-tight);
-}
-
-.home-partners {
-  padding-block: var(--section-y-tight);
-}
-
-/* --------------------------------------------------------------------------
-   1. Cover (front). Phones: dateline, H1, deck, button, "See prices",
-   sign-off, portrait 3:2 full-bleed, proof line, scope (narrow), caption.
-   48-80em: H1 full width; offer cols 1-7 beside the 4:5 portrait (bleeds
-   right); proof; scope full width. 80em+: H1 + proof cols 1-8, offer rail
-   cols 9-12; then portrait cols 1-4 (bleeds left) and scope cols 5-12.
+   1. Cover: the headline left with the offer, the arch portrait right with
+   the circle headshot overlapping it; the proof line, then the chart.
    -------------------------------------------------------------------------- */
 .cover {
-  padding-block: clamp(28px, 4vw, 48px) clamp(48px, 5vw, 72px);
+  position: relative;
+  overflow: clip;
+  padding-bottom: clamp(90px, 11vw, 150px);
+  background:
+    radial-gradient(70% 60% at 80% 8%, rgba(215, 180, 122, .13), transparent 60%),
+    radial-gradient(120% 90% at 75% 10%, var(--ground-lit) 0%, var(--ground) 48%, var(--night) 100%);
 }
 
 .cover__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px var(--grid-gap);
+  grid-template-columns: 1.08fr .92fr;
+  grid-template-areas: "sp1 photo" "title photo" "offer photo" "sp2 photo" "proof proof" "scope scope";
+  grid-template-rows: 1fr auto auto 1.3fr auto auto;
+  column-gap: clamp(40px, 6vw, 96px);
+  min-height: calc(100svh - var(--folio-h) - var(--header-h) - 56px);
 }
 
-.cover__grid > * {
-  min-width: 0;
+.cover__grid::before {
+  content: "";
+  grid-area: sp1;
 }
 
-.cover__dateline {
-  font-size: var(--text-xs);
-}
-
-.cover__long {
-  display: none;
-}
-
-/* The H1 is the page's display line and its LCP text: set in full here so it never waits on
-   another stylesheet's order. 45 / 66 / 96 (5.4). */
 .cover__title {
-  max-width: 16ch;
-  margin-top: -4px;
-  font-family: var(--font-display);
-  font-size: var(--text-hero);
-  font-weight: 400;
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-display);
-  color: var(--ink-1);
-  text-wrap: balance;
+  grid-area: title;
+  max-width: 7.6em;
+  margin: 24px 0 28px;
+  font-size: clamp(46px, 6.1vw, 92px);
+  line-height: 1;
+  color: var(--cream);
+  text-wrap: pretty;
 }
 
 .cover__offer {
-  display: grid;
-  gap: 24px;
-  align-content: start;
+  grid-area: offer;
 }
 
 .cover__deck {
-  max-width: 36ch;
+  max-width: 31em;
+  color: var(--on-dark);
 }
 
 .cover__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 28px;
+  gap: 14px;
+  margin-top: 38px;
 }
 
 .cover__signoff {
-  margin-top: 4px;
+  margin-top: 26px;
 }
 
 .cover__photo {
-  margin: 8px calc(-1 * var(--gutter)) 0;
+  grid-area: photo;
+  position: relative;
+  align-self: center;
+  justify-self: end;
+  width: 100%;
+  max-width: 480px;
+  margin: 0;
+  padding: 24px 0 0;
 }
 
-.cover__img {
+.cover .arch {
+  background: var(--raise);
+}
+
+.cover .arch img {
+  height: 112%;
+  margin-top: -6%;
+  object-position: 50% 22%;
+}
+
+.cover__face {
+  position: absolute;
+  left: -14%;
+  bottom: 64px;
+  width: 40%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 7px solid var(--ground);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .75);
+}
+
+.cover__face img {
   width: 100%;
-  aspect-ratio: 3 / 2;
+  height: 100%;
   object-fit: cover;
-  object-position: 50% 18%;
+  object-position: 50% 30%;
+  transform: scale(1.08);
 }
 
 .cover__caption {
-  padding-inline: var(--gutter);
+  max-width: 26em;
+  margin: 18px 0 0 auto;
+  color: var(--on-dark-2);
+  font-size: 13px;
+  text-align: right;
+}
+
+.cover__caption b {
+  color: var(--cream);
 }
 
 .cover__proof {
-  max-width: 56ch;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font-size: var(--text-base);
-  line-height: 1.5;
-  color: var(--ink-2);
+  grid-area: proof;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: clamp(90px, 10vw, 140px) auto 0;
+  text-align: center;
+}
+
+.cover__proof p {
+  max-width: 20em;
+  color: var(--cream);
+  font: 400 clamp(30px, 3.4vw, 46px)/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .cover__num {
-  font-family: var(--font-display);
-  font-size: 1.25em;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--ink-1);
+  font-style: italic;
+  color: var(--brass-hi);
 }
 
-.cover__scope {
-  margin-top: 8px;
+.cover .load-up.cover__title { animation-delay: .15s; }
+.cover .load-up.cover__offer { animation-delay: .35s; }
+.cover .arch.load-up { animation-duration: 1.6s; animation-delay: .2s; }
+.cover__face.load-up { animation-duration: 1.6s; animation-delay: .55s; }
+
+/* --------------------------------------------------------------------------
+   Marquee: client names in italic serif between the hero and the credits.
+   -------------------------------------------------------------------------- */
+.marquee {
+  overflow: hidden;
+  padding: 24px 0;
+  border-block: 1px solid var(--hair-dark);
+  background: var(--band);
+  color: var(--cream);
 }
 
-@media (max-width: 47.99em) {
-  .cover__cta {
-    display: flex;
-    width: 100%;
-  }
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee-slide 70s linear infinite;
 }
 
-@media (min-width: 40em) {
-  .cover__dateline { font-size: var(--text-mono); }
-  .cover__long { display: inline; }
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
 }
 
-@media (min-width: 48em) {
-  .cover__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    row-gap: 28px;
-  }
-
-  .cover__dateline,
-  .cover__title,
-  .cover__scope {
-    grid-column: 1 / -1;
-  }
-
-  .cover__offer {
-    grid-column: 1 / 8;
-    grid-row: 3;
-    padding-top: 8px;
-  }
-
-  .cover__photo {
-    grid-column: 8 / -1;
-    grid-row: 3 / 5;
-    margin: 0 calc(-1 * var(--gutter)) 0 0;
-  }
-
-  .cover__img {
-    aspect-ratio: 4 / 5;
-    object-position: 46% 0;
-  }
-
-  .cover__caption {
-    padding-inline: 0 var(--gutter);
-  }
-
-  /* The proof line sits under the offer, beside the portrait, its last line
-     level with the caption's (the reference's tablet cover); full width it
-     left a void under the sign-off at 820 and 1024. */
-  .cover__proof {
-    grid-column: 1 / 8;
-    grid-row: 4;
-    align-self: end;
-  }
-
-  .cover__scope {
-    grid-row: 5;
-    margin-top: 12px;
-  }
+.marquee__run {
+  display: flex;
 }
 
-/* The portrait spans both rows. Put its extra height in the proof row, so on
-   laptops the proof follows the offer even when the photo is much taller. */
-@media (min-width: 64em) and (max-width: 79.99em) {
-  .cover { padding-top: 28px; }
-
-  .cover__grid {
-    grid-template-rows: auto auto max-content 1fr auto;
-    row-gap: 20px;
-  }
-
-  .cover__offer {
-    padding-top: 0;
-    gap: 16px;
-  }
-
-  .cover__proof {
-    align-self: start;
-    padding-top: 12px;
-  }
-  .cover__deck { max-width: 44ch; }
+.marquee__run span {
+  display: flex;
+  align-items: center;
+  gap: 52px;
+  padding-right: 52px;
+  font: italic 400 clamp(24px, 2.6vw, 34px)/1 var(--font-display);
+  white-space: nowrap;
 }
 
-@media (min-width: 80em) {
-  /* the offer rail spans rows 1-3 and is the taller side: its extra height
-     goes to the proof row, so the dateline and H1 stay together at the top */
-  .cover__grid {
-    grid-template-rows: auto auto 1fr auto;
-    row-gap: 24px;
-  }
+.marquee__run span::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brass);
+}
 
-  .cover__title {
-    font-size: min(var(--text-hero), 6.75vw);
-  }
+@keyframes marquee-slide {
+  to { transform: translateX(-50%); }
+}
 
-  .cover__dateline { grid-column: 1 / 9; grid-row: 1; }
-  .cover__title { grid-column: 1 / 9; grid-row: 2; }
-
-  .cover__proof {
-    grid-column: 1 / 8;
-    grid-row: 3;
-    align-self: end;
-    margin-top: 12px;
-  }
-
-  .cover__offer {
-    grid-column: 9 / -1;
-    grid-row: 1 / 4;
-    align-self: end;
-    padding-top: 0;
-  }
-
-  .cover__photo {
-    grid-column: 1 / 5;
-    grid-row: 4 / 5;
-    margin: 16px 0 0 calc(-1 * var(--gutter));
-  }
-
-  .cover__caption {
-    padding-inline: var(--gutter) 0;
-  }
-
-  .cover__scope {
-    grid-column: 5 / -1;
-    grid-row: 4;
-    margin-top: 16px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track { animation: none; transform: none; }
 }
 
 /* --------------------------------------------------------------------------
-   2. Credits: opener F and the industry columns (8.11, WS1). Right after the
-   cover; the services section's top padding gives the space below.
+   2. Credits: the display heading, the note right, one logo wall on cream.
    -------------------------------------------------------------------------- */
 .home-credits {
-  padding-block: 0;
+  padding: clamp(96px, 11vw, 150px) 0 0;
+  background: var(--paper);
 }
 
-/* R1 puts seven reference numerals in one view. Keep the resting marks in ink
-   and use signal on the build reference whose cost link has focus or hover. */
-.home-services .notes__no,
-.home-services .price-table__mark { color: var(--ink-3); }
-
-.home-services tr:has(.rate-card__link:focus-visible) .price-table__mark { color: var(--signal); }
-
-@media (hover: hover) {
-  .home-services tr:has(.rate-card__link:hover) .price-table__mark { color: var(--signal); }
+.shead--credits .shead__label {
+  font-size: clamp(40px, 5vw, 68px);
 }
 
-/* The laptop sidebar keeps a full price and a readable duration on each row. */
-@media (min-width: 56em) {
-  @container rates (max-width: 45rem) {
-    .home-services .price-table__table tr > :not(:last-child) { padding-inline-end: 10px; }
-    .home-services .price-table__time { min-width: 7.5em; }
-  }
-  @container rates (max-width: 33rem) {
-    .home-services .price-table__time { min-width: 0; width: auto; }
-    .home-services thead th { white-space: normal; }
-    .home-services .price-table__price .price { font-size: 1.125rem; }
-  }
-}
-
-/* Services and prices share a 5/7 sidebar. Both hash destinations stay in the document. */
-.home-side {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.home-side__head > * + * { margin-top: 20px; }
-.home-side__lede { max-width: 36ch; }
-.home-services__notes { gap: 16px; margin-top: 28px; }
-.home-side__main { min-width: 0; margin-top: 32px; }
-
-@media (min-width: 56em) {
-  .home-side {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
-    align-items: start;
-  }
-
-  .home-bar { grid-column: 1 / -1; }
-  .home-side__head { grid-column: 1 / 6; }
-  .home-side__title { max-width: none; }
-  .home-side__main { grid-column: 6 / -1; margin-top: 0; }
-}
-
-@media (min-width: 64em) {
-  .home-side__head { position: sticky; top: calc(var(--header-h) + 24px); }
+.shead--credits .shead__note {
+  max-width: 22em;
 }
 
 /* --------------------------------------------------------------------------
-   4. The record (poster, opener C): the numeral stands on a 1px rule, its
-   label and source under it; the h2 and Will's background beside it (from
-   48em). Row 2: the ledger, then the ruler (ui.mjs ruler()) as its last row.
+   3. Services: terms beside the price menu.
    -------------------------------------------------------------------------- */
-.record {
-  display: grid;
-  gap: 32px var(--grid-gap);
+.home-services {
+  background: var(--paper);
 }
 
-.record > * {
-  min-width: 0;
+.page-home .home-services {
+  padding-top: clamp(80px, 9vw, 120px);
+}
+
+.home-side {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  column-gap: clamp(40px, 6vw, 100px);
+  align-items: start;
+}
+
+.home-side__head {
+  position: sticky;
+  top: 110px;
+}
+
+.home-side__title {
+  margin-bottom: 28px;
+  color: var(--ink);
+}
+
+.home-side__lede {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: none;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+  color: var(--ink);
+  font: italic 400 clamp(21px, 1.75vw, 24px)/1.3 var(--font-display);
+  text-wrap: balance;
+}
+
+.home-side__lede::before {
+  content: "";
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: url('/assets/headshot-384.99da55ca.jpg') 50% 30% / cover;
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--line);
+}
+
+.home-services__notes {
+  margin: 30px 0 34px;
+}
+
+.home-side__main > p {
+  margin-top: 28px;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   4. Record: the sales-era photos, the numeral, the background; then the
+   ledger cards and the build-speed ruler.
+   -------------------------------------------------------------------------- */
+.home-record {
+  background: radial-gradient(80% 90% at 0% 0%, var(--ground-hi), var(--ground) 55%, var(--night));
+}
+
+.record {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  grid-template-areas: "photos poster" "photos text";
+  column-gap: clamp(40px, 6vw, 100px);
+  row-gap: 28px;
+  align-items: end;
+}
+
+.record__photos {
+  grid-area: photos;
+  position: relative;
+  align-self: center;
+  padding: 0 0 70px;
+}
+
+.record__main {
+  overflow: hidden;
+  aspect-ratio: 3 / 2.15;
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-photo);
+}
+
+.record__main :is(picture, img) {
+  width: 100%;
+  height: 100%;
+}
+
+.record__main img {
+  object-fit: cover;
+  object-position: 40% 40%;
+}
+
+.record__trophy {
+  position: absolute;
+  right: -5%;
+  bottom: 0;
+  width: 40%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 7px solid var(--ground);
+  border-radius: 50%;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7);
+}
+
+.record__trophy :is(picture, img) {
+  width: 100%;
+  height: 100%;
+}
+
+.record__trophy img {
+  object-fit: cover;
+  object-position: 46% 50%;
+  transform: scale(1.35);
+}
+
+.record__poster {
+  grid-area: poster;
 }
 
 .record__figure {
-  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 26px;
 }
 
-/* line-height .8 lets the figures rise above the line box; the top padding
-   keeps them clear of the services index above (the section opens tight) */
 .record__numeral {
-  position: relative;
-  padding-top: .16em;
-  padding-bottom: .03em;
-  text-box: trim-end cap alphabetic;
-  /* Allow room below the baseline for the rounded foot of the 6. */
-  overflow: clip;
-}
-
-.record__numeral::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: .03em;
-  border-top: 1px solid var(--line-2);
+  padding-right: .06em;
+  font-size: clamp(110px, 12vw, 176px);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(160deg, var(--brass-hi), var(--brass) 45%, var(--brass-low));
 }
 
 .record__label {
-  display: block;
-  max-width: 28ch;
-  margin-top: 8px;
-  font-size: var(--text-base);
-  line-height: 1.5;
-  color: var(--ink-2);
+  max-width: 15em;
+  color: var(--cream);
+  font: 400 clamp(19px, 1.6vw, 22px)/1.4 var(--font-display);
 }
 
 .record__source {
-  max-width: 34ch;
-  margin-top: 8px;
-}
-
-.record__body {
-  max-width: 58ch;
-  margin-top: 20px;
-  color: var(--ink-2);
-}
-
-.record__link {
-  margin-top: 12px;
-}
-
-.record__ledger {
-  margin-top: 48px;
-}
-
-.record__ruler {
-  padding: 20px 0 24px;
-  border-bottom: 1px solid var(--line);
-}
-
-@media (min-width: 48em) {
-  .record {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: end;
-  }
-
-  .record__poster { grid-column: 1 / 6; }
-
-  .record__text {
-    grid-column: 6 / -1;
-    padding-left: 8px;
-  }
-
-  .record__ledger {
-    margin-top: 56px;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   5. Recent work (newspaper, opener B).
-   80em+: lead story cols 1-8 (3:2 photo above its text), side story cols
-   9-12 behind a hairline with the printout at column width; row 2 on a 1px
-   --line-2 rule: Third Strand cols 1-7 (capture beside its text), the
-   podcast cols 8-12.
-   64-80em: the lead's photo sits beside its text (cols 1-7 / 8-12) and the
-   side story runs two-up, text cols 1-5 and the printout cols 7-12: in
-   cols 9-12 at 1024 the printout fell to 292px and ran 1,100px tall.
-   48-64em: lead full width, the side story two-up, row 2 two-up.
-   Phones: stacked, the lead photo full-bleed.
-   -------------------------------------------------------------------------- */
-.paper {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 48px var(--grid-gap);
-}
-
-.home-work__all {
   margin-top: 16px;
 }
 
-.paper > * {
-  min-width: 0;
+.record__text {
+  grid-area: text;
+  padding-top: 26px;
+  border-top: 1px solid var(--hair-dark);
 }
 
-.paper__lead .story__media {
-  margin-inline: calc(-1 * var(--gutter));
+.record__title {
+  margin-bottom: 18px;
+  font-size: clamp(36px, 4vw, 56px);
 }
 
-.paper__lead .story__caption {
-  padding-inline: var(--gutter);
+.record__body {
+  max-width: 30em;
+  color: var(--on-dark);
 }
 
-.paper__side .story__title,
-.paper__shop .story__title,
-.paper__pod .story__title {
-  font-size: clamp(1.625rem, 1.5208rem + .463vw, 2rem);
+.record__link {
+  margin-top: 30px;
+}
+
+.record__ledger {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: clamp(16px, 2vw, 24px);
+  margin-top: clamp(70px, 8vw, 110px);
+  align-items: stretch;
+}
+
+.record__ledger .ledger tbody {
+  grid-template-rows: 1fr 1fr;
+  height: 100%;
+}
+
+.home-record .stat__value {
+  font-size: clamp(54px, 5vw, 72px);
+  color: var(--brass-hi);
+}
+
+.home-record .ledger__label {
+  color: var(--on-dark);
+}
+
+.home-record .ledger__source .meta {
+  color: var(--on-dark-2);
+}
+
+.record__ruler {
+  display: flex;
+  flex-direction: column;
+  padding: 30px 32px 26px;
+  border-radius: 24px;
+  background: rgba(242, 235, 221, .05);
+  box-shadow: inset 0 0 0 1px var(--hair-dark);
+}
+
+.record__ruler .ruler__label {
+  margin-bottom: 26px;
+}
+
+.record__ruler .ruler__chart {
+  position: relative;
+}
+
+.record__ruler .ruler__scale {
+  overflow: visible;
+}
+
+.record__ruler .ruler__base { stroke: rgba(242, 235, 221, .35); }
+.record__ruler .ruler__tick { stroke: rgba(242, 235, 221, .18); }
+.record__ruler .ruler__major { stroke: var(--brass); }
+.record__ruler .ruler__range { fill: var(--brass); }
+
+.record__ruler .ruler__marks {
+  margin-top: 12px;
+}
+
+.record__ruler .ruler__marks td {
+  padding-right: 12px;
+  vertical-align: top;
+}
+
+.record__ruler .ruler__value {
+  color: var(--cream);
+}
+
+.record__ruler .ruler__text {
+  color: var(--on-dark-2);
+}
+
+.record__ruler > figcaption {
+  margin-top: auto;
+  padding-top: 20px;
+  color: var(--on-dark-2);
+  font: italic 400 15px var(--font-display);
+}
+
+/* --------------------------------------------------------------------------
+   5. Recent work: a scroll-snap rail of four cards that bleeds off the right
+   edge, with round prev/next arrows (client/motion.js adds them).
+   -------------------------------------------------------------------------- */
+.home-work {
+  overflow: clip;
+  background: var(--cream);
+}
+
+.home-work__head .shead__bar {
+  align-items: end;
+}
+
+.home-work__head .shead__title {
+  margin-right: auto;
+}
+
+.carousel-ctl {
+  display: flex;
+  gap: 10px;
+}
+
+.carousel-ctl button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgba(22, 33, 28, .25);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--dur-1), border-color var(--dur-1), color var(--dur-1), opacity var(--dur-1);
+}
+
+.carousel-ctl button:hover:not(:disabled) {
+  border-color: var(--ground);
+  background: var(--ground);
+  color: var(--cream);
+}
+
+.carousel-ctl button:disabled {
+  opacity: .32;
+  cursor: default;
+}
+
+.carousel-ctl svg {
+  width: 18px;
+  height: 18px;
+}
+
+.paper {
+  --bleed: calc((100vw - min(var(--max), 100vw - 2 * var(--gutter))) / 2);
+  display: flex;
+  gap: clamp(18px, 2.2vw, 30px);
+  margin: -14px calc(-1 * var(--bleed)) -60px 0;
+  padding: 14px var(--bleed) 90px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 0;
+  scrollbar-width: none;
+}
+
+.paper::-webkit-scrollbar {
+  display: none;
+}
+
+.paper .story {
+  flex: 0 0 clamp(290px, 40vw, 520px);
+  scroll-snap-align: start;
+  background: var(--paper);
+}
+
+.paper .story__title {
+  max-width: none;
+}
+
+/* The audit card: the fix log is the card's picture. The podcast card: its tape is a player. */
+.paper__side .story__body,
+.paper__pod .story__body {
+  display: contents;
+}
+
+:is(.paper__side, .paper__pod) > .story__body > :not(.printout, .tape) {
+  margin-inline: 30px;
+}
+
+:is(.paper__side, .paper__pod) .story__meta {
+  margin-top: 22px;
+}
+
+:is(.paper__side, .paper__pod) .story__links {
+  margin: auto 30px 30px;
+  padding-top: 20px;
+}
+
+:is(.paper__side, .paper__pod) .story__text {
+  margin-bottom: 24px;
 }
 
 .paper__printout {
-  margin-top: 24px;
+  order: -1;
+  position: relative;
+  max-width: none;
+  aspect-ratio: 16 / 10.4;
+  overflow: hidden;
+  background: var(--screen);
 }
 
-.paper__shop,
-.paper__pod {
-  padding-top: 24px;
-  border-top: 1px solid var(--line-2);
+.paper__printout .printout__sheet {
+  border-radius: 0;
 }
 
-.paper__shop .story__media--capture {
-  max-width: 480px;
+.paper__printout > figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 40px 22px 14px;
+  background: linear-gradient(transparent, var(--screen) 55%);
+  color: var(--on-dark-2);
+  font-size: 12px;
 }
 
-/* The podcast tape: a 1px mono rule from 00:00 to the episode's length. */
 .tape {
-  max-width: 420px;
-  margin-top: 20px;
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 24px;
+  aspect-ratio: 16 / 10.4;
+  padding: 30px;
+  background: radial-gradient(80% 90% at 20% 10%, var(--pine), var(--ground) 70%);
+  color: var(--cream);
+}
+
+.tape::before {
+  content: "";
+  width: 68px;
+  height: 68px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--cream) no-repeat 56% 50% / 22px 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M2 2.5v19L20 12z' fill='%2313221D'/%3E%3C/svg%3E");
+  box-shadow: 0 0 0 12px rgba(242, 235, 221, .08), 0 0 0 26px rgba(242, 235, 221, .04);
 }
 
 .tape__svg {
@@ -487,340 +649,238 @@
   overflow: visible;
 }
 
-.tape__base,
-.tape__tick {
-  stroke: var(--ink-1);
-  stroke-width: 1;
+.tape__base {
+  stroke: rgba(242, 235, 221, .3);
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 
 .tape__tick {
-  opacity: .6;
+  stroke: rgba(242, 235, 221, .22);
 }
 
 .tape__time {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  fill: var(--ink-3);
+  fill: var(--on-dark-2);
+  font: 400 11px var(--font-mono);
 }
 
-@media (min-width: 48em) {
-  .paper {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  .paper__lead {
-    grid-column: 1 / -1;
-  }
-
-  .paper__lead .story__media {
-    margin-inline: 0;
-  }
-
-  .paper__lead .story__caption {
-    padding-inline: 0;
-  }
-
-  .paper__side {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
-  }
-
-  .paper__side .story__body {
-    display: contents;
-  }
-
-  .paper__side .story__body > * {
-    grid-column: 1 / 6;
-  }
-
-  .paper__side .story__body > .paper__printout {
-    grid-column: 7 / -1;
-    grid-row: 1 / span 6;
-    margin-top: 0;
-  }
-
-  .paper__shop { grid-column: 1 / 7; }
-  .paper__pod { grid-column: 7 / -1; }
-}
-
-@media (min-width: 64em) {
-  .paper {
-    row-gap: 56px;
-  }
-
-  .paper__shop { grid-column: 1 / 8; }
-  .paper__pod { grid-column: 8 / -1; }
-}
-
-@media (min-width: 64em) and (max-width: 79.99em) {
-  .paper__lead {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: var(--grid-gap);
-    align-items: start;
-  }
-
-  .paper__lead .story__media {
-    margin: 0;
-  }
-}
-
-@media (min-width: 80em) {
-  .paper__lead {
-    grid-column: 1 / 9;
-    grid-row: 1;
-  }
-
-  .paper__lead .story__title {
-    max-width: 20ch;
-  }
-
-  .paper__side {
-    position: relative;
-    grid-column: 9 / -1;
-    grid-row: 1;
-    display: block;
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .paper__side::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--grid-gap) / -2);
-    border-left: 1px solid var(--line);
-  }
-
-  .paper__side .story__body {
-    display: block;
-  }
-
-  .paper__side .story__body > .paper__printout {
-    margin-top: 24px;
-  }
-
-  /* the capture sits left of its text (13.1 row 5) once cols 1-7 are wide enough */
-  .paper__shop {
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
-    column-gap: var(--grid-gap);
-    align-items: start;
-  }
-
-  .paper__shop .story__media {
-    margin: 0;
-  }
-
-  .paper__pod { grid-row: 2; }
+.home-work__all {
+  margin-top: 30px;
 }
 
 /* --------------------------------------------------------------------------
-   6. Replace SaaS (night band, opener D): text cols 1-5, the bricks plate
-   cols 7-12, the mono note top right, "Keep the SaaS when" full width.
-   The night tokens come from .section--night (30-components.css).
+   6. Replace SaaS (night): text left, the bricks card right, the four
+   "keep the subscription" reasons in a row.
    -------------------------------------------------------------------------- */
 .home-saas__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px var(--grid-gap);
-}
-
-.home-saas__grid > * {
-  min-width: 0;
+  grid-template-columns: 1.1fr 1fr;
+  grid-template-areas: "title fig" "text fig" "note fig" "keep keep";
+  column-gap: clamp(40px, 6vw, 100px);
+  align-items: start;
 }
 
 .home-saas__title {
-  max-width: 21ch;
-  container: saas-title / inline-size;
+  grid-area: title;
+  margin-bottom: 26px;
+  font-size: clamp(40px, 4.1vw, 60px);
 }
 
-/* "build-versus-buy" (about 6.75em) stays on one line until the heading itself is narrower than
-   the compound, as with 200% text on a phone; then it may break at its hyphens (WCAG 1.4.4). */
-@container saas-title (max-width: 7em) {
-  .home-saas__title .nowrap { white-space: normal; }
+.home-saas__text {
+  grid-area: text;
+}
+
+.home-saas__lede {
+  max-width: 30em;
+  color: var(--on-dark);
 }
 
 .home-saas__cta {
-  margin-top: 32px;
+  margin-top: 34px;
 }
 
-.home-saas__figure .bricks {
-  margin: 0;
+.home-saas__note {
+  grid-area: note;
+  margin-top: 24px;
+  color: var(--on-dark-2);
+  font-size: 14px;
+}
+
+.home-saas__figure {
+  grid-area: fig;
+  align-self: center;
 }
 
 .home-saas__keep {
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  grid-area: keep;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 20px 50px;
+  margin-top: clamp(56px, 6vw, 84px);
+  padding-top: 34px;
+  border-top: 1px solid var(--hair-dark);
 }
 
 .home-saas__keep-title {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 400;
-  line-height: 1.15;
-  color: var(--ink-1);
+  color: var(--brass-hi);
+  font: italic 400 clamp(26px, 2.4vw, 32px)/1.1 var(--font-display);
 }
 
 .home-saas__keep-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--grid-gap);
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
 }
 
 .home-saas__keep-list li {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-
-@media (min-width: 48em) {
-  .home-saas__keep-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 64em) {
-  .home-saas__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    row-gap: 24px;
-  }
-
-  .home-saas__title {
-    grid-column: 1 / 8;
-    grid-row: 1;
-  }
-
-  .home-saas__note {
-    grid-column: 8 / -1;
-    grid-row: 1;
-    text-align: right;
-  }
-
-  .home-saas__text {
-    grid-column: 1 / 6;
-    grid-row: 2;
-  }
-
-  .home-saas__figure {
-    grid-column: 7 / -1;
-    grid-row: 2;
-    align-self: center;
-  }
-
-  .home-saas__keep {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    margin-top: 16px;
-  }
+  padding-left: 16px;
+  border-left: 1px solid rgba(215, 180, 122, .45);
+  color: var(--on-dark);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 /* --------------------------------------------------------------------------
-   7. Training and hackathons (spread): h2 + deck cols 1-6, the seats plate
-   and its tier rows cols 7-12; Will's customer line belongs to the workshop
-   caption. The Claude Code session has its own caption.
+   7. Training: the head beside the arch + card photo pair, then the hall
+   photo with the tier pills over it.
    -------------------------------------------------------------------------- */
-.home-train__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--grid-gap);
+.home-train {
+  background: var(--paper);
 }
 
-.home-train__grid > * {
-  min-width: 0;
+.home-train__grid {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  grid-template-areas: "head photos" "fig fig";
+  column-gap: clamp(40px, 6vw, 100px);
+  row-gap: clamp(40px, 5vw, 64px);
+  align-items: start;
+}
+
+.home-train__head {
+  grid-area: head;
 }
 
 .home-train__title {
-  max-width: 16ch;
-}
-
-.home-train__deck {
-  margin-top: 24px;
-}
-
-.home-train__figure {
-  margin-top: 40px;
-}
-
-.home-train__figure .seats {
-  margin: 0;
-}
-
-.home-train__photos {
-  margin-top: 56px;
-}
-
-/* Will's own line, set as a plain sentence: no quotation marks, no italic. */
-.home-train__line {
-  display: block;
-  max-width: 20ch;
-  margin-top: 16px;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 1.3889rem + .4938vw, 1.75rem);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--ink-1);
+  margin-bottom: 24px;
   text-wrap: balance;
 }
 
+.home-train__deck {
+  max-width: 30em;
+  color: var(--muted);
+}
+
 .home-train__link {
-  margin-top: 16px;
+  margin-top: 30px;
 }
 
-@media (min-width: 64em) {
-  .home-train__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-
-  .home-train__grid > .home-bar { grid-column: 1 / -1; }
-
-  .home-train__head {
-    grid-column: 1 / 7;
-    grid-row: 2;
-  }
-
-  .home-train__figure {
-    grid-column: 7 / -1;
-    grid-row: 2;
-    margin-top: 8px;
-  }
-
-  .home-train__photos {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
-
-  .home-train__photos.photo-pair[data-count="2"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home-train__photos .photo-pair__item:first-child {
-    display: grid;
-    grid-column: span 2;
-    grid-template-columns: subgrid;
-    align-items: center;
-  }
-
-  .home-train__photos .photo-pair__item:first-child figcaption { padding-top: 0; }
+.home-train__figure {
+  grid-area: fig;
+  margin-top: clamp(10px, 3vw, 40px);
 }
 
-/* The 9.2 sharpness cap still applies between phone and tablet widths. */
-.home-train__photos .photo-pair__item[data-cap="528"] .photo-pair__frame { max-width: 528px; }
-
-@media (max-width: 47.99em) {
-  .home-train__photos .photo-pair__item + .photo-pair__item .photo-pair__frame { margin-left: auto; }
+.home-train__photos {
+  grid-area: photos;
 }
 
-.home-partners__list { margin-top: 8px; }
+.home-train__photos.photo-pair {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+}
+
+.home-train__photos .photo-pair__item:last-child {
+  margin-top: clamp(60px, 9vw, 140px);
+}
+
+.home-train__line {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink);
+  font: italic 400 18px/1.4 var(--font-display);
+}
+
+/* --------------------------------------------------------------------------
+   8. Partners (cream) and 9. the letter (cream).
+   -------------------------------------------------------------------------- */
+.home-partners {
+  background: var(--cream);
+}
+
+.home-partners .shead__bar {
+  align-items: end;
+}
+
+.home-partners .nameplate {
+  background: var(--paper);
+}
+
+.page-home .letter {
+  padding-top: 0;
+  background: var(--cream);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 68.75em) {
+  .home-saas__keep { grid-template-columns: 1fr; }
+  .home-saas__keep-list { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 63.9375em) {
+  .cover__grid { grid-template-columns: 1.1fr .9fr; min-height: 0; }
+  .cover__title { font-size: clamp(44px, 7vw, 64px); }
+  .cover__face { left: -10%; bottom: 76px; }
+  .home-side { grid-template-columns: 1fr; }
+  .home-side__head { position: static; max-width: 640px; margin-bottom: 44px; }
+  .record { grid-template-columns: 1fr 1fr; }
+  .record__ledger { grid-template-columns: 1fr; }
+  .home-saas__grid { grid-template-columns: 1fr; grid-template-areas: "title" "text" "note" "fig" "keep"; }
+  .home-saas__figure { margin-top: 48px; }
+  .home-train__grid { grid-template-columns: 1fr 1fr; grid-template-areas: "head head" "photos photos" "fig fig"; }
+  .home-train__head { max-width: 640px; }
+  .paper .story { flex-basis: clamp(290px, 62vw, 520px); }
+}
+
+@media (max-width: 53.75em) {
+  .cover__grid { grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .cover__caption { margin-left: 0; text-align: left; }
+}
+
+@media (max-width: 43.6875em) {
+  .cover.hero-under { padding-top: calc(var(--folio-h) + var(--header-h) + 14px); }
+  .cover__grid { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "photo" "title" "offer" "proof" "scope"; }
+  .cover__grid::before { display: none; }
+  .cover__photo { max-width: none; margin-bottom: 26px; padding: 0; }
+  .cover .arch { aspect-ratio: 16 / 10.5; border-radius: 180px 180px 22px 22px; }
+  .cover .arch img { height: 112%; margin-top: 0; object-position: 50% 4%; }
+  .cover__face { left: auto; right: 14px; bottom: -34px; width: 96px; border-width: 5px; }
+  .cover__caption { display: none; }
+  .cover__title { margin: 14px 0 16px; font-size: clamp(38px, 10.4vw, 46px); line-height: 1.02; }
+  .cover__deck { font-size: 16px; line-height: 1.6; }
+  .cover__actions { gap: 10px; margin-top: 24px; }
+  .cover__actions .btn { flex: 1 1 100%; }
+  .cover__actions .link-arrow { flex: 1 1 100%; justify-content: center; }
+  .cover__signoff { margin-top: 18px; }
+  .cover__proof { margin-top: 84px; }
+  .cover__proof p { font-size: 27px; }
+  .marquee { padding: 18px 0; }
+  .shead--credits .shead__note { text-align: left; }
+  .home-side__main > p { text-align: left; }
+  .record { grid-template-columns: 1fr; grid-template-areas: "photos" "poster" "text"; }
+  .record__photos { margin-bottom: 24px; padding-bottom: 40px; }
+  .record__trophy { right: 0; width: 42%; border-width: 5px; }
+  .record__figure { gap: 18px; }
+  .record__ruler { padding: 26px 20px 22px; }
+  /* below 48em the shared vertical ruler (30-components.css) takes over */
+  .home-train__photos.photo-pair { gap: 12px; }
+  .record__ruler .ruler__value { font-size: 17px; }
+  .record__ruler .ruler__text { font-size: 12.5px; }
+  .carousel-ctl button { width: 48px; height: 48px; }
+  .paper .story { flex-basis: 84vw; }
+  .home-saas__keep-list { grid-template-columns: 1fr; }
+  .home-saas__title { font-size: 34px; }
+  .home-train__grid { grid-template-columns: 1fr; grid-template-areas: "head" "photos" "fig"; }
+  .page-home .letter { padding-bottom: 80px; }
+}

@@ -15,7 +15,7 @@ export const site = {
   // this zone. Arizona keeps MST all year (no daylight saving), so the zone label never changes.
   clock: { timeZone: 'America/Phoenix', zone: 'MST' },
   // The masthead's mono note beside the wordmark, from 80em (8.10).
-  mastNote: 'Applied AI · Phoenix',
+  mastNote: 'Applied AI',
   social: {
     linkedin: 'https://www.linkedin.com/in/westwill',
     github: 'https://github.com/Willwwest',
@@ -36,7 +36,7 @@ export const site = {
   // The mobile menu lists the nav, then About (COPY-V2 B1); the footer's Company column is
   // Work, Replace SaaS, Partners, About, Pricing (ART-DIRECTION.md 8.10).
   menuExtra: [{ label: 'About', href: '/about/' }],
-  footerTagline: 'Applied AI and forward deployed engineering. Remote from Phoenix, on site when the work earns the trip.',
+  footerTagline: 'Applied AI and custom software. Based in Phoenix, on site when the work needs it.',
   replyNote: 'Usually replies same day',
   // The home hero's copy lives in src/pages/home.mjs (COPY-V2 C1); the Week 2 hero block is gone.
 };
@@ -53,11 +53,11 @@ export function bookHref(topic) {
 //   callLabel()                     'Set up a call'            header, menu, bottom bar, footer
 //   callLabel('a 20-minute call')   'Set up a 20-minute call'  in-page primaries, letters
 //   callLabel('a scoping call')     engineering, ClearSquare;  'a workflow call', 'a training call',
-//   'a hackathon call', 'a payments call', 'an inference call' on their pages.
+//   'a hackathon call', 'a payments call', 'a Go.AI call' on their pages.
 // Labels that never change ("Start your site", "Run your numbers", "Start a strategy sprint",
-// "Email this to Will") do not use it.
+// "Email this to Will") do not use it. A partner's own name may lead ('a Go.AI call').
 export function callLabel(noun = 'a call') {
-  if (typeof noun !== 'string' || !/^an? (?:[a-z0-9][a-z0-9 -]* )?call$/.test(noun)) {
+  if (typeof noun !== 'string' || !/^an? (?:[a-zA-Z0-9][a-zA-Z0-9 .-]* )?call$/.test(noun)) {
     throw new Error(`callLabel(): noun must read like 'a call' or 'a 20-minute call', got ${JSON.stringify(noun)}`);
   }
   return `${site.bookingUrl ? 'Book' : 'Set up'} ${noun}`;

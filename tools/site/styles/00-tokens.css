@@ -1,132 +1,192 @@
 /* ==========================================================================
-   00-tokens.css: Art Direction v2 "Field Notes" (tools/site/art-direction/ART-DIRECTION.md, section 4)
-   Light paper, cool ink, one signal red. Change a value only together with ART-DIRECTION.md section 4,
-   then run `node tools/site/scripts/contrast.mjs` (it reads this file).
+   00-tokens.css: the clean design (Dec 2026; prototype v3/clean, NOTES.md).
+   Evergreen ink grounds alternating with cream and paper; ONE accent, brass
+   (#D7B47A on dark, #7E5626 on light). Newsreader display with one italic
+   accent word per headline, Libre Franklin body, IBM Plex Mono only for small
+   factual labels. Change a value, then run `node tools/site/scripts/contrast.mjs`
+   (it reads the first :root block of this file).
 
-   Breakpoints (em, so they follow the visitor's text size; write mobile-first):
-     40em  (640px)   large phones: two-column legends, logo credits 2-up
-     48em  (768px)   tablet: 12-column grid, folio strip on, bottom bar off
-     64em  (1024px)  full header nav (nav.js matches this), most two-column compositions
-     80em  (1280px)  desktop hero arrangement (photo + scope side by side)
+   Two vocabularies, one palette:
+   - the clean names (--ground, --brass, --cream, --paper, --ink, --muted ...)
+     are what new CSS should use;
+   - the older names (--bg-0, --ink-1, --signal, --night ...) are kept as the
+     same colours so every page layer and the contrast lint keep resolving.
+     --signal is the accent (brass-ink on light, brass on night), never red.
+
+   Breakpoints (em, so they follow the visitor's text size):
+     40em  (640px)   large phones
+     43.6875em (699px) phone header and below (36px status line, 64px masthead,
+                       phone action bar, no header CTA)
+     48em  (768px)   tablet
+     53.75em (860px) small-tablet two-column heroes
+     64em  (1024px)  most two-column compositions
+     66.25em (1060px) full header nav above this (client/nav.js matches it)
+     80em  (1280px)  wide desktop
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Surfaces ------------------------------------------------------------- */
-  --bg-0: #F4F4F1;              /* paper: the page ground */
-  --bg-1: #E8E9E4;              /* paper-2: footer, inset bands (.section--band) */
-  --bg-2: #FBFBF9;              /* plate: figure plates, printout paper, text on signal */
-  --bg-3: #EEEFEA;              /* tint: hovered index row, pressed filter, selected option */
-  --bg-4: #E2E3DE;              /* tint-2: hover on a tinted control (ink text only) */
-  --night: #17191C;             /* the one dark band per page (.section--night) */
+  /* Clean palette ----------------------------------------------------------- */
+  --night: #0E1915;             /* deepest evergreen: footer, radial ends, night band */
+  --ground: #13221D;            /* evergreen ink: dark sections, header */
+  --raise: #1C3028;             /* raised panels on dark */
+  --band: #1A2D25;              /* marquee band */
+  --brass: #D7B47A;             /* the accent on dark: italic words, bars, dots */
+  --brass-hi: #EBD3A3;          /* light end of the brass sheen; hover on dark */
+  --brass-deep: #B98C50;        /* dark end of the brass sheen */
+  --brass-ink: #7E5626;         /* the accent on light: italic words, numerals, links */
+  --cream: #F2EBDD;             /* light sections; text on dark */
+  --paper: #F9F5EE;             /* lightest sections, cards */
+  --white: #FFFDF9;             /* the price card and form fields */
+  --ink: #16211C;               /* text on light */
+  --muted: #5D655E;             /* secondary text on light */
+  --on-dark: rgba(242, 235, 221, .74);   /* body on dark */
+  --on-dark-2: rgba(242, 235, 221, .56); /* captions on dark */
+  --hair-dark: rgba(242, 235, 221, .12); /* hairlines on dark */
 
-  /* Ink ------------------------------------------------------------------ */
-  --ink-1: #14161A;             /* headings, strong text, rules, focus ring */
-  --ink-2: #383C43;             /* body copy, decks */
-  --ink-3: #5A5F67;             /* captions, meta, mono labels (5.27:1 even on --bg-1) */
-  --on-night-1: #F4F4F1;        /* headings on night */
-  --on-night-2: #C6C9CE;        /* body on night */
-  --on-night-3: #9A9FA6;        /* captions, table heads on night */
+  /* Gradient stops and object colours (used once each; listed so tells V1 knows the palette) */
+  --ground-hi: #22392F; /* radial highlight on dark sections */
+  --ground-lit: #1E352C; /* the hero's radial centre */
+  --night-lit: #1B3128; /* the night band's radial centre */
+  --pine: #2B4639; /* the podcast card's radial centre */
+  --ground-hover: #21382F; /* evergreen primary button hover */
+  --brass-sheen: #C99D5E; /* start of the brass sheen on italic words */
+  --brass-low: #A97C42; /* end of the numeral's sheen */
+  --screen: #0F1B17; /* the on-stage screen (fix log) */
+  --screen-ink: #D9DED8; /* text on the screen */
+  --screen-ok: #9BD3A6; /* the screen's tally */
+  --stage-hi: #2A1A1A; /* the Third Strand capture stage (its own maroon) */
+  --stage-lo: #1D1011;
+  --chrome: #EFE8DD; /* browser frame bar */
+  --chrome-dot: #D5C9B8; /* browser frame dots */
+  --pill-edge: #DCCFBA; /* edge of the white brick pills */
+  --rule-soft: #EEE6D8; /* rate card row rules */
+  --danger-dark: #F0A08F; /* form errors on dark grounds */
+
+  /* Legacy names, same colours -------------------------------------------- */
+  --bg-0: #F9F5EE;              /* page ground (paper) */
+  --bg-1: #F2EBDD;              /* cream band (.section--band, .section--cream) */
+  --bg-2: #FFFDF9;              /* card / plate / printout paper */
+  --bg-3: #EDE4D3;              /* tint: hovered row, pressed filter, selected option */
+  --bg-4: #E4D9C5;              /* tint-2: hover on a tinted control (ink text only) */
+
+  --ink-1: #16211C;             /* headings, strong text */
+  --ink-2: #2F3933;             /* body copy */
+  --ink-3: #5D655E;             /* captions, meta (5.07:1 on cream, 4.6:1 on --bg-3) */
+  --on-night-1: #F2EBDD;        /* headings on dark */
+  --on-night-2: rgba(242, 235, 221, .78); /* body on dark */
+  --on-night-3: rgba(242, 235, 221, .62); /* captions on dark */
 
   /* Lines. --line is decorative only; --line-field is the boundary of form controls and must
-     clear 3:1 on every surface (WCAG 1.4.11). */
-  --line: rgba(20, 22, 26, .16);        /* hairlines: row dividers, column rules */
-  --line-2: #14161A;                    /* rules: section rules, table heads, masthead edge */
-  --line-field: #6B7078;                /* input underline, outline button border */
-  --line-night: rgba(244, 244, 241, .2);/* hairlines on night */
-  /* Opaque paper tones keep crossing strokes as light as the darkest single line. */
-  --grid-major: #EEEEEC; /* graph paper, every 80px (plates only) */
-  --grid-minor: #F3F3F1; /* graph paper, every 16px (plates only) */
-  --plate-edge: rgba(20, 22, 26, .22);  /* the 1px frame of a figure plate */
+     clear 3:1 on every light surface (WCAG 1.4.11). */
+  --line: #E2D8C6;                      /* hairlines on paper and cream */
+  --line-2: #C9BBA2;                    /* stronger rules: table heads, section rules */
+  --line-field: #6F756C;                /* input boundary, focusable outline control */
+  --line-night: rgba(242, 235, 221, .14);
+  --grid-major: #FFFDF9;                /* graph paper is retired: plates are plain cards */
+  --grid-minor: #FFFDF9;
+  --plate-edge: rgba(22, 33, 28, .08);
 
-  /* Signal: the only colour. Live, or do this next. ---------------------- */
-  --signal: #CC2E1A;            /* primary button fill, live mark, link underline, red text */
-  --signal-hi: #A8240F;         /* primary button hover / active */
-  --on-signal: #FBFBF9;         /* text on a red fill */
-  --signal-night: #FF6B57;      /* red on the night band: button fill, owned-block outline */
-  --signal-night-hi: #FF8E7D;   /* its hover */
-  --on-signal-night: #17191C;   /* text on --signal-night */
+  /* The accent ------------------------------------------------------------ */
+  --signal: #7E5626;            /* brass-ink: accent text, numerals, link underline on light */
+  --signal-hi: #63421B;         /* its hover */
+  --on-signal: #F9F5EE;         /* text on a brass-ink fill */
+  --signal-night: #D7B47A;      /* brass on dark */
+  --signal-night-hi: #EBD3A3;   /* its hover */
+  --on-signal-night: #13221D;   /* text on a brass fill */
 
   /* Semantic aliases ------------------------------------------------------ */
   --link: var(--ink-1);
   --link-underline: var(--signal);
   --focus: var(--ink-1);
-  --danger: var(--signal);
+  --danger: #9B2C1E;            /* form errors only (7.3:1 on paper) */
   --success: var(--ink-1);
-  --accent: var(--ink-1);       /* kept so old [data-service] rules resolve; never a hue */
+  --accent: var(--signal);
 
   /* Type ----------------------------------------------------------------- */
   --font-display: 'Newsreader', 'Newsreader Fallback', Georgia, 'Times New Roman', serif;
   --font-body: 'Libre Franklin', 'Libre Franklin Fallback', Arial, Helvetica, sans-serif;
   --font-mono: 'IBM Plex Mono', 'Plex Mono Fallback', ui-monospace, Menlo, Consolas, monospace;
+  --serif: var(--font-display);
+  --sans: var(--font-body);
+  --mono: var(--font-mono);
 
-  /* Fluid scale, linear from a 360px to a 1440px viewport. */
-  --text-xs: .75rem;                                            /* 12      units, times, legends */
-  --text-drawing: .6875rem;                                     /* 11      labels inside drawings only */
-  --text-mono: .8125rem;                                        /* 13      running heads, captions, meta */
-  --text-sm: clamp(.875rem, .8542rem + .0926vw, .9375rem);      /* 14→15   small body, list rows */
-  --text-base: 1.0625rem;                                       /* 17      body */
-  --text-lg: clamp(1.125rem, 1.0833rem + .1852vw, 1.25rem);     /* 18→20   long-form body (.prose) */
-  --text-deck: clamp(1.25rem, 1.1667rem + .3704vw, 1.5rem);     /* 20→24   decks and ledes (serif) */
-  --text-price: clamp(1.125rem, 1.0417rem + .3704vw, 1.375rem); /* 18→22   prices in rows and tables */
-  --text-xl: clamp(1.5rem, 1.375rem + .5556vw, 1.875rem);       /* 24→30   h3, FAQ questions */
-  --text-2xl: clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem);        /* 28→40   story headlines, nameplates */
-  --text-price-lg: clamp(2rem, 1.75rem + 1.1111vw, 2.75rem);    /* 32→44   the cost block */
-  --text-stat: clamp(2.5rem, 2rem + 2.2222vw, 4rem);            /* 40→64   ledger figures */
-  --text-3xl: clamp(2.125rem, 1.5rem + 2.7778vw, 4rem);         /* 34→64   h2 */
-  --text-display: clamp(2.5rem, 1.6667rem + 3.7037vw, 5rem);    /* 40→80   service H1 */
-  --text-hero: clamp(2.75rem, 1.6667rem + 4.8148vw, 6rem);      /* 44→96   home H1 */
-  --text-poster: clamp(10rem, 6.6667rem + 14.8148vw, 20rem);    /* 160→320 one poster numeral per page */
+  --text-xs: .75rem;                                    /* 12      units, times */
+  --text-drawing: .6875rem;                             /* 11      labels inside drawings only */
+  --text-mono: .8125rem;                                /* 13      small factual labels */
+  --text-sm: .9375rem;                                  /* 15      small body, list rows */
+  --text-base: 1.0625rem;                               /* 17      body */
+  --text-lg: clamp(1.0625rem, 1.4vw, 1.1875rem);        /* 17→19 ledes, long-form body */
+  --text-deck: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  --text-price: clamp(1.25rem, 1.1rem + .5vw, 1.5625rem);  /* 20→25 prices in rows */
+  --text-xl: clamp(1.5rem, 1.35rem + .6vw, 2.0625rem);     /* 24→33 h3, card titles */
+  --text-2xl: clamp(1.75rem, 1.5rem + 1.1vw, 2.5rem);      /* 28→40 */
+  --text-price-lg: clamp(2rem, 1.75rem + 1.1vw, 2.75rem);  /* 32→44 the cost block */
+  --text-stat: clamp(3.375rem, 2.9rem + 2vw, 4.5rem);      /* 54→72 italic figures */
+  --text-3xl: clamp(2.5rem, 5vw, 4.25rem);             /* 40→68 h2 */
+  --text-display: clamp(2.5rem, 1.6rem + 3.7vw, 5rem);     /* 40→80 page H1 */
+  --text-hero: clamp(2.875rem, 6.1vw, 5.75rem);         /* 46→92 home H1 */
+  --text-poster: clamp(6.875rem, 4rem + 12vw, 11rem);      /* 110→176 one numeral per page */
 
-  --leading-display: 1.04;      /* hero and service H1 (never below 1.02: descender collisions) */
-  --leading-heading: 1.06;      /* h2 */
-  --leading-snug: 1.25;         /* h3, story headlines, prices */
-  --leading-deck: 1.4;          /* serif decks */
-  --leading-body: 1.6;
-  --tracking-display: -0.03em;  /* hero and service H1 */
-  --tracking-heading: -0.022em; /* h2, poster numeral uses -0.04em locally */
-  --tracking-label: 0;          /* labels are never letter-spaced */
+  --leading-display: 1.02;
+  --leading-heading: 1.04;
+  --leading-snug: 1.2;
+  --leading-deck: 1.6;
+  --leading-body: 1.7;
+  --tracking-display: -0.018em;
+  --tracking-heading: -0.018em;
+  --tracking-label: .2em;       /* tracked caps: buttons, nav, small time labels ONLY (C1) */
 
   /* Spacing: 4px grid ----------------------------------------------------- */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 20px;
   --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
   --space-20: 80px; --space-24: 96px; --space-32: 128px;
 
-  --gutter: clamp(20px, 5vw, 64px);
-  --section-y: clamp(64px, 8vw, 120px);
-  --section-y-tight: clamp(40px, 5vw, 72px);
-  --grid-gap: clamp(16px, 2.2vw, 32px);
-  --card-pad: clamp(16px, 2vw, 24px);   /* name kept: plate, printout and table cell padding */
+  --gutter: clamp(20px, 5vw, 72px);
+  --gut: var(--gutter);
+  --section-y: clamp(96px, 12vw, 164px);
+  --section-y-tight: clamp(64px, 8vw, 110px);
+  --grid-gap: clamp(16px, 2.2vw, 30px);
+  --card-pad: clamp(22px, 2.6vw, 34px);
 
   /* Widths --------------------------------------------------------------- */
-  --max: 1312px;                /* content width; container = --max + 2 x --gutter */
-  --max-narrow: 880px;          /* the closing letter, long-form articles */
+  --max: 1240px;                /* content width; .container = --max + 2 x --gutter */
+  --max-narrow: 880px;
   --max-wide: 1440px;
-  --measure: 62ch;              /* Franklin body */
-  --measure-deck: 36ch;         /* serif decks */
-  --header-h: 64px;             /* masthead; 76px from 64em */
-  --folio-h: 0px;               /* folio strip; 28px from 48em */
-  --tap: 44px;                  /* minimum touch target */
+  --measure: 62ch;
+  --measure-deck: 34em;
+  --folio-h: 40px;              /* the status line on top of the header */
+  --header-h: 84px;             /* the masthead (68px once stuck) */
+  --folio: var(--folio-h);
+  --hdr: var(--header-h);
+  --tap: 44px;
 
-  /* Radii: controls 2px, everything else square ------------------------- */
-  --radius-1: 2px;              /* buttons, inputs, focus outline */
-  --radius-2: 0;                /* was cards: plates, tables, printout */
-  --radius-3: 0;
-  --radius-pill: 50%;           /* the round headshot and the live node disc ONLY */
+  /* Radii: everything is rounded ------------------------------------------ */
+  --radius-1: 12px;             /* inputs, small controls */
+  --radius-2: 28px;             /* cards, photo cards, price card */
+  --radius-3: 36px;             /* the letter card */
+  --radius-pill: 999px;         /* buttons, pills, circles */
 
-  /* Z-index scale (unchanged except --z-meter, removed) ------------------ */
+  /* Shadows ---------------------------------------------------------------- */
+  --shadow-card: 0 1px 0 rgba(22, 33, 28, .05), 0 30px 60px -40px rgba(22, 33, 28, .45);
+  --shadow-lift: 0 50px 90px -44px rgba(22, 33, 28, .5);
+  --shadow-photo: 0 50px 100px -40px rgba(0, 0, 0, .65);
+
+  /* Z-index scale ---------------------------------------------------------- */
   --z-below: -1; --z-base: 0; --z-raised: 1; --z-sticky: 100; --z-header: 200;
   --z-bottom-bar: 300; --z-overlay: 400; --z-modal: 500; --z-toast: 600; --z-skip: 1000;
 
   /* Motion --------------------------------------------------------------- */
-  --dur-1: 120ms;               /* colour changes */
-  --dur-2: 180ms;               /* underline growth, arrow nudge */
-  --dur-3: 280ms;               /* disclosure (FAQ), menu */
-  --dur-ink: 1200ms;            /* scene inking, for CSS that must wait on it */
-  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  --dur-1: 300ms;               /* colour changes */
+  --dur-2: 500ms;               /* lifts, underline growth, arrow nudge */
+  --dur-3: 800ms;               /* card lifts, disclosure */
+  --dur-ink: 0ms;
+  --ease-out: var(--ease);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
 }
 
-@media (min-width: 48em) { :root { --folio-h: 28px; } }
-@media (min-width: 64em) { :root { --header-h: 76px; } }
+@media (max-width: 43.6875em) {
+  :root { --folio-h: 36px; --header-h: 64px; }
+}

@@ -1,61 +1,207 @@
-/* Typographic nameplates. The detail's quote and its action share a rail.
-   Referring services use a compact index with no pricing attached. */
-.ptn-hub__intro,
-.ptn-detail {
-  align-items: end;
-  row-gap: 24px;
-  padding-block: var(--section-y-tight);
+/* ==========================================================================
+   61-partners.css: /partners/ and the three partner pages (clean design)
+
+   A dark hero runs under the header (.hero-under on .section--ground): the
+   headline with the partner's name as its brass accent, the plain lede, the
+   price and the primary pill; on a partner page a raised card beside it
+   lists the services where the partner comes up. Then a cream band of
+   partner cards, then the closing letter on paper.
+   ========================================================================== */
+
+/* --- hero ---------------------------------------------------------------- */
+.ptn-hero {
+  padding-bottom: clamp(64px, 8vw, 120px);
 }
 
-.ptn-hub__intro h1,
-.ptn-detail h1 { margin-top: 16px; }
-.ptn-hub__intro .lede { max-width: 30ch; }
-.ptn-hub .nameplate { padding-block: 20px 12px; }
-.ptn-hub .nameplate__link { margin-top: 0; }
-.ptn-hub .nameplate__link a:not(:hover):not(:focus-visible) { --link-underline: var(--line); }
+/* .section's padding comes later in the cascade than .hero-under's, so restate the top. */
+.ptn-hero.hero-under {
+  padding-top: calc(var(--folio-h) + var(--header-h) + clamp(48px, 7vw, 112px));
+}
 
-.ptn-detail .lede { margin-top: 20px; max-width: 40ch; }
-.ptn-detail__contact {
+.ptn-hero__grid {
   display: grid;
-  gap: 12px;
-  justify-items: start;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-2);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 72px);
+  align-items: end;
 }
 
-.ptn-referrals .grid--12 { align-items: start; row-gap: 20px; }
-.ptn-referrals .idx__row { align-items: center; }
-.ptn-referrals .idx__row .icon { justify-self: end; }
+.ptn-hero__grid > * {
+  min-width: 0;
+}
 
-/* Keep the shared invitation in proportion to a single referral. */
-.ptn-referrals + .letter { padding-block: clamp(32px, 4vw, 56px); }
-.ptn-referrals + .letter .letter__inner::before { margin-bottom: 20px; }
-.ptn-referrals + .letter .letter__title { max-width: 32ch; font-size: var(--text-2xl); }
-.ptn-referrals + .letter .letter__deck { margin-top: 12px; }
-.ptn-referrals + .letter .letter__actions,
-.ptn-referrals + .letter .letter__signature { margin-top: 16px; }
+.ptn-hero__title {
+  max-width: 13ch;
+  font-size: clamp(2.625rem, 1.5rem + 4.4vw, 5.25rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.ptn-hero__lede {
+  max-width: 40ch;
+  margin-top: clamp(20px, 2.4vw, 28px);
+}
+
+.ptn-hero--hub .ptn-hero__grid {
+  gap: 0;
+}
+
+.ptn-hero--hub .ptn-hero__title {
+  max-width: 16ch;
+}
+
+.ptn-hero__price {
+  margin-top: 28px;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--brass);
+}
+
+.ptn-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: 18px;
+}
+
+/* The raised card: services where this partner comes up. */
+.ptn-hero__card {
+  padding: clamp(26px, 3vw, 40px);
+  border: 1px solid var(--hair-dark);
+  border-radius: var(--radius-2);
+  background: rgba(28, 48, 40, .72);
+  box-shadow: var(--shadow-photo);
+}
+
+.ptn-hero__card-title {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 440;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
+}
+
+.ptn-hero__card .idx {
+  border-top-color: var(--line);
+}
+
+.ptn-hero__card .idx__item:last-child {
+  border-bottom: 0;
+}
+
+.ptn-hero__card .idx__row {
+  min-height: 60px;
+  padding-block: 14px;
+}
+
+.ptn-hero__card .idx__name {
+  font-size: clamp(1.1875rem, 1.1rem + .3vw, 1.375rem);
+}
+
+.ptn-hero__card .icon {
+  color: var(--brass);
+}
+
+@media (min-width: 56em) {
+  .ptn-hero__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  /* The hub's lede sits under its H1 (one column at every width). */
+  .ptn-hero--hub .ptn-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ptn-hero--solo .ptn-hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- the partner cards on cream ---------------------------------------- */
+.ptn-bench .nameplate {
+  background: var(--paper);
+}
+
+/* A monogram circle heads each card, as on the prototype's partner cards. Decorative: the
+   alt text after the slash is empty, so screen readers hear only the name below it. */
+.ptn-bench .nameplate::before {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 26px;
+  border-radius: 50%;
+  background: var(--ground);
+  color: var(--brass-hi);
+  font: italic 400 28px/1 var(--font-display);
+}
+
+.ptn-bench .nameplate[data-partner="blue-finch"]::before { content: "B"; content: "B" / ""; }
+.ptn-bench .nameplate[data-partner="go-ai"]::before { content: "G"; content: "G" / ""; }
+.ptn-bench .nameplate[data-partner="clearsquare"]::before { content: "C"; content: "C" / ""; }
+
+.ptn-bench__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: clamp(32px, 4vw, 52px);
+}
+
+.ptn-bench__head .h2 {
+  margin: 0;
+}
+
+/* Tablets: the hub's three cards stack, so each runs as a row (name left, line and link right). */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .ptn-bench--hub .nameplate {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .ptn-bench--hub .nameplate::before {
+    grid-column: 1;
+    margin-bottom: 18px;
+  }
+
+  .ptn-bench--hub .nameplate__name {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .ptn-bench--hub .nameplate__text {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
 
 @media (min-width: 48em) {
-  .ptn-hub__intro > div,
-  .ptn-detail__entry { grid-column: 1 / 8; }
-  .ptn-hub__intro .lede,
-  .ptn-detail__contact { grid-column: 8 / -1; }
-
-  .ptn-hub .nameplate { padding-block: 24px 16px; }
-
-  .ptn-referrals h2,
-  .ptn-referrals .idx { grid-column: 1 / -1; }
+  .ptn-bench__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-/* At 51em the seven-column referral list has 420px of reading room. */
-@media (min-width: 51em) {
-  .ptn-referrals h2 { grid-column: 1 / 6; }
-  .ptn-referrals .idx { grid-column: 6 / -1; }
+/* The letter follows the cream band: keep its card on cream, as home does. */
+.ptn-bench + .letter {
+  padding-top: 0;
+  background: var(--cream);
 }
 
-@media (min-width: 64em) {
-  .ptn-hub__intro,
-  .ptn-detail { padding-block: var(--section-y); }
-  .ptn-detail__contact { grid-column: 9 / -1; }
-  .ptn-referrals .idx { grid-column-start: 7; }
+/* Phones and small tablets: a calmer hero. */
+@media (max-width: 43.6875em) {
+  .ptn-hero__title {
+    max-width: none;
+  }
+
+  .ptn-hero__actions .btn {
+    width: 100%;
+  }
 }

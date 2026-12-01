@@ -1,130 +1,120 @@
 /* ==========================================================================
    51-services.css: the /services/ hub, the six service pages and /consulting/
-   (WS4; ART-DIRECTION.md 13.2, 13.3, 13.4). Markup: src/components/service-page.mjs,
-   src/pages/services.mjs and src/figs/service-figs.mjs.
-   Field Notes: paper, ink, hairline rules and one red. No boxes around text,
-   no shadows, no gradients outside .plate, no radius, no per-service colour.
+   in the clean design (v3 "clean", approved 1 Dec 2026). Markup:
+   src/components/service-page.mjs, src/pages/services.mjs and
+   src/figs/service-figs.mjs.
+   Grounds alternate as on the home page: an evergreen hero under the header,
+   then paper and cream sections, an evergreen proof band, the letter card.
+   Cards are rounded (--radius-2), photos sit in rounded cards, buttons are
+   pills, one italic brass word per headline (20-layout.css colours it).
+   Ruling C1: no eyebrows, no kickers, table heads visually hidden.
    Loads after 30-components and 40-utilities and before 55-sections and
-   60-fx: a rule here that adjusts a shared class (WS1, WS3, WS5) uses one
-   more class than the rule it adjusts. Mobile-first; breakpoints 40, 48, 64
-   and 80em. Figures switch layout by container query on .sfig.
+   60-fx: a rule here that adjusts a shared class uses one more class than
+   the rule it adjusts. Mobile-first; breakpoints 40, 48, 64 and 80em.
+   Figures switch layout by container query on .sfig.
    ========================================================================== */
 
+/* Section rhythm: the service pages run long, so their bands use the tight
+   padding; the hero and the letter keep their own. */
+.page-service main > .section:not(.svc-hero, .letter),
+.page-services main > .section:not(.svc-hub-hero, .letter) {
+  padding-block: var(--section-y-tight);
+}
+
+/* Two paper sections in a row (the agentic photo band, then #who) share one gap. */
+.page-service .svc-wide + .svc-who {
+  padding-top: 0;
+}
+
+.page-service .h2,
+.page-services .h2 {
+  max-width: 18ch;
+}
+
+/* Side headings sit in a narrow column: balance them so no word is left alone on a line. */
+:is(.svc-side__title, .svc-how__title, .svc-faq__title, .svc-band__title, .svc-night__title, .svc-bench__title) {
+  text-wrap: balance;
+}
+
+/* The evergreen heroes start a little lower than the shared .hero-under, so the H1 clears the
+   masthead on phones. */
+.svc-hero.hero-under,
+.svc-hub-hero.hero-under {
+  padding-top: calc(var(--folio-h) + var(--header-h) + clamp(44px, 6vw, 72px));
+}
+
 /* --------------------------------------------------------------------------
-   Service hero (13.3 row 1, split): breadcrumb, H1, deck, spec block,
-   actions, then the figure. From 64em the text takes cols 1-6 and the
-   figure plate cols 7-12, top-aligned with the H1.
+   Service hero: evergreen, under the transparent header. Text left (the H1
+   with its accent word, the deck, the offer card, the actions), the figure
+   right on a cream card from 64em; stacked below.
    -------------------------------------------------------------------------- */
 .svc-hero {
-  padding-top: clamp(16px, 3vw, 40px);
-  padding-bottom: clamp(64px, 7vw, 104px);
+  padding-bottom: clamp(72px, 9vw, 128px);
 }
 
 .svc-hero__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  row-gap: clamp(48px, 7vw, 72px);
+  align-items: center;
 }
 
-.svc-hero__text {
+.svc-hero__grid > * {
   min-width: 0;
 }
 
-/* Breadcrumb: "Services / 03" then the name. Below 48em the name drops to its own line by
-   design (a block inside the inline list), so "Services /" is never left alone at a line end. */
-.svc-crumb {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.5;
-  color: var(--ink-3);
-}
-
-.svc-crumb__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.svc-crumb__item {
-  display: inline;
-}
-
-.svc-crumb__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  color: var(--ink-1);
-  text-decoration-color: var(--line-field);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  transition: text-decoration-color var(--dur-1) var(--ease-out);
-}
-
-.svc-crumb__link:hover {
-  text-decoration-color: var(--signal);
-}
-
-.svc-crumb__sep {
-  margin-inline: 6px 4px;
-}
-
-.svc-crumb__no {
-  color: var(--ink-1);
-}
-
-.svc-crumb__name {
-  display: block;
-  color: var(--ink-2);
-}
-
-.svc-crumb__dot {
-  display: none;
-}
-
 .svc-hero__title {
-  margin-top: 14px;
+  max-width: 15ch;
+  overflow-wrap: break-word;
 }
 
 .svc-hero__deck {
-  margin-top: 24px;
+  max-width: 34em;
+  margin-top: 26px;
+  color: var(--on-dark);
 }
 
-/* Offer, price and timeline. Above phone widths the offer heads the two ruled figures. */
+/* The offer card: what to start with, its price and its timeline, on a raised evergreen panel. */
 .svc-spec {
-  container: spec / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin: 32px 0 0;
-  border-top: 1px solid var(--line-2);
+  max-width: 34rem;
+  margin: 34px 0 0;
+  border: 1px solid var(--hair-dark);
+  border-radius: 22px;
+  background: rgba(242, 235, 221, .05);
 }
 
 .svc-spec__cell {
   display: grid;
-  grid-template-columns: min(6.5rem, 32%) minmax(0, 1fr);
-  column-gap: 16px;
-  align-items: baseline;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+  align-content: start;
+  padding: 16px 22px 18px;
+}
+
+.svc-spec__cell + .svc-spec__cell {
+  border-top: 1px solid var(--hair-dark);
 }
 
 .svc-spec__k {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.5;
-  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--on-dark-2);
 }
 
 .svc-spec__v {
   margin: 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   line-height: 1.45;
-  color: var(--ink-1);
+  color: var(--cream);
 }
 
 .svc-spec .price {
-  white-space: normal;
-  font-size: max(1.1875rem, var(--text-price));
-  line-height: 1.2;
+  white-space: nowrap;
+  font-size: clamp(1.375rem, 1.15rem + .7vw, 1.75rem);
+  line-height: 1.15;
+  color: var(--cream);
 }
 
 .svc-spec__time,
@@ -133,68 +123,32 @@
 }
 
 .svc-spec__then {
-  margin-top: 2px;
-  color: var(--ink-2);
+  margin-top: 4px;
+  color: var(--on-dark);
 }
 
-@container spec (max-width: 16rem) {
-  .svc-spec__cell {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-  }
-}
-
-.svc-hub__idx .idx__offer .price {
-  white-space: normal;
-}
-
-.svc-hub__idx .idx__main {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.svc .shead__title,
-.svc .faq__q-text,
-.svc-hub__idx .idx__row {
-  overflow-wrap: anywhere;
+.svc-spec__then .price {
+  font-size: 1.375rem;
 }
 
 .svc-hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 28px;
-  margin-top: 32px;
-}
-
-.svc-hero__figure {
-  min-width: 0;
-  margin-top: 56px;
+  gap: 14px;
+  margin-top: 34px;
 }
 
 @media (max-width: 39.99em) {
-  .svc-hero__cta {
+  .svc-hero__actions > * {
     width: 100%;
+    justify-content: center;
   }
 }
 
-@media (min-width: 48em) {
-  .svc-crumb__name {
-    display: inline;
-  }
-
-  .svc-crumb__dot {
-    display: inline;
-  }
-
+@media (min-width: 40em) {
   .svc-spec {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .svc-spec__cell {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 4px;
-    align-content: start;
-    padding: 14px 20px 16px 0;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   }
 
   .svc-spec__cell--offer {
@@ -202,85 +156,113 @@
   }
 
   .svc-spec__cell--time {
-    padding-left: 20px;
-    padding-right: 0;
-    border-left: 1px solid var(--line);
+    border-left: 1px solid var(--hair-dark);
   }
 
-  .svc-hero__figure {
-    margin-top: 64px;
+  .svc-spec__cell--price + .svc-spec__cell--time {
+    border-top: 1px solid var(--hair-dark);
   }
+}
+
+/* The drawn figures on a cream card (the home page's bricks card). */
+.svc-hero__figure--card .sfig {
+  padding: clamp(14px, 2.6vw, 30px);
+  border-radius: var(--radius-2);
+  background: var(--cream);
+  box-shadow: var(--shadow-photo);
+}
+
+.svc-hero__figure--card .sfig__plate {
+  border-radius: 18px;
+  box-shadow: 0 1px 0 rgba(22, 33, 28, .05);
+}
+
+.svc-hero__figure--card .sfig__caption {
+  margin-top: 14px;
+  padding-inline: 4px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.svc-hero__figure--card .sfig__caption b {
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
+/* The training room: the hall photo with the tier pills, its caption on the evergreen ground.
+   The pills are light, so they read the light tokens again. */
+.svc-hero__figure--seats .seats__caption {
+  color: var(--on-dark-2);
+}
+
+.svc-hero__figure--seats .seats__tiers {
+  --ink: #16211C;
+  --muted: #5D655E;
+  --ink-1: #16211C;
+  --ink-2: #2F3933;
+  --ink-3: #5D655E;
+  --signal: #7E5626;
+  --line: #E2D8C6;
+  --focus: #16211C;
 }
 
 @media (min-width: 64em) {
   .svc-hero__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
     column-gap: var(--grid-gap);
-  }
-
-  .svc-crumb {
-    grid-column: 1 / -1;
   }
 
   .svc-hero__text {
     grid-column: 1 / 7;
-    grid-row: 2;
-    padding-right: clamp(0px, 2vw, 32px);
   }
 
   .svc-hero__figure {
     grid-column: 7 / 13;
-    grid-row: 2;
-    margin-top: 22px;
-  }
-
-  /* beside the text the plate keeps a sheet's proportion; the drawing sits in its middle */
-  .svc-hero__figure .sfig__plate {
-    display: grid;
-    align-content: center;
-    min-height: min(30rem, 75cqi);
-  }
-
-  .svc-hero__figure .sfig--workflow .sfig__plate {
-    min-height: min(18rem, 45cqi);
   }
 
   .svc-hero--text .svc-hero__text {
-    grid-column: 1 / 9;
+    grid-column: 1 / 10;
+  }
+}
+
+@media (min-width: 64em) and (max-width: 79.99em) {
+  .svc-hero__title {
+    font-size: clamp(3rem, 4.8vw, 3.875rem);
   }
 }
 
 /* --------------------------------------------------------------------------
-   Prose links (8.2; COPY-V2 E8: the phrase itself is the link), written by
-   linkedText() in a lede, a step, an answer or the hub's two paths. On
-   phones each one reserves a 44px box in its line (14.1), as the estimator's
-   fallback link does (10-base.css), so the whole target is the link and it
-   never overlaps the lines above and below. The phrase's closing
-   punctuation is held on the same line by a .nowrap wrapper; the phrase
-   itself may still wrap.
+   Prose links (the phrase itself is the link), written by linkedText() in a
+   lede, a step, an answer or the hub's two paths. On phones each one
+   reserves a 44px box in its line, so the whole target is the link and it
+   never overlaps the lines above and below.
    -------------------------------------------------------------------------- */
 .svc-link {
   white-space: normal;
 }
 
+/* Phones: the link stays inline (no gap in the line box) and gets a taller hit area from
+   padding that a matching negative margin takes back out of the layout. */
 @media (width < 48em) {
   .svc-link {
-    display: inline-block;
-    align-content: center;
-    min-height: var(--tap);
-    min-width: var(--tap);
-    max-width: 100%;
+    padding-block: 10px;
+    margin-block: -10px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Photographs (9.1, 8.17): natural colour, square, a caption under each.
-   Size caps (9.2): phone shots never above 0.6 x their source width.
+   Photographs: natural colour in rounded cards (.photo-card), a caption
+   under each. Phone shots never above 0.6 x their source width.
    -------------------------------------------------------------------------- */
 .svc-photo {
   min-width: 0;
   margin: 0;
+}
+
+.svc-photo__frame {
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-card);
 }
 
 .svc-photo__img {
@@ -289,35 +271,34 @@
   height: auto;
 }
 
+.svc-photo__caption {
+  max-width: 62ch;
+  margin-top: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.svc-photo__caption b {
+  font-weight: 600;
+  color: var(--ink-1);
+}
+
 .svc-photo[data-photo="field-transit-880"] { max-width: min(440px, 100%); }
-.svc-photo[data-photo="domo-stc-720"] { max-width: 432px; }
 .svc-photo[data-photo="field-mainstage-1000"] { max-width: 640px; }
-.svc-photo[data-photo="keynote-1000"] { max-width: 800px; }
 
 .svc-photo[data-photo="field-transit-880"] .svc-photo__img { aspect-ratio: 4 / 5; object-fit: cover; }
 .svc-photo[data-photo="field-mainstage-1000"] .svc-photo__img { aspect-ratio: 4 / 3; object-fit: cover; }
 .svc-photo[data-photo="keynote-1000"] .svc-photo__img { aspect-ratio: 16 / 9; object-fit: cover; }
-.svc-photo[data-photo="domo-stc-720"] .svc-photo__img { aspect-ratio: 3 / 2; object-fit: cover; }
 
-/* Phones (14.1): photos run full-bleed, captions stay inside the gutter. */
-@media (max-width: 47.99em) {
-  .svc-photo {
-    max-width: none;
-  }
-
-  .svc-photo .svc-photo__frame {
-    margin-inline: calc(-1 * var(--gutter));
-  }
+/* Dark grounds: the photo card takes the deeper shadow. */
+.section--ground .svc-photo__frame {
+  box-shadow: var(--shadow-photo);
 }
 
-/* 1b (agentic page): the podium photo across the content width. Phones: full-bleed 16:9,
-   the caption inside the gutter; 21:9 from 48em. */
-.svc-wide {
-  padding-bottom: var(--section-y);
-}
-
+/* The agentic page's podium photo across the content width: 21:9 from 48em, 4:3 on phones. */
 .svc-wide .svc-photo__img {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: 50% 35%;
 }
@@ -328,34 +309,26 @@
   }
 }
 
-/* Rhythm (7.5): a paper section that follows paper starts at its opener's rule; the space above
-   it is the previous section's bottom padding, which alternates between --section-y and
-   --section-y-tight. A band, the night band and the letter keep their own padding. */
-.svc > :is(.svc-hero, .svc-wide, .section:not(.section--band, .section--night)) + .section:not(.section--band, .section--night, .letter, .svc-related) {
-  padding-top: 0;
-}
-
 /* --------------------------------------------------------------------------
-   #who (triptych, opener B): three statements in Newsreader, split by
-   vertical hairlines under a 2px rule. No numbers (they belong to services).
+   #who: the h2, then three statements in Newsreader between brass hairlines.
    -------------------------------------------------------------------------- */
 .svc-tri {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin: 0;
+  gap: 22px;
+  margin: clamp(32px, 4.5vw, 56px) 0 0;
   padding: 0;
   list-style: none;
-  border-top: 2px solid var(--line-2);
 }
 
 .svc-tri__item {
   max-width: 30ch;
-  padding: 18px 0 22px;
-  border-bottom: 1px solid var(--line);
+  padding: 2px 0 4px 22px;
+  border-left: 2px solid var(--brass);
   font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1.3333rem + .1852vw, 1.5rem);
+  font-size: clamp(1.3125rem, 1.2rem + .45vw, 1.625rem);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.28;
   letter-spacing: -0.005em;
   color: var(--ink-1);
   text-wrap: pretty;
@@ -364,31 +337,18 @@
 @media (min-width: 48em) {
   .svc-tri {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-bottom: 1px solid var(--line);
-  }
-
-  .svc-tri__item {
-    max-width: none;
-    padding: 20px var(--grid-gap) 28px 0;
-    border-bottom: 0;
-  }
-
-  .svc-tri__item + .svc-tri__item {
-    padding-left: var(--grid-gap);
-    border-left: 1px solid var(--line);
+    gap: var(--grid-gap);
   }
 }
 
 /* --------------------------------------------------------------------------
-   Sidebar compositions (opener S): #get, #cost, #related. The h2 label and
-   its deck in cols 1-4 (sticky in #get from 64em); the right column's
-   content brings its own 2px rule (rows, offer columns, compact index).
-   Stacked below 64em, where cols 1-4 would be too narrow for an h2.
+   Sidebar compositions: #get, #cost, #related. The h2 and its lede left;
+   the content right. Stacked below 64em.
    -------------------------------------------------------------------------- */
 .svc-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: clamp(28px, 4vw, 40px);
+  row-gap: clamp(28px, 4vw, 44px);
 }
 
 .svc-side > * {
@@ -396,7 +356,7 @@
 }
 
 .svc-side__lede {
-  margin-top: 20px;
+  margin-top: 22px;
 }
 
 @media (min-width: 64em) {
@@ -404,85 +364,60 @@
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: auto 1fr;
     column-gap: var(--grid-gap);
-    row-gap: 32px;
+    row-gap: 36px;
     align-items: start;
   }
 
   .svc-side__head {
-    grid-column: 1 / 5;
+    grid-column: 1 / 6;
     grid-row: 1;
   }
 
   .svc-side__body {
-    grid-column: 5 / 13;
+    grid-column: 7 / 13;
     grid-row: 1 / span 2;
   }
 
   .svc-side__aside,
   .svc-side__foot {
-    grid-column: 1 / 5;
+    grid-column: 1 / 6;
     grid-row: 2;
   }
-
-  /* #get without a photo: the heading block stays in view beside the rows. */
-  .svc-get .svc-side:not(:has(> .svc-side__aside)) .svc-side__head {
-    position: sticky;
-    top: calc(var(--header-h) + 24px);
-    grid-row: 1 / span 2;
-  }
 }
 
-@media (min-width: 64em) and (max-width: 79.99em) {
-  .svc-side__head,
-  .svc-side__aside,
-  .svc-side__foot { grid-column: 1 / 6; }
-  .svc-side__body { grid-column: 6 / 13; }
-
-  .svc-hero__text { padding-right: 0; }
-  .svc-hero__title {
-    max-width: none;
-    font-size: clamp(3rem, 4.8vw, 3.875rem);
-  }
-}
-
-@media (max-width: 24em) {
-  .svc--forward-deployed-engineering .svc-hero__title {
-    max-width: none;
-    font-size: 2.1875rem;
-  }
-}
-
-/* #get: deliverables as ruled rows with mono en-dash markers. */
+/* #get: the deliverables on a white card, each row led by a brass dot. */
 .svc-rows {
   margin: 0;
-  padding: 0;
+  padding: 6px clamp(22px, 3vw, 40px);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
   list-style: none;
-  border-top: 2px solid var(--line-2);
 }
 
 .svc-rows__item {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  padding: 15px 0 16px;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: baseline;
+  padding: 17px 0 18px;
   line-height: 1.5;
   color: var(--ink-1);
 }
 
+.svc-rows__item + .svc-rows__item {
+  border-top: 1px solid var(--line);
+}
+
 .svc-rows__item::before {
-  content: '\2013';
-  font-family: var(--font-mono);
-  color: var(--ink-3);
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+  translate: 0 -2px;
 }
 
-@media (min-width: 64em) {
-  .svc-rows__item {
-    padding-block: 18px 19px;
-  }
-}
-
-/* FDE: the transit photo under the left column (4:5, at most 440px; 288px beside the rows so
-   the column does not run far past them). */
+/* FDE: the transit photo under the left column (4:5, at most 340px beside the rows). */
 @media (max-width: 63.99em) {
   .svc-get .svc-side__aside {
     order: 3;
@@ -491,80 +426,94 @@
 
 @media (min-width: 64em) {
   .svc-get .svc-photo[data-photo="field-transit-880"] {
-    max-width: 288px;
+    max-width: 340px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   #how (instruction sheet, opener B): the numbered list (8.15, WS1 steps())
-   in cols 1-7 and the real duration as a mono note in cols 9-12; phones put
-   the note above the list. FDE sets the ruler (8.16) under both.
+   #how: the h2 and the duration left, the steps right, each number in a
+   cream circle (the home price menu's numerals). FDE adds the ruler below.
    -------------------------------------------------------------------------- */
 .svc-how__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: 28px;
+  row-gap: clamp(28px, 4vw, 44px);
+}
+
+.svc-how__grid > * {
+  min-width: 0;
 }
 
 .svc-how__note {
-  order: -1;
-  max-width: 34ch;
-  padding-top: 12px;
+  margin-top: 22px;
+}
+
+.svc-how__steps.steps {
+  gap: 0;
+  max-width: none;
+}
+
+.svc-how__steps .steps__item,
+.svc-start__steps .steps__item {
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: start;
+  padding: 18px 0;
+}
+
+.svc-how__steps .steps__item + .steps__item {
   border-top: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.55;
-  color: var(--ink-1);
 }
 
-.svc-how__ruler {
-  min-width: 0;
-  margin-top: 16px;
+.svc-how__steps .steps__no,
+.svc-start__steps .steps__no {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-1);
+  font-size: 19px;
+  line-height: 1;
 }
 
-@media (min-width: 48em) {
+.svc-how__steps .steps__text,
+.svc-start__steps .steps__text {
+  padding-top: 9px;
+  line-height: 1.6;
+}
+
+.svc-how__ruler .ruler {
+  margin-top: 0;
+}
+
+@media (min-width: 64em) {
   .svc-how__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--grid-gap);
-    row-gap: 40px;
+    align-items: start;
   }
 
-  .svc-how__steps {
-    grid-column: 1 / 9;
+  .svc-how__head {
+    grid-column: 1 / 6;
   }
 
-  .svc-how__note {
-    order: 0;
-    grid-column: 9 / 13;
-    align-self: start;
+  .svc-how__body {
+    grid-column: 7 / 13;
   }
 
   .svc-how__ruler {
     grid-column: 1 / -1;
-    margin-top: 0;
-  }
-}
-
-@media (min-width: 64em) {
-  .svc-how__steps {
-    grid-column: 1 / 8;
   }
 }
 
 /* --------------------------------------------------------------------------
-   #proof (band, opener D): the inset --bg-1 band. No rule; the h2 sits at
-   the band's top. Text cols 1-5; the figure (photo, fix log, photo pair) in
-   cols 7-12, or, without one, the stories stacked there. With a figure the
-   stories run under both as ledger rows.
+   #proof: the evergreen band. Text left, the figure (photo card, fix log or
+   photo pair) right from 64em; stories as cards in a row under both.
    -------------------------------------------------------------------------- */
-.svc-proof.section--band {
-  padding-block: clamp(56px, 7vw, 104px);
-}
-
 .svc-band {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: 32px;
+  row-gap: clamp(32px, 4.5vw, 48px);
 }
 
 .svc-band > * {
@@ -572,69 +521,66 @@
 }
 
 .svc-band__note {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .svc-band__caption {
-  max-width: 54ch;
-  margin-top: 24px;
-  color: var(--ink-2);
+  max-width: 52ch;
+  margin-top: 22px;
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  color: var(--on-dark);
 }
 
 /* No case photo, no stories (websites): the caption is the band's statement. */
 .svc-proof[data-band="text"] .svc-band__caption {
-  max-width: 38ch;
+  max-width: 34ch;
   font-family: var(--font-display);
-  font-size: var(--text-deck);
-  line-height: var(--leading-deck);
-  color: var(--ink-1);
+  font-size: clamp(1.5rem, 1.3rem + .9vw, 2.125rem);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--cream);
 }
 
-/* Stories (WS3 workCard) as ruled entries: meta, figures, headline, links. */
 .svc-band__stories {
-  border-top: 2px solid var(--line-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
 }
 
-.svc-band__stories > .svc-story {
-  padding: 20px 0 22px;
-  border-bottom: 1px solid var(--line);
-}
-
-/* Wrapped proof figures keep their named units readable at enlarged text sizes. */
 .svc-story .story__figure {
   white-space: normal;
 }
 
 .svc-band__stories .story__title {
-  max-width: 26ch;
-  font-size: var(--text-xl);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 1.3rem + .7vw, 1.875rem);
 }
 
 .svc-band__stories .story__value {
-  font-size: clamp(2.25rem, 2rem + 1.1111vw, 3rem);
+  font-size: clamp(2.5rem, 2.2rem + 1.2vw, 3.25rem);
 }
 
-.svc-band__stories .story__body > * + * {
-  margin-top: 10px;
-}
-
-.svc-band__stories .story__body > .story__links {
-  margin-top: 4px;
-}
-
-/* The fix log and the photo pair keep their own components (8.13, 8.22). */
 .svc-proof .svc-proof__printout {
-  max-width: 560px;
+  max-width: 600px;
+}
+
+@media (min-width: 48em) {
+  .svc-band__stories[data-count="2"],
+  .svc-band__stories[data-count="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .svc-band__stories[data-count="3"] > :last-child {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (min-width: 64em) {
   .svc-band {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
     column-gap: var(--grid-gap);
-    row-gap: 48px;
+    row-gap: 56px;
     align-items: start;
   }
 
@@ -646,48 +592,52 @@
   .svc-band__text { grid-row: 1; }
   .svc-band__aside { grid-row: 2; }
 
-  .svc-band__figure,
-  .svc-proof[data-band="stories"] .svc-band__stories {
+  .svc-band__figure {
     grid-column: 7 / 13;
     grid-row: 1 / span 2;
   }
 
-  .svc-proof[data-band="figure"] .svc-band__stories {
+  /* consulting (fix log + keynote photo): the text and the log share the first row (about the
+     same height); the keynote photo runs wide beneath them, under its native 1000px width */
+  .svc-band:has(> .svc-band__aside) .svc-band__figure { grid-row: 1; }
+  .svc-band:has(> .svc-band__aside) .svc-band__aside { grid-column: 1 / 9; grid-row: 2; }
+
+  .svc-band__stories {
     grid-column: 1 / -1;
+  }
+
+  .svc-band__stories[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .svc-band__stories[data-count="3"] > :last-child {
+    grid-column: auto;
+  }
+
+  /* stories, no figure (agentic): the h2 and note left, the caption right, the cards below */
+  .svc-proof[data-band="stories"] .svc-band__text {
+    display: contents;
+  }
+
+  .svc-proof[data-band="stories"] .svc-band__title,
+  .svc-proof[data-band="stories"] .svc-band__note {
+    grid-column: 1 / 7;
+  }
+
+  .svc-proof[data-band="stories"] .svc-band__note {
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .svc-proof[data-band="stories"] .svc-band__caption {
+    grid-column: 7 / 13;
+    grid-row: 1 / span 2;
+    align-self: end;
+    margin-top: 0;
+  }
+
+  .svc-proof[data-band="stories"] .svc-band__stories {
     grid-row: 3;
-  }
-
-  /* full-width stories read as ledger rows: meta cols 1-3, figures and headline cols 4-8,
-     links cols 9-12, all from the row's top */
-  .svc-proof[data-band="figure"] .story__body {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
-    align-items: start;
-  }
-
-  .svc-proof[data-band="figure"] .story__body > * {
-    grid-column: 4 / 9;
-  }
-
-  .svc-proof[data-band="figure"] .story__body > .story__meta {
-    grid-column: 1 / 4;
-    grid-row: 1 / span 3;
-    margin-top: 6px;
-  }
-
-  .svc-proof[data-band="figure"] .story__body > .story__figures { grid-row: 1; }
-  .svc-proof[data-band="figure"] .story__body > .story__title { grid-row: 2; }
-  .svc-proof[data-band="figure"] .story__body > .story__text { grid-row: 3; }
-
-  .svc-proof[data-band="figure"] .story__body > .story__meta + * {
-    margin-top: 0;
-  }
-
-  .svc-proof[data-band="figure"] .story__body > .story__links {
-    grid-column: 9 / 13;
-    grid-row: 1 / span 3;
-    margin-top: 0;
   }
 
   /* websites: the h2 left, the caption set large on the right */
@@ -707,51 +657,49 @@
 
   .svc-proof[data-band="text"] .svc-band__caption {
     grid-column: 7 / 13;
+    grid-row: 1 / span 2;
     margin-top: 0;
   }
 }
 
 /* --------------------------------------------------------------------------
-   SaaS #proof: the night band. The playbook ledger (category, the sign,
-   what I'd build) and "When to keep the SaaS". Night tokens come from
-   .section--night, so ink and line variables already read light.
+   SaaS #proof: the night band. The six playbooks as rows (category, the
+   sign, what I'd build), then "Keep the subscription when" in four columns,
+   as on the home page.
    -------------------------------------------------------------------------- */
 .svc-night__head {
   display: grid;
-  gap: 20px;
+  gap: 22px;
 }
 
 .svc-night__caption {
   max-width: 56ch;
-  color: var(--ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.65;
+  color: var(--on-dark);
 }
 
 .svc-ledger {
-  margin-top: clamp(32px, 4vw, 48px);
+  margin-top: clamp(36px, 4.5vw, 56px);
+  padding: 8px clamp(20px, 3vw, 40px);
+  border: 1px solid var(--hair-dark);
+  border-radius: var(--radius-2);
+  background: rgba(242, 235, 221, .04);
 }
 
 .svc-ledger__table {
   width: 100%;
   border-collapse: collapse;
-  border-top: 2px solid var(--line-2);
-}
-
-.svc-ledger__table thead th {
-  padding: 10px 20px 10px 0;
-  border-bottom: 1px solid var(--line-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  font-weight: 400;
-  line-height: 1.4;
-  text-align: start;
-  color: var(--ink-3);
 }
 
 .svc-ledger__table :is(tbody th, td) {
-  padding: 16px 24px 18px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 20px 24px 22px 0;
   text-align: start;
   vertical-align: baseline;
+}
+
+.svc-ledger__table tbody tr + tr > * {
+  border-top: 1px solid var(--hair-dark);
 }
 
 .svc-ledger__table :is(th, td):last-child {
@@ -760,32 +708,23 @@
 
 .svc-ledger__table tbody th {
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 1.2083rem + .1852vw, 1.375rem);
+  font-size: clamp(1.25rem, 1.2rem + .25vw, 1.4375rem);
   font-weight: 400;
   line-height: 1.2;
-  color: var(--ink-1);
+  color: var(--cream);
 }
 
 .svc-ledger__table td {
   font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-2);
+  line-height: 1.55;
+  color: var(--on-dark-2);
 }
 
 .svc-ledger__build {
-  color: var(--ink-1);
+  color: var(--on-dark);
 }
 
 @media (max-width: 47.99em) {
-  .svc-ledger__table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .svc-ledger__table,
   .svc-ledger__table tbody,
   .svc-ledger__table tr,
@@ -794,13 +733,19 @@
   }
 
   .svc-ledger__table tr {
-    padding: 16px 0 18px;
-    border-bottom: 1px solid var(--line);
+    padding: 18px 0 20px;
+  }
+
+  .svc-ledger__table tbody tr + tr {
+    border-top: 1px solid var(--hair-dark);
+  }
+
+  .svc-ledger__table tbody tr + tr > * {
+    border-top: 0;
   }
 
   .svc-ledger__table :is(tbody th, td) {
     padding: 0;
-    border: 0;
   }
 
   .svc-ledger__table td {
@@ -809,54 +754,61 @@
 }
 
 @media (min-width: 48em) {
-  .svc-ledger__table tbody th { width: 24%; }
+  .svc-ledger__table tbody th { width: 26%; }
   .svc-ledger__sign { width: 36%; }
 }
 
 .svc-keep {
   display: grid;
-  gap: 24px;
+  gap: 26px;
   margin-top: clamp(48px, 6vw, 80px);
+  padding-top: clamp(32px, 4vw, 48px);
+  border-top: 1px solid var(--hair-dark);
 }
 
 .svc-keep__title {
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.375rem);
+  font-style: italic;
   font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  color: var(--ink-1);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--brass-hi);
 }
 
 .svc-keep__lede {
   max-width: 40ch;
   margin-top: 14px;
-  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--on-dark);
 }
 
 .svc-keep__link {
-  margin-top: 8px;
+  margin-top: 22px;
 }
 
 .svc-keep__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px var(--grid-gap);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line-2);
 }
 
 .svc-keep__item {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  padding: 14px 0 15px;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-1);
+  padding: 2px 0 4px 16px;
+  border-left: 1px solid var(--brass);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--on-dark);
 }
 
-.svc-keep__item::before {
-  content: '\2013';
-  font-family: var(--font-mono);
-  color: var(--ink-3);
+@media (min-width: 40em) {
+  .svc-keep__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 64em) {
@@ -879,243 +831,283 @@
 
   .svc-keep__list {
     grid-column: 5 / 13;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 /* --------------------------------------------------------------------------
-   #inside (consulting, nameplates under opener B): four ruled rows, the
-   run-in title in Newsreader, the legacy answer beside it.
+   #inside (consulting): four answers as white cards, two by two from 48em.
    -------------------------------------------------------------------------- */
 .svc-plates {
-  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+  margin: clamp(32px, 4.5vw, 56px) 0 0;
   padding: 0;
   list-style: none;
-  border-top: 2px solid var(--line-2);
 }
 
 .svc-plates__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  padding: 20px 0 22px;
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: var(--card-pad);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
 }
 
 .svc-plates__name {
   max-width: 24ch;
-  font-size: var(--text-xl);
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.25rem + .5vw, 1.75rem);
+  font-weight: 440;
   line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
 }
 
 .svc-plates__text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   max-width: 58ch;
-  color: var(--ink-2);
+  line-height: 1.6;
+  color: var(--ink-3);
 }
 
 .svc-plates__link {
-  margin-top: 4px;
+  margin-top: auto;
+  padding-top: 18px;
 }
 
 @media (min-width: 48em) {
-  .svc-plates__row {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
-    align-items: baseline;
-    padding-block: 26px 28px;
+  .svc-plates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .svc-plates__name { grid-column: 1 / 6; }
-  .svc-plates__text { grid-column: 6 / 13; }
-}
-
-@media (min-width: 64em) {
-  .svc-plates__name { grid-column: 1 / 5; }
-  .svc-plates__text { grid-column: 5 / 12; }
 }
 
 /* --------------------------------------------------------------------------
-   #cost (sidebar, opener S): h2, lede and the line left; the offer columns
-   (8.8, WS3 priceCards) right; the guarantees as numbered notes (WS1
-   notes()) and the primary under the left column. Phones: offers, then
-   notes and the button.
+   #cost: the h2, the line, the link to the hero amount and the primary left;
+   the terms right; the offer cards across the full width under both.
    -------------------------------------------------------------------------- */
-/* Compare offers only when both ranges fit the available column, including a monthly unit. */
-.svc-cost__offers {
-  container: offers / inline-size;
+.svc-cost .svc-side {
+  grid-template-areas: "head" "body" "foot";
 }
 
-/* R9: the entry amount prints once, in the hero. The link under the lede lands on it. */
+.svc-cost .svc-side__head { grid-area: head; }
+.svc-cost .svc-side__body { grid-area: body; }
+.svc-cost .svc-side__foot { grid-area: foot; }
+
 .svc-cost__link {
-  margin-top: 8px;
+  margin-top: 14px;
 }
 
-/* An amount printed here: its target is the offer name, so land with the kicker above it. */
+/* An amount printed here: its target is the offer name, so land with the step above it. */
 .svc-cost__target {
   scroll-margin-top: 36px;
 }
 
-.svc-cost .offer__price {
-  white-space: nowrap;
-  font-size: min(var(--text-price-lg), 11cqi);
+.svc-cost__offers {
+  container: offers / inline-size;
 }
 
 .svc-cost .offers[data-count] {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.svc-cost .offers .offer {
-  padding: 24px 0 26px;
+.svc-cost .offer__price {
+  font-size: min(var(--text-price-lg), 11cqi);
 }
 
-.svc-cost .offers .offer + .offer {
-  padding-left: 0;
-  border-top: 1px solid var(--line);
-  border-left: 0;
+.svc-cost .offer__list {
+  max-width: none;
 }
 
-@container offers (min-width: 40rem) {
-  .svc-cost .offers[data-count="2"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .svc-cost .offers[data-count="2"] .offer {
-    padding: 24px 12px 8px 0;
-  }
-
-  .svc-cost .offers[data-count="2"] .offer + .offer {
-    padding-left: 12px;
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
-}
-
-@container offers (min-width: 52.5rem) {
-  .svc-cost .offers[data-count="3"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .svc-cost .offers[data-count="3"] .offer {
-    padding: 24px 12px 8px 0;
-  }
-
-  .svc-cost .offers[data-count="3"] .offer + .offer {
-    padding-left: 12px;
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
-
-  .svc-cost .offers[data-count="3"] .price--lg {
-    font-size: 2rem;
-  }
-}
-
-.svc-cost__notes .notes__no,
-.svc-hub__notes .notes__no {
-  color: var(--ink-1);
+.svc-cost .offer__name {
+  text-wrap: balance;
 }
 
 .svc-side__foot {
   display: grid;
   gap: 28px;
+  align-content: start;
 }
 
-.svc-cost .svc-cost__notes {
-  gap: 18px;
+.svc-cost__action .btn {
+  max-width: 100%;
+}
+
+/* One offer (its amount is in the hero): the card keeps a card's width. */
+.svc-cost .offers[data-count="1"] {
+  max-width: 40rem;
+}
+
+@container offers (min-width: 38rem) {
+  .svc-cost .offers:is([data-count="2"], [data-count="3"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .svc-cost .offers[data-count="3"] > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .svc-cost .offer__price {
+    font-size: min(var(--text-price-lg), 5.4cqi);
+  }
+}
+
+@container offers (min-width: 60rem) {
+  .svc-cost .offers[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .svc-cost .offers[data-count="3"] > :last-child {
+    grid-column: auto;
+  }
+
+  .svc-cost .offers[data-count="3"] .offer__price {
+    font-size: min(var(--text-price-lg), 2.9cqi);
+    white-space: nowrap;
+  }
 }
 
 @media (min-width: 64em) {
+  .svc-cost .svc-side {
+    grid-template-areas:
+      "head head head head head . foot foot foot foot foot foot"
+      "body body body body body body body body body body body body";
+    grid-template-rows: auto auto;
+    row-gap: clamp(40px, 4vw, 56px);
+  }
+
+  .svc-cost .svc-side__head { grid-area: head; }
+  .svc-cost .svc-side__body { grid-area: body; }
+  .svc-cost .svc-side__foot { grid-area: foot; }
+
   .svc-cost .svc-side__foot {
-    padding-top: 8px;
+    padding-top: 10px;
+  }
+
+  .svc-cost .svc-side:has(.offers[data-count="1"]) {
+    grid-template-areas:
+      "head head head head head . foot foot foot foot foot foot"
+      "body body body body body . foot foot foot foot foot foot";
+    grid-template-rows: auto 1fr;
   }
 }
 
 /* --------------------------------------------------------------------------
-   #related + #partners (compact index and nameplate, opener S).
+   #faq: the h2 left, the questions right from 64em.
    -------------------------------------------------------------------------- */
-.svc .svc-related {
-  padding-top: min(48px, var(--section-y-tight));
+.svc-faq__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(28px, 4vw, 40px);
 }
 
+.svc-faq__grid > * {
+  min-width: 0;
+}
+
+.svc-faq .faq__q-text {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 64em) {
+  .svc-faq__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: start;
+  }
+
+  .svc-faq__title { grid-column: 1 / 5; }
+  .svc-faq__body { grid-column: 5 / 13; }
+}
+
+/* --------------------------------------------------------------------------
+   #related + #partners: the compact index, then the partner cards.
+   -------------------------------------------------------------------------- */
 .svc-partner {
   margin-top: clamp(40px, 5vw, 56px);
 }
 
 .svc-partner__title {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  font-family: var(--font-display);
   font-size: var(--text-xl);
+  font-weight: 440;
   line-height: 1.15;
+  color: var(--ink-1);
+}
+
+.svc-partner .nameplates {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 }
 
 @media (min-width: 64em) {
   .svc-side--related .svc-side__head {
     grid-row: 1 / span 2;
   }
-
-  /* the nameplate sits in cols 5-12 here: category, name, then the line under them */
-  .svc-partner .nameplate {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
-
-  .svc-partner .nameplate__category { grid-column: 1 / 3; }
-  .svc-partner .nameplate__name { grid-column: 3 / 6; }
-  .svc-partner .nameplate__text { grid-column: 6 / -1; }
 }
 
 /* --------------------------------------------------------------------------
-   Hub (13.2). Hero split: the "Services" dateline, H1, lede and actions in
-   cols 1-7; "Terms on every service" with the three guarantees as numbered
-   notes in cols 8-12. The sheets continue the hero on the index's 2px rule.
+   Hub. Hero: the H1, lede and actions left; the terms on a raised evergreen
+   card right. Then the seven services on one white sheet, where to start,
+   the credits, the partners and the letter.
    -------------------------------------------------------------------------- */
+.svc-hub-hero {
+  padding-bottom: clamp(72px, 9vw, 128px);
+}
+
 .svc-hub__grid {
   display: grid;
-  padding-block: clamp(16px, 3vw, 40px) var(--section-y);
-  row-gap: clamp(48px, 6vw, 88px);
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  row-gap: clamp(48px, 6vw, 72px);
+  align-items: center;
 }
 
 .svc-hub__grid > * {
   min-width: 0;
 }
 
-.svc-hub__dateline {
-  display: flex;
-  align-items: center;
-  min-height: var(--tap);
-  color: var(--ink-1);
-}
-
 .svc-hub__title {
-  max-width: 16ch;
-  margin-top: 8px;
+  max-width: 15ch;
 }
 
 .svc-hub__lede {
-  max-width: 40ch;
-  margin-top: 24px;
+  max-width: 34em;
+  margin-top: 26px;
+  color: var(--on-dark);
 }
 
 .svc-hub__terms {
-  padding-top: 16px;
-  border-top: 1px solid var(--line-2);
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--hair-dark);
+  border-radius: var(--radius-2);
+  background: rgba(242, 235, 221, .05);
 }
 
 .svc-hub__terms-title {
-  font-size: var(--text-xl);
-  line-height: 1.15;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 440;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--cream);
 }
 
 .svc-hub__notes {
   margin-top: 24px;
 }
 
-@media (max-width: 39.99em) {
-  .svc-hub .svc-hero__cta {
-    width: 100%;
-  }
+.svc-hub__notes .notes__text {
+  color: var(--on-dark);
+}
+
+.svc-hub__notes .notes__scope {
+  color: var(--on-dark-2);
 }
 
 @media (min-width: 64em) {
@@ -1124,108 +1116,107 @@
     column-gap: var(--grid-gap);
   }
 
-  .svc-hub__text { grid-area: 1 / 1 / 2 / 8; }
-  .svc-hub__sheets { grid-column: 1 / -1; }
-
-  .svc-hub__terms {
-    grid-column: 9 / 13;
-    grid-row: 1;
-    margin-top: var(--tap);
-  }
+  .svc-hub__text { grid-column: 1 / 8; }
+  .svc-hub__terms { grid-column: 8 / 13; }
 }
 
-@media (min-width: 80em) {
-  .svc-hub__terms {
-    grid-column: 8 / 13;
-    margin-left: var(--grid-gap);
-  }
+/* The seven services on one white sheet. */
+.svc-hub__card {
+  padding: clamp(6px, 1.5vw, 18px) clamp(18px, 3.4vw, 48px);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
 }
 
-/* Tablets: the terms sit beside their heading. */
-@media (min-width: 48em) and (max-width: 63.99em) {
-  .svc-hub__terms {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-row: 2;
-    column-gap: var(--grid-gap);
-  }
-
-  .svc-hub__terms-title {
-    grid-column: 1 / 5;
-  }
-
-  .svc-hub__notes {
-    grid-column: 5 / 13;
-    margin-top: 0;
-  }
+.svc-hub__idx.idx {
+  border-top: 0;
 }
 
-/* Hub rhythm: as on the service pages, a paper section after paper starts at its rule. */
-.svc-hub > :is(.svc-hub__grid, .section:not(.section--band, .section--night)) + .section:not(.section--band, .section--night, .letter) {
-  padding-top: 0;
+.svc-hub__idx .idx__item:last-child {
+  border-bottom: 0;
 }
 
-/* D2: the seven sheets (WS3 serviceIndex sheet variant). */
 .svc-hub__idx .idx__item {
   scroll-margin-top: calc(var(--header-h) + 16px);
 }
 
-/* D3: two paths split by a hairline, the three steps and the call under both. */
+.svc-hub__idx .idx__row {
+  overflow-wrap: anywhere;
+}
+
+.svc-hub__idx .idx__offer .price {
+  white-space: normal;
+}
+
+.svc-hub__idx .idx__main {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Where to start: two paths as white cards, the three steps and the call under both. */
 .svc-start__paths {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  border-top: 2px solid var(--line-2);
+  gap: var(--grid-gap);
+  margin-top: clamp(32px, 4.5vw, 56px);
 }
 
 .svc-start__path {
-  max-width: 48ch;
-  padding: 22px 0 26px;
-  color: var(--ink-2);
-}
-
-.svc-start__path + .svc-start__path {
-  border-top: 1px solid var(--line);
+  min-width: 0;
+  padding: var(--card-pad);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
+  line-height: 1.6;
+  color: var(--ink-3);
 }
 
 .svc-start__if {
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   font-family: var(--font-display);
   font-size: var(--text-xl);
-  font-weight: 400;
-  line-height: 1.2;
+  font-weight: 440;
+  line-height: 1.18;
   letter-spacing: -0.01em;
   color: var(--ink-1);
-  text-wrap: balance;
 }
 
 .svc-start__then {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
-  margin-top: clamp(32px, 4vw, 48px);
+  margin-top: clamp(36px, 4.5vw, 56px);
+}
+
+.svc-start__then > * {
+  min-width: 0;
+}
+
+.svc-start__steps.steps {
+  gap: 4px;
+}
+
+.svc-start__steps .steps__no {
+  background: var(--bg-2);
 }
 
 .svc-start__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 28px;
+  gap: 14px;
+}
+
+@media (max-width: 39.99em) {
+  .svc-start__actions > * {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 @media (min-width: 48em) {
   .svc-start__paths {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 0;
-  }
-
-  .svc-start__path {
-    padding-right: var(--grid-gap);
-  }
-
-  .svc-start__path + .svc-start__path {
-    padding-left: var(--grid-gap);
-    border-top: 0;
-    border-left: 1px solid var(--line);
   }
 }
 
@@ -1240,28 +1231,53 @@
   .svc-start__actions { grid-column: 8 / 13; justify-content: flex-end; }
 }
 
-/* D4: the proof line above the credits columns (8.11, WS1 logoStrip credits). */
+/* The proof line over the credits: the home cover's line, set in serif with brass numerals. */
 .svc-credits__proof {
-  max-width: 54ch;
-  margin-bottom: clamp(32px, 4vw, 48px);
-  color: var(--ink-2);
+  max-width: 32ch;
+  margin: 0 auto clamp(48px, 6vw, 80px);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  font-weight: 440;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: var(--ink-1);
+  text-wrap: balance;
 }
 
 .svc-credits__num {
-  font-family: var(--font-display);
-  font-size: 1.25em;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--ink-1);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--signal);
 }
 
-/* D6: the partner bench. */
+/* The partner bench on the evergreen ground. */
+.svc-bench__head {
+  display: grid;
+  gap: 22px;
+  margin-bottom: clamp(36px, 4.5vw, 56px);
+}
+
+.svc-bench__lede {
+  color: var(--on-dark);
+}
+
+@media (min-width: 64em) {
+  .svc-bench__head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: end;
+  }
+
+  .svc-bench__title { grid-column: 1 / 7; }
+  .svc-bench__lede { grid-column: 8 / 13; }
+}
 
 /* ==========================================================================
-   The service figures (13.4). Each is a .plate holding a drawing in the ink
-   language of the scope, with its caption under the plate. .sfig is the
-   container the wide/tall layouts query.
+   The service figures. Each is a white .plate on the hero's cream card,
+   holding a plain drawing (rounded boxes, hairlines, the one brass-ink mark)
+   with its caption under it. .sfig is the container the wide/tall layouts
+   query.
    ========================================================================== */
 .sfig {
   container: sfig / inline-size;
@@ -1292,7 +1308,12 @@
 
 .mkup__frame {
   position: relative;
-  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 24px 50px -30px rgba(22, 33, 28, .55);
+}
+
+.mkup__img {
+  border-radius: 10px;
 }
 
 .mkup__img {
@@ -1447,6 +1468,7 @@
 
 .stk__bands {
   display: grid;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1458,37 +1480,37 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px 12px;
-  min-height: 50px;
-  padding: 10px 14px;
-  border: 1px solid var(--ink-1);
-  background: var(--bg-2);
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid var(--pill-edge);
+  border-radius: 12px;
+  background: var(--white);
   font-size: .875rem;
   line-height: 1.35;
   color: var(--ink-1);
 }
 
-.stk__band + .stk__band {
-  border-top: 0;
-}
-
 .stk__band.is-base {
-  border-width: 0 1px 2px;
+  border-color: var(--ground);
+  background: var(--ground);
+  color: var(--cream);
 }
 
 .stk__tag {
-  padding: 2px 7px 3px;
-  border: 1px solid var(--ink-1);
+  padding: 2px 9px 3px;
+  border: 1px solid var(--hair-dark);
+  border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--text-drawing);
   line-height: 1.3;
   overflow-wrap: anywhere;
-  color: var(--ink-1);
+  color: var(--brass);
 }
 
-/* tall: the bracketed bands carry a red left rule; the label becomes a key line */
+/* tall: the bracketed bands carry a brass-ink left rule; the label becomes a key line */
 .stk__band.is-hit {
   border-left: 3px solid var(--signal);
-  padding-left: 12px;
+  padding-left: 14px;
 }
 
 .stk__bracket {
@@ -1524,8 +1546,8 @@
   }
 
   .stk__band.is-hit {
-    border-left: 1px solid var(--ink-1);
-    padding-left: 14px;
+    border-left: 1px solid var(--pill-edge);
+    padding-left: 16px;
   }
 
   /* the bracket in the right margin, on the bracketed bands' own rows */
@@ -1609,8 +1631,9 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border: 1px solid var(--ink-1);
-  background: var(--bg-2);
+  border: 1px solid var(--pill-edge);
+  border-radius: 12px;
+  background: var(--white);
 }
 
 .wf__step--decide .wf__shape {
@@ -1718,8 +1741,9 @@
     justify-content: center;
     min-height: 112px;
     padding: 24px 8px 12px;
-    border: 1px solid var(--ink-1);
-    background: var(--bg-2);
+    border: 1px solid var(--pill-edge);
+    border-radius: 14px;
+    background: var(--white);
     text-align: center;
     text-wrap: balance;
   }
@@ -1807,7 +1831,8 @@
   max-width: 560px;
   margin-inline: auto;
   padding: var(--card-pad);
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
   background: var(--bg-2);
   font-family: var(--font-mono);
   color: var(--ink-1);
@@ -1902,7 +1927,7 @@
   color: var(--signal);
 }
 
-/* A narrow plate shows the team and first score. Scroll the sheet to read the other criteria. */
+/* A narrow plate tightens the sheet's padding. */
 @container sfig (max-width: 32rem) {
   .sfig--sheet .sfig__plate {
     padding: 8px;
@@ -1925,19 +1950,28 @@
   }
 }
 
+/* Phones: all four columns fit the plate (as on /training/), so nothing hides off the edge. */
 @media (max-width: 47.99em) {
   .jsheet__table {
-    width: 200%;
-    min-width: 26rem;
-    table-layout: fixed;
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+    font-size: 11.5px;
   }
 
+  .jsheet__table :is(th, td),
+  .jsheet__table :is(th, td):first-child,
   .jsheet__table .jsheet__score {
-    width: 25%;
+    width: auto;
+    padding-right: 4px;
   }
 
-  .jsheet__table :is(th, td):first-child {
-    width: 25%;
+  .jsheet__table :is(th, td):last-child {
+    padding-inline: 10px 4px;
+  }
+
+  .jsheet__line {
+    width: 1.75rem;
   }
 }
 
@@ -1964,8 +1998,8 @@
 }
 
 .twk__bar {
-  border-left: 2px solid var(--ink-1);
-  padding: 4px 6px;
+  border-left: 2px solid var(--signal);
+  padding: 4px 8px;
   font-size: .875rem;
 }
 
@@ -1986,21 +2020,25 @@
 
 .twk__days {
   display: grid;
-  border-top: 1px solid var(--ink-1);
+  overflow: hidden;
+  border: 1px solid var(--pill-edge);
+  border-radius: 12px;
 }
 
 .twk__day {
   padding: 2px 8px;
-  border: 1px solid var(--ink-1);
-  border-top: none;
-  background: var(--bg-2);
+  background: var(--white);
+}
+
+.twk__day + .twk__day {
+  border-top: 1px solid var(--pill-edge);
 }
 
 .twk__short { display: none; }
 
 .twk__day.is-last {
   outline: 2px solid var(--signal);
-  outline-offset: -1px;
+  outline-offset: -2px;
 }
 
 .twk__out {
@@ -2013,9 +2051,11 @@
 
 @container sfig (min-width: 520px) {
   .twk__bar {
-    padding: 6px 10px;
-    border: 1px solid var(--ink-1);
-    background: var(--bg-3);
+    padding: 6px 12px;
+    border: 1px solid var(--pill-edge);
+    border-radius: var(--radius-pill);
+    background: var(--cream);
+    text-align: center;
   }
 
   .twk__calendar { grid-auto-rows: 1fr; }
@@ -2025,12 +2065,10 @@
   }
   .twk__days {
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    border-top: 0;
-    border-left: 1px solid var(--ink-1);
   }
-  .twk__day {
-    border: 1px solid var(--ink-1);
-    border-left: 0;
+  .twk__day + .twk__day {
+    border-top: 0;
+    border-left: 1px solid var(--pill-edge);
   }
   .twk__short { display: block; }
   .twk__full {
@@ -2043,40 +2081,12 @@
   }
 }
 
-/* --- 04 The bricks (WS5) on a night plate, the caption on paper ----------- */
-.svc-hero .sfig-bricks {
-  --bk-pad: clamp(16px, 4cqi, 32px);
-}
-
-.svc-hero .sfig-bricks .bricks__plate {
-  padding: var(--bk-pad);
-  background: var(--night);
-}
-
-.svc-hero .sfig-bricks .bricks__caption {
+/* --- 04 The bricks (WS5): the home page's cream card of white pills ------- */
+.svc-hero__figure--bricks .bricks__caption {
   color: var(--ink-3);
 }
 
-@supports (width: 1cqi) and (scale: tan(atan2(1px, 2px))) and (not (font: -apple-system-body)) {
-  .svc-hero .sfig-bricks .bricks__svg--wide { --bk-u: tan(atan2(640px, 100cqi - 2 * var(--bk-pad))); }
-  .svc-hero .sfig-bricks .bricks__svg--tall { --bk-u: tan(atan2(340px, min(100cqi - 2 * var(--bk-pad), 400px))); }
-}
-
-/* typed division where supported: WebKit computes tan(atan2(…, 100cqi)) as 0 (60-fx.css header) */
-@supports (width: 1cqi) and (scale: calc(1px / 1px)) {
-  .svc-hero .sfig-bricks .bricks__svg--wide { --bk-u: calc(640px / (100cqi - 2 * var(--bk-pad))); }
-  .svc-hero .sfig-bricks .bricks__svg--tall { --bk-u: calc(340px / min(100cqi - 2 * var(--bk-pad), 400px)); }
-}
-
-/* --- 05 The 200 seats (WS5) ------------------------------------------------
-   Beside the hero text (cols 7-12) the seat plate takes the column's full width with the tier
-   rows under it, so the 200 seats read at a useful size. */
+/* --- 05 The 200 seats (WS5): the Domopalooza hall with the tier pills ----- */
 .svc-hero .sfig-seats {
   margin: 0;
-}
-
-@media (min-width: 64em) {
-  .svc-hero .sfig-seats[data-tiers] .seats__frame {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

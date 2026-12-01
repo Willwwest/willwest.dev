@@ -21,7 +21,7 @@ export const workCategories = ['websites', 'agents', 'apps', 'training', 'hackat
 //   figure     the primary sourced { value, unit } for the /work/ ledger
 //   figures    the optional multi-stat story readout: [{ value, unit }] set large in Newsreader with mono units
 //   titleIsWork the headline is the title of a work (the podcast episode): set in italic
-export const workNote = 'Built at Domo and through independent consulting.';
+export const workNote = 'Through Domo and my own consulting.';
 
 export const workCategoryLabels = {
   websites: 'Websites',
@@ -45,7 +45,7 @@ export const work = [
     figure: { value: '5', unit: 'agents built live' },
     categories: ['agents'],
     summary:
-      'On stage with Josh James, I wired the agents to governed enterprise data with Claude Code. The build was unrehearsed.',
+      'At Domopalooza 2026, on stage with Domo CEO Josh James, I connected five AI agents to real company data using Claude Code. No rehearsal.',
     result: '5 agents, built live in the CEO keynote',
     href: 'https://www.youtube.com/watch?v=7HvOlSnfubQ',
     external: true,
@@ -75,7 +75,7 @@ export const work = [
     figure: auditFixes,
     figures: [
       auditFixes,
-      { value: '5', unit: 'ETLs' },
+      { value: '5', unit: 'pipelines' },
       { value: '0', unit: 'errors applying fixes' },
     ],
     client: 'Domo',
@@ -84,8 +84,8 @@ export const work = [
     // L-audit: "Another rule used Prinicial residence where the data used Principal residence";
     // "eleven branches of a purchaser_type rule checked the same value".
     summary:
-      'Two mortgage dataflows ran without an error and still produced wrong numbers. Eleven branches of one rule tested the same value, and a filter written as "Prinicial residence" dropped every matching record.',
-    result: '25 fixes across 5 ETLs, zero errors applying the changes',
+      'At Domopalooza 2026, two mortgage pipelines ran without a single error and still gave wrong numbers. One typo in a filter, "Prinicial residence", was quietly dropping every matching record.',
+    result: '25 fixes across 5 pipelines, zero errors applying the changes',
     href: '/work/domo-ai-pipeline-audit/',
     external: false,
     image: {
@@ -142,7 +142,7 @@ export const work = [
     figure: { value: '39', unit: 'minutes' },
     categories: ['agents', 'apps'],
     summary:
-      'Building a human-resources agentic app live with Domo CMO Mark Boothe: human-in-the-loop workflows, access rules by role and pro-code App Studio builds.',
+      'A 39-minute podcast episode: building an HR app with AI agents, live, with Domo CMO Mark Boothe. How to keep people in the loop and control who sees what.',
     result: '39-minute episode, Governed Data for Agentic AI',
     href: 'https://open.spotify.com/episode/3UsIQgwNsOesVHUtFTl23L',
     external: true,
@@ -164,7 +164,7 @@ export const work = [
     figure: { value: '1', unit: 'page' },
     categories: ['websites'],
     summary:
-      'Signature drinks, the full menu board, order-ahead and directions on one page. The holiday theme switches on by date.',
+      "A coffee shop's full menu, order-ahead and directions on one page. The holiday look turns on by itself, by date.",
     result: 'Menu, order-ahead and directions on one page',
     // The site itself (/third-strand/preview.html) is a private client preview: its own header
     // says it is not linked from willwest.dev and it is noindex. So the card never links to it.

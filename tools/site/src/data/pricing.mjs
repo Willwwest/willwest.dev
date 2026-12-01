@@ -48,18 +48,18 @@ export const pricing = [
     ['A working prototype on your real data', 'The risks, in writing', 'A fixed quote for the build'],
     'published', [7, 7]),
   row('mvp-build', 'forward-deployed-engineering', 'MVP build', 15000, 30000, 'one-time', '2–4 weeks',
-    'A production first version, built where your data already lives.',
+    'A first version that goes live, built where your data already lives.',
     ['Built inside your environment', 'Through your security review', 'Handed to the team that will run it'],
     'published', [14, 28]),
   row('product-partner', 'forward-deployed-engineering', 'Product Partner', 6000, 10000, 'month', 'Billed monthly',
-    'Ongoing building and enablement after launch.',
-    ['A fixed monthly price, agreed up front', 'Enablement for your team', 'You talk to the person who writes the code'],
+    'Ongoing building, and help for your team, after launch.',
+    ['A fixed monthly price, agreed up front', 'Hands-on help for your team', 'You talk to the person who writes the code'],
     'published'),
 
   // Agentic workflows (proposed)
   row('workflow-audit', 'agentic-workflows', 'Workflow audit + 1 agent', 5000, 12000, 'one-time', '2–3 weeks',
-    "Map one team's repeat work, then put the best target on an agent.",
-    ["A map of one team's repeat work", 'Ranked automation targets', 'One agent in production', 'Human checkpoints on judgment calls'],
+    "Map one team's repeat work, then hand the best task to an AI agent.",
+    ["A map of one team's repeat work", 'A ranked list of what to automate', 'One AI agent, live', 'A person signs off on judgment calls'],
     'proposed', [14, 21]),
 
   // SaaS replacement (proposed)
@@ -203,7 +203,7 @@ export const estimator = {
   inputs: [
     { name: 'goal', label: 'What do you want AI to do?', options: {
       docs: 'Answer questions from our documents and data', ops: 'Take over a workflow people repeat every week',
-      bi: 'Give a team an agent on our warehouse or BI', product: 'Ship an AI feature to our customers', unsure: 'Not sure yet',
+      bi: 'Give a team an AI agent on our reports and data', product: 'Ship an AI feature to our customers', unsure: 'Not sure yet',
     } },
     { name: 'systems', label: 'How many systems does it read from or write to?', options: {
       one: 'One system', few: 'Two or three systems', many: 'Four or more systems', unsure: 'Not sure',
@@ -254,25 +254,25 @@ export const saasPlaybooks = [
     key: 'projects',
     category: 'Project and task tracking',
     signs: 'Three boards, one process and status meetings to stitch them together.',
-    build: 'One tracker shaped to your workflow, with agents posting the updates.',
+    build: 'One tracker shaped to how your team works, with AI posting the status updates.',
   },
   {
     key: 'forms',
     category: 'Forms, surveys and intake',
     signs: 'Forms feed a spreadsheet that someone retypes into another system.',
-    build: 'Intake that validates, routes and files each submission where it belongs.',
+    build: 'A form that checks each answer and files it in the right place, so nobody retypes it.',
   },
   {
     key: 'reporting',
     category: 'Dashboards and reporting',
     signs: 'You pay for viewer seats to read a few reports.',
-    build: 'Focused dashboards on your warehouse, plus an agent that answers in plain English.',
+    build: 'Focused dashboards on your own data, plus an AI assistant that answers questions in plain English.',
   },
   {
     key: 'helpdesk',
     category: 'Help desk and ticketing',
     signs: 'Many tickets ask the same questions, answered by hand.',
-    build: 'A ticket queue with an agent that drafts answers and routes the rest.',
+    build: 'A ticket queue where AI drafts the answers and routes the rest.',
   },
   {
     key: 'scheduling',
@@ -283,10 +283,10 @@ export const saasPlaybooks = [
 ];
 
 export const keepSaasWhen = [
-  'It is cheap per seat and does the job',
-  'It is a system of record many other tools depend on',
-  'It carries compliance or certification you would have to rebuild',
-  'Your team relies on features you would not want to maintain',
+  "It's cheap per seat and does the job",
+  'Lots of your other tools depend on it',
+  "It carries compliance or certification you'd have to rebuild",
+  "Your team relies on features you don't want to maintain",
 ];
 
 // /replace/ measures existing subscriptions. Both inputs come from the visitor.

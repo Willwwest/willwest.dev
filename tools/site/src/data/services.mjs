@@ -162,7 +162,7 @@ export const services = [
     proofBlock: {
       title: 'Work on governed enterprise data',
       caption:
-        "At Domopalooza 2026 I wired five agents to governed enterprise data with Claude Code, live and unrehearsed inside Domo's CEO keynote. The same keynote's pipeline audit logged 25 fixes across 5 ETLs, with zero errors applying the changes.",
+        "At Domopalooza 2026 I wired five agents to governed enterprise data with Claude Code, live and unrehearsed inside Domo's CEO keynote. The same keynote's pipeline audit logged 25 fixes across 5 pipelines, with zero errors applying the changes.",
       // COPY-V2 E2 "Third item" ("A 67-person delivery practice, built from zero at Domo inside a
       // year."), set as that story's headline (headlines take no full stop, 8.22).
       headlines: { 'domo-delivery-practice': 'A 67-person delivery practice, built from zero at Domo inside a year' },
@@ -181,12 +181,12 @@ export const services = [
     closing: {
       salutation: PROBLEM,
       title: 'Bring one workflow someone on your team owns.',
-      lede: 'An analyst checking dataflows for errors, for example, or an ops team routing records.',
+      lede: 'An analyst checking reports for errors, for example, or an ops team routing records.',
       secondary: EMAIL,
     },
     // Figure 13.4 (02): where the work sits, bands listed top to bottom as drawn.
     fig: {
-      bands: ['The app your team uses', 'Model', 'Pipelines', 'Sign-in and access rules by role', 'Connectors', 'Your data: warehouse, CRM, files'],
+      bands: ['The app your team uses', 'Model', 'Pipelines', 'Sign-in and access rules by role', 'Connectors', 'Your data: databases, CRM, files'],
       bracket: { from: 'Pipelines', to: 'Connectors', label: 'I hit these early' },
       tag: 'Built in your systems',
       caption: 'Most of a deployment is everything around the model, inside your environment.',
@@ -205,7 +205,7 @@ export const services = [
     subline:
       "I map one team's handoffs, approvals and copy-paste between systems, then put the best target on an agent.",
     line: "I map one team's repeat work and put the best target on an agent.",
-    highlights: ["A map of one team's repeat work", 'Ranked targets, with the hours at stake', 'One agent in production, with human checkpoints'],
+    highlights: ["A map of one team's repeat work", 'Ranked targets, with the hours at stake', 'One agent live, with human checkpoints'],
     summary: 'I estimate the hours at stake and the risk for each task. You choose which one I build first.',
     who: { title: 'Where an agent helps' },
     forWho: [
@@ -217,11 +217,11 @@ export const services = [
     deliverables: [
       "A map of one team's repeat work",
       'Ranked automation targets, with the hours at stake',
-      'One agent in production on your systems',
+      'One agent live on your systems',
       'Human checkpoints wherever a person has to decide',
       'Access rules by role, on your own data',
     ],
-    how: { title: 'How we pick the first workflow', lede: 'Two to three weeks from the first sit-down to one agent in production.' },
+    how: { title: 'How we pick the first workflow', lede: 'Two to three weeks from the first sit-down to one agent live.' },
     steps: [
       { title: 'Sit in', body: 'I sit with the team and log the repeat work: handoffs, approvals, copy-paste between systems.' },
       { title: 'Rank', body: 'Each task gets an hours-at-stake estimate and a risk call. You pick the first target.' },
@@ -397,7 +397,7 @@ export const services = [
       secondary: EMAIL,
     },
     // Figure 13.4 (05): the 200 seats with the three tier rows (src/figs/seats.mjs, WS5).
-    fig: { caption: 'One session seats up to 200. Row one is a team of 25; rows one to three, a department of 75.' },
+    fig: { caption: 'Domopalooza mainstage, filling before a session.' },
     cta: { label: callLabel('a training call'), href: bookHref('ai-training') },
   },
   {
@@ -508,7 +508,7 @@ export const services = [
       blocks: [
         {
           title: 'Bring one workflow.',
-          body: 'Start with a workflow someone on your team owns: an analyst checking dataflows for errors, or an operations team classifying and routing records.',
+          body: 'Start with a workflow someone on your team owns: an analyst checking reports for errors, or an operations team classifying and routing records.',
           link: { label: 'Read the pipeline audit', href: '/work/domo-ai-pipeline-audit/' },
         },
         {
@@ -529,7 +529,7 @@ export const services = [
     proofBlock: {
       title: 'A pipeline audit, live',
       caption:
-        "Two mortgage dataflows ran without an error and still produced wrong numbers. I found why, live, with Claude Code and the Domo API: 25 fixes across 5 ETLs, with zero errors applying the changes. In another pipeline I'd look first for repeated conditions, filters that match no records and missing fallback values.",
+        "Two mortgage pipelines ran without an error and still produced wrong numbers. I found why, live, with Claude Code and the Domo API: 25 fixes across 5 pipelines, with zero errors applying the changes. In another pipeline I'd look first for repeated conditions, filters that match no records and missing fallback values.",
       // The printout carries the case (its tally and rows); #inside links to the write-up.
       stories: false,
       photo: 'keynote',
@@ -541,7 +541,7 @@ export const services = [
       link: { label: 'Idea Sprint', href: '/services/forward-deployed-engineering/#price-idea-sprint' },
     },
     faq: [
-      { q: 'What should we bring?', a: 'A workflow someone on your team owns, such as an analyst checking dataflows for errors or an ops team classifying and routing records.' },
+      { q: 'What should we bring?', a: 'A workflow someone on your team owns, such as an analyst checking reports for errors or an ops team classifying and routing records.' },
       { q: 'Who joins the first session?', a: 'The workflow owner and the people responsible for your data and security. They know what blocked earlier attempts.' },
       { q: 'Do we have to build with you?', a: 'No, the plan is yours. If you do build with me, the first builds in it come with fixed quotes.' },
       { q: 'How long does an MVP build take?', a: 'An MVP build takes two to four weeks, with the scope agreed in writing before work starts.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#price-mvp-build' } },

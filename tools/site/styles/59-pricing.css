@@ -1,48 +1,157 @@
-/* Pricing · the rate card, scope worksheet and quote. */
-.prc-hero { padding-block: var(--section-y-tight); }
+/* Pricing (clean design): a dark hero under the transparent header with the three terms, the
+   services as pill tabs over one white price card each, the estimator on cream with the quote
+   on a white card, the questions beside their heading, then the shared letter. */
 
-.prc-hero__grid {
-  align-items: start;
-  row-gap: var(--space-8);
+/* --------------------------------------------------------------------------
+   1. Hero
+   -------------------------------------------------------------------------- */
+.prc-hero {
+  position: relative;
+  overflow: clip;
+  padding-bottom: clamp(64px, 8vw, 120px);
+  background:
+    radial-gradient(70% 60% at 85% 10%, rgba(215, 180, 122, .12), transparent 60%),
+    radial-gradient(120% 90% at 75% 10%, var(--ground-lit) 0%, var(--ground) 48%, var(--night) 100%);
 }
 
-.prc-hero__intro .h1 {
-  max-width: 12ch;
-  margin-block: var(--space-4);
-  text-wrap: balance;
+.prc-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 5vw, 64px);
+  padding-top: clamp(8px, 3.4vw, 48px);
+}
+
+.prc-hero__title {
+  max-width: 11ch;
+  font-size: clamp(46px, 7.4vw, 92px);
+  line-height: 1.02;
+}
+
+.prc-hero__lede {
+  max-width: 32em;
+  margin-top: 26px;
+  color: var(--on-dark);
 }
 
 .prc-hero__links {
-  gap: var(--space-2) var(--space-6);
-  margin-top: var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+  margin-top: 36px;
+}
+
+.prc-hero__terms {
+  padding: clamp(26px, 3.4vw, 44px);
+  border-radius: var(--radius-2);
+  background: rgba(242, 235, 221, .04);
+  box-shadow: inset 0 0 0 1px var(--hair-dark);
 }
 
 .prc-hero__terms .notes {
-  gap: var(--space-3);
+  gap: 22px;
 }
 
-.prc-hero__terms .notes__item {
-  max-width: none;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
+.prc-hero__terms .notes__item + .notes__item {
+  padding-top: 22px;
+  border-top: 1px solid var(--hair-dark);
 }
 
-.prc-hero__terms .notes__item:first-child {
-  border-color: var(--line-2);
+@media (prefers-reduced-motion: no-preference) {
+  .prc-hero__intro { animation: load-up 1.2s var(--ease) .15s both; }
+  .prc-hero__terms { animation: load-up 1.2s var(--ease) .35s both; }
 }
 
-.prc-hero__terms summary {
-  cursor: pointer;
-  padding-block: var(--space-3);
+@media (max-width: 43.6875em) {
+  .prc-hero.hero-under { padding-top: calc(var(--folio-h) + var(--header-h) + 14px); }
+  .prc-hero__links .btn,
+  .prc-hero__links .link-arrow { width: 100%; justify-content: center; }
+  .prc-hero__terms { padding: 24px 22px; }
+}
+
+@media (min-width: 64em) {
+  .prc-hero__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    column-gap: clamp(48px, 6vw, 100px);
+    align-items: end;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Rates: the services as pill tabs, each over its white price card
+   -------------------------------------------------------------------------- */
+.prc-rates {
+  padding-block: clamp(56px, 7vw, 104px);
+}
+
+#rates.tabs {
+  gap: clamp(22px, 3vw, 34px);
+}
+
+#rates .tabs__rail {
+  border-bottom: 0;
+}
+
+/* Every service is one tap away as a pill; the rail wraps, so it never scrolls or needs the
+   next-tab button (tabs.js hides that button while the list does not clip). */
+#rates .tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+#rates .tabs__list::before,
+#rates .tabs__list::after {
+  display: none;
+}
+
+#rates .tabs__next {
+  display: none;
+}
+
+#rates .tab {
   min-height: var(--tap);
-  font-weight: 600;
+  padding: 0 20px;
+  border: 1px solid rgba(22, 33, 28, .2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-1);
+  font: 500 .9375rem/1.2 var(--font-body);
+  transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
 }
 
-.prc-rates { container: published-rates / inline-size; }
-.prc-rates .tabs { gap: 0; }
-.prc-rates .tab-panel__title { margin-top: var(--space-5); }
-.prc-offers th a { display: inline-flex; min-height: var(--tap); align-items: center; }
-.prc-referral-term { margin-block: var(--space-2); }
+#rates .tab::after {
+  display: none;
+}
+
+@media (hover: hover) {
+  #rates .tab:hover { border-color: var(--ink-1); }
+}
+
+#rates .tab[aria-selected="true"] {
+  border-color: var(--ground);
+  background: var(--ground);
+  color: var(--cream);
+}
+
+.prc-offers th a {
+  display: inline-flex;
+  min-height: var(--tap);
+  align-items: center;
+}
+
+.prc-referral-term {
+  margin-bottom: 18px;
+  color: var(--ink-3);
+}
+
+.prc-offers {
+  padding: clamp(10px, 2vw, 18px) clamp(22px, 3.4vw, 48px);
+}
 
 .prc-offers .price-table__table {
   display: block;
@@ -62,19 +171,22 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.prc-offers tbody > tr {
+.prc-offers tbody > tr,
+#rates .prc-offers .price-table__table tbody > tr {
   display: flex;
   flex-direction: column;
   align-items: start;
-  gap: var(--space-2);
+  gap: 10px;
   min-width: 0;
-  padding: var(--space-5) 0;
-  border: 0;
+  padding-block: 26px 30px;
+  border-bottom: 0;
 }
+
+.prc-offers tbody > tr { padding-inline: 0; border: 0; }
 
 .prc-offers tr + tr { border-top: 1px solid var(--line); }
 
-.prc-offers .price-table__table tbody > tr > * {
+#rates .prc-offers .price-table__table tbody > tr > * {
   display: block;
   width: auto;
   margin: 0;
@@ -84,14 +196,52 @@
   text-align: start;
 }
 
-.prc-offers .price-table__head { font-size: 1.5rem; }
-.prc-offers .offer__kicker { display: block; margin-bottom: var(--space-2); }
+/* The offer name with its build mark, then the step note under it (C1: never above it). The
+   note comes first in the source, so a two-column grid puts the name and mark on row 1. */
+#rates .prc-offers .price-table__table tbody > tr > th.price-table__head {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  align-items: start;
+  font-size: clamp(1.5rem, 2vw, 1.75rem);
+  line-height: 1.15;
+}
+
+.prc-offers .price-table__head > * { grid-row: 1; grid-column: 1; }
+
+.prc-offers .price-table__head > .price-table__mark {
+  grid-column: 2;
+  margin: -2px 0 0 3px;
+  line-height: 1;
+}
+
+.prc-offers .price-table__head > .offer__step {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
 .prc-offers .price-table__price .price {
   font-size: var(--text-price-lg);
   white-space: normal;
 }
-.prc-offers .price-table__table tbody .price-table__list { padding-top: var(--space-2); }
-.prc-offers .price-table__includes { display: grid; gap: var(--space-1); }
+
+.prc-offers .price-table__what {
+  max-width: 42ch;
+  font-size: .9375rem;
+}
+
+.prc-offers .price-table__table tbody .price-table__list {
+  padding-top: 4px;
+  color: var(--ink-2);
+}
+
+.prc-offers .price-table__includes {
+  display: grid;
+  gap: 6px;
+}
 
 @container published-rates (min-width: 40rem) {
   .prc-offers tbody:has(tr:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -126,29 +276,87 @@
 
 @container published-rates (min-width: 68rem) {
   .prc-offers tbody:has(tr:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prc-offers tbody:has(tr:nth-child(3)) .price-table__price .price { font-size: clamp(2rem, 3.4cqi, 2.625rem); }
+}
+
+/* The focus ring of a panel follows the card's corners. */
+#rates .tab-panel { border-radius: var(--radius-2); }
+#rates .tab-panel:focus-visible { outline-offset: 6px; }
+
+.prc-rates__inner { container: published-rates / inline-size; }
+
+/* A keyboard-focused offer panel can fill a phone screen. Give its outline
+   the same clearance as the in-page primary while the reader is inside it. */
+@media (max-width: 47.99em) {
+  body:has(.prc-rates .tab-panel:focus-visible) .bottom-bar {
+    visibility: hidden;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Estimate: the scope questions on cream, the quote on a white card
+   -------------------------------------------------------------------------- */
+.prc-est__head .lede {
+  margin-top: 20px;
 }
 
 .prc-est__form {
   display: grid;
-  gap: var(--space-8) var(--grid-gap);
-  margin-top: var(--space-8);
+  gap: 40px var(--grid-gap);
+  margin-top: clamp(36px, 5vw, 56px);
 }
 
 .prc-est__form > * { min-width: 0; }
+
 .prc-est__picks,
 .prc-est__contact,
 .prc-est__room {
   display: grid;
   align-items: start;
-  gap: var(--space-5);
+  gap: 22px;
 }
 
-.prc-est__step,
-.prc-est__room { margin-top: var(--space-8); }
-.prc-est__step { margin-bottom: var(--space-2); }
+.prc-est__questions {
+  margin-top: 36px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line-2);
+}
+
+.prc-est__questions[hidden] { display: none; }
+
+.prc-est__room { max-width: 360px; margin-top: 28px; }
+
+.prc-est__step {
+  margin-bottom: 8px;
+  color: var(--ink-3);
+  font-size: .9375rem;
+}
+
 .prc-est .radio-group > legend {
-  font: 400 var(--text-xl)/var(--leading-snug) var(--font-display);
+  margin-bottom: 18px;
+  font: 440 clamp(1.5rem, 2.4vw, 1.875rem)/1.2 var(--font-display);
   color: var(--ink-1);
+}
+
+.prc-est .radio-group__options {
+  gap: 10px;
+}
+
+.prc-est .radio-card {
+  padding: 14px 18px;
+  border: 1px solid rgba(22, 33, 28, .14);
+  border-radius: 16px;
+  background: var(--white);
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+
+@media (hover: hover) {
+  .prc-est .radio-card:hover { border-color: var(--ink-3); }
+}
+
+.prc-est .radio-card:has(:checked) {
+  border-color: var(--ink-1);
+  box-shadow: inset 0 0 0 1px var(--ink-1);
 }
 
 .prc-est__nav,
@@ -156,7 +364,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
+  gap: 12px 16px;
 }
 
 .prc-est__send > [data-prc-plain] {
@@ -164,16 +372,37 @@
   align-items: center;
   min-height: var(--tap);
 }
-.prc-est__nav { margin-top: var(--space-4); }
+
+.prc-est__nav { margin-top: 24px; }
+.prc-est__switch { margin-top: 20px; }
+
 .prc-est__quote {
-  border-top: 2px solid var(--line-2);
-  padding-top: var(--space-4);
+  padding: clamp(26px, 3.4vw, 44px);
+  border-radius: var(--radius-2);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
 }
 
-.prc-est__switch { margin-top: var(--space-4); }
-.prc-est__price { margin-block: var(--space-2); }
+.prc-est__name {
+  font: italic 400 1.375rem/1.3 var(--font-display);
+  color: var(--signal);
+}
+
+.prc-est__price {
+  margin-block: 8px 6px;
+  font-size: clamp(2.25rem, 3.4vw, 3rem);
+  line-height: 1.05;
+}
+
+.prc-est__time {
+  font: 600 11px/1.6 var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--signal);
+}
+
 .prc-ruler {
-  margin-top: var(--space-4);
+  margin-top: 22px;
   max-width: 32rem;
 }
 
@@ -183,28 +412,32 @@
   font: 400 var(--text-price)/1.2 var(--font-display);
   font-variant-numeric: tabular-nums;
 }
-.prc-ruler figcaption { margin-top: var(--space-2); }
+.prc-ruler figcaption { margin-top: 8px; }
 .prc-ruler__base,
-.prc-ruler__tick { stroke: var(--ink-2); }
+.prc-ruler__tick { stroke: var(--line-2); }
 .prc-ruler__span {
   stroke: var(--signal);
-  stroke-width: 4;
+  stroke-width: 5;
+  stroke-linecap: round;
 }
 
 .prc-est__advice {
   max-width: 49ch;
-  margin-top: var(--space-4);
+  margin-top: 16px;
   color: var(--ink-2);
-  font-size: var(--text-sm);
+  font-size: .9375rem;
+  line-height: 1.55;
 }
 
 .prc-est__factors {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: var(--space-1) var(--space-4);
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-sm);
+  gap: 6px 16px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: .9375rem;
 }
 
 .prc-est__factors dd {
@@ -215,49 +448,81 @@
   text-align: end;
 }
 
-.prc-est__deadline { margin-top: var(--space-4); }
+.prc-est__deadline { margin-top: 16px; }
 
 .prc-est__contact {
-  margin-top: var(--space-6);
-  padding-top: var(--space-5);
+  margin-top: 28px;
+  padding-top: 26px;
   border-top: 1px solid var(--line);
 }
 
-.prc-est__fallback { margin-top: var(--space-5); }
-.prc-faq { padding-bottom: 0; }
-.prc-faq .faq { margin-top: var(--space-6); }
+.prc-est__fallback { margin-top: 24px; }
 
-/* A keyboard-focused offer panel can fill a phone screen. Give its outline
-   the same clearance as the in-page primary while the reader is inside it. */
-@media (max-width: 47.99em) {
-  body:has(.prc-rates .tab-panel:focus-visible) .bottom-bar {
-    visibility: hidden;
-  }
+@media (max-width: 43.6875em) {
+  .prc-est__quote { padding: 26px 22px; }
+  .prc-est__send .btn { width: 100%; padding-inline: 16px; font-size: 12px; letter-spacing: .1em; }
 }
 
 @media (min-width: 48em) {
-  .prc-hero__intro { grid-column: 1 / 7; grid-row: 1; }
-  .prc-hero__terms { grid-column: 7 / -1; grid-row: 1; }
-  .prc-hero__terms summary { display: none; }
-  .prc-rates { grid-column: 1 / -1; }
-  .prc-est__form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .prc-est__picks { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); max-width: 760px; }
+  .prc-est__questions { max-width: 760px; }
+  /* No questions (every offer but the MVP build): the quote card runs full width, the result
+     beside the contact fields. */
+  .prc-est__form:has(.prc-est__questions[hidden]) .prc-est__quote {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .prc-est__form:has(.prc-est__questions[hidden]) .prc-est__contact {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
 }
 
 @media (min-width: 64em) {
-  .prc-est__form {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+  .prc-est__form:not(:has(.prc-est__questions[hidden])) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(40px, 5vw, 80px);
     align-items: start;
   }
-  .prc-est__scope { grid-column: 1 / 7; }
-  .prc-est__quote { grid-column: 8 / -1; }
-}
-
-@media (max-width: 22.5em) {
-  .prc-hero { padding-top: var(--space-5); }
-  .prc-hero__grid { row-gap: var(--space-4); }
-  #prc-service { font-size: 1rem; }
+  .prc-est__form:not(:has(.prc-est__questions[hidden])) .prc-est__quote {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+  .prc-est__form:not(:has(.prc-est__questions[hidden])) .prc-est__picks { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (min-width: 80em) {
-  .prc-est__picks { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .prc-est__form:not(:has(.prc-est__questions[hidden])) .prc-est__picks { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}
+
+/* --------------------------------------------------------------------------
+   4. Questions: the heading beside the list from 64em
+   -------------------------------------------------------------------------- */
+.prc-faq {
+  padding-bottom: 0;
+}
+
+.prc-faq__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+@media (min-width: 64em) {
+  .prc-faq__grid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: clamp(40px, 6vw, 100px);
+    align-items: start;
+  }
+  .prc-faq__title {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+}
+
+@media (max-width: 22.5em) {
+  #prc-service { font-size: 1rem; }
 }

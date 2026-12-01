@@ -3,10 +3,10 @@
 // Each part starts only when its markup (from src/components/shell.mjs) is on the page.
 
 const root = document.documentElement;
-// The desktop nav breakpoint is 64em, not 1024px: em in a media query follows the visitor's
-// default text size, so with text at 200% the full nav appears only where it fits (2048px wide)
+// The desktop nav breakpoint is 66.3125em (1061px), not px: em in a media query follows the visitor's
+// default text size, so with text at 200% the full nav appears only where it fits (2122px wide)
 // and the menu toggle stays below that. Keep it in step with styles/20-layout.css.
-const DESKTOP_NAV = '(min-width: 64em)';
+const DESKTOP_NAV = '(min-width: 66.3125em)';
 const header = document.querySelector('[data-site-header]');
 const toggle = document.querySelector('.nav-toggle[aria-controls]');
 const menu = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
@@ -227,7 +227,9 @@ function initFocusClearance(barEl, headerEl) {
       const card = el.matches('.card__link') && el.closest('.card');
       let r = (card || el).getBoundingClientRect();
       if (card && r.height > room) r = el.getBoundingClientRect();
-      if (r.bottom <= top || r.top >= bottom) return; // scrolled away entirely: not ours to fix
+      // Scrolled away entirely: not ours to fix. (Under the floating phone bar is ours: compare
+      // with the viewport's foot, not the bar's top.)
+      if (r.bottom <= top || r.top >= window.innerHeight) return;
       // A small, instant nudge: no second smooth scroll trailing the browser's own.
       const nudge = (dy) => window.scrollBy({ top: dy, behavior: 'instant' });
       if (r.height > room) {

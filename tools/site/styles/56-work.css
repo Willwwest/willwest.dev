@@ -1,186 +1,422 @@
-/* The work index opens like a section front. The remaining stories share ledger columns. */
-.work-hero,
-.case-header {
-  padding-block: var(--section-y-tight);
+/* ==========================================================================
+   56-work.css: /work/ and /work/domo-ai-pipeline-audit/ (clean design).
+   Markup: src/pages/work.mjs. Shared parts (story cards, printout, tape,
+   letter) come from 55-sections.css and 50-home.css; this layer only lays
+   them out and sets the page's own panels.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   /work/ 1. Hero: the h1 and deck on the dark ground, then the keynote as
+   the featured story (photo left, text right from 64em).
+   -------------------------------------------------------------------------- */
+.work-hero {
+  padding-bottom: clamp(72px, 9vw, 128px);
+  background:
+    radial-gradient(70% 60% at 85% 0%, rgba(215, 180, 122, .12), transparent 60%),
+    radial-gradient(120% 90% at 75% 10%, var(--ground-lit) 0%, var(--ground) 48%, var(--night) 100%);
 }
 
-.work-hero h1,
-.case-header h1 { margin-top: 16px; }
-.work-hero .lede,
-.case-header .lede { margin-top: 24px; max-width: 46ch; }
-
-.work-ledger > .shead { margin-bottom: 12px; }
-.work-ledger__tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px var(--grid-gap);
-  margin-bottom: 24px;
+/* .section's padding-block comes later in the cascade than .hero-under's padding-top, so the
+   room for the transparent header is restated here. */
+.work-hero.hero-under,
+.case-hero.hero-under {
+  padding-top: calc(var(--folio-h) + var(--header-h) + clamp(40px, 6vw, 88px));
 }
-.work-ledger__credit { max-width: 48ch; }
 
-/* Keep the unenhanced ledger intact, and remove an entire entry on filter changes. */
-.work-ledger [hidden] { display: none; }
+.work-hero__head {
+  display: grid;
+  gap: 20px clamp(40px, 6vw, 96px);
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
 
-/* Reserve the filter controls’ exact height during module startup. Without
-   scripting the native hidden attribute still collapses them entirely. */
+.work-hero__title {
+  max-width: 9em;
+  color: var(--cream);
+}
+
+.work-hero__deck {
+  max-width: 32em;
+  color: var(--on-dark);
+}
+
+.work-feature {
+  background: var(--raise);
+  box-shadow: 0 50px 100px -50px rgba(0, 0, 0, .7), 0 0 0 1px rgba(242, 235, 221, .08);
+}
+
+.work-feature .story__title {
+  max-width: 16ch;
+  font-size: clamp(30px, 3vw, 44px);
+}
+
+.work-feature .story__text {
+  color: var(--on-dark);
+}
+
+.work-feature .story__caption {
+  padding-bottom: 0;
+}
+
+@media (min-width: 64em) {
+  .work-hero__head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .work-hero__deck { margin-bottom: 10px; }
+
+  .work-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .work-feature .story__media {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .work-feature .story__media picture {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 420px;
+  }
+
+  .work-feature .story__caption {
+    padding: 14px 30px 22px;
+  }
+
+  .work-feature .story__body {
+    justify-content: center;
+    padding: clamp(32px, 4vw, 56px);
+  }
+
+  .work-feature .story__links {
+    margin-top: 32px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   /work/ 2. More work: filters, then the cards. Phones: one column. From
+   40em: a card is its panel beside its text. From 64em: two columns of
+   upright cards; the delivery-practice card runs across both.
+   -------------------------------------------------------------------------- */
+.work-ledger__head {
+  margin-bottom: 28px;
+}
+
+.work-ledger__head .shead__note {
+  max-width: 22em;
+}
+
+.work-filters {
+  margin-bottom: clamp(28px, 3vw, 40px);
+}
+
+/* Remove a whole entry on filter changes; keep the unenhanced ledger intact. */
+.work-ledger [hidden] {
+  display: none;
+}
+
+/* Reserve the filter row's height during module startup. Without scripting the native hidden
+   attribute still collapses it. */
 @media (scripting: enabled) {
   .work-ledger [data-work-filters][hidden] {
-    display: block !important; /* Override the base [hidden] display rule only for startup. */
+    display: block !important;
     visibility: hidden;
   }
 }
 
-.work-lead { padding-block: 8px 40px; }
-.work-lead .story__media { margin-inline: calc(-1 * var(--gutter)); }
-.work-lead .story__caption { padding-inline: var(--gutter); }
-
-.work-row {
+.wk-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px var(--grid-gap);
-  padding-block: 28px 32px;
-  border-top: 2px solid var(--line-2);
+  gap: clamp(20px, 2.4vw, 32px);
 }
 
-.work-row:not([hidden]) ~ .work-row { border-top: 1px solid var(--line); }
-
-.work-row__thumb {
-  max-width: 240px;
-  margin-top: 16px;
+.wk-cell {
+  display: flex;
+  min-width: 0;
 }
-.work-row__capture { border: 1px solid var(--line); }
-.work-row__story .story__text { margin-top: 12px; }
 
-.work-row__figure {
+.wk-cell > .story {
+  flex: 1;
+}
+
+/* Cards whose picture is a panel (the fix log, the tape, the numeral): the panel goes first. */
+.wk-card--panel .story__body {
+  display: contents;
+}
+
+.wk-card--panel > .story__body > :not(.wk-media) {
+  margin-inline: 30px;
+}
+
+.wk-card--panel .story__meta {
+  margin-top: 22px;
+}
+
+.wk-card--panel .story__links {
+  margin: auto 30px 30px;
+  padding-top: 20px;
+}
+
+.wk-card--panel .story__text {
+  margin-bottom: 24px;
+}
+
+.wk-media {
+  order: -1;
+}
+
+.wk-card .story__title {
+  max-width: 20ch;
+}
+
+/* The fix log, whole, as the audit card's picture. */
+.wk-log {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  background: var(--screen);
+}
+
+.wk-log .printout__sheet {
+  border-radius: 0;
+  padding: 24px 24px 8px;
+}
+
+.wk-log > figcaption {
+  margin: 0;
+  padding: 4px 24px 20px;
+  color: var(--on-dark-2);
+  font-size: 12px;
+}
+
+/* The delivery practice: its figure set large on a dark panel. */
+.wk-numeral {
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 16 / 10.4;
+  padding: 30px;
+  background:
+    radial-gradient(70% 80% at 85% 10%, rgba(215, 180, 122, .14), transparent 60%),
+    radial-gradient(120% 100% at 0% 100%, var(--night-lit), var(--night) 70%);
+}
+
+.wk-numeral__figure {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 8px;
+  gap: 6px 18px;
 }
 
-.work-row__value {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 300;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-1);
+.wk-numeral__figure .wk-figure__value {
+  padding-right: .06em;
+  font: italic 400 clamp(96px, 11vw, 156px)/.82 var(--font-display);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(160deg, var(--brass-hi), var(--brass) 45%, var(--brass-low));
 }
 
-.work-row__unit {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.4;
+.wk-numeral__figure .wk-figure__unit {
+  max-width: 12em;
+  color: var(--cream);
+  font: 400 clamp(18px, 1.5vw, 21px)/1.35 var(--font-display);
+}
+
+/* A figure read out under a story's text (the enablement card). */
+.wk-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 18px;
+}
+
+.wk-figure .wk-figure__value {
+  font: italic 400 clamp(40px, 4vw, 54px)/1 var(--font-display);
+  color: var(--signal);
+}
+
+.wk-figure .wk-figure__unit {
+  max-width: 18em;
+  font-size: var(--text-sm);
   color: var(--ink-3);
 }
 
-/* The mobile reading order is also the document order. */
-.case-header__credit { margin-top: 18px; }
-@media (max-width: 47.99em) {
-  .work-ledger .shead__note { flex-basis: auto; margin-left: auto; }
-  .work-lead .story { display: grid; }
-  .work-lead .story__body { display: contents; }
-  .work-lead .story__meta { order: -2; }
-  .work-lead .story__title { order: -1; }
-  .work-lead .story__media { margin-block: 16px 0; }
-}
-.work-row__log { width: 100%; }
-
-@media (min-width: 48em) {
-  .work-lead .story__media { margin-inline: 0; }
-  .work-lead .story__caption { padding-inline: 0; }
-
-  .work-row {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: start;
-    grid-template-rows: auto 1fr;
-    row-gap: 0;
-    padding-block: 36px;
-  }
-
-  .work-row__source { grid-area: 1 / 1 / 3 / 4; }
-  .work-row__story { grid-area: 1 / 4 / 3 / 10; }
-  .work-row__figure,
-  .work-row > .story__links { grid-area: 1 / 10 / 2 / -1; }
-  .work-row__figure ~ .story__links { grid-row: 2; margin-top: 8px; }
-  .work-row__log { grid-area: 3 / 4 / 4 / -1; margin-top: 24px; }
+/* The panels and photos share one frame so a row of cards lines up. */
+.wk-card .tape,
+.wk-card.story--lead .story__media picture,
+.wk-card.story--capture .story__media {
+  aspect-ratio: 16 / 10.4;
 }
 
-@media (min-width: 48em) and (max-width: 63.99em) {
-  .work-row__story { grid-column-end: 9; }
-  .work-row__figure,
-  .work-row > .story__links { grid-column-start: 9; }
-}
-
-@media (min-width: 64em) and (max-width: 79.99em) {
-  .work-lead .story {
+@media (min-width: 40em) and (max-width: 63.9375em) {
+  .wk-card {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
-    gap: var(--grid-gap);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
   }
-}
 
-@media (min-width: 80em) {
-  .work-ledger__tools,
-  .work-lead .story {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
+  .wk-card > .story__media,
+  .wk-card .wk-media {
+    grid-column: 1;
+    grid-row: 1 / span 8;
   }
-  .work-ledger__tools > [data-work-filters] { grid-column: 1 / 8; }
-  .work-ledger__credit { grid-column: 9 / -1; }
-  .work-lead .story { align-items: start; }
-  .work-lead .story__media { grid-column: 1 / 8; margin-bottom: 0; }
-  .work-lead .story__body { grid-column: 9 / -1; }
-  .work-lead .story__title { max-width: 20ch; }
+
+  .wk-card.story--lead .story__media {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wk-card.story--lead .story__media picture {
+    flex: 1;
+    min-height: 260px;
+  }
+
+  .wk-card.story--lead .story__caption {
+    padding: 12px 22px 18px;
+  }
+
+  .wk-card.story--capture .story__media,
+  .wk-card .tape,
+  .wk-numeral {
+    aspect-ratio: auto;
+    min-height: 260px;
+  }
+
+  .wk-card > .story__body {
+    grid-column: 2;
+  }
+
+  .wk-card--panel > .story__body > :not(.wk-media) {
+    grid-column: 2;
+  }
+
+  .wk-card--panel .story__meta {
+    margin-top: 28px;
+  }
+
+  .wk-card .story__body {
+    padding: 28px 28px 28px;
+  }
 }
 
 @media (min-width: 64em) {
-  .work-hero {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-gap);
+  .wk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .work-hero { align-items: end; }
-  .work-hero > div { grid-column: 1 / 7; }
-  .work-hero .lede { grid-column: 7 / -1; margin: 0; }
+  .wk-cell:has(.wk-card--wide) {
+    grid-column: 1 / -1;
+  }
 
-  .work-lead { padding-bottom: var(--section-y-tight); }
-  .work-row__log { grid-column: 4 / 10; }
+  .wk-card--wide {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto auto 1fr auto;
+  }
+
+  .wk-card--wide .wk-media {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    aspect-ratio: auto;
+    min-height: 340px;
+  }
+
+  .wk-card--wide > .story__body > :not(.wk-media) {
+    grid-column: 2;
+    margin-inline: 40px;
+  }
+
+  .wk-card--wide .story__meta {
+    margin-top: 40px;
+  }
+
+  .wk-card--wide .story__links {
+    margin-bottom: 40px;
+  }
 }
 
-/* The signed letter already carries an action and its red end mark (4.3). */
-.work-ledger + .letter .notes__no,
-.case-article + .letter .notes__no { color: var(--ink-3); }
-
-/* The audit's measure is 62ch. The marked filter and its evidence have their own widths
-   inside the same 880px article column. The original stage capture stops at native size. */
-.case-header__photo { margin: 32px calc(-1 * var(--gutter)) 0; }
-.case-header__photo img { width: 100%; }
-.case-header__photo .caption { padding-inline: var(--gutter); }
-.case-header h1 { max-width: 21ch; }
-
-.case-body::before {
-  content: '';
-  display: block;
-  border-top: 1px solid var(--line-2);
-  margin-bottom: var(--section-y-tight);
+/* --------------------------------------------------------------------------
+   /work/domo-ai-pipeline-audit/ 1. Hero: the h1, deck and byline beside the
+   keynote photo in a rounded card.
+   -------------------------------------------------------------------------- */
+.case-hero {
+  padding-bottom: clamp(72px, 9vw, 128px);
+  background:
+    radial-gradient(70% 60% at 85% 0%, rgba(215, 180, 122, .12), transparent 60%),
+    radial-gradient(120% 90% at 75% 10%, var(--ground-lit) 0%, var(--ground) 48%, var(--night) 100%);
 }
 
-.case-body .prose { margin-inline: 0; }
-.case-body .prose > h2:first-child { margin-top: 0; }
-.case-body .prose h2 { max-width: 26ch; }
-.case-body > figure,
-.case-exhibit { margin-block: var(--section-y-tight); }
+.case-hero__grid {
+  display: grid;
+  gap: 40px clamp(40px, 6vw, 96px);
+  align-items: center;
+}
+
+.case-hero__title {
+  max-width: 13em;
+  font-size: clamp(38px, 5.2vw, 76px);
+  color: var(--cream);
+}
+
+.case-hero__deck {
+  margin-top: 26px;
+  max-width: 34em;
+  color: var(--on-dark);
+}
+
+.case-hero__byline {
+  margin-top: 22px;
+  max-width: 40em;
+  color: var(--on-dark-2);
+}
+
+.case-hero__photo {
+  margin: 0;
+}
+
+.case-hero__frame {
+  aspect-ratio: 16 / 10.4;
+  box-shadow: var(--shadow-photo), 0 0 0 1px rgba(242, 235, 221, .1);
+}
+
+.case-hero__photo .caption {
+  color: var(--on-dark-2);
+}
+
+.case-hero__photo .caption b {
+  color: var(--cream);
+}
+
+@media (min-width: 64em) {
+  .case-hero__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  }
+}
+
+/* 2. What broke: the article column on paper, with the filter on a cream card. */
+.case-body .prose > h2:first-child,
+.case-next .prose > h2:first-child {
+  margin-top: 0;
+}
+
+.case-body .prose h2,
+.case-next .prose h2 {
+  max-width: 16em;
+  font-size: clamp(32px, 3.6vw, 48px);
+}
+
+.case-filter {
+  margin-block: clamp(48px, 6vw, 80px);
+}
 
 .case-filter__sheet {
-  padding: clamp(20px, 4vw, 56px);
-  border-block: 1px solid var(--line-2);
-  background: var(--bg-2);
+  padding: clamp(24px, 4vw, 52px);
+  border-radius: var(--radius-2);
+  background: var(--cream);
+  box-shadow: var(--shadow-card);
 }
 
 .case-filter__line {
@@ -203,38 +439,103 @@
   padding-left: 1ch;
   font-family: var(--font-display);
   font-size: 1.35em;
+  font-style: italic;
   line-height: 1.2;
+  color: var(--brass-ink);
 }
 
 .case-filter del {
   text-decoration: line-through;
-  text-decoration-color: var(--signal);
+  text-decoration-color: var(--brass-ink);
   text-decoration-thickness: 2px;
 }
 
-.case-evidence { max-width: 532px; }
-.case-evidence img { width: 100%; }
-.case-log { margin-top: 24px; }
-.case-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.case-filter .caption {
+  margin-top: 16px;
+}
 
-@media (min-width: 48em) {
-  .case-header {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--grid-gap);
-    align-items: center;
+/* 3. The log: the stage capture beside its transcript on the night ground. */
+.case-exhibit__title {
+  max-width: 12em;
+  margin-bottom: clamp(36px, 4vw, 56px);
+}
+
+.case-exhibit__grid {
+  display: grid;
+  gap: 32px clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+
+.case-evidence {
+  max-width: 532px;
+  margin: 0;
+}
+
+.case-evidence__frame {
+  box-shadow: var(--shadow-photo), 0 0 0 1px rgba(242, 235, 221, .1);
+}
+
+.case-evidence__frame img {
+  height: auto;
+}
+
+.case-evidence .caption {
+  color: var(--on-dark-2);
+}
+
+.case-log {
+  max-width: 600px;
+}
+
+.case-log .printout__sheet {
+  box-shadow: 0 0 0 1px rgba(242, 235, 221, .1);
+}
+
+.case-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(36px, 4vw, 56px);
+}
+
+@media (min-width: 64em) {
+  .case-exhibit__grid {
+    grid-template-columns: minmax(0, 532px) minmax(0, 1fr);
+  }
+}
+
+/* 4. What to check next. */
+.case-next .prose p:last-child {
+  margin-top: 1.6em;
+}
+
+/* --------------------------------------------------------------------------
+   Phones.
+   -------------------------------------------------------------------------- */
+@media (max-width: 43.6875em) {
+  .work-hero.hero-under,
+  .case-hero.hero-under {
+    padding-top: calc(var(--folio-h) + var(--header-h) + 36px);
   }
 
-  .case-header__photo { margin: 0; }
-  .case-header__photo .caption { padding-inline: 0; }
-}
+  .work-hero__title { font-size: clamp(44px, 12vw, 56px); }
+  .work-feature .story__title { font-size: 28px; }
+  .work-feature .story__body { padding: 22px 22px 26px; }
+  .work-feature .story__caption { padding-inline: 22px; }
 
-@media (max-width: 39.99em) {
-  .work-ledger .chips__sep { padding-inline: 2px; }
+  .wk-card--panel > .story__body > :not(.wk-media) { margin-inline: 22px; }
+  .wk-card--panel .story__links { margin: auto 22px 26px; }
+  .wk-card .story__body { padding: 20px 22px 26px; }
+  .wk-card .story__caption { padding-inline: 22px; }
+  .wk-log .printout__sheet { padding: 20px 18px 8px; }
+  .wk-log > figcaption { padding-inline: 18px; }
+  .wk-numeral { padding: 24px 22px; }
+
+  .case-hero__title { font-size: clamp(34px, 9.6vw, 44px); }
   .case-filter__line { display: block; }
   .case-filter__edit { display: grid; margin-top: .6em; }
-}
-
-@media (max-width: 23em) {
-  .case-header h1 { font-size: clamp(1.5rem, 10.28vw, 2.3125rem); }
+  /* the serif correction sits over the quoted value; neither breaks mid-phrase */
+  .case-filter__edit > span { white-space: nowrap; }
+  .case-filter__actual { padding-left: 0; }
+  .case-links .link-arrow { flex: 1 1 100%; justify-content: center; }
 }

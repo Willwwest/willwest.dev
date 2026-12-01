@@ -1,4 +1,5 @@
-// The document around every page: <head> per REDESIGN.md §4, then skip link, header (folio strip
+// The document around every page (no page loads a three.js scene: the fx boot is never written):
+// <head> per REDESIGN.md §4, then skip link, header (folio strip
 // + masthead), mobile menu, <main>, footer and bottom bar. build.mjs calls
 // layout(page, body, ctx, { generator }). page.opsMeter is ignored (the Ops Health meter is gone,
 // ART-DIRECTION.md 8.9); pages drop the flag and build.mjs drops it from its contract at the gate.
@@ -9,22 +10,25 @@
 import { html, attrs } from './lib/html.mjs';
 import { skipLink, header, mobileMenu, footer, bottomBar } from './components/shell.mjs';
 
-// Art Direction v2 (ART-DIRECTION.md 5.1): preload the Newsreader roman and the Franklin files only.
-export const FONT_PRELOADS = ['/assets/fonts/newsreader-opsz48-latin-wght.woff2', '/assets/fonts/libre-franklin-latin-wght.woff2'];
-// The paper ground (--bg-0): the browser chrome matches the page (ART-DIRECTION.md 4.1, 8.10).
-export const THEME_COLOR = '#F4F4F1';
+// Clean design (Dec 2026): preload the Newsreader roman, the Franklin and the Newsreader italic
+// (every headline carries one italic accent word, so the italic is above the fold on every page).
+export const FONT_PRELOADS = [
+  '/assets/fonts/newsreader-opsz48-latin-wght.woff2',
+  '/assets/fonts/libre-franklin-latin-wght.woff2',
+  '/assets/fonts/newsreader-opsz48-latin-italic-400.woff2',
+];
+// The evergreen header ground (--ground): the browser chrome matches the masthead on every page.
+export const THEME_COLOR = '#13221D';
 
-// The live node as the favicon (ART-DIRECTION.md section 10): a --bg-0 square, a 1.5px ink circle
-// r 22 and the red disc r 7 sitting on the circle at 45 degrees (top right). An SVG data URL, so
-// no extra request (img-src allows data:). Literal colours are allowed here only (tells.mjs V1
-// exempts <link rel="icon">); they are the --bg-0, --ink-1 and --signal tokens.
-const FAVICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='#F4F4F1'/><circle cx='32' cy='32' r='22' fill='none' stroke='#14161A' stroke-width='1.5'/><circle cx='47.56' cy='16.44' r='7' fill='#CC2E1A'/></svg>";
-export const FAVICON = `data:image/svg+xml,${FAVICON_SVG.replace(/[<>#"]/g, encodeURIComponent)}`;
+// Favicon: an italic brass "W" on a rounded evergreen square. An SVG data URL, so no extra
+// request (img-src allows data:). Literal colours are allowed here only (tells.mjs V1 exempts
+// <link rel="icon">); they are the --ground and --brass tokens.
+const FAVICON_SVG = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='#13221D'/><text x='32' y='44' text-anchor='middle' font-family='Georgia' font-style='italic' font-size='34' fill='#D7B47A'>W</text></svg>";
+export const FAVICON = `data:image/svg+xml,${FAVICON_SVG.replace(/[<>#"']/g, encodeURIComponent)}`;
 
 export function layout(page, body, ctx, { generator } = {}) {
   const canonical = page.path.endsWith('/') ? ctx.origin + page.path : null;
   const description = page.description ? String(page.description).trim() : '';
-  const fx = page.scenes && page.scenes.length && ctx.assets.fx;
   const siteName = (ctx.site && ctx.site.name) || 'Will West';
 
   const head = [
@@ -49,7 +53,6 @@ export function layout(page, body, ctx, { generator } = {}) {
     ...FONT_PRELOADS.map((href) => html`<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`),
     html`<link rel="stylesheet" href="${ctx.assets.css}">`,
     html`<script type="module" src="${ctx.assets.js}"></script>`,
-    fx && html`<script type="module" src="${fx}"></script>`,
   ].filter(Boolean);
 
   return html`<!doctype html>

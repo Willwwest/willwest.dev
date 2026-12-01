@@ -1,23 +1,23 @@
 /* ==========================================================================
-   30-components.css: shared components (WS1, ART-DIRECTION.md section 8)
+   30-components.css: shared components (clean design)
 
-   Field Notes: paper, ink and one red. No cards, pills, glows, gradients,
-   shadows, glass or rounded boxes; radius is 2px on controls and 0 elsewhere.
-   Every rule here passes tools/site/scripts/tells.mjs.
+   Mobile-first. Breakpoints are em (00-tokens.css). The shell (masthead,
+   nav, status line, menu, phone bar, footer, skip link) and the dark-ground
+   token block live in 20-layout.css; the story, nameplate, letter, ledger,
+   printout, index and photo components in 55-sections.css.
 
-   Mobile-first. Breakpoints are em (00-tokens.css): 40em, 48em, 64em, 80em.
-   Shell (masthead, nav, folio, menu, bottom bar, footer, skip link) lives in
-   20-layout.css (WS2); the index, sign-off, ledger, printout, letter and other
-   sections.mjs parts in 55-sections.css (WS3); scenes in 60-fx.css (WS5).
-
-   State hooks: `.is-hover` and `.is-focus` mirror :hover / :focus-visible so
-   /styleguide/ can show every state in one screenshot. Use them nowhere else.
    Hover-only styling sits inside @media (hover: hover) so it never sticks on
-   touch screens; every hover cue also has a focus equivalent.
+   touch. .is-hover / .is-focus mirror :hover / :focus-visible for the
+   /styleguide/ specimens only.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Layout (8.1, 7.1, 7.2)
+   Sections and grounds. Alternate the grounds down a page:
+     .section--ground  evergreen with a soft radial warmth (dark)
+     .section--night   deepest evergreen (dark)
+     .section--cream / .section--band   cream
+     .section--paper   paper (the default page ground)
+   Dark grounds re-read every token (20-layout.css), so components invert.
    -------------------------------------------------------------------------- */
 .section {
   position: relative;
@@ -28,38 +28,23 @@
   padding-block: var(--section-y-tight);
 }
 
-/* Inset band (opener D): the ground changes, no rule. At most two per page, never adjacent. */
-.section--band {
-  background: var(--bg-1);
+.section--paper {
+  background: var(--paper);
 }
 
-/* The one dark band per page (opener D). Components re-read the tokens below, so buttons,
-   links, rules, forms and focus invert without night-specific selectors. Red becomes
-   --signal-night; the form underline is --on-night-3 (6.61:1; --line-night is 1.83:1, below the
-   3:1 boundary WCAG 1.4.11 needs). --bg-3/--bg-4 hover tints have no night value, so they fall
-   back to the night ground and hover is carried by ink and rules. */
+.section--band,
+.section--cream {
+  background: var(--cream);
+}
+
+.section--ground {
+  background: radial-gradient(80% 90% at 0% 0%, var(--ground-hi), var(--ground) 55%, var(--night));
+}
+
 .section--night {
-  --ink-1: var(--on-night-1);
-  --ink-2: var(--on-night-2);
-  --ink-3: var(--on-night-3);
-  --line: var(--line-night);
-  --line-2: var(--on-night-3);
-  --line-field: var(--on-night-3);
-  --signal: var(--signal-night);
-  --signal-hi: var(--signal-night-hi);
-  --on-signal: var(--on-signal-night);
-  --bg-0: var(--night);
-  --bg-3: var(--night);
-  --bg-4: var(--night);
-  --link: var(--on-night-1);
-  --link-underline: var(--signal-night);
-  --focus: var(--on-night-1);
-  --danger: var(--signal-night);
-  --success: var(--on-night-1);
-  --accent: var(--on-night-1);
-  padding-block: clamp(56px, 7vw, 104px);
-  background: var(--night);
-  color: var(--on-night-2);
+  background:
+    radial-gradient(80% 100% at 100% 0%, rgba(215, 180, 122, .1), transparent 60%),
+    radial-gradient(120% 100% at 0% 100%, var(--night-lit), var(--night) 70%);
 }
 
 .grid {
@@ -72,7 +57,6 @@
   min-width: 0;
 }
 
-/* Forms, logo columns and offer pairs only: never repeated identical boxes (V8). */
 @media (min-width: 40em) {
   .grid--2,
   .grid--3,
@@ -86,8 +70,6 @@
   .grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* The 12-column page grid from 48em (7.1). Pages place children with grid-column in their own
-   stylesheet: there are no span utilities. */
 .grid--12 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -103,7 +85,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   Type (5.4). One class per style in the scale.
+   Type. Headlines are Newsreader 440 with one italic accent word (<em>, see
+   10-base.css); body is Franklin 380; mono only for small factual labels.
+   Ruling C1: no eyebrows. Tracked caps only on buttons, nav and time labels.
    -------------------------------------------------------------------------- */
 .display,
 .h1,
@@ -111,149 +95,133 @@
 .h3,
 .headline {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 440;
   color: var(--ink-1);
-  text-wrap: balance;
   overflow-wrap: break-word;
 }
 
-/* Home H1: 45 / 66 / 96 at 390 / 820 / 1440. */
 .display {
-  max-width: 16ch;
   font-size: var(--text-hero);
-  line-height: var(--leading-display);
+  line-height: 1;
   letter-spacing: var(--tracking-display);
 }
 
-@media (min-width: 80em) {
-  .display { font-size: min(var(--text-hero), 6.75vw); }
-}
-
-/* Service H1: 41 / 57 / 80 at the default text size. The viewport term
-   fits long words on enlarged phone layouts. The rem floor follows reader
-   settings even when the initial browser font size and the root size differ. */
 .h1 {
-  max-width: 15ch;
-  font-size: clamp(1.375rem, 13.5vw, var(--text-display));
+  max-width: 16ch;
+  font-size: clamp(1.375rem, 12vw, var(--text-display));
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
 }
 
-/* h2: 35 / 47 / 64. A sentence ends with a full stop; a label has none. */
 .h2 {
-  max-width: 18ch;
   font-size: var(--text-3xl);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
 }
 
-/* h3 and FAQ questions: 24 / 26 / 30. */
 .h3 {
   font-size: var(--text-xl);
-  line-height: 1.15;
+  line-height: 1.12;
   letter-spacing: -0.01em;
 }
 
-/* Story headline and nameplate: 28 / 32 / 40. */
 .headline {
   font-size: var(--text-2xl);
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.015em;
 }
 
-/* One poster numeral per page at most: 164 / 228 / 320. */
+/* One big italic numeral per page at most. */
 .poster {
   display: block;
   font-family: var(--font-display);
   font-size: var(--text-poster);
-  font-weight: 300;
-  font-variant-numeric: tabular-nums;
+  font-style: italic;
+  font-weight: 400;
+  font-variant-numeric: proportional-nums;
   line-height: .8;
-  letter-spacing: -0.04em;
-  color: var(--ink-1);
+  letter-spacing: -0.02em;
+  color: var(--signal);
 }
 
-/* Ledger figure: 41 / 51 / 64, units in Newsreader 400 at 0.4em, roman. */
+/* Figures: italic serif in the accent colour. */
 .stat__value {
   font-family: var(--font-display);
   font-size: var(--text-stat);
-  font-weight: 300;
-  font-variant-numeric: tabular-nums;
+  font-style: italic;
+  font-weight: 400;
+  font-variant-numeric: proportional-nums;
   line-height: .95;
-  letter-spacing: -0.03em;
-  color: var(--ink-1);
+  color: var(--signal);
 }
 
 .stat__unit {
   margin-left: .12em;
   font-family: var(--font-display);
   font-size: calc(var(--text-stat) * .4);
-  font-weight: 400;
   font-style: normal;
-  letter-spacing: 0;
+  font-weight: 400;
   color: var(--ink-1);
 }
 
-/* Deck / lede: serif, 20 / 22 / 24. */
+/* Lede: Franklin 17 to 19, muted. */
 .lede {
   max-width: var(--measure-deck);
-  font-family: var(--font-display);
-  font-size: var(--text-deck);
-  font-weight: 400;
-  line-height: var(--leading-deck);
-  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 380;
+  line-height: 1.65;
+  color: var(--ink-3);
   text-wrap: pretty;
 }
 
-/* Prices: Newsreader 500 tabular. Large ranges can break at the en dash under text zoom. */
 .price {
   font-family: var(--font-display);
   font-size: var(--text-price);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: var(--leading-snug);
+  font-weight: 460;
+  font-variant-numeric: lining-nums;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   color: var(--ink-1);
 }
 
 .price--lg {
   font-size: var(--text-price-lg);
-  font-weight: 400;
+  font-weight: 440;
   line-height: 1.05;
-  letter-spacing: -0.01em;
   white-space: normal;
 }
 
 .price__unit {
   margin-left: 2px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-xs);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-weight: 500;
   color: var(--ink-3);
 }
 
-/* Mono meta: running heads, notes, datelines. 13/1.5, --ink-3, sentence case, never tracked. */
+/* Small notes beside a title, sources and labels: plain sentence-case text (C1), said once. */
 .meta {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0;
   color: var(--ink-3);
 }
 
-/* Units, times and lead times: mono 12/1.4. */
+/* Units, times and lead times: small tracked caps in the accent colour (the time labels C1 keeps). */
 .unit {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0;
-  color: var(--ink-3);
+  font-family: var(--font-body);
+  font-size: .65625rem;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--signal);
 }
 
-/* Drawing annotations set as HTML: mono 11 (never smaller on screen). */
 .annot {
   font-family: var(--font-mono);
   font-size: var(--text-drawing);
@@ -276,27 +244,26 @@
   color: var(--ink-3);
 }
 
-/* A caption outside a <figure> (same look as figcaption, 8.17). */
 .caption {
   max-width: 62ch;
-  margin-top: 10px;
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
+  margin-top: 14px;
+  font-family: var(--font-body);
+  font-size: .84375rem;
   line-height: 1.55;
   color: var(--ink-3);
   text-wrap: pretty;
 }
 
 .caption b {
-  font-weight: 400;
+  font-weight: 600;
   color: var(--ink-1);
 }
 
-/* Long-form copy (case study, About): Franklin 18 / 19 / 20, 62ch. Figures break out to 880px. */
+/* Long-form copy (case study, About). */
 .prose {
   max-width: var(--measure);
   font-size: var(--text-lg);
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--ink-2);
 }
 
@@ -307,18 +274,17 @@
 .prose h3 { font-size: var(--text-xl); }
 .prose :is(ul, ol) { padding-left: 1.4em; }
 .prose li + li { margin-top: .4em; }
-.prose ul > li::marker { content: '\2013\00a0\00a0'; font-family: var(--font-mono); color: var(--ink-3); }
-.prose ol > li::marker { font-family: var(--font-mono); font-size: .8em; color: var(--ink-3); }
-
+.prose ul > li::marker { content: '\2013\00a0\00a0'; color: var(--signal); }
+.prose ol > li::marker { font-family: var(--font-display); font-style: italic; color: var(--signal); }
 .prose blockquote {
   padding-left: var(--space-5);
-  border-left: 2px solid var(--line-2);
+  border-left: 2px solid var(--brass);
   font-family: var(--font-display);
-  font-size: var(--text-deck);
-  line-height: var(--leading-deck);
+  font-size: var(--text-xl);
+  font-style: italic;
+  line-height: 1.35;
   color: var(--ink-1);
 }
-
 .prose > :is(figure, .plate) {
   width: min(var(--max-narrow), calc(100vw - 2 * var(--gutter)));
   max-width: none;
@@ -326,7 +292,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Icons (section 10): seven 12x12 line glyphs drawn by icon(); sized 0.75em.
+   Icons: seven 12x12 line glyphs drawn by icon(); sized 0.75em.
    -------------------------------------------------------------------------- */
 .icon {
   flex: none;
@@ -336,12 +302,10 @@
 }
 
 .icon--menu {
-  width: 28px;
+  width: 20px;
   height: 7px;
 }
 
-/* The live node (section 10): a filled red disc inside a dashed red ring. The favicon and the hot
-   node of the scope; nothing else uses it. liveNode() in ui.mjs draws it. */
 .live-node {
   width: 24px;
   height: 24px;
@@ -360,105 +324,111 @@
 }
 
 /* --------------------------------------------------------------------------
-   Buttons (8.2). One primary per block; a block's secondary is a text link.
+   Buttons: pills. One primary per block ("Set up a 20-minute call" where the
+   page has it): evergreen on light grounds, cream on dark ones. The default
+   (outline) button is an outline pill; so is .link-arrow--pill.
    -------------------------------------------------------------------------- */
 .btn {
+  --btn-line: rgba(22, 33, 28, .22);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   min-height: 52px;
-  padding: 0 24px;
-  border: 1.5px solid var(--line-field);
-  border-radius: var(--radius-1);
-  background: var(--bg-0);
+  padding: 16px 28px 15px;
+  border: 1px solid var(--btn-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--ink-1);
-  font-family: var(--font-body);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: .005em;
+  font: 640 12.5px/1 var(--font-body);
+  letter-spacing: var(--tracking-label);
   text-align: center;
   text-decoration: none;
+  text-transform: uppercase;
+  text-wrap: balance;
+  max-width: 100%;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease), background-color var(--dur-1), color var(--dur-1), border-color var(--dur-1), box-shadow var(--dur-2) var(--ease);
 }
 
 .btn .icon {
-  transition: transform var(--dur-2) var(--ease-out);
+  width: 13px;
+  height: 13px;
+  transition: transform var(--dur-2) var(--ease);
 }
 
 @media (hover: hover) {
-  .btn:hover { border-color: var(--ink-1); }
+  .btn:hover { transform: translateY(-2px); border-color: var(--ink-1); }
   .btn:hover .icon--arrow { transform: translateX(3px); }
   .btn:hover .icon--arrow-out { transform: translate(2px, -2px); }
 }
 
-.btn.is-hover { border-color: var(--ink-1); }
+.btn.is-hover { transform: translateY(-2px); border-color: var(--ink-1); }
 .btn.is-hover .icon--arrow { transform: translateX(3px); }
 
 .btn:focus-visible,
 .btn.is-focus {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
+  border-radius: var(--radius-pill);
 }
 
 .btn--primary {
-  border-color: var(--signal);
-  background: var(--signal);
-  color: var(--on-signal);
+  border-color: var(--ground);
+  background: var(--ground);
+  color: var(--cream);
+  box-shadow: 0 14px 34px -16px rgba(19, 34, 29, .6);
 }
 
 @media (hover: hover) {
-  .btn--primary:hover {
-    border-color: var(--signal-hi);
-    background: var(--signal-hi);
-  }
+  .btn--primary:hover { border-color: var(--ground-hover); background: var(--ground-hover); }
 }
 
 .btn--primary.is-hover,
 .btn--primary:active {
-  border-color: var(--signal-hi);
-  background: var(--signal-hi);
+  border-color: var(--ground-hover);
+  background: var(--ground-hover);
 }
 
-/* The primary on the night band: named tokens, so it reads right on any ground. */
+/* On a dark ground the primary is cream with evergreen text; the outline pill is cream-lined. */
+:is(.on-dark, .section--ground, .section--night, .site-header, .site-footer, .mobile-menu, .cover, .home-record, .letter__card) .btn {
+  --btn-line: rgba(242, 235, 221, .34);
+}
+
+:is(.on-dark, .section--ground, .section--night, .site-header, .site-footer, .mobile-menu, .cover, .home-record, .letter__card) .btn:hover {
+  border-color: var(--cream);
+}
+
+:is(.on-dark, .section--ground, .section--night, .site-header, .site-footer, .mobile-menu, .cover, .home-record, .letter__card) .btn--primary,
 .btn--night {
-  border-color: var(--signal-night);
-  background: var(--signal-night);
-  color: var(--on-signal-night);
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--ground);
+  box-shadow: 0 12px 40px -12px rgba(242, 235, 221, .38);
 }
 
 @media (hover: hover) {
-  .btn--night:hover {
-    border-color: var(--signal-night-hi);
-    background: var(--signal-night-hi);
-  }
+  :is(.on-dark, .section--ground, .section--night, .site-header, .site-footer, .mobile-menu, .cover, .home-record, .letter__card) .btn--primary:hover,
+  .btn--night:hover { border-color: #fff; background: #fff; }
 }
 
 .btn--night.is-hover,
 .btn--night:active {
-  border-color: var(--signal-night-hi);
-  background: var(--signal-night-hi);
-}
-
-.btn--night:focus-visible,
-.btn--night.is-focus {
-  outline-color: var(--on-night-1);
+  border-color: #fff;
+  background: #fff;
 }
 
 .btn--sm {
   min-height: var(--tap);
-  padding: 0 18px;
-  font-size: .9375rem;
+  padding: 13px 22px 12px;
 }
 
 .btn--lg {
   min-height: 60px;
-  padding: 0 30px;
-  font-size: 1.0625rem;
+  padding: 20px 34px 19px;
+  font-size: 13px;
 }
 
 .btn--block {
@@ -471,6 +441,8 @@
   border-color: var(--bg-4);
   background: var(--bg-4);
   color: var(--ink-3);
+  box-shadow: none;
+  transform: none;
   cursor: not-allowed;
 }
 
@@ -480,47 +452,42 @@
 }
 
 /* --------------------------------------------------------------------------
-   Text link with a drawn arrow (8.2, kept name .link-arrow)
+   Text link with a drawn arrow: small tracked caps in the accent colour; the
+   underline grows from the left on hover. 44px tall on every layout (tap).
    -------------------------------------------------------------------------- */
 .link-arrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: var(--tap);
-  color: var(--ink-1);
-  font-family: var(--font-body);
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.2;
+  color: var(--signal);
+  font: 640 12px/1.3 var(--font-body);
+  letter-spacing: .18em;
+  text-transform: uppercase;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-1), border-color var(--dur-1), transform var(--dur-2) var(--ease), background-color var(--dur-1);
 }
 
 .link-arrow__label {
-  text-decoration-line: underline;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: var(--link-underline);
-  text-underline-offset: 6px;
-  transition: text-decoration-thickness var(--dur-2) var(--ease-out), text-decoration-color var(--dur-1) var(--ease-out);
-}
-
-/* Week 2 markup without the label span keeps the same underline. */
-.link-arrow:not(:has(.link-arrow__label)) {
-  text-decoration: underline 1.5px var(--link-underline);
-  text-underline-offset: 6px;
+  padding-block: 3px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--dur-2) var(--ease);
 }
 
 .link-arrow .icon {
-  transition: transform var(--dur-2) var(--ease-out);
+  width: 12px;
+  height: 12px;
+  transition: transform var(--dur-2) var(--ease);
 }
 
 @media (hover: hover) {
-  .link-arrow:hover .link-arrow__label { text-decoration-thickness: 2px; text-decoration-color: var(--link-underline); }
+  .link-arrow:hover .link-arrow__label { background-size: 100% 1px; }
   .link-arrow:hover .icon--arrow { transform: translateX(3px); }
   .link-arrow:hover .icon--arrow-out { transform: translate(2px, -2px); }
 }
 
-.link-arrow.is-hover .link-arrow__label { text-decoration-thickness: 2px; text-decoration-color: var(--link-underline); }
+.link-arrow.is-hover .link-arrow__label { background-size: 100% 1px; }
 .link-arrow.is-hover .icon--arrow { transform: translateX(3px); }
 
 .link-arrow:focus-visible,
@@ -529,30 +496,62 @@
   outline-offset: 3px;
 }
 
-.link-arrow:focus-visible .link-arrow__label,
-.link-arrow.is-focus .link-arrow__label {
-  text-decoration-thickness: 2px;
+.link-arrow:focus-visible .link-arrow__label {
+  background-size: 100% 1px;
 }
 
-/* Quiet: the underline stays a hairline until hover or focus. */
-.link-arrow--quiet .link-arrow__label {
-  text-decoration-color: var(--line);
+/* The section-level secondary action: an outline pill beside the primary. */
+.link-arrow--pill {
+  min-height: 52px;
+  padding: 16px 26px 15px;
+  border: 1px solid rgba(22, 33, 28, .22);
+  border-radius: var(--radius-pill);
+  color: var(--ink-1);
 }
 
-/* Reduced motion: no arrow nudge (section 11). */
+.link-arrow--pill .link-arrow__label {
+  padding: 0;
+  background: none;
+}
+
+@media (hover: hover) {
+  .link-arrow--pill:hover { border-color: var(--ink-1); transform: translateY(-2px); }
+}
+
+:is(.on-dark, .section--ground, .section--night, .cover, .home-record, .letter__card) .link-arrow--pill {
+  border-color: rgba(242, 235, 221, .34);
+  color: var(--cream);
+}
+
+@media (hover: hover) {
+  :is(.on-dark, .section--ground, .section--night, .cover, .home-record, .letter__card) .link-arrow--pill:hover { border-color: var(--cream); }
+}
+
+/* The smallest phones: a long label (e.g. "Set up a 20-minute call") tightens instead of
+   pushing the page sideways. */
+@media (max-width: 23.75em) {
+  .btn { padding-inline: 20px; letter-spacing: .12em; }
+  .btn--lg { padding-inline: 22px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .btn,
   .btn .icon,
+  .link-arrow,
   .link-arrow .icon {
     transform: none !important;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Section openers (7.3, 8.3): sectionHead() renders A running, B titled and
-   F credits. C poster, D band, E letter and S sidebar are page compositions.
+   Section heads (sectionHead()). Ruling C1: no label above the heading, no
+   section bars. The note beside a title is plain sentence-case text, once.
+     running  the h2, then the note and the lede below it
+     titled   the h2 with the note on its baseline, right
+     credits  the heading as a display line, the note right
    -------------------------------------------------------------------------- */
 .shead {
-  margin-block-end: clamp(28px, 3.4vw, 48px);
+  margin-block-end: clamp(40px, 5vw, 64px);
 }
 
 .shead__bar {
@@ -560,97 +559,127 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 24px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-2);
+  gap: 12px 30px;
 }
 
 .shead__bar > * {
   margin: 0;
 }
 
-.shead__label {
+.shead__title {
   color: var(--ink-1);
 }
 
 .shead__note {
-  max-width: 56ch;
+  max-width: 26em;
+  font-size: var(--text-sm);
   color: var(--ink-3);
+}
+
+.shead__bar > .shead__note {
+  margin-left: auto;
   text-align: right;
 }
 
-/* A: label on the rule, then the h2 sentence 40px below (56px from 48em). */
-.shead--running .shead__title {
-  margin-top: 40px;
+.shead--running .shead__note {
+  margin-top: 16px;
 }
 
 .shead__lede {
   margin-top: 24px;
 }
 
-/* B: the h2 label sits under the rule, the note on its first baseline. */
-.shead--titled .shead__bar {
-  padding-top: 16px;
+.shead--credits .shead__bar {
+  align-items: end;
 }
 
-.shead--titled .shead__note {
-  margin-left: auto;
-}
-
-/* F: italic serif label (the credits). */
 .shead--credits .shead__label {
   font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: 0;
+  font-size: var(--text-3xl);
+  font-weight: 440;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
   color: var(--ink-1);
 }
 
-@media (max-width: 39.99em) {
-  .shead__note {
+@media (max-width: 43.6875em) {
+  .shead__bar > .shead__note {
     flex-basis: 100%;
+    margin-left: 0;
     text-align: left;
   }
-
-  .shead--titled .shead__note {
-    margin-left: 0;
-  }
-}
-
-@media (min-width: 48em) {
-  .shead--running .shead__title { margin-top: 56px; }
 }
 
 /* --------------------------------------------------------------------------
-   Figure plate (8.5): the only framed object. --bg-2 with graph paper (major
-   every 80px, minor every 16px), a 1px --plate-edge frame, square. Holds
-   drawings and the scope only, never text blocks. The one place tells.mjs
-   allows linear-gradient (V2). Each figure fixes its own aspect-ratio (CLS 0).
+   Plate: a rounded card for drawings (no graph paper). Each figure fixes its
+   own aspect-ratio (CLS 0).
    -------------------------------------------------------------------------- */
 .plate {
   position: relative;
   background-color: var(--bg-2);
-  background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(var(--grid-minor) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
-  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
-  background-position: -1px -1px;
-  border: 1px solid var(--plate-edge);
-  border-radius: 0;
+  border-radius: var(--radius-2);
+  box-shadow: var(--shadow-card);
+}
+
+/* Photo shapes (decoPhoto() in sections.mjs, or any wrapper around a <picture>/<img>):
+     .photo-card    a rounded card, lifts and zooms a little on hover
+     .arch          a rounded-top arch (portrait photos)
+     .photo-circle  a circle inset with a ground-coloured ring (overlap it on a bigger photo) */
+.photo-card,
+.arch,
+.photo-circle {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-3);
+}
+
+.photo-card :is(picture, img),
+.arch :is(picture, img),
+.photo-circle :is(picture, img) {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-card img,
+.arch img,
+.photo-circle img {
+  object-fit: cover;
+}
+
+.photo-card {
+  border-radius: var(--radius-2);
+  box-shadow: 0 40px 80px -40px rgba(22, 33, 28, .5);
+}
+
+.photo-card img {
+  transition: transform 1.6s var(--ease);
+}
+
+@media (hover: hover) {
+  .photo-card:hover img { transform: scale(1.04); }
+}
+
+.arch {
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 28px 28px;
+  box-shadow: var(--shadow-photo), 0 0 0 1px rgba(242, 235, 221, .1);
+}
+
+.photo-circle {
+  aspect-ratio: 1;
+  border: 7px solid var(--bg-0);
+  border-radius: 50%;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .55);
 }
 
 /* --------------------------------------------------------------------------
-   Margin notes: the guarantees as numbered notes (13.1 row 9, 13.2, 13.3,
-   13.9, 13.12). Red mono numerals, a Franklin 600 title, one sentence.
-   notes() in ui.mjs. The `mono` variant is the letter's two promise lines.
+   Notes: the guarantees as numbered notes (notes() in ui.mjs). An italic
+   accent numeral, a Franklin 600 title, one sentence. `mono` is the letter's
+   two short promise lines.
    -------------------------------------------------------------------------- */
 .notes {
   display: grid;
-  gap: 20px;
+  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -658,22 +687,20 @@
 
 .notes__item {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 10px;
   align-items: baseline;
-  max-width: 46ch;
 }
 
 .notes__no {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.5;
+  font: italic 400 24px/1 var(--font-display);
   color: var(--signal);
 }
 
 .notes__text {
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
 }
 
 .notes__title {
@@ -685,41 +712,32 @@
 .notes__scope {
   display: block;
   margin-top: 4px;
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--ink-3);
 }
 
 .notes--mono {
-  gap: 4px;
+  gap: 6px;
 }
 
 .notes--mono .notes__item {
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 22px minmax(0, 1fr);
   max-width: none;
 }
 
-.notes--mono .notes__text {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-  color: var(--ink-3);
-}
-
 .notes--mono .notes__no {
-  font-size: var(--text-xs);
+  font-size: 17px;
 }
 
-/* No red text on --bg-1 (4.3): on an inset band the numerals are ink. */
-.section--band .notes__no {
-  color: var(--ink-1);
+.notes--mono .notes__text {
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
 
 /* --------------------------------------------------------------------------
-   Tables (8.7). Real <table>s with a visually hidden caption. One head style
-   for every table: mono 13 --ink-3, weight 400, sentence case, a 1px rule
-   under it. `.table` gives any table the house look; the rate card below.
+   Tables. Real <table>s with a visually hidden caption. `.table` is the house
+   look: hairline rows, the head in quiet sentence-case text.
    -------------------------------------------------------------------------- */
 .table {
   width: 100%;
@@ -738,23 +756,26 @@
   padding-right: 0;
 }
 
-.table thead th,
-:where(.ledger, .printout__table) thead th {
+.table thead th {
   padding-block: 10px;
   border-bottom: 1px solid var(--line-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-mono);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0;
   color: var(--ink-3);
 }
 
-/* Rate card (.price-table): row heads in Newsreader 22, descriptions Franklin 15, time in mono 12,
-   prices Newsreader 500 tabular right-aligned. Below 48em every row stacks: name and price on one
-   line, then the description, then the time. */
+/* Price tables (priceTable() in ui.mjs, rateCard() in sections.mjs): a white rounded card. The
+   column heads are visually hidden (C1) and stay for screen readers. Row heads in Newsreader,
+   descriptions Franklin, the time as a small tracked label, prices Newsreader on the right. */
 .price-table {
   min-width: 0;
+  padding: clamp(18px, 2.4vw, 34px) clamp(20px, 3vw, 44px) 10px;
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
 }
 
 .price-table:has(td.price-table__offer) {
@@ -763,36 +784,34 @@
 
 .price-table__table {
   width: 100%;
-  border-top: 2px solid var(--line-2);
+}
+
+.price-table__table thead tr {
+  border-bottom: 1px solid var(--ink-1);
 }
 
 .price-table__table thead th {
-  padding: 10px 20px 10px 0;
-  border-bottom: 1px solid var(--line-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0;
-  color: var(--ink-3);
-  text-align: start;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.price-table__table thead th.price-table__num {
-  padding-right: 0;
-  text-align: end;
 }
 
 .price-table__table tbody > tr > * {
   border-bottom: 1px solid var(--line);
 }
 
+.price-table__table tbody > tr:last-child > * {
+  border-bottom: 0;
+}
+
 .price-table__head,
 .price-table__offer {
   font-family: var(--font-display);
   font-size: 1.375rem;
-  font-weight: 400;
+  font-weight: 440;
   line-height: 1.2;
   letter-spacing: -0.005em;
   color: var(--ink-1);
@@ -800,16 +819,14 @@
   text-wrap: balance;
 }
 
-/* With a Service column, the offer is a second, quieter line. */
 td.price-table__offer {
   font-size: 1.1875rem;
-  color: var(--ink-1);
 }
 
 .price-table__what {
   font-size: var(--text-sm);
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--ink-3);
 }
 
 .price-table__includes {
@@ -825,15 +842,14 @@ td.price-table__offer {
 
 .price-table__includes li::before {
   content: '\2013';
-  font-family: var(--font-mono);
-  color: var(--ink-3);
+  color: var(--signal);
 }
 
 .price-table__time {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--ink-3);
+  font: 600 10.5px/1.6 var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--signal);
 }
 
 .price-table__price {
@@ -844,68 +860,52 @@ td.price-table__offer {
   font-size: var(--text-price);
 }
 
-/* The Day-1 checkpoint mark: a red superscript 1 that matches the margin note. */
 .price-table__mark {
-  margin-left: 3px;
-  font-family: var(--font-mono);
-  font-size: .625rem;
+  margin-left: 2px;
+  font: 600 10px var(--font-body);
   color: var(--signal);
   vertical-align: super;
 }
 
-.section--band .price-table__mark {
-  color: var(--ink-1);
-}
-
 @media (max-width: 47.99em) {
+  .price-table {
+    padding: 10px 16px 4px;
+    border-radius: 22px;
+  }
   .price-table__table,
   .price-table__table tbody {
     display: block;
   }
-
-  .price-table__table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .price-table__table tbody > tr {
+  .price-table:not(.rate-card) .price-table__table tbody > tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 16px;
-    padding: 16px 0 18px;
+    padding: 18px 0 20px;
     border-bottom: 1px solid var(--line);
   }
-
-  .price-table__table tbody > tr > * {
+  .price-table:not(.rate-card) .price-table__table tbody > tr:last-child {
+    border-bottom: 0;
+  }
+  .price-table:not(.rate-card) .price-table__table tbody > tr > * {
     display: block;
     grid-column: 1 / -1;
     padding: 0;
     border: 0;
   }
-
-  .price-table__table tbody > tr > th[scope="row"] {
+  .price-table:not(.rate-card) .price-table__table tbody > tr > th[scope="row"] {
     grid-column: 1;
     grid-row: 1;
   }
-
-  /* Anchor the amount itself at the end. WebKit can retain the fallback
-     face's inline offset after the tabular Newsreader figures load. */
-  .price-table__table tbody > tr > .price-table__price {
+  .price-table:not(.rate-card) .price-table__table tbody > tr > .price-table__price {
     display: flex;
     justify-content: flex-end;
     grid-column: 2;
     grid-row: 1;
     align-self: baseline;
   }
-
   .price-table__what {
     max-width: 52ch;
   }
-
   .price-table__time {
     margin-top: 2px;
   }
@@ -913,137 +913,228 @@ td.price-table__offer {
 
 @media (min-width: 48em) {
   .price-table__table tbody > tr > * {
-    padding: 18px 20px 18px 0;
+    padding: 20px 20px 20px 0;
     vertical-align: baseline;
   }
-
   .price-table__table tbody > tr > :last-child {
     padding-right: 0;
   }
-
   .price-table__table tbody th[scope="row"] {
     width: 30%;
   }
-
   .price-table__what {
     max-width: 40ch;
   }
-
   .price-table__time {
     white-space: nowrap;
   }
 }
 
-/* Enlarged text on a phone (200%: the 288px column is about 9em of its own text): the range
-   cannot share a line with the service name, so it drops under it and may break after the
-   en dash. At normal sizes the column is 18em or more and nothing changes (WCAG 1.4.4). */
+/* Enlarged text on a phone: the range drops under the name and may break after the en dash. */
 @container rates (max-width: 12em) {
   .price-table__table tbody > tr > .price-table__price {
     grid-column: 1 / -1;
     grid-row: auto;
     justify-content: flex-start;
   }
-
   .price-table__price .price {
     white-space: normal;
   }
 }
 
-/* A four-column starting-offer table also lives in a narrow home sidebar.
-   Let time wrap there so the offer has room, even on a wide viewport. */
+/* The rate card (rateCard()): Third Strand's menu. A numbered circle, the service in serif with
+   its offer and time under it, a big serif price on the right. */
+.rate-card .price-table__table tbody tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  grid-template-areas: "no head price" "no offer price" "no time price";
+  column-gap: 18px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  transition: background-color var(--dur-1);
+}
 
-@media (min-width: 48em) {
-  @container rates (max-width: 45rem) {
-    .price-table__table tbody th[scope="row"] {
-      width: 22%;
-    }
+.rate-card .price-table__table tbody tr:last-child {
+  border-bottom: 0;
+}
 
-    .price-table__time {
-      width: 7.5em;
-      white-space: normal;
-    }
+.rate-card .price-table__table tbody tr > * {
+  padding: 0;
+  border: 0;
+  width: auto;
+}
+
+.rate-card .price-table__head {
+  grid-area: head;
+  font-weight: inherit;
+}
+
+.rate-card .price-table__offer {
+  grid-area: offer;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.rate-card .price-table__time {
+  grid-area: time;
+  margin-top: 3px;
+}
+
+.rate-card .price-table__price {
+  grid-area: price;
+  font: 460 clamp(20px, 1.8vw, 25px)/1.1 var(--font-display);
+}
+
+.rate-card__link {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--ink-1);
+  font: 460 24px/1.15 var(--font-display);
+  text-decoration: none;
+  transition: color var(--dur-1);
+}
+
+.rate-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+@media (hover: hover) {
+  .rate-card__link:hover { color: var(--signal); }
+}
+
+.rate-card__no {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--signal);
+  font: italic 400 21px/1 var(--font-display);
+  transform: translateY(-50%);
+  transition: background-color var(--dur-1), color var(--dur-1);
+}
+
+.rate-card tbody tr:hover .rate-card__no,
+.rate-card tbody tr:focus-within .rate-card__no {
+  background: var(--ground);
+  color: var(--brass);
+}
+
+.rate-card__link:focus-visible {
+  outline-offset: 6px;
+}
+
+@media (max-width: 43.6875em) {
+  .rate-card .price-table__table tbody tr {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas: "no head" "no offer" "no time" "no price";
+    column-gap: 14px;
+    align-items: start;
+  }
+  .rate-card__no {
+    top: 20px;
+    width: 44px;
+    height: 44px;
+    font-size: 17px;
+    transform: none;
+  }
+  .rate-card__link {
+    font-size: 21px;
+  }
+  .rate-card .price-table__price {
+    display: block;
+    margin-top: 8px;
+    font-size: 21px;
+    text-align: left;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Credits (8.11, kept name .logo-strip): logos grouped by industry like film
-   credits. Opener F, then five columns (two below 64em), each a mono head on
-   a hairline over its logos. Sizes come from logoSize() as img attributes.
-   Logos are normalised to ink (4.3) and never turn to brand colour.
+   Credits (logoStrip()): one centred logo wall on a rounded cream card (C1:
+   no industry heads). Logos are knocked to ink and never turn to brand colour.
    -------------------------------------------------------------------------- */
 .logo-strip {
   min-width: 0;
 }
 
 .logo-strip__cols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px var(--grid-gap);
+  padding: clamp(24px, 3vw, 40px) clamp(10px, 2vw, 24px);
+  border-radius: var(--radius-2);
+  background: var(--cream);
+}
+
+:is(.section--band, .section--cream) .logo-strip__cols {
+  background: var(--paper);
 }
 
 .logo-strip__col {
   min-width: 0;
 }
 
-.logo-strip__head {
-  margin: 0 0 16px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-3);
-}
-
 .logo-strip__list {
-  display: grid;
-  justify-items: start;
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 30px 52px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .logo-strip__item {
+  display: flex;
+  align-items: center;
+  height: 34px;
   max-width: 100%;
 }
 
 .logo-strip__logo {
+  width: auto;
   max-width: 100%;
-  height: auto;
-  filter: grayscale(1) brightness(.55) contrast(1.4);
+  max-height: 26px;
+  filter: grayscale(1) brightness(.5) contrast(1.35);
   mix-blend-mode: multiply;
-  opacity: .88;
+  opacity: .82;
+  transition: filter var(--dur-2), opacity var(--dur-2);
 }
 
 /* White marks (proof.mjs knock: CTI Foods, Fort Wayne Metals). */
 .logo-strip__logo[data-knock] {
   filter: brightness(0);
-  opacity: .8;
+  opacity: .72;
+}
+
+.logo-strip__logo:is([data-logo="ups"], [data-logo="yum"], [data-logo="cisco"]) {
+  max-height: 32px;
 }
 
 .logo-strip__note {
   margin-top: 24px;
 }
 
-@media (min-width: 64em) {
-  .logo-strip__cols { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 47.99em) {
+  .logo-strip__list { gap: 22px 32px; }
+}
 
-  .logo-strip__col {
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    row-gap: 16px;
-  }
-
-  .logo-strip__head {
-    align-content: end;
-    margin-bottom: 0;
-  }
-
-  .logo-strip__list { align-self: start; }
+@media (max-width: 43.6875em) {
+  .logo-strip__cols { padding: 22px 8px; }
+  .logo-strip__logo { max-height: 22px; }
 }
 
 /* --------------------------------------------------------------------------
-   Steps (8.15): an instruction sheet, never a tracker (V22). A Newsreader 40
-   numeral hangs in a 64px column; a run-in bold title, then the body.
+   Steps: an italic accent numeral hangs in a 64px column; a run-in bold
+   title, then the body.
    -------------------------------------------------------------------------- */
 .steps {
   display: grid;
@@ -1063,10 +1154,10 @@ td.price-table__offer {
 .steps__no {
   font-family: var(--font-display);
   font-size: 2.5rem;
+  font-style: italic;
   font-weight: 400;
-  font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--ink-3);
+  color: var(--signal);
 }
 
 .steps__text {
@@ -1084,8 +1175,8 @@ td.price-table__offer {
 }
 
 /* --------------------------------------------------------------------------
-   Ruler (8.16): a 1px ink baseline, minor ticks every 2.5%, each mark a 3px
-   bar on the line at its log-scaled range. Labels hang from the bar's start
+   Ruler: a quiet baseline, minor ticks every 2.5%, each mark an accent bar
+   on the line at its log-scaled range. Labels hang from the bar's start
    (a 40-column table, so positions come from colspan, not inline style).
    Vertical below 48em, the rule on the left. ruler() in ui.mjs.
    -------------------------------------------------------------------------- */
@@ -1094,8 +1185,8 @@ td.price-table__offer {
 }
 
 .ruler__label {
-  margin-bottom: 16px;
-  color: var(--ink-1);
+  margin-bottom: 20px;
+  color: var(--ink-3);
 }
 
 .ruler__scale {
@@ -1108,17 +1199,18 @@ td.price-table__offer {
 .ruler__base,
 .ruler__tick,
 .ruler__major {
-  stroke: var(--ink-1);
+  stroke: var(--line-2);
   stroke-width: 1;
   fill: none;
 }
 
-.ruler__tick {
-  opacity: .55;
+.ruler__major {
+  stroke: var(--signal);
+  stroke-width: 1.5;
 }
 
 .ruler__range {
-  fill: var(--ink-1);
+  fill: var(--signal);
 }
 
 .ruler__marks {
@@ -1140,8 +1232,8 @@ td.price-table__offer {
 .ruler__value {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 400;
+  font-size: 1.3125rem;
+  font-weight: 460;
   line-height: 1.15;
   white-space: nowrap;
   color: var(--ink-1);
@@ -1150,9 +1242,8 @@ td.price-table__offer {
 .ruler__text {
   display: block;
   margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.4;
+  font-size: .84375rem;
+  line-height: 1.45;
   color: var(--ink-3);
 }
 
@@ -1365,7 +1456,7 @@ td.price-table__offer {
   left: 0;
   right: 0;
   bottom: 0;
-  border-bottom: 2px solid var(--ink-1);
+  border-bottom: 2px solid var(--signal);
   opacity: 0;
   transition: opacity var(--dur-1) var(--ease-out);
 }
@@ -1439,11 +1530,11 @@ td.price-table__offer {
 }
 
 /* --------------------------------------------------------------------------
-   FAQ (8.18): native <details> rows on hairlines, 2px rule above the first.
-   The plus icon turns to a red minus when open. No animated height.
+   FAQ: native <details> rows on hairlines; the plus in a round button turns
+   to a minus when open. No animated height.
    -------------------------------------------------------------------------- */
 .faq {
-  border-top: 2px solid var(--line-2);
+  border-top: 1px solid var(--line-2);
 }
 
 .faq__item {
@@ -1481,9 +1572,14 @@ td.price-table__offer {
 }
 
 .faq__q .icon {
-  width: 14px;
-  height: 14px;
-  color: var(--ink-1);
+  flex: none;
+  box-sizing: content-box;
+  width: 12px;
+  height: 12px;
+  padding: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  color: var(--signal);
 }
 
 .faq__q .icon--minus,
@@ -1521,9 +1617,9 @@ td.price-table__offer {
 }
 
 /* --------------------------------------------------------------------------
-   Filters (8.20, kept name .chip): not pills. Mono text buttons split by an
-   aria-hidden " / ". Pressed: ink with a 1.5px red underline. chips() wraps
-   a row; counts are mono superscripts.
+   Filters (.chip): outline pills; pressed or current is an evergreen pill.
+   chips() wraps a row (the " / " separators are hidden); counts are small
+   superscripts.
    -------------------------------------------------------------------------- */
 .chips {
   display: flex;
@@ -1540,26 +1636,28 @@ td.price-table__offer {
 }
 
 /* the slash trails its item (chips() in ui.mjs), so a wrapped row never starts with one */
+.chips {
+  gap: 10px;
+}
+
 .chips__sep {
-  padding-inline: 8px 10px;
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  color: var(--ink-3);
+  display: none;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   min-width: var(--tap);
   min-height: var(--tap);
-  padding: 0 2px;
-  border: 0;
+  padding: 0 18px;
+  border: 1px solid rgba(22, 33, 28, .22);
+  border-radius: var(--radius-pill);
   background: none;
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  font-weight: 400;
+  color: var(--ink-1);
+  font-family: var(--font-body);
+  font-size: .875rem;
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: 0;
   white-space: nowrap;
@@ -1602,12 +1700,18 @@ button.chip {
 
 .chip[aria-pressed="true"],
 .chip[aria-current]:not([aria-current="false"]) {
-  color: var(--ink-1);
+  border-color: var(--ground);
+  background: var(--ground);
+  color: var(--cream);
 }
 
-.chip[aria-pressed="true"] .chip__label,
-.chip[aria-current]:not([aria-current="false"]) .chip__label {
-  text-decoration-color: var(--signal);
+.chip[aria-pressed="true"] .chip__count,
+.chip[aria-current]:not([aria-current="false"]) .chip__count {
+  color: var(--brass-hi);
+}
+
+@media (hover: hover) {
+  .chip:hover { border-color: var(--ink-1); }
 }
 
 .chip__count {
@@ -1619,9 +1723,9 @@ button.chip {
 }
 
 /* --------------------------------------------------------------------------
-   Forms (8.21). Mono labels above the control; Franklin 18 text on a
-   transparent ground with only a 1.5px --line-field underline (2px ink on
-   focus) plus the focus ring. 18px text, so iOS never zooms on focus.
+   Forms. Franklin 600 labels above a rounded field (white on light grounds,
+   raised on dark ones) with a --line-field boundary (3:1, WCAG 1.4.11) and
+   the focus ring. 18px text, so iOS never zooms on focus.
    -------------------------------------------------------------------------- */
 .field {
   display: grid;
@@ -1641,36 +1745,32 @@ button.chip {
   align-items: baseline;
   gap: 4px 10px;
   padding: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-size: .875rem;
+  font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0;
-  color: var(--ink-3);
+  color: var(--ink-1);
 }
 
 .field__req,
 .field__optional {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-xs);
+  font-weight: 400;
   color: var(--ink-3);
-}
-
-.field__req {
-  color: var(--ink-1);
 }
 
 .input,
 .select {
   display: block;
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   margin: 0;
-  padding: 10px 0 9.5px;
-  border: 0;
-  border-bottom: 1.5px solid var(--line-field);
-  border-radius: 0;
-  background: transparent;
+  padding: 13px 16px;
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-1);
+  background: var(--bg-2);
   color: var(--ink-1);
   font-family: var(--font-body);
   font-size: 1.125rem;
@@ -1695,22 +1795,21 @@ textarea.input {
 
 .input.is-hover,
 .select.is-hover {
-  border-bottom-color: var(--ink-2);
+  border-color: var(--ink-1);
 }
 
 .input:focus-visible,
 .select:focus-visible,
 .input.is-focus,
 .select.is-focus {
-  padding-bottom: 9px;
-  border-bottom: 2px solid var(--ink-1);
+  border-color: var(--ink-1);
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
 .input[aria-invalid="true"],
 .select[aria-invalid="true"] {
-  border-bottom-color: var(--signal);
+  border-color: var(--danger);
 }
 
 /* No native steppers on number fields: the type stays an underline, and the arrow keys still step. */
@@ -1728,7 +1827,7 @@ textarea.input {
 
 .input:disabled,
 .select:disabled {
-  border-bottom-style: dashed;
+  border-style: dashed;
   color: var(--ink-3);
   cursor: not-allowed;
 }
@@ -1740,14 +1839,14 @@ textarea.input {
 }
 
 .select {
-  padding-right: 32px;
+  padding-right: 44px;
   text-overflow: ellipsis;
 }
 
 .select-wrap > .icon {
   position: absolute;
   top: 50%;
-  right: 4px;
+  right: 18px;
   width: 12px;
   height: 12px;
   margin-top: -6px;
@@ -1798,9 +1897,10 @@ textarea.input {
 }
 
 .range::-webkit-slider-runnable-track {
-  height: 1px;
+  height: 2px;
   border: 0;
-  background: var(--ink-1);
+  border-radius: 2px;
+  background: var(--line-2);
 }
 
 .range::-webkit-slider-thumb {
@@ -1808,23 +1908,24 @@ textarea.input {
   height: 16px;
   margin-top: -7.5px;
   border: 0;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--signal);
   -webkit-appearance: none;
   appearance: none;
 }
 
 .range::-moz-range-track {
-  height: 1px;
+  height: 2px;
   border: 0;
-  background: var(--ink-1);
+  border-radius: 2px;
+  background: var(--line-2);
 }
 
 .range::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border: 0;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--signal);
 }
 
@@ -1846,7 +1947,7 @@ textarea.input {
 }
 
 .range-field__ticks line {
-  stroke: var(--ink-1);
+  stroke: var(--line-2);
   stroke-width: 1;
   fill: none;
 }
@@ -1857,7 +1958,7 @@ textarea.input {
   gap: 16px;
   margin: 6px 0 0;
   padding-inline: 2px;
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--ink-3);
@@ -1910,7 +2011,7 @@ textarea.input {
   margin: 3px 0 0;
   padding: 2px;
   border: 1.5px solid var(--ink-1);
-  border-radius: 0;
+  border-radius: 6px;
   background-color: transparent;
   background-clip: content-box;
   -webkit-appearance: none;

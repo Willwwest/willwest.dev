@@ -1,22 +1,21 @@
 /* ==========================================================================
-   55-sections.css: shared page sections (WS3; ART-DIRECTION.md 8.4, 8.6, 8.8,
-   8.12-8.14, 8.22). Markup: src/components/sections.mjs.
-
-   Field Notes: rules, not boxes. Nothing here has a shadow, a gradient, a
-   radius above 2px (the round headshots excepted) or a colour literal.
-   Loads after 30-components and 40-utilities. Mobile-first; breakpoints are
-   em (00-tokens.css): 40em, 48em, 64em, 80em.
+   55-sections.css: shared page sections (clean design). Markup:
+   src/components/sections.mjs. Rounded cards, photo shapes, italic accent
+   numerals; the letter is a dark card with a photo. Page-specific layouts
+   (the home carousel, the record grid) live in 50-home.css and the page
+   layers. Loads after 30-components and 40-utilities.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Services contents index (8.4): seven ruled rows, each one link. Numbers
-   01-07 belong to the services (rule 6).
+   Services index (serviceIndex()): seven rows, each one link. Numbers 01-07
+   belong to the services and sit in a cream circle that turns evergreen on
+   hover, as on the home price menu.
    -------------------------------------------------------------------------- */
 .idx {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 2px solid var(--line-2);
+  border-top: 1px solid var(--line-2);
 }
 
 .idx__item {
@@ -25,24 +24,27 @@
 
 .idx__row {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  column-gap: 12px;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 14px;
   row-gap: 8px;
-  align-items: baseline;
+  align-items: start;
   min-height: 88px;
-  padding: 18px 0;
+  padding: 20px 0;
   color: var(--ink-1);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--dur-1) var(--ease-out);
 }
 
 .idx__no {
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.4;
-  color: var(--ink-3);
-  transition: color var(--dur-1) var(--ease-out);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-1);
+  color: var(--signal);
+  font: italic 400 17px/1 var(--font-display);
+  transition: background-color var(--dur-1), color var(--dur-1);
 }
 
 .idx__main {
@@ -54,27 +56,22 @@
 .idx__name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1.3333rem + .1852vw, 1.5rem);
-  font-weight: 400;
+  font-size: clamp(1.375rem, 1.3rem + .3vw, 1.625rem);
+  font-weight: 440;
   line-height: 1.15;
   letter-spacing: -0.01em;
   color: var(--ink-1);
   text-wrap: balance;
-  text-decoration-line: underline;
-  text-decoration-thickness: 1.5px;
-  text-decoration-color: transparent;
-  text-underline-offset: 5px;
-  transition: text-decoration-color var(--dur-1) var(--ease-out);
+  transition: color var(--dur-1);
 }
 
 .idx__line {
   max-width: 62ch;
   font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-2);
+  line-height: 1.55;
+  color: var(--ink-3);
 }
 
-/* Phones: price and time on one line under the description. */
 .idx__offer {
   grid-column: 2;
   display: flex;
@@ -88,7 +85,6 @@
 }
 
 .idx__from {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--ink-3);
 }
@@ -99,38 +95,38 @@
 }
 
 .idx__time {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--ink-3);
+  font: 600 10.5px/1.6 var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--signal);
 }
 
 @media (hover: hover) {
-  .idx__row:hover { background-color: var(--bg-3); }
-  .idx__row:hover .idx__no { color: var(--signal); }
-  .idx__row:hover .idx__name { text-decoration-color: var(--signal); }
+  .idx__row:hover .idx__no { background: var(--ground); color: var(--brass); }
+  .idx__row:hover .idx__name { color: var(--signal); }
 }
 
-/* .is-hover / .is-focus mirror the real states for the style guide's specimens (13.14). */
-.idx__row.is-hover { background-color: var(--bg-3); }
-.idx__row.is-hover .idx__no { color: var(--signal); }
-.idx__row.is-hover .idx__name { text-decoration-color: var(--signal); }
+.idx__row.is-hover .idx__no { background: var(--ground); color: var(--brass); }
+.idx__row.is-hover .idx__name { color: var(--signal); }
 
 .idx__row:is(:focus-visible, .is-focus) {
-  background-color: var(--bg-3);
   outline: 2px solid var(--focus);
-  outline-offset: 0;
+  outline-offset: 4px;
 }
 
-.idx__row:is(:focus-visible, .is-focus) .idx__no { color: var(--signal); }
-.idx__row:is(:focus-visible, .is-focus) .idx__name { text-decoration-color: var(--signal); }
+.idx__row:is(:focus-visible, .is-focus) .idx__no { background: var(--ground); color: var(--brass); }
 
 @media (min-width: 40em) {
   .idx__row {
-    grid-template-columns: 48px minmax(0, 1fr) auto;
-    column-gap: 16px;
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    column-gap: 18px;
+    align-items: center;
   }
-
+  .idx__no {
+    width: 58px;
+    height: 58px;
+    font-size: 21px;
+  }
   .idx__offer {
     grid-column: 3;
     display: grid;
@@ -138,22 +134,12 @@
     gap: 4px;
     text-align: end;
   }
-
-  .idx--home .idx__line {
-    max-width: none;
-  }
-
-  /* the tint runs a little past the text so the words never touch its edge */
-  .idx--home .idx__row,
-  .idx--sheet .idx__row {
-    margin-inline: -12px;
-    padding-inline: 12px;
-  }
 }
 
-/* Compact (related services): name and price, 64px rows. */
+/* Compact (related services): name and price, 64px rows, no number. */
 .idx--compact .idx__row {
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   min-height: 64px;
   padding: 14px 0;
 }
@@ -166,15 +152,15 @@
   text-align: end;
 }
 
-/* Sheet (the /services/ hub, D2): number · name and line · three deliverables · offer. */
+/* Sheet (the /services/ hub): number · name and line · three deliverables · offer. */
 .idx__list {
   grid-column: 2;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-2);
+  line-height: 1.55;
+  color: var(--ink-3);
 }
 
 .idx__list li {
@@ -184,13 +170,12 @@
 
 .idx__list li::before {
   content: '\2013';
-  font-family: var(--font-mono);
-  color: var(--ink-3);
+  color: var(--signal);
 }
 
 .idx__offer-name {
   font-size: var(--text-sm);
-  color: var(--ink-2);
+  color: var(--ink-3);
 }
 
 .idx--sheet .idx__name {
@@ -199,43 +184,51 @@
 
 @media (min-width: 64em) {
   .idx--sheet .idx__row {
-    grid-template-columns: 48px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr);
+    grid-template-columns: 58px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr);
     column-gap: var(--grid-gap);
+    align-items: start;
     padding-block: 28px;
   }
-
   .idx--sheet .idx__list { grid-column: 3; }
   .idx--sheet .idx__offer { grid-column: 4; }
 }
 
 /* --------------------------------------------------------------------------
-   Hero sign-off (8.6): a hairline, 18px, the round headshot and two lines.
+   Sign-off (signoff()): a small pill with the round headshot and the name in
+   italic serif.
    -------------------------------------------------------------------------- */
 .signoff {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 14px;
+  display: inline-flex;
   align-items: center;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
+  gap: 12px;
+  max-width: 100%;
+  padding: 5px 18px 5px 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(22, 33, 28, .04);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:is(.on-dark, .section--ground, .section--night, .cover, .letter__card) .signoff {
+  background: rgba(242, 235, 221, .06);
+  box-shadow: inset 0 0 0 1px rgba(242, 235, 221, .12);
 }
 
 .signoff__headshot {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-pill);
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
 .signoff__text {
   font-size: .9375rem;
-  line-height: 1.45;
-  color: var(--ink-2);
+  line-height: 1.4;
+  color: var(--ink-3);
 }
 
 .signoff__lead {
-  display: block;
-  font-weight: 600;
+  font: italic 400 17px/1 var(--font-display);
   color: var(--ink-1);
 }
 
@@ -244,48 +237,43 @@
 }
 
 /* --------------------------------------------------------------------------
-   Offer columns (8.8, priceCards()): two columns split by a hairline,
-   stacked with a rule between below 48em. No box, no footer price.
+   Offer cards (priceCards()): rounded cards side by side from 48em. The
+   small label above an offer name is plain sentence case (C1).
    -------------------------------------------------------------------------- */
 .offers {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  border-top: 2px solid var(--line-2);
+  gap: var(--grid-gap);
 }
 
 .offer {
   min-width: 0;
-  padding: 24px 0 28px;
-}
-
-.offer + .offer {
-  border-top: 1px solid var(--line);
-}
-
-.offer__kicker {
-  color: var(--ink-3);
-}
-
-.offer__kicker--start {
-  color: var(--signal);
-}
-
-/* No red text on --bg-1 (4.3). */
-.section--band .offer__kicker--start {
-  color: var(--ink-1);
+  padding: var(--card-pad);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
 }
 
 .offer__name {
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 400;
-  line-height: 1.15;
+  font-size: 1.75rem;
+  font-weight: 440;
+  line-height: 1.12;
   letter-spacing: -0.01em;
   color: var(--ink-1);
 }
 
-.offer__kicker + .offer__name {
-  margin-top: 8px;
+/* Where the offer sits in the sequence ("Start here", "Next", "After launch"): a plain note
+   under the name, said once (C1). */
+.offer__step {
+  margin-top: 6px;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.offer__step--start {
+  color: var(--signal);
+  font-weight: 600;
 }
 
 .offer__price {
@@ -294,8 +282,10 @@
 
 .offer__time {
   margin-top: 6px;
-  font-size: var(--text-xs);
-  line-height: 1.4;
+  font: 600 10.5px/1.6 var(--font-body);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--signal);
 }
 
 .offer__list {
@@ -303,11 +293,12 @@
   gap: 6px;
   max-width: 44ch;
   margin: 18px 0 0;
-  padding: 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
   list-style: none;
   font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-2);
+  line-height: 1.55;
+  color: var(--ink-3);
 }
 
 .offer__list li {
@@ -317,8 +308,7 @@
 
 .offer__list li::before {
   content: '\2013';
-  font-family: var(--font-mono);
-  color: var(--ink-3);
+  color: var(--signal);
 }
 
 @media (min-width: 48em) {
@@ -326,29 +316,21 @@
   .offers[data-count="3"] {
     grid-template-columns: repeat(var(--offer-cols, 2), minmax(0, 1fr));
   }
-
   .offers[data-count="3"] { --offer-cols: 3; }
-
-  .offer {
-    padding: 24px var(--grid-gap) 8px 0;
-  }
-
-  .offer + .offer {
-    padding-left: var(--grid-gap);
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
 }
 
 /* --------------------------------------------------------------------------
-   Record ledger (8.12): a table of sourced figures. Figure · what it counts ·
-   source. 2px rule on top, hairlines between rows; below 48em each row
-   stacks: figure, label, source. From 48em the cells share one baseline.
+   Ledger (proofBand()): sourced figures as rounded rows. Big italic figure,
+   what it counts, the source as a small tracked label.
    -------------------------------------------------------------------------- */
 .ledger {
+  display: block;
   width: 100%;
-  border-collapse: collapse;
-  border-top: 2px solid var(--line-2);
+}
+
+.ledger tbody {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
 }
 
 .ledger .ledger__row > * {
@@ -359,76 +341,62 @@
 
 .ledger__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-  padding: 14px 0 16px;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: minmax(120px, auto) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 26px;
+  align-items: center;
+  padding: 26px 30px;
+  border-radius: 24px;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.ledger__figure .stat__value {
-  font-size: var(--text-stat);
+:is(.on-dark, .section--ground, .section--night, .home-record) .ledger__row {
+  background: rgba(242, 235, 221, .05);
+  box-shadow: inset 0 0 0 1px var(--hair-dark);
+}
+
+.ledger__figure {
+  grid-row: span 2;
 }
 
 .ledger__label {
+  align-self: end;
   max-width: 48ch;
-  font-size: var(--text-base);
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--ink-2);
 }
 
 .ledger__source {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--ink-3);
+  align-self: start;
+  padding-top: 8px;
 }
 
 .ledger__source .meta {
-  font-size: var(--text-xs);
-  line-height: 1.4;
+  display: block;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
 }
 
-/* the quiet source link keeps its 44px target; negative margins stop it from
-   pushing the row taller than its text */
 .ledger__source .link-arrow {
   margin-block: -12px;
-  font-size: .9375rem;
 }
 
-@media (min-width: 48em) {
-  .ledger tbody {
-    display: table-row-group;
-  }
-
+@media (max-width: 43.6875em) {
   .ledger__row {
-    display: table-row;
-    padding: 0;
-    border-bottom: 0;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
   }
-
-  .ledger .ledger__row > * {
-    padding: 14px var(--grid-gap) 14px 0;
-    border-bottom: 1px solid var(--line);
-    vertical-align: baseline;
-  }
-
-  .ledger .ledger__row > :last-child {
-    padding-right: 0;
-  }
-
-  .ledger__figure {
-    width: 22%;
-    white-space: nowrap;
-  }
-
-  .ledger__source {
-    width: 30%;
-  }
+  .ledger__figure { grid-row: auto; }
 }
 
 /* --------------------------------------------------------------------------
-   Printout (8.13): the fix log as a printed sheet. --bg-2 paper, a 1px ink
-   frame, set straight. Mono 12/1.45 table; stacked rows below 40em.
+   Printout (printout()): the fix log as an on-stage screen, evergreen-black
+   with a brass head and a prompt line.
    -------------------------------------------------------------------------- */
 .printout {
   max-width: 560px;
@@ -436,24 +404,23 @@
 }
 
 .printout__sheet {
-  padding: var(--card-pad);
-  border: 1px solid var(--line-2);
-  background: var(--bg-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.45;
-  color: var(--ink-1);
+  padding: 22px 22px 18px;
+  border-radius: 18px;
+  background: var(--screen);
+  color: var(--screen-ink);
+  font: 400 11px/1.45 var(--font-mono);
 }
 
 .printout__head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 2px 16px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line-2);
-  font-size: var(--text-mono);
-  line-height: 1.4;
+  gap: 2px 12px;
+  margin-bottom: 10px;
+  color: var(--brass);
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
 
 .printout__head > * {
@@ -461,26 +428,33 @@
 }
 
 .printout__tally {
-  color: var(--ink-3);
+  color: var(--screen-ok);
 }
 
 .printout__prompt {
-  margin: 12px 0 14px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line-2);
-  color: var(--ink-2);
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(242, 235, 221, .07);
+  color: var(--cream);
+}
+
+.printout__prompt::before {
+  content: "› ";
+  color: var(--brass);
 }
 
 .printout__table {
   width: 100%;
+  font-size: 10.5px;
 }
 
 .printout__table :is(th, td) {
-  padding: 6px 12px 6px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 5px 8px 5px 0;
+  border-top: 1px solid rgba(242, 235, 221, .1);
   font-weight: 400;
-  text-align: start;
-  vertical-align: baseline;
+  text-align: left;
+  vertical-align: top;
 }
 
 .printout__table :is(th, td):last-child {
@@ -488,101 +462,85 @@
 }
 
 .printout__table thead th {
-  padding-block: 6px;
-  border-bottom: 1px solid var(--line-2);
-  font-size: var(--text-xs);
-  color: var(--ink-3);
+  border-top: 0;
+  color: var(--on-dark-2);
 }
 
 .printout__table tbody th {
-  color: var(--ink-1);
+  width: 34%;
+  color: var(--cream);
 }
 
 .printout__table td {
-  color: var(--ink-2);
+  color: var(--screen-ink);
 }
 
 .printout__id {
+  width: 12%;
+  color: var(--brass);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.printout__table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-@media (max-width: 39.99em) {
-  .printout__table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .printout__table,
-  .printout__table tbody {
-    display: block;
-  }
-
-  .printout__table tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 12px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .printout__table tbody tr:last-child {
-    border-bottom: 0;
-  }
-
-  .printout__table tbody tr > * {
-    padding: 0;
-    border: 0;
-  }
-
-  .printout__table tbody td:last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Closing letter (8.14, opener E): one 880px column, centred on the page,
-   text set left. A double rule, the italic salutation, the h2, a serif deck
-   ending in a red square, the button, the signature, two promises.
-   -------------------------------------------------------------------------- */
-.letter {
-  padding-block: calc(var(--section-y) * 1.1) var(--section-y);
-}
-
-.letter__inner::before {
-  content: '';
-  display: block;
-  height: 5px;
-  margin-bottom: clamp(32px, 3.4vw, 48px);
-  border-block: 1px solid var(--line-2);
-}
-
-.letter__salutation {
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.3;
+.printout__caption,
+.printout > figcaption {
   color: var(--ink-3);
 }
 
+/* --------------------------------------------------------------------------
+   The closing letter (ctaBand()): a dark card in Third Strand's visit-card
+   style, the letter on the left and a photo (Will with the Logisteed team)
+   on the right; the photo goes on top below 64em.
+   -------------------------------------------------------------------------- */
+.letter {
+  padding-top: clamp(48px, 6vw, 96px);
+}
+
+.letter__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  overflow: hidden;
+  padding: 0;
+  border-radius: var(--radius-3);
+  background: radial-gradient(90% 90% at 0% 0%, var(--ground-hi), var(--ground) 55%, var(--night));
+  box-shadow: 0 60px 120px -60px rgba(14, 25, 21, .8);
+}
+
+/* .container sets padding; the card is a container-width box (gutters outside, not inside). */
+.container.letter__card {
+  width: min(var(--max), 100% - 2 * var(--gutter));
+  max-width: none;
+  padding-inline: 0;
+}
+
+.letter__card:not(:has(.letter__photo)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.letter__inner {
+  min-width: 0;
+  padding: clamp(40px, 6vw, 84px);
+}
+
+.letter__salutation {
+  font: italic 400 22px/1.3 var(--font-display);
+  color: var(--signal);
+}
+
 .letter__title {
-  max-width: 20ch;
-  margin-top: 12px;
+  max-width: 14em;
+  margin: 20px 0 24px;
+  font-size: clamp(36px, 4.2vw, 58px);
+  text-wrap: balance;
 }
 
 .letter__deck {
-  max-width: 40ch;
-  margin-top: 24px;
-  font-size: clamp(1.25rem, 1.2083rem + .1852vw, 1.375rem);
+  max-width: 30em;
+  color: var(--ink-2);
+}
+
+.letter__card .letter__deck {
+  color: var(--on-dark);
 }
 
 .letter__last {
@@ -590,58 +548,70 @@
 }
 
 .letter__mark {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-left: 10px;
-  background: var(--signal);
+  display: none;
 }
 
 .letter__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 28px;
-  margin-top: 32px;
+  gap: 18px 26px;
+  margin-top: 38px;
 }
 
 .letter__write {
-  flex-basis: 100%;
+  color: var(--ink-3);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .letter__email {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
-  color: var(--ink-1);
+  color: var(--signal);
+  font: 400 13.5px var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 11px) / 100% 1px no-repeat;
+}
+
+.letter__card .letter__email {
+  color: var(--brass-hi);
+}
+
+.letter__card .letter__email:hover {
+  color: #fff;
 }
 
 .letter__signature {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 16px;
+  display: flex;
   align-items: center;
-  margin-top: 32px;
+  gap: 16px;
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
 }
 
 .letter__headshot {
+  flex: none;
   width: 56px;
   height: 56px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   object-fit: cover;
+  box-shadow: 0 0 0 3px rgba(215, 180, 122, .5);
 }
 
 .letter__sign {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .letter__name {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.2;
+  font: italic 400 24px/1 var(--font-display);
   color: var(--ink-1);
 }
 
@@ -651,8 +621,11 @@
 }
 
 .letter__where {
-  font-size: var(--text-xs);
-  line-height: 1.5;
+  color: var(--ink-3);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.6;
 }
 
 .letter__promises {
@@ -661,71 +634,142 @@
   border-top: 1px solid var(--line);
 }
 
-@media (min-width: 48em) {
-  .letter__write {
-    flex-basis: auto;
-  }
+.letter__photo {
+  position: relative;
+  min-height: 420px;
+}
+
+.letter__photo :is(picture, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+.letter__photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, var(--ground), transparent 16%);
+}
+
+@media (max-width: 63.9375em) {
+  .letter__card { grid-template-columns: minmax(0, 1fr); }
+  .letter__photo { order: -1; min-height: 0; aspect-ratio: 16 / 9; }
+  .letter__photo::before { background: linear-gradient(0deg, var(--ground), transparent 40%); }
+}
+
+@media (max-width: 43.6875em) {
+  .letter { padding-bottom: 80px; }
+  .letter__photo { aspect-ratio: 4 / 3.2; }
+  .letter__inner { padding: 30px 24px 34px; }
+  .letter__actions .btn { width: 100%; padding-inline: 16px; font-size: 12px; letter-spacing: .1em; }
 }
 
 /* --------------------------------------------------------------------------
-   Stories (8.22 workCard()): mono meta, Newsreader headline, Franklin
-   paragraph, one or two text links. lead = 3:2 photo above; readout = the
-   figures set large; capture = a screen capture beside the text.
+   Story (workCard()): a rounded card that lifts on hover; its photo zooms a
+   little. Variants: lead (photo on top), capture (a screen in a browser
+   frame that tilts toward the pointer), readout (big italic figures), plain.
    -------------------------------------------------------------------------- */
 .story {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-3) var(--ease), box-shadow var(--dur-3) var(--ease);
+}
+
+@media (hover: hover) {
+  .story:hover { transform: translateY(-8px); box-shadow: var(--shadow-lift); }
+  .story:hover .story__img { transform: scale(1.05); }
 }
 
 .story__media {
-  margin: 0 0 20px;
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+}
+
+.story__media picture,
+.story__media > .browser {
+  display: block;
+}
+
+.story--lead .story__media picture {
+  aspect-ratio: 16 / 10.4;
+  overflow: hidden;
 }
 
 .story__img {
   width: 100%;
-}
-
-.story--lead .story__img {
-  aspect-ratio: 3 / 2;
+  height: 100%;
   object-fit: cover;
+  transition: transform 1.6s var(--ease);
 }
 
-.story__media--capture .story__img {
-  border: 1px solid var(--line);
+.story__caption {
+  margin: 0;
+  padding: 14px 30px 0;
+  font-size: 12.5px;
 }
 
-.story__body > * + * {
-  margin-top: 12px;
+.story__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 22px 30px 30px;
+}
+
+.story__meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  color: var(--signal);
+  font: 400 11.5px/1.6 var(--font-mono);
 }
 
 .story__title {
   max-width: 22ch;
+  margin-bottom: 12px;
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 400;
-  line-height: 1.1;
+  font-size: clamp(27px, 2.3vw, 33px);
+  font-weight: 440;
+  line-height: 1.08;
   letter-spacing: -0.015em;
   color: var(--ink-1);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .story__title--work {
   font-style: italic;
-  letter-spacing: -0.01em;
+  font-weight: 400;
 }
 
 .story__text {
   max-width: 58ch;
-  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--ink-3);
 }
 
 .story__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 28px;
+  gap: 6px 22px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 
-.story__body > .story__links {
-  margin-top: 8px;
+.story__text + .story__links,
+.story__body > * + .story__links {
+  margin-top: 24px;
 }
 
 .story__figures {
@@ -733,6 +777,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 20px;
+  margin-bottom: 12px;
 }
 
 .story__figure {
@@ -740,95 +785,165 @@
 }
 
 .story__value {
-  font-family: var(--font-display);
-  font-size: var(--text-stat);
-  font-weight: 300;
-  font-variant-numeric: tabular-nums;
-  line-height: .95;
-  letter-spacing: -0.03em;
-  color: var(--ink-1);
+  font: italic 400 var(--text-stat)/.95 var(--font-display);
+  color: var(--signal);
 }
 
 .story__unit {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--ink-3);
 }
 
+/* The capture: a screen in a browser frame on a dark stage. */
+.story--capture .story__media {
+  aspect-ratio: 16 / 10.4;
+  padding: 26px 26px 0;
+  background: linear-gradient(160deg, var(--stage-hi), var(--stage-lo));
+  perspective: 1200px;
+}
+
+.browser {
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: #fff;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7);
+  transform: rotateX(4deg) rotateY(-7deg) translateZ(0);
+  transform-origin: 50% 100%;
+  transition: transform .9s var(--ease);
+}
+
+.browser__bar {
+  display: flex;
+  gap: 6px;
+  padding: 9px 12px;
+  background: var(--chrome);
+}
+
+.browser__bar i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chrome-dot);
+}
+
+.story--capture .story__img {
+  height: auto;
+}
+
+@media (hover: hover) {
+  .story--capture:hover .story__img { transform: none; }
+}
+
+.story--capture .story__caption {
+  position: absolute;
+  left: 26px;
+  bottom: 16px;
+  max-width: calc(100% - 52px);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(14, 25, 21, .72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--cream);
+  font-size: 11.5px;
+}
+
+.story--capture .story__caption b {
+  color: var(--cream);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .browser { transform: none; }
+}
+
 /* --------------------------------------------------------------------------
-   Nameplates (7.4, partnerCard()): full-width ruled rows. Category, name,
-   then the one allowed line and a link. Never a logo.
+   Nameplates (partnerCard()): rounded cards with the name in serif, the one
+   line and the link under a hairline (C1: no category kicker). Lay them out
+   with .nameplates (three columns from 64em).
    -------------------------------------------------------------------------- */
 .nameplates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2.2vw, 30px);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 2px solid var(--line-2);
+}
+
+@media (min-width: 64em) {
+  .nameplates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .nameplates__item {
-  border-bottom: 1px solid var(--line);
+  min-width: 0;
 }
 
 .nameplate {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-  min-height: 96px;
-  padding: 16px 0 12px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 34px 34px 30px;
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-3) var(--ease), box-shadow var(--dur-3) var(--ease);
 }
 
-.nameplate__category {
-  margin: 0;
+@media (hover: hover) {
+  .nameplate:hover { transform: translateY(-8px); box-shadow: var(--shadow-lift); }
 }
 
 .nameplate__name {
-  margin: 0;
+  margin: 0 0 10px;
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 400;
-  line-height: 1.1;
+  font-size: 34px;
+  font-weight: 440;
+  line-height: 1.08;
   letter-spacing: -0.015em;
   color: var(--ink-1);
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .nameplate__text {
-  display: grid;
-  gap: 0;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .nameplate__line {
   max-width: 46ch;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--ink-2);
+  margin-bottom: 22px;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
 }
 
 .nameplate__link {
-  margin-top: -4px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
-@media (min-width: 48em) {
-  .nameplate {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--grid-gap);
-    align-items: baseline;
-    padding: 22px 0 14px;
-  }
-
-  .nameplate__category { grid-column: 1 / 3; }
-  .nameplate__name { grid-column: 3 / 8; }
-  .nameplate__text { grid-column: 8 / -1; }
+@media (max-width: 43.6875em) {
+  .nameplate { padding: 26px 24px; }
+  .nameplate__name { font-size: 28px; }
 }
 
 /* --------------------------------------------------------------------------
-   Photo pair (8.22 photoBand()): two photos side by side at 4:5 with their
-   captions. Phones: the first full-bleed, the second at 78% on the right.
+   Photo pair (photoBand()): the first photo in an arch, the second in a
+   rounded card set lower, as in Third Strand's story mosaic.
    -------------------------------------------------------------------------- */
 .photo-pair {
   display: grid;
-  gap: 28px var(--grid-gap);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 26px);
+  align-items: start;
+}
+
+@media (min-width: 40em) {
+  .photo-pair[data-count="2"] { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
 }
 
 .photo-pair__item {
@@ -836,90 +951,54 @@
   margin: 0;
 }
 
+.photo-pair__frame {
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 40px 80px -40px rgba(22, 33, 28, .5);
+}
+
+.photo-pair[data-count="2"] .photo-pair__item:first-child .photo-pair__frame {
+  border-radius: 999px 999px 26px 26px;
+  aspect-ratio: 3 / 4.3;
+}
+
+.photo-pair[data-count="2"] .photo-pair__item:last-child .photo-pair__frame {
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 40em) {
+  .photo-pair[data-count="2"] .photo-pair__item:last-child { margin-top: clamp(60px, 9vw, 140px); }
+}
+
+.photo-pair__frame :is(picture, img) {
+  width: 100%;
+  height: 100%;
+}
+
 .photo-pair__img {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
+  transition: transform 1.6s var(--ease);
 }
 
-/* Sharpness caps for phone shots (9.2): 0.6 x the source width. */
+@media (hover: hover) {
+  .photo-pair__item:hover .photo-pair__img { transform: scale(1.04); }
+}
+
+.photo-pair__caption {
+  margin-top: 14px;
+  font-size: 13.5px;
+}
+
+.photo-pair__source {
+  display: block;
+}
+
+/* Phone shots (proof.mjs sharp: false) never render wider than 0.6 x their source width. */
 .photo-pair__item[data-cap="432"] .photo-pair__frame,
 .story__media[data-cap="432"] { max-width: 432px; }
 .photo-pair__item[data-cap="528"] .photo-pair__frame,
 .story__media[data-cap="528"] { max-width: 528px; }
 .photo-pair__item[data-cap="720"] .photo-pair__frame,
 .story__media[data-cap="720"] { max-width: 720px; }
-
-@media (max-width: 47.99em) {
-  .photo-pair__item:first-child .photo-pair__frame {
-    margin-inline: calc(-1 * var(--gutter));
-  }
-
-  .photo-pair__item + .photo-pair__item {
-    width: 78%;
-    margin-left: auto;
-  }
-
-  .photo-pair__item + .photo-pair__item .photo-pair__frame {
-    margin-right: calc(-1 * var(--gutter));
-  }
-
-  .photo-pair__item:first-child .photo-pair__frame,
-  .photo-pair__item + .photo-pair__item .photo-pair__frame {
-    max-width: none;
-  }
-}
-
-@media (min-width: 48em) {
-  .photo-pair[data-count="2"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Rate card (8.7 through WS1's .price-table): the row head links to the
-   service's prices.
-   -------------------------------------------------------------------------- */
-/* a 44px target (14.1) that keeps the row's height: the negative margins give
-   the extra back */
-.rate-card__link {
-  display: inline-flex;
-  gap: .45em;
-  align-items: center;
-  min-height: 44px;
-  margin-block: -11px;
-  color: inherit;
-  text-decoration-line: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 5px;
-  transition: text-decoration-color var(--dur-1) var(--ease-out);
-}
-
-@media (max-width: 47.99em) {
-  .rate-card__link { margin-block: 0; }
-
-  @container rates (max-width: 18rem) {
-    .rate-card__link {
-      font-size: 1.125rem;
-      gap: .35em;
-      flex-wrap: wrap;
-    }
-  }
-}
-
-.rate-card__no {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--ink-3);
-}
-
-.rate-card__link:focus-visible {
-  text-decoration-color: var(--link-underline);
-}
-
-@media (hover: hover) {
-  .rate-card__link:hover {
-    text-decoration-color: var(--link-underline);
-  }
-}
