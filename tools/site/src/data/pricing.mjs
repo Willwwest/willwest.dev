@@ -94,9 +94,9 @@ export const pricing = [
     ['Interviews with leaders and the people doing the work', 'Ranked AI opportunities with costs', 'A written 90-day plan', 'Fixed quotes for the first builds'],
     'proposed', [14, 14]),
 
-  // Partners (referral, quote only). Only the sentences allowed by REDESIGN.md section 1.
-  row('blue-finch', 'partners', 'Card processing through Blue Finch', null, null, 'quote', 'On request',
-    'Credit card transaction processing, offered through Blue Finch.',
+  // Partners (referral, quote only). Partner facts come from the partners' own sites (3 Dec 2026).
+  row('blue-finch', 'partners', 'Card processing through BlueFinch', null, null, 'quote', 'On request',
+    'Credit card transaction processing, offered through BlueFinch.',
     [],
     'referral'),
   row('go-ai', 'partners', 'Private inference through Go.AI', null, null, 'quote', 'On request',

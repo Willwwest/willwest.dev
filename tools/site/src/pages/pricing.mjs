@@ -12,6 +12,7 @@
 // from src/data (facts policy); only wording is set here, in COPY and PLAIN below.
 import { html } from '../lib/html.mjs';
 import { priceFor } from '../data/pricing.mjs';
+import { partners } from '../data/partners.mjs';
 import { seatTiers } from '../figs/seats.mjs';
 import {
   accent, button, faq, field, linkArrow, notes, priceTable, radioCards,
@@ -41,14 +42,10 @@ const COPY = {
 };
 
 // Plain wording for the rate card and the estimator (the rows' facts and prices are unchanged).
-// The service rows' plain wording now lives in pricing.mjs; only the partner rows (whose data
-// sentences are the REDESIGN.md section 1 originals) are reworded here.
+// The service rows' plain wording now lives in pricing.mjs; the partner rows use each partner's
+// card line (partners.mjs, from the partners' own sites, 3 Dec 2026).
 const PLAIN = {
-  blurb: {
-    'blue-finch': 'Card payment processing, through Blue Finch.',
-    'go-ai': 'Run AI models privately, on infrastructure you control. Through Go.AI.',
-    clearsquare: 'Reporting and dashboards, plus bigger builds that need a full team, fast.',
-  },
+  blurb: Object.fromEntries(partners.map((p) => [p.slug, p.line])),
 };
 const plainRow = (row) => ({
   ...row,

@@ -13,6 +13,8 @@
 //   startWith   the spec block's "Start with" when it differs from the entry offer's name (E4)
 //   specThen    a monthly pricing key shown as "then $…/mo" under the timeline (E0, websites only)
 //   who / forWho · get / deliverables · how / steps · proofBlock · cost · faq · partner · closing
+//   partner     { title, slugs, pitch: { slug: line } }: the related section's partner cards; a
+//               pitch is that card's one cross-sell line (v2.1 referral addendum)
 //   proofBlock  title, caption (the band's text), photo / pair / printout (the band's figure),
 //               stories: false (the caption already tells the one case), headlines: { workSlug:
 //               headline } (a page's own headline for a story, COPY-V2 E2 "Third item")
@@ -88,7 +90,7 @@ export const services = [
       { q: 'Can you rebuild the site I already have?', a: 'Yes. I keep what works, move the content over and redirect old links so search engines can follow the move.' },
       { q: 'What does the monthly plan cover?', a: 'Hosting, security updates, uptime monitoring and content edits when you ask for them. One person handles all of it.' },
     ],
-    partner: { title: 'Card payments through Blue Finch', slugs: ['blue-finch'] },
+    partner: { title: 'Card payments', slugs: ['blue-finch'], pitch: { 'blue-finch': 'Taking card payments? 0% processing rate on eligible card sales through BlueFinch.' } },
     closing: {
       salutation: 'To whoever owns the website,',
       title: 'Describe the business in one line.',
@@ -177,7 +179,7 @@ export const services = [
       { q: 'Can we test an idea first?', a: 'Yes. The one-week Idea Sprint gives you a prototype on your data and the risks in writing before you decide whether to build.' },
       { q: 'Who runs it after launch?', a: 'During discovery we name who on your team will own the workflow, and the handoff centers on what they need to operate it. Product Partner covers ongoing help.' },
     ],
-    partner: { title: 'Partners for bigger builds', slugs: ['clearsquare', 'go-ai'] },
+    partner: { title: 'Partners for bigger builds', slugs: ['clearsquare', 'go-ai'], pitch: { 'go-ai': "Data can't leave the building? Private AI servers through Go.AI." } },
     closing: {
       salutation: PROBLEM,
       title: 'Bring one workflow someone on your team owns.',
@@ -251,7 +253,7 @@ export const services = [
       { q: 'Does the agent make the judgment calls?', a: 'No. Agents take the mechanical parts, and human checkpoints sit wherever a person has to decide.' },
       { q: 'Do running costs keep growing?', a: 'As the reusable parts improve, a task can use fewer tokens or run on a smaller model.' },
     ],
-    partner: { title: 'Private inference through Go.AI', slugs: ['go-ai'] },
+    partner: { title: 'Private AI', slugs: ['go-ai'], pitch: { 'go-ai': "Data can't leave the building? Private AI servers through Go.AI." } },
     closing: {
       salutation: PROBLEM,
       title: 'Name the task your team repeats every week.',
@@ -325,7 +327,7 @@ export const services = [
       { q: 'When should we keep the SaaS?', a: "When it's cheap per seat and does the job, when other systems depend on it, or when it carries compliance you'd have to rebuild." },
       { q: 'Who maintains the app?', a: 'Your team owns the code and data. You can run the app yourselves or keep me on for maintenance.' },
     ],
-    partner: null,
+    partner: { title: 'A bigger team', slugs: ['clearsquare'], pitch: { clearsquare: 'Need more hands? A full data team through ClearSquare.' } },
     closing: {
       salutation: PROBLEM,
       title: "Start with the tool you'd cancel first.",
@@ -546,7 +548,7 @@ export const services = [
       { q: 'Do we have to build with you?', a: 'No, the plan is yours. If you do build with me, the first builds in it come with fixed quotes.' },
       { q: 'How long does an MVP build take?', a: 'An MVP build takes two to four weeks, with the scope agreed in writing before work starts.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#price-mvp-build' } },
     ],
-    partner: { title: 'A team through ClearSquare', slugs: ['clearsquare'] },
+    partner: { title: 'A bigger team', slugs: ['clearsquare'], pitch: { clearsquare: 'Need more hands? A full data team through ClearSquare.' } },
     closing: {
       salutation: PROBLEM,
       title: 'Tell me what has blocked AI so far.',

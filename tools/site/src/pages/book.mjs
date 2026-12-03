@@ -9,7 +9,7 @@
 // src/data (facts policy); only wording is set here.
 import { html, attrs } from '../lib/html.mjs';
 import { callLabel } from '../data/site.mjs';
-import { accent, button, field, notes, selectField, textareaField } from '../components/ui.mjs';
+import { accent, button, field, notes, radioCards, selectField, textareaField } from '../components/ui.mjs';
 import { caption, decoPhoto, signoff } from '../components/sections.mjs';
 import { phoenixClock } from '../components/shell.mjs';
 
@@ -25,6 +25,58 @@ const COPY = {
     'day-one': { title: 'Day one of every build is refundable.', body: "If the first day isn't what you want, stop there and get your first payment back." },
   },
 };
+
+// Partner intake (v2.1 referral addendum): when the topic is a partner, client/book.js shows that
+// partner's optional questions and adds the answers to the email, whose subject names the partner
+// so Will can register the referral. Each group ships hidden and disabled (a disabled fieldset's
+// answers never reach the draft); nothing is stored or sent anywhere but the mailto draft.
+const INTAKE = {
+  'blue-finch': {
+    note: 'Attach your last processing statement to the email before you send it.',
+    fields: [
+      { kind: 'field', id: 'bf-business', name: 'business_type', label: 'Type of business' },
+      { kind: 'field', id: 'bf-sales', name: 'card_sales', label: 'Monthly card sales, roughly' },
+      { kind: 'field', id: 'bf-processor', name: 'processor', label: 'Current card processor' },
+    ],
+  },
+  'go-ai': {
+    fields: [
+      { kind: 'select', id: 'ga-industry', name: 'industry', label: 'Industry', options: ['Bank', 'Credit union', 'Healthcare', 'Insurance', 'Other'] },
+      { kind: 'field', id: 'ga-staff', name: 'staff', label: 'Staff who would use it', inputmode: 'numeric' },
+      { kind: 'textarea', id: 'ga-first', name: 'first_job', label: 'What should the AI do first?' },
+      { kind: 'textarea', id: 'ga-limits', name: 'limits', label: 'Any regulator or policy limits?' },
+    ],
+  },
+  clearsquare: {
+    fields: [
+      { kind: 'field', id: 'cs-tools', name: 'tools', label: 'Tools you use (Domo or other)' },
+      { kind: 'field', id: 'cs-deadline', name: 'deadline', label: 'Deadline' },
+      { kind: 'checks', id: 'cs-need', name: 'need', label: 'What you need', options: ['Dashboards', 'Data pipelines', 'Analysts', 'A part-time data lead'] },
+    ],
+  },
+};
+
+function intakeField(f) {
+  if (f.kind === 'select') {
+    return selectField({ id: f.id, name: f.name, label: f.label, options: [{ value: '', label: 'Choose one' }, ...f.options.map((o) => ({ value: o, label: o }))] });
+  }
+  if (f.kind === 'textarea') return textareaField({ id: f.id, name: f.name, label: f.label, rows: 2, className: 'field--wide' });
+  if (f.kind === 'checks') {
+    return radioCards({ id: f.id, name: f.name, legend: f.label, type: 'checkbox', columns: 2, className: 'field--wide bk-checks', options: f.options.map((o) => ({ value: o, title: o })) });
+  }
+  return field({ id: f.id, name: f.name, label: f.label, inputmode: f.inputmode ?? null });
+}
+
+function partnerIntake(ctx) {
+  return ctx.data.partners.filter((p) => INTAKE[p.slug]).map((p) => {
+    const intake = INTAKE[p.slug];
+    return html`<fieldset class="bk-partner" data-book-partner="${p.slug}" data-partner-name="${p.name}" aria-describedby="${`bk-partner-${p.slug}-note`}" hidden disabled>
+      <legend class="bk-partner__legend">A few ${p.name} questions</legend>
+      <p class="form-note bk-partner__note" id="${`bk-partner-${p.slug}-note`}">All optional. ${intake.note ?? 'Answer what you can.'}</p>
+      <div class="bk-partner__fields">${intake.fields.map(intakeField)}</div>
+    </fieldset>`;
+  });
+}
 
 function bookingForm(ctx) {
   const email = ctx.site.email;
@@ -42,6 +94,7 @@ function bookingForm(ctx) {
       ${field({ id: 'book-email', name: 'email', label: 'Email', type: 'email', autocomplete: 'email' })}
       ${field({ id: 'book-company', name: 'company', label: 'Company', autocomplete: 'organization' })}
       ${selectField({ id: 'book-topic', name: 'topic', label: 'Topic', options: [{ value: '', label: 'Choose a topic' }, ...ctx.data.bookingTopics] })}
+      ${partnerIntake(ctx)}
       ${textareaField({ id: 'book-build', name: 'build', label: 'What are you trying to build?', rows: 3, className: 'field--wide' })}
       ${textareaField({ id: 'book-blocker', name: 'blocker', label: "What's in the way so far?", rows: 3, className: 'field--wide' })}
     </fieldset>

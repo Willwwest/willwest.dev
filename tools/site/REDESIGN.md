@@ -40,18 +40,26 @@ three partner offerings to SMB owners, mid-market ops/IT leaders and enterprise 
 | Hackathon hosting | `hackathons` | `/services/hackathons/` |
 | Business consulting | `consulting` | `/consulting/` (existing URL kept for search) |
 
-| Partner | What we can say (nothing more) | URL |
+| Partner | What we say | URL |
 | --- | --- | --- |
-| Blue Finch | Credit card transaction processing we offer through Blue Finch | `/partners/blue-finch/` |
-| Go.AI | We sell local / private model inference through Go.AI | `/partners/go-ai/` |
-| ClearSquare | Our partner for BI work and heavier builds that need a team on a shorter timeline | `/partners/clearsquare/` |
+| BlueFinch | Card payments: dual pricing with a 0% processing rate on eligible card sales, a free terminal for approved accounts | `/partners/blue-finch/` |
+| Go.AI | Private AI: on-premises AI servers and software (the Go1, Go.OS) for regulated businesses | `/partners/go-ai/` |
+| ClearSquare | A Domo consulting partner in Orem, Utah: dashboards, data pipelines, analysts on demand, part-time data leadership | `/partners/clearsquare/` |
+
+Partner facts now come from the partners' own sites, read 3 Dec 2026 (the lead's partner spec v2
+and its v2.1 referral addendum); the full wording lives in `src/data/partners.mjs` and
+`src/pages/partners.mjs`. Add no other partner facts, numbers, savings, ratings, client names or
+logos. Will is paid a referral fee when a client signs up through him, so every partner CTA goes
+to his booking flow with the partner topic, each partner page states the fee, and no page links
+to a partner's site (the domain appears as plain text only). Prices stay "On request".
 
 ## 2. Facts policy (hard rule)
 
 - Use only facts that are on the legacy site (`git show legacy-source:index.html`, `pricing/index.html`,
   `consulting/index.html`, `work/domo-ai-pipeline-audit/index.html`, `third-strand/preview.html`) or in
-  this file. Never invent clients, results, testimonials, quotes, logos, stats, partner rates, partner
-  website URLs or partner claims ("lower fees" is a claim — do not make it).
+  this file, or, for partners, the partners' own sites as read on 3 Dec 2026 (section 1). Never
+  invent clients, results, testimonials, quotes, logos, stats, partner rates, partner website links
+  or partner claims beyond those ("lower fees" is a claim — do not make it).
 - No partner logos (we have none). Partner names are set as styled text.
 - `third-strand/preview.html` is a private client preview (its own header: "not linked from
   willwest.dev, not in the sitemap"; noindex). Facts from it may be used, but no page links to it

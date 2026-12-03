@@ -22,8 +22,8 @@
 <link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/libre-franklin-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/newsreader-opsz48-latin-italic-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site/site.b9b2e8891c.css">
-<script type="module" src="/assets/site/site.7e9359209f.js"></script>
+<link rel="stylesheet" href="/assets/site/site.76326e0768.css">
+<script type="module" src="/assets/site/site.0adf47d869.js"></script>
 </head>
 <body >
 <a class="skip-link" href="#main">Skip to content</a>
@@ -109,10 +109,84 @@
   <label class="field__label" for="book-topic"><span class="field__name">Topic</span></label>
   <div class="select-wrap"><select id="book-topic" name="topic" aria-describedby="book-topic-error" class="select">
     
-    <option value="">Choose a topic</option><option value="websites">Website build &amp; management</option><option value="forward-deployed-engineering">Forward deployed engineering</option><option value="agentic-workflows">Agentic workflow optimization</option><option value="saas-replacement">SaaS replacement</option><option value="ai-training">AI training</option><option value="hackathons">Hackathon hosting</option><option value="consulting">Business consulting</option><option value="blue-finch">Blue Finch</option><option value="go-ai">Go.AI</option><option value="clearsquare">ClearSquare</option>
+    <option value="">Choose a topic</option><option value="websites">Website build &amp; management</option><option value="forward-deployed-engineering">Forward deployed engineering</option><option value="agentic-workflows">Agentic workflow optimization</option><option value="saas-replacement">SaaS replacement</option><option value="ai-training">AI training</option><option value="hackathons">Hackathon hosting</option><option value="consulting">Business consulting</option><option value="blue-finch">BlueFinch</option><option value="go-ai">Go.AI</option><option value="clearsquare">ClearSquare</option>
   </select><svg class="icon icon--chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></div>
   <p class="form-error" id="book-topic-error"></p>
 </div>
+      <fieldset class="bk-partner" data-book-partner="blue-finch" data-partner-name="BlueFinch" aria-describedby="bk-partner-blue-finch-note" hidden disabled>
+      <legend class="bk-partner__legend">A few BlueFinch questions</legend>
+      <p class="form-note bk-partner__note" id="bk-partner-blue-finch-note">All optional. Attach your last processing statement to the email before you send it.</p>
+      <div class="bk-partner__fields"><div class="field">
+  <label class="field__label" for="bf-business"><span class="field__name">Type of business</span></label>
+  <input id="bf-business" name="business_type" type="text" aria-describedby="bf-business-error" class="input">
+  <p class="form-error" id="bf-business-error"></p>
+</div><div class="field">
+  <label class="field__label" for="bf-sales"><span class="field__name">Monthly card sales, roughly</span></label>
+  <input id="bf-sales" name="card_sales" type="text" aria-describedby="bf-sales-error" class="input">
+  <p class="form-error" id="bf-sales-error"></p>
+</div><div class="field">
+  <label class="field__label" for="bf-processor"><span class="field__name">Current card processor</span></label>
+  <input id="bf-processor" name="processor" type="text" aria-describedby="bf-processor-error" class="input">
+  <p class="form-error" id="bf-processor-error"></p>
+</div></div>
+    </fieldset><fieldset class="bk-partner" data-book-partner="go-ai" data-partner-name="Go.AI" aria-describedby="bk-partner-go-ai-note" hidden disabled>
+      <legend class="bk-partner__legend">A few Go.AI questions</legend>
+      <p class="form-note bk-partner__note" id="bk-partner-go-ai-note">All optional. Answer what you can.</p>
+      <div class="bk-partner__fields"><div class="field">
+  <label class="field__label" for="ga-industry"><span class="field__name">Industry</span></label>
+  <div class="select-wrap"><select id="ga-industry" name="industry" aria-describedby="ga-industry-error" class="select">
+    
+    <option value="">Choose one</option><option value="Bank">Bank</option><option value="Credit union">Credit union</option><option value="Healthcare">Healthcare</option><option value="Insurance">Insurance</option><option value="Other">Other</option>
+  </select><svg class="icon icon--chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></div>
+  <p class="form-error" id="ga-industry-error"></p>
+</div><div class="field">
+  <label class="field__label" for="ga-staff"><span class="field__name">Staff who would use it</span></label>
+  <input id="ga-staff" name="staff" type="text" inputmode="numeric" aria-describedby="ga-staff-error" class="input">
+  <p class="form-error" id="ga-staff-error"></p>
+</div><div class="field field--wide">
+  <label class="field__label" for="ga-first"><span class="field__name">What should the AI do first?</span></label>
+  <textarea id="ga-first" name="first_job" rows="2" aria-describedby="ga-first-error" class="input"></textarea>
+  <p class="form-error" id="ga-first-error"></p>
+</div><div class="field field--wide">
+  <label class="field__label" for="ga-limits"><span class="field__name">Any regulator or policy limits?</span></label>
+  <textarea id="ga-limits" name="limits" rows="2" aria-describedby="ga-limits-error" class="input"></textarea>
+  <p class="form-error" id="ga-limits-error"></p>
+</div></div>
+    </fieldset><fieldset class="bk-partner" data-book-partner="clearsquare" data-partner-name="ClearSquare" aria-describedby="bk-partner-clearsquare-note" hidden disabled>
+      <legend class="bk-partner__legend">A few ClearSquare questions</legend>
+      <p class="form-note bk-partner__note" id="bk-partner-clearsquare-note">All optional. Answer what you can.</p>
+      <div class="bk-partner__fields"><div class="field">
+  <label class="field__label" for="cs-tools"><span class="field__name">Tools you use (Domo or other)</span></label>
+  <input id="cs-tools" name="tools" type="text" aria-describedby="cs-tools-error" class="input">
+  <p class="form-error" id="cs-tools-error"></p>
+</div><div class="field">
+  <label class="field__label" for="cs-deadline"><span class="field__name">Deadline</span></label>
+  <input id="cs-deadline" name="deadline" type="text" aria-describedby="cs-deadline-error" class="input">
+  <p class="form-error" id="cs-deadline-error"></p>
+</div><fieldset class="radio-group field--wide bk-checks" id="cs-need" aria-describedby="cs-need-error">
+  <legend class="field__label"><span class="field__name">What you need</span></legend>
+  <div class="radio-group__options radio-group__options--2">
+    <label class="radio-card" for="cs-need-0">
+      <input class="radio-card__input" id="cs-need-0" type="checkbox" name="need" value="Dashboards">
+      <span class="radio-card__body"><span class="radio-card__title">Dashboards</span></span>
+      
+    </label><label class="radio-card" for="cs-need-1">
+      <input class="radio-card__input" id="cs-need-1" type="checkbox" name="need" value="Data pipelines">
+      <span class="radio-card__body"><span class="radio-card__title">Data pipelines</span></span>
+      
+    </label><label class="radio-card" for="cs-need-2">
+      <input class="radio-card__input" id="cs-need-2" type="checkbox" name="need" value="Analysts">
+      <span class="radio-card__body"><span class="radio-card__title">Analysts</span></span>
+      
+    </label><label class="radio-card" for="cs-need-3">
+      <input class="radio-card__input" id="cs-need-3" type="checkbox" name="need" value="A part-time data lead">
+      <span class="radio-card__body"><span class="radio-card__title">A part-time data lead</span></span>
+      
+    </label>
+  </div>
+  <p class="form-error" id="cs-need-error"></p>
+</fieldset></div>
+    </fieldset>
       <div class="field field--wide">
   <label class="field__label" for="book-build"><span class="field__name">What are you trying to build?</span></label>
   <textarea id="book-build" name="build" rows="3" aria-describedby="book-build-error" class="input"></textarea>

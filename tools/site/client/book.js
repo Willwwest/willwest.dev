@@ -3,21 +3,46 @@ import { MAILTO_LIMIT } from './mailto.js';
 
 const encodeBody = (text) => encodeURIComponent(text.replace(/\r\n?|\n/g, '\r\n'));
 
+// The partner questions now showing (or null): its fieldset names the partner for the subject.
+const shownPartner = (form) => form.querySelector('[data-book-partner]:not([hidden])');
+
 function bookingDraft(form, recipient) {
   const lines = [];
-  for (const [name, value] of new FormData(form)) {
-    if (!value) continue;
+  const data = new FormData(form);
+  const done = new Set();
+  for (const [name, value] of data) {
+    if (!value || done.has(name)) continue;
+    done.add(name);
     const control = form.elements.namedItem(name);
+    if (control instanceof RadioNodeList) {
+      // A checkbox group: its legend is the label, the ticked values one line.
+      const legend = control[0].closest('fieldset').querySelector('legend .field__name').textContent;
+      lines.push(`${legend}: ${data.getAll(name).join(', ')}`);
+      continue;
+    }
     const label = control.labels[0].querySelector('.field__name').textContent;
     if (control.tagName === 'TEXTAREA') {
       if (lines.length) lines.push('');
       lines.push(label, value);
     } else {
-      const answer = name === 'topic' ? control.selectedOptions[0].label : value;
+      const answer = control.tagName === 'SELECT' ? control.selectedOptions[0].label : value;
       lines.push(`${label}: ${answer}`);
     }
   }
-  return `${recipient}?subject=${encodeURIComponent('Project inquiry')}&body=${encodeBody(lines.join('\n'))}`;
+  const partner = shownPartner(form);
+  const subject = partner ? `Partner inquiry: ${partner.dataset.partnerName}` : 'Project inquiry';
+  return `${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeBody(lines.join('\n'))}`;
+}
+
+// Show the chosen partner's optional questions; hide and disable the rest, so their answers
+// stay out of the draft.
+function syncPartner(form) {
+  const topic = form.elements.namedItem('topic').value;
+  for (const group of form.querySelectorAll('[data-book-partner]')) {
+    const on = group.dataset.bookPartner === topic;
+    group.hidden = !on;
+    group.disabled = !on;
+  }
 }
 
 // Count from the end of the answer, using the same UTF-8 and newline costs as the link.
@@ -48,7 +73,7 @@ function initBooking(form) {
     let longest = null;
     if (excess > 0) {
       let largestCost = 0;
-      for (const field of form.querySelectorAll('input, textarea')) {
+      for (const field of form.querySelectorAll('input:enabled:not([type="checkbox"]), textarea:enabled')) {
         const cost = encodeBody(field.value).length;
         if (cost > largestCost) {
           longest = field;
@@ -78,7 +103,12 @@ function initBooking(form) {
     if (draft) window.location.assign(draft);
   });
   form.addEventListener('input', () => validateDraft());
+  topic.addEventListener('change', () => {
+    syncPartner(form);
+    validateDraft();
+  });
   form.querySelector('[data-book-fields]').disabled = false;
+  syncPartner(form);
   form.querySelector('[data-book-submit]').hidden = false;
   plain.hidden = true;
 }
