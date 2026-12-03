@@ -1,10 +1,10 @@
 /* ==========================================================================
    50-home.css: the home page (src/pages/home.mjs), clean design, ported from
    the approved prototype (v3/clean). Shared parts: 30-components.css and
-   55-sections.css; the lead-time chart, the bricks and the seats in
-   60-fx.css. Grounds down the page: evergreen hero, marquee band, paper
-   (credits, services), evergreen record, cream work, night SaaS, paper
-   training, cream partners and letter.
+   55-sections.css; the bricks and the seats in 60-fx.css. Grounds down the
+   page: evergreen hero, paper (credits, services), evergreen work (paper
+   cards), cream record, night SaaS, paper training, cream partners and
+   letter.
    ========================================================================== */
 
 /* Section-level secondary links read as outline pills (the same look as .link-arrow--pill). */
@@ -29,13 +29,13 @@
 }
 
 /* (two classes plus an element, to beat the :is() list above, whose `> p` adds an element) */
-:is(.cover .cover__actions, .home-record .record__link) .link-arrow {
+:is(.cover .cover__actions, .home-work .home-work__all) .link-arrow {
   border-color: rgba(242, 235, 221, .34);
   color: var(--cream);
 }
 
 @media (hover: hover) {
-  :is(.cover .cover__actions, .home-record .record__link) .link-arrow:hover { border-color: var(--cream); }
+  :is(.cover .cover__actions, .home-work .home-work__all) .link-arrow:hover { border-color: var(--cream); }
 }
 
 .page-home .section {
@@ -44,12 +44,12 @@
 
 /* --------------------------------------------------------------------------
    1. Cover: the headline left with the offer, the arch portrait right with
-   the circle headshot overlapping it; the proof line, then the chart.
+   the circle headshot overlapping it; the proof line under both.
    -------------------------------------------------------------------------- */
 .cover {
   position: relative;
   overflow: clip;
-  padding-bottom: clamp(90px, 11vw, 150px);
+  padding-bottom: clamp(72px, 8vw, 116px);
   background:
     radial-gradient(70% 60% at 80% 8%, rgba(215, 180, 122, .13), transparent 60%),
     radial-gradient(120% 90% at 75% 10%, var(--ground-lit) 0%, var(--ground) 48%, var(--night) 100%);
@@ -58,8 +58,8 @@
 .cover__grid {
   display: grid;
   grid-template-columns: 1.08fr .92fr;
-  grid-template-areas: "sp1 photo" "title photo" "offer photo" "sp2 photo" "proof proof" "scope scope";
-  grid-template-rows: 1fr auto auto 1.3fr auto auto;
+  grid-template-areas: "sp1 photo" "title photo" "offer photo" "sp2 photo" "proof proof";
+  grid-template-rows: 1fr auto auto 1.3fr auto;
   column-gap: clamp(40px, 6vw, 96px);
   min-height: calc(100svh - var(--folio-h) - var(--header-h) - 56px);
 }
@@ -93,10 +93,6 @@
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 38px;
-}
-
-.cover__signoff {
-  margin-top: 26px;
 }
 
 /* The three pillars under the actions: a serif name over its starting price, three across on a
@@ -216,7 +212,7 @@
   display: grid;
   justify-items: center;
   gap: 10px;
-  margin: clamp(90px, 10vw, 140px) auto 0;
+  margin: clamp(72px, 8vw, 116px) auto 0;
   text-align: center;
 }
 
@@ -237,56 +233,6 @@
 .cover .load-up.cover__offer { animation-delay: .35s; }
 .cover .arch.load-up { animation-duration: 1.6s; animation-delay: .2s; }
 .cover__face.load-up { animation-duration: 1.6s; animation-delay: .55s; }
-
-/* --------------------------------------------------------------------------
-   Marquee: client names in italic serif between the hero and the credits.
-   -------------------------------------------------------------------------- */
-.marquee {
-  overflow: hidden;
-  padding: 24px 0;
-  border-block: 1px solid var(--hair-dark);
-  background: var(--band);
-  color: var(--cream);
-}
-
-.marquee__track {
-  display: flex;
-  width: max-content;
-  animation: marquee-slide 70s linear infinite;
-}
-
-.marquee:hover .marquee__track {
-  animation-play-state: paused;
-}
-
-.marquee__run {
-  display: flex;
-}
-
-.marquee__run span {
-  display: flex;
-  align-items: center;
-  gap: 52px;
-  padding-right: 52px;
-  font: italic 400 clamp(24px, 2.6vw, 34px)/1 var(--font-display);
-  white-space: nowrap;
-}
-
-.marquee__run span::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--brass);
-}
-
-@keyframes marquee-slide {
-  to { transform: translateX(-50%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee__track { animation: none; transform: none; }
-}
 
 /* --------------------------------------------------------------------------
    2. Credits: the display heading, the note right, one logo wall on cream.
@@ -364,202 +310,12 @@
 }
 
 /* --------------------------------------------------------------------------
-   4. Record: the sales-era photos, the numeral, the background; then the
-   ledger cards and the build-speed ruler.
-   -------------------------------------------------------------------------- */
-.home-record {
-  background: radial-gradient(80% 90% at 0% 0%, var(--ground-hi), var(--ground) 55%, var(--night));
-}
-
-.record {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  grid-template-areas: "photos poster" "photos text";
-  column-gap: clamp(40px, 6vw, 100px);
-  row-gap: 28px;
-  align-items: end;
-}
-
-.record__photos {
-  grid-area: photos;
-  position: relative;
-  align-self: center;
-  padding: 0 0 70px;
-}
-
-.record__main {
-  overflow: hidden;
-  aspect-ratio: 3 / 2.15;
-  border-radius: var(--radius-2);
-  box-shadow: var(--shadow-photo);
-}
-
-.record__main :is(picture, img) {
-  width: 100%;
-  height: 100%;
-}
-
-.record__main img {
-  object-fit: cover;
-  object-position: 40% 40%;
-}
-
-.record__trophy {
-  position: absolute;
-  right: -5%;
-  bottom: 0;
-  width: 40%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border: 7px solid var(--ground);
-  border-radius: 50%;
-  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .7);
-}
-
-.record__trophy :is(picture, img) {
-  width: 100%;
-  height: 100%;
-}
-
-.record__trophy img {
-  object-fit: cover;
-  object-position: 46% 50%;
-  transform: scale(1.35);
-}
-
-.record__poster {
-  grid-area: poster;
-}
-
-.record__figure {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 26px;
-}
-
-.record__numeral {
-  padding-right: .06em;
-  font-size: clamp(110px, 12vw, 176px);
-  color: transparent;
-  -webkit-background-clip: text;
-  background-clip: text;
-  background-image: linear-gradient(160deg, var(--brass-hi), var(--brass) 45%, var(--brass-low));
-}
-
-.record__label {
-  max-width: 15em;
-  color: var(--cream);
-  font: 400 clamp(19px, 1.6vw, 22px)/1.4 var(--font-display);
-}
-
-.record__source {
-  margin-top: 16px;
-}
-
-.record__text {
-  grid-area: text;
-  padding-top: 26px;
-  border-top: 1px solid var(--hair-dark);
-}
-
-.record__title {
-  margin-bottom: 18px;
-  font-size: clamp(36px, 4vw, 56px);
-}
-
-.record__body {
-  max-width: 30em;
-  color: var(--on-dark);
-}
-
-.record__link {
-  margin-top: 30px;
-}
-
-.record__ledger {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: clamp(16px, 2vw, 24px);
-  margin-top: clamp(70px, 8vw, 110px);
-  align-items: stretch;
-}
-
-.record__ledger .ledger tbody {
-  grid-template-rows: 1fr 1fr;
-  height: 100%;
-}
-
-.home-record .stat__value {
-  font-size: clamp(54px, 5vw, 72px);
-  color: var(--brass-hi);
-}
-
-.home-record .ledger__label {
-  color: var(--on-dark);
-}
-
-.home-record .ledger__source .meta {
-  color: var(--on-dark-2);
-}
-
-.record__ruler {
-  display: flex;
-  flex-direction: column;
-  padding: 30px 32px 26px;
-  border-radius: 24px;
-  background: rgba(242, 235, 221, .05);
-  box-shadow: inset 0 0 0 1px var(--hair-dark);
-}
-
-.record__ruler .ruler__label {
-  margin-bottom: 26px;
-}
-
-.record__ruler .ruler__chart {
-  position: relative;
-}
-
-.record__ruler .ruler__scale {
-  overflow: visible;
-}
-
-.record__ruler .ruler__base { stroke: rgba(242, 235, 221, .35); }
-.record__ruler .ruler__tick { stroke: rgba(242, 235, 221, .18); }
-.record__ruler .ruler__major { stroke: var(--brass); }
-.record__ruler .ruler__range { fill: var(--brass); }
-
-.record__ruler .ruler__marks {
-  margin-top: 12px;
-}
-
-.record__ruler .ruler__marks td {
-  padding-right: 12px;
-  vertical-align: top;
-}
-
-.record__ruler .ruler__value {
-  color: var(--cream);
-}
-
-.record__ruler .ruler__text {
-  color: var(--on-dark-2);
-}
-
-.record__ruler > figcaption {
-  margin-top: auto;
-  padding-top: 20px;
-  color: var(--on-dark-2);
-  font: italic 400 15px var(--font-display);
-}
-
-/* --------------------------------------------------------------------------
-   5. Recent work: a scroll-snap rail of four cards that bleeds off the right
-   edge, with round prev/next arrows (client/motion.js adds them).
+   4. Recent work (evergreen): a scroll-snap rail of four paper cards that
+   bleeds off the right edge, with round prev/next arrows (client/motion.js
+   adds them).
    -------------------------------------------------------------------------- */
 .home-work {
   overflow: clip;
-  background: var(--cream);
 }
 
 .home-work__head .shead__bar {
@@ -580,7 +336,7 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border: 1px solid rgba(22, 33, 28, .25);
+  border: 1px solid var(--line-2);
   border-radius: 50%;
   background: none;
   color: var(--ink);
@@ -589,9 +345,9 @@
 }
 
 .carousel-ctl button:hover:not(:disabled) {
-  border-color: var(--ground);
-  background: var(--ground);
-  color: var(--cream);
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--ground);
 }
 
 .carousel-ctl button:disabled {
@@ -724,6 +480,162 @@
 
 .home-work__all {
   margin-top: 30px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Record (cream): the sales-era photos, the numeral, the background;
+   the build-speed ruler across the foot of the grid.
+   -------------------------------------------------------------------------- */
+.home-past {
+  background: var(--cream);
+}
+
+.record {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  grid-template-areas: "photos poster" "photos text" "ruler ruler";
+  column-gap: clamp(40px, 6vw, 100px);
+  row-gap: 28px;
+  align-items: end;
+}
+
+.record__photos {
+  grid-area: photos;
+  position: relative;
+  align-self: center;
+  padding: 0 0 70px;
+}
+
+.record__main {
+  overflow: hidden;
+  aspect-ratio: 3 / 2.15;
+  border-radius: var(--radius-2);
+  box-shadow: 0 40px 80px -40px rgba(22, 33, 28, .5);
+}
+
+.record__main :is(picture, img) {
+  width: 100%;
+  height: 100%;
+}
+
+.record__main img {
+  object-fit: cover;
+  object-position: 40% 40%;
+}
+
+.record__trophy {
+  position: absolute;
+  right: -5%;
+  bottom: 0;
+  width: 40%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 7px solid var(--cream);
+  border-radius: 50%;
+  box-shadow: 0 30px 60px -24px rgba(22, 33, 28, .55);
+}
+
+.record__trophy :is(picture, img) {
+  width: 100%;
+  height: 100%;
+}
+
+.record__trophy img {
+  object-fit: cover;
+  object-position: 46% 50%;
+  transform: scale(1.35);
+}
+
+.record__poster {
+  grid-area: poster;
+}
+
+.record__figure {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 26px;
+}
+
+.record__numeral {
+  padding-right: .06em;
+  font-size: clamp(110px, 12vw, 176px);
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(160deg, var(--brass-low), var(--brass-ink) 50%, var(--signal-hi));
+}
+
+.record__label {
+  max-width: 15em;
+  color: var(--ink);
+  font: 400 clamp(19px, 1.6vw, 22px)/1.4 var(--font-display);
+}
+
+.record__text {
+  grid-area: text;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+.record__title {
+  margin-bottom: 18px;
+  font-size: clamp(36px, 4vw, 56px);
+}
+
+.record__body {
+  max-width: 30em;
+  color: var(--muted);
+}
+
+.record__link {
+  margin-top: 30px;
+}
+
+.record__ruler {
+  grid-area: ruler;
+  display: grid;
+  grid-template-columns: minmax(0, 15em) minmax(0, 1fr);
+  grid-template-areas: "label chart" "cap chart";
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(32px, 4vw, 64px);
+  margin-top: clamp(44px, 5vw, 72px);
+  padding: 32px 36px 30px;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+
+.record__ruler .ruler__label {
+  grid-area: label;
+  margin-bottom: 0;
+}
+
+.record__ruler .ruler__chart {
+  grid-area: chart;
+  position: relative;
+  padding-top: 6px;
+}
+
+.record__ruler .ruler__scale {
+  overflow: visible;
+}
+
+.record__ruler .ruler__marks {
+  margin-top: 12px;
+}
+
+.record__ruler .ruler__marks td {
+  padding-right: 12px;
+  vertical-align: top;
+}
+
+.record__ruler > figcaption {
+  grid-area: cap;
+  margin-top: 0;
+  padding-top: 14px;
+  color: var(--muted);
+  font: italic 400 15px var(--font-display);
 }
 
 /* --------------------------------------------------------------------------
@@ -893,7 +805,9 @@
   .home-side { grid-template-columns: 1fr; }
   .home-side__head { position: static; max-width: 640px; margin-bottom: 44px; }
   .record { grid-template-columns: 1fr 1fr; }
-  .record__ledger { grid-template-columns: 1fr; }
+  .record__ruler { grid-template-columns: 1fr; grid-template-areas: "label" "chart" "cap"; }
+  .record__ruler .ruler__label { margin-bottom: 22px; }
+  .record__ruler > figcaption { padding-top: 20px; }
   .home-saas__grid { grid-template-columns: 1fr; grid-template-areas: "title" "text" "note" "fig" "keep"; }
   .home-saas__figure { margin-top: 48px; }
   .home-train__grid { grid-template-columns: 1fr 1fr; grid-template-areas: "head head" "photos photos" "fig fig"; }
@@ -908,7 +822,7 @@
 
 @media (max-width: 43.6875em) {
   .cover.hero-under { padding-top: calc(var(--folio-h) + var(--header-h) + 14px); }
-  .cover__grid { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "photo" "title" "offer" "proof" "scope"; }
+  .cover__grid { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "photo" "title" "offer" "proof"; }
   .cover__grid::before { display: none; }
   .cover__photo { max-width: none; margin-bottom: 26px; padding: 0; }
   .cover .arch { aspect-ratio: 16 / 10.5; border-radius: 180px 180px 22px 22px; }
@@ -920,7 +834,6 @@
   .cover__actions { gap: 10px; margin-top: 24px; }
   .cover__actions .btn { flex: 1 1 100%; }
   .cover__actions .link-arrow { flex: 1 1 100%; justify-content: center; }
-  .cover__signoff { margin-top: 18px; }
   .cover__pillars { grid-template-columns: 1fr; gap: 0; max-width: none; margin-top: 26px; }
   .pillar { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 48px; padding: 12px 0; }
   .pillar__name { font-size: 18px; }
@@ -928,10 +841,9 @@
   .cover__pillars li:last-child .pillar { border-bottom: 1px solid var(--line-night); }
   .cover__proof { margin-top: 84px; }
   .cover__proof p { font-size: 27px; }
-  .marquee { padding: 18px 0; }
   .shead--credits .shead__note { text-align: left; }
   .home-side__main > p { text-align: left; }
-  .record { grid-template-columns: 1fr; grid-template-areas: "photos" "poster" "text"; }
+  .record { grid-template-columns: 1fr; grid-template-areas: "photos" "poster" "text" "ruler"; }
   .record__photos { margin-bottom: 24px; padding-bottom: 40px; }
   .record__trophy { right: 0; width: 42%; border-width: 5px; }
   .record__figure { gap: 18px; }

@@ -81,6 +81,12 @@
   margin-top: 20px;
 }
 
+/* The two service pages this page combines. */
+.trn-rates__more {
+  margin-top: 14px;
+  color: var(--ink-3);
+}
+
 .trn-rates__terms {
   margin-top: clamp(28px, 3vw, 40px);
   padding-top: 26px;

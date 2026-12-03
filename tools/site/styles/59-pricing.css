@@ -1,5 +1,5 @@
 /* Pricing (clean design): a dark hero under the transparent header with the three terms, the
-   services as pill tabs over one white price card each, the estimator on cream with the quote
+   price groups (pill jump links, then one white card per service, every price on one scroll), the estimator on cream with the quote
    on a white card, the questions beside their heading, then the shared letter. */
 
 /* --------------------------------------------------------------------------
@@ -78,64 +78,135 @@
 }
 
 /* --------------------------------------------------------------------------
-   2. Rates: the services as pill tabs, each over its white price card
+   2. Rates: pill jump links to the groups, then each group's h2 over one white
+   card per service. One-offer cards sit two to a row from 48em; a card with
+   several offers (or a lone one) runs full width. Each card is its own size
+   container, so its offers lay out by the card's width.
    -------------------------------------------------------------------------- */
 .prc-rates {
   padding-block: clamp(56px, 7vw, 104px);
 }
 
-#rates.tabs {
-  gap: clamp(22px, 3vw, 34px);
+.prc-rates__inner {
+  display: grid;
+  gap: clamp(56px, 7vw, 96px);
 }
 
-#rates .tabs__rail {
-  border-bottom: 0;
-}
-
-/* Every service is one tap away as a pill; the rail wraps, so it never scrolls or needs the
-   next-tab button (tabs.js hides that button while the list does not clip). */
-#rates .tabs__list {
+.prc-jump__list {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin: 0;
   padding: 0;
-  overflow: visible;
-  scroll-snap-type: none;
+  list-style: none;
 }
 
-#rates .tabs__list::before,
-#rates .tabs__list::after {
-  display: none;
-}
-
-#rates .tabs__next {
-  display: none;
-}
-
-#rates .tab {
+.prc-jump__chip {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--tap);
   padding: 0 20px;
   border: 1px solid rgba(22, 33, 28, .2);
   border-radius: var(--radius-pill);
-  background: transparent;
   color: var(--ink-1);
   font: 500 .9375rem/1.2 var(--font-body);
+  text-decoration: none;
   transition: background-color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
 }
 
-#rates .tab::after {
-  display: none;
+@media (hover: hover) {
+  .prc-jump__chip:hover {
+    border-color: var(--ground);
+    background: var(--ground);
+    color: var(--cream);
+  }
+}
+
+.prc-group {
+  display: grid;
+  gap: clamp(22px, 3vw, 34px);
+  min-width: 0;
+}
+
+.prc-group__title {
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.prc-group__more {
+  color: var(--ink-3);
+}
+
+.prc-group__link {
+  color: var(--ink-1);
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: .2em;
 }
 
 @media (hover: hover) {
-  #rates .tab:hover { border-color: var(--ink-1); }
+  .prc-group__link:hover { color: var(--signal); }
 }
 
-#rates .tab[aria-selected="true"] {
-  border-color: var(--ground);
-  background: var(--ground);
-  color: var(--cream);
+.prc-group__cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+}
+
+@media (min-width: 48em) {
+  .prc-group__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prc-card--wide { grid-column: 1 / -1; }
+}
+
+.prc-card {
+  container: prc-card / inline-size;
+  min-width: 0;
+  padding: clamp(24px, 3vw, 36px) clamp(22px, 3.4vw, 48px) clamp(6px, 1.4vw, 12px);
+  border-radius: var(--radius-2);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+.prc-card__title {
+  margin: 0;
+  font: 440 var(--text-xl)/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* The name and its arrow wrap as one line of text, so the arrow follows the last word. */
+.prc-card__title a {
+  display: inline-block;
+  padding-block: 10px;
+  color: var(--ink-1);
+  text-decoration: none;
+}
+
+.prc-card__title .icon {
+  display: inline-block;
+  margin-left: 10px;
+  vertical-align: middle;
+  color: var(--signal);
+  transition: transform var(--dur-2) var(--ease);
+}
+
+@media (hover: hover) {
+  .prc-card__title a:hover { color: var(--signal); }
+  .prc-card__title a:hover .icon { transform: translateX(3px); }
+}
+
+.prc-card__title + .prc-offers {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* The table inside a card is not a card of its own. */
+.prc-card .prc-offers.price-table {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .prc-offers th a {
@@ -145,15 +216,11 @@
 }
 
 .prc-referral-term {
-  margin-bottom: 18px;
+  margin-bottom: 8px;
   color: var(--ink-3);
 }
 
-.prc-offers {
-  padding: clamp(10px, 2vw, 18px) clamp(22px, 3.4vw, 48px);
-}
-
-.prc-offers .price-table__table {
+.prc-rates .prc-offers .price-table__table {
   display: block;
   border: 0;
 }
@@ -171,22 +238,19 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.prc-offers tbody > tr,
-#rates .prc-offers .price-table__table tbody > tr {
+.prc-rates .prc-offers .price-table__table tbody > tr {
   display: flex;
   flex-direction: column;
   align-items: start;
   gap: 10px;
   min-width: 0;
-  padding-block: 26px 30px;
-  border-bottom: 0;
+  padding: 26px 0 30px;
+  border: 0;
 }
 
-.prc-offers tbody > tr { padding-inline: 0; border: 0; }
+.prc-rates .prc-offers .price-table__table tbody > tr + tr { border-top: 1px solid var(--line); }
 
-.prc-offers tr + tr { border-top: 1px solid var(--line); }
-
-#rates .prc-offers .price-table__table tbody > tr > * {
+.prc-rates .prc-offers .price-table__table tbody > tr > * {
   display: block;
   width: auto;
   margin: 0;
@@ -197,31 +261,29 @@
 }
 
 /* The offer name with its build mark, then the step note under it (C1: never above it). The
-   note comes first in the source, so a two-column grid puts the name and mark on row 1. */
-#rates .prc-offers .price-table__table tbody > tr > th.price-table__head {
-  display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-  align-items: start;
+   note comes first in the source; as the caption of a one-cell table it drops below the name,
+   and the name and its mark stay inline together however the name wraps. */
+.prc-rates .prc-offers .price-table__table tbody > tr > th.price-table__head {
+  display: table;
   font-size: clamp(1.5rem, 2vw, 1.75rem);
   line-height: 1.15;
 }
 
-.prc-offers .price-table__head > * { grid-row: 1; grid-column: 1; }
-
 .prc-offers .price-table__head > .price-table__mark {
-  grid-column: 2;
-  margin: -2px 0 0 3px;
+  margin-left: 3px;
   line-height: 1;
 }
 
 .prc-offers .price-table__head > .offer__step {
-  grid-row: 2;
-  grid-column: 1 / -1;
+  display: table-caption;
+  caption-side: bottom;
   margin-top: 6px;
   font-family: var(--font-body);
   line-height: 1.4;
   letter-spacing: 0;
 }
+
+.prc-offers__name { scroll-margin-top: calc(var(--header-h) + 40px); }
 
 .prc-offers .price-table__price .price {
   font-size: var(--text-price-lg);
@@ -233,7 +295,7 @@
   font-size: .9375rem;
 }
 
-.prc-offers .price-table__table tbody .price-table__list {
+.prc-rates .prc-offers .price-table__table tbody .price-table__list {
   padding-top: 4px;
   color: var(--ink-2);
 }
@@ -243,54 +305,51 @@
   gap: 6px;
 }
 
-@container published-rates (min-width: 40rem) {
-  .prc-offers tbody:has(tr:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #rates-partners tbody { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .prc-offers tr { padding-inline-end: var(--grid-gap); }
-  .prc-offers tr + tr {
+/* Two or three offers side by side once the card is wide enough. */
+@container prc-card (min-width: 40rem) {
+  .prc-rates .prc-card[data-rows="2"] tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prc-rates .prc-card[data-rows="3"]#rates-partners tbody { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prc-rates :is(.prc-card[data-rows="2"], #rates-partners) .price-table__table tbody > tr { padding-inline-end: var(--grid-gap); }
+  .prc-rates :is(.prc-card[data-rows="2"], #rates-partners) .price-table__table tbody > tr + tr {
     padding-inline-start: var(--grid-gap);
     border-top: 0;
     border-left: 1px solid var(--line);
   }
 }
 
-@container published-rates (40rem <= width < 68rem) {
-  .prc-offers tbody:has(tr:nth-child(3)) tr:has(.price-table__price) {
+/* A lone offer on a full-width card, or three offers on a card too narrow for three columns:
+   each offer reads across, its facts left and its list right. */
+@container prc-card (min-width: 40rem) {
+  .prc-rates .prc-card--wide[data-rows="1"] .price-table__table tbody > tr,
+  .prc-rates .prc-card[data-rows="3"]:not(#rates-partners) .price-table__table tbody > tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-content: start;
     column-gap: var(--grid-gap);
-    padding-inline: 0;
-    border-left: 0;
+    row-gap: 10px;
   }
-  .prc-offers tbody:has(tr:nth-child(3)) tr + tr:has(.price-table__price) {
-    border-top: 1px solid var(--line);
-  }
-  .prc-offers tbody:has(tr:nth-child(3)) tr > * { grid-column: 1; }
-  .prc-offers tbody:has(tr:nth-child(3)) tr > .price-table__list {
+  .prc-rates .prc-card--wide[data-rows="1"] tbody > tr > *,
+  .prc-rates .prc-card[data-rows="3"]:not(#rates-partners) tbody > tr > * { grid-column: 1; }
+  .prc-rates .prc-card--wide[data-rows="1"] .price-table__table tbody > tr > .price-table__list,
+  .prc-rates .prc-card[data-rows="3"]:not(#rates-partners) .price-table__table tbody > tr > .price-table__list {
     grid-column: 2;
     grid-row: 1 / span 4;
     padding: 0;
   }
 }
 
-@container published-rates (min-width: 68rem) {
-  .prc-offers tbody:has(tr:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .prc-offers tbody:has(tr:nth-child(3)) .price-table__price .price { font-size: clamp(2rem, 3.4cqi, 2.625rem); }
-}
-
-/* The focus ring of a panel follows the card's corners. */
-#rates .tab-panel { border-radius: var(--radius-2); }
-#rates .tab-panel:focus-visible { outline-offset: 6px; }
-
-.prc-rates__inner { container: published-rates / inline-size; }
-
-/* A keyboard-focused offer panel can fill a phone screen. Give its outline
-   the same clearance as the in-page primary while the reader is inside it. */
-@media (max-width: 47.99em) {
-  body:has(.prc-rates .tab-panel:focus-visible) .bottom-bar {
-    visibility: hidden;
+@container prc-card (min-width: 68rem) {
+  .prc-rates .prc-card[data-rows="3"]:not(#rates-partners) tbody { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prc-rates .prc-card[data-rows="3"]:not(#rates-partners) .price-table__table tbody > tr {
+    display: flex;
+    padding-inline-end: var(--grid-gap);
   }
+  .prc-rates .prc-card[data-rows="3"]:not(#rates-partners) .price-table__table tbody > tr + tr {
+    padding-inline-start: var(--grid-gap);
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .prc-rates .prc-card[data-rows="3"] .price-table__price .price { font-size: clamp(2rem, 3.4cqi, 2.625rem); }
 }
 
 /* --------------------------------------------------------------------------
@@ -374,7 +433,6 @@
 }
 
 .prc-est__nav { margin-top: 24px; }
-.prc-est__switch { margin-top: 20px; }
 
 .prc-est__quote {
   padding: clamp(26px, 3.4vw, 44px);

@@ -1,3 +1,5 @@
+// /training/ keeps its URL (printed and linked from outside) as the one page with both team offers;
+// /services/ai-training/ and /services/hackathons/ are the pages for each, linked from the rates.
 // /training/ in the clean design: a dark hero beside the Domopalooza hall with the three tier pills,
 // the rates on paper, what a session includes on cream, the hackathon offer, then the session
 // photos (Tokyo arch + Claude Code card) on evergreen. Copy follows COPY-V4 (plain words). Facts,
@@ -85,6 +87,7 @@ function rates(ctx) {
       <div class="trn-rates__head">
         <h2 class="h2" id="rates-title">${c.title}</h2>
         <p class="lede">${c.lede}</p>
+        <p class="trn-rates__more">Each has its own page: <a href="${ctx.data.serviceBySlug('ai-training').url}">AI training</a> and <a href="${ctx.data.serviceBySlug('hackathons').url}">hackathon hosting</a>.</p>
         <div class="trn-rates__terms">
           <h3 class="trn-rates__terms-title">${c.termsTitle}</h3>
           ${notes(terms)}

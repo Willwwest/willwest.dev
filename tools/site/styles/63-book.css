@@ -1,6 +1,7 @@
-/* Book (clean design): the letter opens as a dark hero under the transparent header, with an
+/* Book (clean design): a dark hero under the transparent header (the h1 and the deck), with an
    arch photo of Will at work and his headshot in a circle; then the project note on a white
-   card on paper, with "What happens next" beside it. Classes are bk-hero/bk-body scoped: the
+   card on paper, with "What happens next" beside it, and the sent panel (copy fallback) under
+   the form once the draft has been opened. Classes are bk-hero/bk-body scoped: the
    bricks drawing (src/figs/bricks.mjs) owns other bk-* names. */
 
 /* --------------------------------------------------------------------------
@@ -23,13 +24,9 @@
   padding-top: clamp(20px, 4vw, 56px);
 }
 
-.bk-hero .bk-salutation {
-  color: var(--brass);
-}
-
 .bk-hero .bk-title {
   max-width: 12ch;
-  margin-top: 18px;
+  margin-top: 0;
   font-size: clamp(44px, 6.2vw, 86px);
   line-height: 1.02;
 }
@@ -40,7 +37,6 @@
   color: var(--on-dark);
 }
 
-.bk-hero .bk-signoff,
 .bk-opening > .btn {
   margin-top: 30px;
 }
@@ -252,6 +248,105 @@
 }
 
 .bk-body .bk-error { margin-top: 16px; }
+
+/* The sent panel: after "Email this to Will". The draft should be open in the email app; for
+   webmail or a computer with no email app, the message to copy and the address to paste it to. */
+.bk-sent {
+  margin-top: clamp(28px, 3.4vw, 40px);
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: var(--radius-2);
+  background: var(--cream);
+  outline: none;
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+.bk-sent[hidden] {
+  display: none;
+}
+
+.bk-sent:focus-visible {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--signal);
+}
+
+.bk-sent__title {
+  margin: 0;
+}
+
+.bk-sent__send,
+.bk-sent__alt {
+  max-width: 56ch;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.bk-sent__alt {
+  margin-top: 6px;
+}
+
+.bk-sent__address {
+  font-family: var(--font-mono);
+  font-size: .95em;
+  font-weight: 500;
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.bk-body .bk-sent__text {
+  display: block;
+  width: 100%;
+  min-height: 11rem;
+  margin-top: 20px;
+  background: var(--white);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  resize: vertical;
+}
+
+.bk-sent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 20px;
+}
+
+.bk-sent__quiet {
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  color: var(--signal);
+  font: 600 .875rem/1.3 var(--font-body);
+  cursor: pointer;
+}
+
+.bk-sent__quiet:hover {
+  color: var(--signal-hi);
+}
+
+.bk-sent__status {
+  min-height: 1.6em;
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.bk-sent__status:empty {
+  min-height: 0;
+  margin-top: 0;
+}
+
+@media (max-width: 47.99em) {
+  .bk-sent__actions .btn {
+    width: 100%;
+  }
+}
 
 .bk-margin {
   padding: clamp(26px, 3vw, 36px);

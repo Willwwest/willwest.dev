@@ -18,10 +18,11 @@ const warn = (m) => warns.push(m);
 const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
 const arr = (v, lo, hi) => Array.isArray(v) && v.length >= lo && v.length <= hi;
 
-const SLUGS = ['websites', 'forward-deployed-engineering', 'agentic-workflows', 'saas-replacement', 'ai-training', 'hackathons', 'consulting'];
+// The seven services of REDESIGN.md section 1, then apps (the home hero's third pillar, Dec 2026).
+const SLUGS = ['websites', 'forward-deployed-engineering', 'agentic-workflows', 'saas-replacement', 'ai-training', 'hackathons', 'consulting', 'apps'];
 const URLS = SLUGS.map((s) => (s === 'consulting' ? '/consulting/' : `/services/${s}/`));
 // ART-DIRECTION.md 13.4: the figure each service page draws.
-const FIGURES = { websites: 'page-markup', 'forward-deployed-engineering': 'stack', 'agentic-workflows': 'workflow', 'saas-replacement': 'bricks', 'ai-training': 'seats', hackathons: 'judging-sheet', consulting: 'two-weeks' };
+const FIGURES = { websites: 'page-markup', 'forward-deployed-engineering': 'stack', 'agentic-workflows': 'workflow', 'saas-replacement': 'bricks', 'ai-training': 'seats', hackathons: 'judging-sheet', consulting: 'two-weeks', apps: 'photo' };
 
 // ---------- site
 const { site } = D;
@@ -138,7 +139,9 @@ for (const { name, label, options } of estimator.inputs) {
     }
   }
 }
-if (D.pricingPanels.map((p) => p.slug).join() !== [...SLUGS, 'partners'].join()) err('pricing panel order');
+// A service that only sells shared rows (apps) has no panel of its own.
+const PANEL_SLUGS = [...SLUGS.filter((slug) => pricing.some((row) => row.service === slug)), 'partners'];
+if (D.pricingPanels.map((p) => p.slug).join() !== PANEL_SLUGS.join()) err('pricing panel order');
 for (const { slug, label, rows } of D.pricingPanels) {
   if (!isStr(label) || !rows.length || rows.some((r) => r.service !== slug)) err(`pricing panel ${slug}: label/ownership`);
 }
@@ -190,6 +193,12 @@ services.forEach((s, i) => {
   for (const k of ['name', 'short', 'label', 'headline', 'subline', 'summary', 'line']) if (!isStr(s[k])) err(`service ${s.slug}: ${k}`);
   if (s.short.split(/\s+/).length > 2) err(`service ${s.slug}: short label > 2 words`);
   if (!arr(s.forWho, 3, 3)) err(`service ${s.slug}: forWho must be 3`);
+  // A forWho line is a string, or { text, link } where link.label is a phrase of text.
+  else s.forWho.forEach((x, i) => {
+    if (typeof x === 'string') { if (!isStr(x)) err(`service ${s.slug}: forWho[${i}] must have text`); }
+    else if (!isStr(x?.text) || !x.link) err(`service ${s.slug}: forWho[${i}] must be a line or { text, link }`);
+    else serviceLink(x, 'text', `service ${s.slug} forWho[${i}]`);
+  });
   if (!arr(s.highlights, 3, 3) || !s.highlights.every(isStr)) err(`service ${s.slug}: highlights must be 3 (COPY-V2 D2)`);
   if (!arr(s.deliverables, 4, 6)) err(`service ${s.slug}: deliverables 4–6`);
   else s.deliverables.forEach((text, index) => {
@@ -200,6 +209,12 @@ services.forEach((s, i) => {
     if (!isStr(image?.src) || !isStr(image?.alt) || !(image.width > 0 && image.height > 0)) {
       err(`service ${s.slug}: fig.work "${s.fig?.work}" must reference a work item with a sized image with alt text`);
     }
+  }
+  if (s.figure === 'photo' && !D.photos.some((p) => p.key === s.fig?.photo)) err(`service ${s.slug}: fig.photo "${s.fig?.photo}" must be a proof.mjs photo key`);
+  // A page src/pages/services.mjs has no config for carries its own (title, description, related).
+  if (s.page !== undefined) {
+    if (!isStr(s.page?.title) || !isStr(s.page?.description) || s.page.description.length > 155) err(`service ${s.slug}: page { title, description <= 155 chars }`);
+    if (!Array.isArray(s.page?.related) || !s.page.related.every((slug) => SLUGS.includes(slug) && slug !== s.slug)) err(`service ${s.slug}: page.related must list other service slugs`);
   }
   if (!arr(s.steps, 3, 4) || !s.steps.every((x) => isStr(x.title) && isStr(x.body))) err(`service ${s.slug}: steps 3–4`);
   // ART-DIRECTION.md 8.18: max 4 questions per page
@@ -225,9 +240,16 @@ services.forEach((s, i) => {
   if (!Array.isArray(s.proof)) err(`service ${s.slug}: proof`);
   for (const w of s.proof) if (!wslugs.has(w)) err(`service ${s.slug}: proof slug ${w} not in work.mjs`);
   if (!arr(s.pricingKeys, 1, 4)) err(`service ${s.slug}: pricingKeys`);
+  // pricingKeys: each of the service's own rates once, plus any rows it shares from another
+  // service, each named in sharedKeys (apps sells the App MVP that FDE owns).
   const ownKeys = pricing.filter((row) => row.service === s.slug).map((row) => row.key);
+  const shared = s.sharedKeys ?? [];
+  if (!Array.isArray(shared) || shared.some((key) => !s.pricingKeys.includes(key) || ownKeys.includes(key) || !pkeys.has(key) ||
+      pricing.find((row) => row.key === key).service === 'partners')) {
+    err(`service ${s.slug}: sharedKeys must be rows another service owns, listed in pricingKeys`);
+  }
   if (new Set(s.pricingKeys).size !== s.pricingKeys.length ||
-      ownKeys.length !== s.pricingKeys.length || s.pricingKeys.some((key) => !ownKeys.includes(key))) {
+      ownKeys.length + shared.length !== s.pricingKeys.length || s.pricingKeys.some((key) => !ownKeys.includes(key) && !shared.includes(key))) {
     err(`service ${s.slug}: pricingKeys must contain each of its own rates once`);
   }
   // the hero scope plots the entry row's lead time (12.1), so the entry row must have one
@@ -406,7 +428,7 @@ for (const s of services) {
   if (s.how?.lede) body(`service ${s.slug} how.lede`, s.how.lede, { maxWords: 32 });
   if (s.closing?.lede) body(`service ${s.slug} closing.lede`, s.closing.lede, { maxWords: 32 });
   if (s.cost?.line) body(`service ${s.slug} cost.line`, s.cost.line);
-  s.forWho.forEach((x, i) => item(`service ${s.slug} forWho ${i + 1}`, x));
+  s.forWho.forEach((x, i) => item(`service ${s.slug} forWho ${i + 1}`, typeof x === 'string' ? x : x.text));
   s.highlights.forEach((x, i) => item(`service ${s.slug} highlights ${i + 1}`, x));
   s.steps.forEach((x, i) => { if (words(x.title) > 3) err(`step title > 3 words: ${s.slug}: ${x.title}`); body(`service ${s.slug} step ${i + 1}`, x.body); if (words(x.body) > 28) warn(`step body over 28 words: ${s.slug} step ${i + 1}`); });
   // FAQ answers: 2 sentences, or 3 when one quotes a price (A3). A third sentence without a price warns.

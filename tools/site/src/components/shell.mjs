@@ -11,17 +11,34 @@ import { callLabel } from '../data/site.mjs';
 const DEFAULT_NAV = [
   { label: 'Services', href: '/services/' },
   { label: 'Work', href: '/work/' },
-  { label: 'Replace SaaS', href: '/replace/' },
-  { label: 'Partners', href: '/partners/' },
   { label: 'Pricing', href: '/pricing/' },
+  { label: 'Partners', href: '/partners/' },
+  { label: 'About', href: '/about/' },
 ];
 
 // Pages that sit under a nav item without sharing its URL prefix.
 const SECTION_ALIASES = { '/consulting/': '/services/', '/training/': '/services/' };
 
 const navItems = (ctx) => (ctx.site.nav && ctx.site.nav.length ? ctx.site.nav : DEFAULT_NAV);
-const menuItems = (ctx) => [...navItems(ctx), ...(ctx.site.menuExtra || [{ label: 'About', href: '/about/' }])];
+// The menu is the nav plus any extra item (site.menuExtra) the nav does not already list.
+function menuItems(ctx) {
+  const nav = navItems(ctx);
+  const extra = (ctx.site.menuExtra || [{ label: 'About', href: '/about/' }]).filter((x) => !nav.some((n) => n.href === x.href));
+  return [...nav, ...extra];
+}
 const services = (ctx) => ctx.data.services || [];
+// The footer lists the services by the home hook's three pillars (websites, AI workflows, apps),
+// then the team offers; a slug missing from the data is skipped, one not listed here goes last.
+// Numbers follow this order.
+const FOOTER_SERVICE_ORDER = ['websites', 'agentic-workflows', 'apps', 'forward-deployed-engineering', 'saas-replacement', 'consulting', 'ai-training', 'hackathons'];
+function footerServices(ctx) {
+  const all = services(ctx);
+  const rank = (s) => { const i = FOOTER_SERVICE_ORDER.indexOf(s.slug); return i < 0 ? FOOTER_SERVICE_ORDER.length : i; };
+  return all
+    .map((s, i) => [s, i])
+    .sort(([a, i], [b, j]) => rank(a) - rank(b) || i - j)
+    .map(([s], i) => ({ ...s, no: String(i + 1).padStart(2, '0') }));
+}
 const replyNote = (ctx) => ctx.site.replyNote || 'Usually replies same day';
 // The service a page is about (its own URL), so every call link on it carries the topic the
 // hero and the closing letter already pass (?topic=websites); null elsewhere.
@@ -125,7 +142,7 @@ export function header(ctx) {
 }
 
 // Mobile menu: a full-screen evergreen sheet under the masthead titled "Contents": the nav
-// items and About as ruled serif rows, then the call button, the email and the folio line.
+// items (About among them) as ruled serif rows, then the call button, the email and the folio line.
 export function mobileMenu(ctx) {
   const book = pageBook(ctx);
   const email = ctx.site.email;
@@ -188,7 +205,7 @@ const COMPANY = [
   { label: 'Pricing', href: '/pricing/' },
 ];
 
-// Footer (8.10): wordmark and tagline; Services (numbered 01 to 07, rule 6), Company and Start
+// Footer (8.10): wordmark and tagline; Services (by pillar, numbered 01 on in that order), Company and Start
 // columns; the base row with the legal line and the social links. No colophon.
 export function footer(ctx) {
   const site = ctx.site;
@@ -201,7 +218,7 @@ export function footer(ctx) {
           ${items}
         </ul>
       </div>`;
-  const serviceLinks = services(ctx).map((s) => link({ label: s.name, href: s.url, no: s.no }));
+  const serviceLinks = footerServices(ctx).map((s) => link({ label: s.name, href: s.url, no: s.no }));
   const start = [
     // The footer's own call link: while it is on screen the phone bar steps aside (one call action at a time).
     link({ label: callLabel(), href: pageBook(ctx), yield: true }),

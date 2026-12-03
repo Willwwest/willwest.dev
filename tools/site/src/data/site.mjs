@@ -14,8 +14,8 @@ export const site = {
   // The folio strip (ART-DIRECTION.md 8.9): client/folio.js formats the visitor's current time in
   // this zone. Arizona keeps MST all year (no daylight saving), so the zone label never changes.
   clock: { timeZone: 'America/Phoenix', zone: 'MST' },
-  // The masthead's mono note beside the wordmark, from 80em (8.10).
-  mastNote: 'Applied AI',
+  // The masthead's note beside the wordmark, from 80em (8.10): the three things the home hook sells.
+  mastNote: 'Websites, apps & AI',
   social: {
     linkedin: 'https://www.linkedin.com/in/westwill',
     github: 'https://github.com/Willwwest',
@@ -24,17 +24,19 @@ export const site = {
     youtube: 'https://www.youtube.com/watch?v=7HvOlSnfubQ',
     spotify: 'https://open.spotify.com/episode/3UsIQgwNsOesVHUtFTl23L',
   },
-  // Header order from REDESIGN.md section 6. The call button after it is not a nav item: its
+  // Header order (cleanup, Dec 2026). Replace SaaS left the main nav: it stays reachable from the
+  // services hub, the home page and the footer. The call button after it is not a nav item: its
   // label comes from callLabel() and its href from bookHref().
   nav: [
     { label: 'Services', href: '/services/' },
     { label: 'Work', href: '/work/' },
-    { label: 'Replace SaaS', href: '/replace/' },
-    { label: 'Partners', href: '/partners/' },
     { label: 'Pricing', href: '/pricing/' },
+    { label: 'Partners', href: '/partners/' },
+    { label: 'About', href: '/about/' },
   ],
-  // The mobile menu lists the nav, then About (COPY-V2 B1); the footer's Company column is
-  // Work, Replace SaaS, Partners, About, Pricing (ART-DIRECTION.md 8.10).
+  // The mobile menu lists the nav plus any of these it does not already hold (About is in the
+  // nav now, so nothing is added); the footer's Company column is Work, Replace SaaS, Partners,
+  // About, Pricing (ART-DIRECTION.md 8.10).
   menuExtra: [{ label: 'About', href: '/about/' }],
   footerTagline: 'Websites, AI workflows and apps. Based in Phoenix, on site when the work needs it.',
   replyNote: 'Usually replies same day',

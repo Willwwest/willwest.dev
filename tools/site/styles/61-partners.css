@@ -4,11 +4,12 @@
    A dark hero runs under the header (.hero-under on .section--ground): the
    headline with its brass accent word, the lede, the primary pill and the
    small print (the referral-fee disclosure sits beside the call); on a
-   partner page a raised card beside it lists the services where the partner
-   comes up. Then paper and cream bands: "Why go through me" (italic promise
-   numerals), the partner's own sections (rows with brass markers in two
-   columns, numbered steps, a serif statement, short rows), the facts line,
-   the other partners and the closing letter.
+   partner page a raised card beside it, top-aligned with the H1, holds the
+   partner's facts ("at a glance") and the services where it comes up. Then
+   paper and cream bands: "Why go through me" (italic promise numerals), the
+   partner's own sections (rows with brass markers in two columns, numbered
+   steps, a serif statement, short rows), the other partners (cards with a
+   dark head: name and place, no monogram) and the closing letter.
    ========================================================================== */
 
 /* --- hero ---------------------------------------------------------------- */
@@ -75,7 +76,12 @@
   color: var(--on-dark-2);
 }
 
-/* The raised card: services where this partner comes up. */
+/* Partner pages: the card starts level with the H1, so the right column is never empty on top. */
+.ptn-hero--partner .ptn-hero__grid {
+  align-items: start;
+}
+
+/* The raised card: the partner at a glance, then the services where it comes up. */
 .ptn-hero__card {
   padding: clamp(26px, 3vw, 40px);
   border: 1px solid var(--hair-dark);
@@ -85,13 +91,62 @@
 }
 
 .ptn-hero__card-title {
-  margin: 0 0 22px;
+  margin: 0 0 18px;
   font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 440;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem);
+  font-weight: 420;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
   color: var(--ink-1);
+}
+
+.ptn-hero__card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 30px clamp(28px, 4vw, 48px);
+}
+
+/* The facts, one per row with a brass marker; the domain (plain text) in mono. */
+.ptn-glance {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.ptn-glance__item {
+  position: relative;
+  padding: 13px 0 13px 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--on-dark);
+}
+
+.ptn-glance__item::before {
+  content: "";
+  position: absolute;
+  top: calc(13px + .75em - 3px);
+  left: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+.ptn-glance__item--domain {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--on-dark-2);
+}
+
+.ptn-hero__card-sub {
+  margin: 0 0 6px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--on-dark-2);
 }
 
 .ptn-hero__card .idx {
@@ -139,8 +194,15 @@
     padding-bottom: .6em;
   }
 
-  .ptn-hero--solo .ptn-hero__grid {
-    grid-template-columns: minmax(0, 1fr);
+  .ptn-hero--partner .ptn-hero__card {
+    margin-top: .4em;
+  }
+}
+
+/* Tablets, where the card runs under the hero copy: the facts and the services side by side. */
+@media (min-width: 40em) and (max-width: 55.99em) {
+  .ptn-hero__card-grid:has(.ptn-hero__card-services) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -168,7 +230,6 @@
 
   .ptn-sec__head { grid-column: 1 / 6; }
   .ptn-sec__body { grid-column: 6 / 13; }
-  .ptn-sec__foot { grid-column: 1 / 13; }
 
   /* The list runs the full width under its heading, in two columns. */
   .ptn-sec--list .ptn-sec__head,
@@ -309,29 +370,6 @@
   }
 }
 
-/* The facts line: small factual labels, plain text (the partner's domain is never a link). */
-.ptn-sec__foot {
-  margin-top: clamp(8px, 2vw, 24px);
-}
-
-.ptn-facts {
-  padding-top: 22px;
-  border-top: 1px solid var(--line-2);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  line-height: 1.8;
-  color: var(--ink-3);
-}
-
-/* Each item keeps its trailing dot, so a wrapped line never starts with one. */
-.ptn-facts__item {
-  white-space: nowrap;
-}
-
-@media (max-width: 29.99em) {
-  .ptn-facts__item { white-space: normal; }
-}
-
 /* --- the partner cards ------------------------------------------------- */
 .ptn-bench .nameplate {
   background: var(--paper);
@@ -341,50 +379,81 @@
   background: var(--white);
 }
 
-/* A monogram circle heads each card, as on the prototype's partner cards. Decorative: the
-   alt text after the slash is empty, so screen readers hear only the name below it. */
-.ptn-bench .nameplate::before {
-  display: grid;
-  place-items: center;
-  width: 60px;
-  height: 60px;
-  margin-bottom: 26px;
-  border-radius: 50%;
-  background: var(--ground);
-  color: var(--brass-hi);
-  font: italic 400 28px/1 var(--font-display);
+/* The card: a dark head with the name in cream and the place, then the line, the remaining
+   facts and the link on the light body. No monogram, no logo. */
+.ptn-card.nameplate {
+  overflow: hidden;
+  padding: 0;
 }
 
-.ptn-bench .nameplate[data-partner="blue-finch"]::before { content: "B"; content: "B" / ""; }
-.ptn-bench .nameplate[data-partner="go-ai"]::before { content: "G"; content: "G" / ""; }
-.ptn-bench .nameplate[data-partner="clearsquare"]::before { content: "C"; content: "C" / ""; }
+.ptn-card__head {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(150px, 14vw, 200px);
+  padding: clamp(26px, 3vw, 38px) clamp(24px, 3vw, 38px) clamp(22px, 2.4vw, 30px);
+  background:
+    radial-gradient(70% 90% at 90% 0%, rgba(215, 180, 122, .16), transparent 62%),
+    radial-gradient(120% 120% at 0% 100%, var(--night-lit), var(--night) 72%);
+}
 
-/* The location under the line: a small factual label. */
-.nameplate__place {
-  margin: -8px 0 22px;
+.ptn-card .ptn-card__name {
+  margin: 0;
+  font-size: clamp(34px, 1.6rem + 1.2vw, 46px);
+  line-height: 1.02;
+  color: var(--cream);
+}
+
+.ptn-card__place {
+  margin-top: 10px;
   font-family: var(--font-mono);
   font-size: var(--text-mono);
+  line-height: 1.5;
+  color: var(--brass-hi);
+}
+
+.ptn-card__body {
+  padding: clamp(24px, 3vw, 36px) clamp(24px, 3vw, 38px) clamp(22px, 2.6vw, 32px);
+}
+
+.ptn-card .ptn-card__line {
+  margin-bottom: 18px;
+  font-size: var(--text-base);
+  color: var(--ink-2);
+}
+
+.ptn-card__facts {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.ptn-card__facts li {
+  position: relative;
+  padding: 7px 0 7px 18px;
+  font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--ink-3);
 }
 
-/* The hub's cards carry the page: taller, with the name larger. */
-.ptn-bench--hub .nameplate {
-  padding: clamp(28px, 3vw, 44px);
+.ptn-card__facts li::before {
+  content: "";
+  position: absolute;
+  top: calc(7px + .75em - 3px);
+  left: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
 }
 
-.ptn-bench--hub .nameplate__name {
-  font-size: clamp(30px, 1.6rem + .8vw, 40px);
+/* The hub's cards carry the page: a taller head, the name larger. */
+.ptn-bench--hub .ptn-card__head {
+  min-height: clamp(170px, 16vw, 230px);
 }
 
-.ptn-bench--hub .nameplate__line {
-  font-size: var(--text-base);
-}
-
-@media (min-width: 64em) {
-  .ptn-bench--hub .nameplate {
-    min-height: 25rem;
-  }
+.ptn-bench--hub .ptn-card .ptn-card__name {
+  font-size: clamp(38px, 1.8rem + 1.4vw, 54px);
 }
 
 .ptn-bench__head {
@@ -400,29 +469,15 @@
   margin: 0;
 }
 
-/* Tablets: the hub's three cards stack, so each runs as a row (name left, line and link right). */
+/* Tablets: the hub's three cards stack, so each runs as a row (dark head left, text right). */
 @media (min-width: 48em) and (max-width: 63.99em) {
-  .ptn-bench--hub .nameplate {
+  .ptn-bench--hub .ptn-card.nameplate {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-rows: auto 1fr;
-    column-gap: 32px;
-    align-items: start;
   }
 
-  .ptn-bench--hub .nameplate::before {
-    grid-column: 1;
-    margin-bottom: 18px;
-  }
-
-  .ptn-bench--hub .nameplate__name {
-    grid-column: 1;
-    margin: 0;
-  }
-
-  .ptn-bench--hub .nameplate__text {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .ptn-bench--hub .ptn-card__head {
+    min-height: 0;
   }
 }
 

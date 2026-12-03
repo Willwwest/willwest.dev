@@ -1,17 +1,21 @@
-// The seven services, in REDESIGN.md section 1 order. Every word follows COPY-V2.md (binding from
+// The eight services: the seven of REDESIGN.md section 1, in that order, then apps (Dec 2026). Every word follows COPY-V2.md (binding from
 // Week 3): section D2 for `line` and `highlights`, E1–E7 for the page copy. Lengths (COPY-V2 A3):
 // H1 <= 10 words, ledes <= 2 sentences and 32 words, index lines <= 16 words, list items <= 12 words.
 // Each service names its own offers. The template reads their rates from pricing.mjs.
 // proof lists work.mjs slugs; empty means no real case exists yet (the page says so plainly).
 //
 // Fields servicePage() reads (src/components/service-page.mjs, ART-DIRECTION.md 13.3):
-//   no          '01'…'07', the service's number everywhere (hero scope, index, breadcrumb, footer; rule 6)
+//   no          '01'…'08', the service's number everywhere (hero scope, index, breadcrumb, footer; rule 6)
 //   figure      which hero figure to draw (13.4): 'page-markup' | 'stack' | 'workflow' | 'bricks' |
-//               'seats' | 'judging-sheet' | 'two-weeks'; its words are in `fig`
+//               'seats' | 'judging-sheet' | 'two-weeks' | 'photo' (fig.photo: a proof.mjs photo key,
+//               drawn in an arch); its words are in `fig`
 //   label       the breadcrumb and hero label (E0: the full name; consulting differs)
 //   headline    hero H1 · subline: hero deck · line: the index line (D2) · highlights: three D2 items
 //   startWith   the spec block's "Start with" when it differs from the entry offer's name (E4)
 //   specThen    a recurring pricing key shown as "then $…/mo" under the timeline (none set today)
+//   sharedKeys  pricingKeys this service sells but another service owns (apps: the App MVP)
+//   forWho      three lines; a line may be { text, link } where a phrase links to another page
+//   page        { title, description, related } for a page src/pages/services.mjs has no config for
 //   who / forWho · get / deliverables · how / steps · proofBlock · cost · faq · partner · closing
 //   partner     { title, slugs, pitch: { slug: line } }: the related section's partner cards; a
 //               pitch is that card's one cross-sell line (v2.1 referral addendum)
@@ -22,9 +26,16 @@
 // summary: kept for the page stubs and older readers; it is the "What you get" intro.
 import { tiers } from './training.mjs';
 import { bookHref, callLabel } from './site.mjs';
+import { priceFor, timelineInWords, UNIT_WORDS } from './pricing.mjs';
 
 const EMAIL = { label: 'Email quotes@willwest.dev', href: 'mailto:quotes@willwest.dev' };
 const PROBLEM = 'To whoever owns the problem,';
+
+// The App MVP's length and starting rate in prose ('two to four weeks', '$500 a week'), read from
+// its pricing row so the apps page can never drift from pricing.mjs.
+const mvpRow = priceFor('app-mvp');
+const mvpWeeks = timelineInWords(mvpRow.timeline);
+const mvpRate = `$${mvpRow.price.min.toLocaleString('en-US')}${UNIT_WORDS[mvpRow.price.unit]}`;
 
 // Read delivery eligibility from the same tier formats as the training rate table.
 const trainingVenues = [
@@ -245,7 +256,7 @@ export const services = [
     pricingKeys: ['workflow-audit'],
     cost: {
       line: 'Larger workflows are scoped as an App MVP.',
-      link: { label: 'App MVP', href: '/services/forward-deployed-engineering/#price-app-mvp' },
+      link: { label: 'App MVP', href: '/services/apps/#price-app-mvp' },
     },
     faq: [
       { q: 'Which work suits an agent?', a: 'Classification, extraction, routing and retrieval make up most of the volume. They run below frontier capability, which is why local models keep taking more of them.' },
@@ -450,7 +461,7 @@ export const services = [
     faq: [
       { q: 'Do people need to code?', a: 'No. Mixed teams pair builders with the people closest to the problem.' },
       { q: 'What do we keep?', a: 'The working prototypes your teams build, and a ranked shortlist of what to fund next.' },
-      { q: 'What happens to the winning idea?', a: 'It can become an App MVP over two to four weeks. I scope that work in writing.', link: { label: 'App MVP', href: '/services/forward-deployed-engineering/#price-app-mvp' } },
+      { q: 'What happens to the winning idea?', a: 'It can become an App MVP over two to four weeks. I scope that work in writing.', link: { label: 'App MVP', href: '/services/apps/#price-app-mvp' } },
     ],
     partner: null,
     closing: {
@@ -545,7 +556,7 @@ export const services = [
       { q: 'What should we bring?', a: 'A workflow someone on your team owns, such as an analyst checking reports for errors or an ops team classifying and routing records.' },
       { q: 'Who joins the first session?', a: 'The workflow owner and the people responsible for your data and security. They know what blocked earlier attempts.' },
       { q: 'Do we have to build with you?', a: 'No, the plan is yours. If you do build with me, the first builds in it come with fixed quotes.' },
-      { q: 'How long does an App MVP take?', a: 'An App MVP takes two to four weeks, with the scope agreed in writing before work starts.', link: { label: 'App MVP', href: '/services/forward-deployed-engineering/#price-app-mvp' } },
+      { q: 'How long does an App MVP take?', a: 'An App MVP takes two to four weeks, with the scope agreed in writing before work starts.', link: { label: 'App MVP', href: '/services/apps/#price-app-mvp' } },
     ],
     partner: { title: 'A bigger team', slugs: ['clearsquare'], pitch: { clearsquare: 'Need more hands? A full data team through ClearSquare.' } },
     closing: {
@@ -561,6 +572,81 @@ export const services = [
       caption: 'The order of the two weeks is fixed; how long each phase takes depends on how many people we interview.',
     },
     cta: { label: 'Start a strategy sprint', href: bookHref('consulting') },
+  },
+  {
+    // The home hero's third pillar ("Internal and external apps"). It sells the App MVP and,
+    // after launch, Product Partner: both rows stay owned by forward-deployed-engineering in
+    // pricing.mjs (the /pricing/ estimator reads them from that panel), so they are listed here
+    // as shared rows (`sharedKeys`). Every fact below is already on the site: the App MVP row,
+    // the Day-1 checkpoint, the /pricing/ answers, work.mjs and the Domo career entry.
+    slug: 'apps',
+    no: '08',
+    figure: 'photo',
+    name: 'Internal and external apps',
+    short: 'Apps',
+    label: 'Internal and external apps',
+    url: '/services/apps/',
+    headline: 'I build the apps your staff and customers use.',
+    subline:
+      `Internal tools for your team and apps your customers use. The first version goes live in ${mvpWeeks}, billed by the week.`,
+    line: `Tools for your staff and apps for your customers, live in ${mvpWeeks}.`,
+    highlights: ['Internal tools that replace spreadsheets and retyping', 'Customer apps for ordering or booking', 'Billed by the week, handed to your team'],
+    summary: 'A first version of your app that goes live, built where your data already lives.',
+    who: { title: 'Who I build apps for' },
+    forWho: [
+      'Staff who retype the same data between spreadsheets and systems',
+      'Customers who should be able to order or book without calling',
+      { text: 'Teams paying per seat for a tool they could own instead', link: { label: 'paying per seat', href: '/services/saas-replacement/' } },
+    ],
+    get: { title: 'What the first version includes', intro: 'A first version of your app that goes live, built where your data already lives.' },
+    deliverables: [
+      'A first version your staff or customers can use',
+      'Built inside your own systems, on your own data',
+      'Through your security review, if you have one',
+      'Handed to the people who will run it',
+    ],
+    how: { title: 'How an app gets built', lede: `The first version goes live in ${mvpWeeks}.` },
+    steps: [
+      { title: 'Scope', body: 'Tell me the job, where its data lives and who will use the app. The quote comes back in writing.' },
+      { title: 'Prototype', body: 'A prototype your team can click through takes an afternoon, on your real data.' },
+      { title: 'Build', body: 'I build it week by week until the first version is live.' },
+      { title: 'Hand over', body: 'I hand the build to the people who will run it.' },
+    ],
+    proof: ['governed-agents-podcast', 'domopalooza-keynote-build'],
+    proofBlock: {
+      title: "Apps I've built",
+      caption:
+        'In a 39-minute podcast episode with Domo CMO Mark Boothe, I built an HR app live. At Domo I built custom applications and API connectors for enterprise accounts on fixed-timeline contracts.',
+    },
+    pricingKeys: ['app-mvp', 'product-partner'],
+    sharedKeys: ['app-mvp', 'product-partner'],
+    cost: {
+      line: 'Billed by the week from the starting rate. Product Partner covers ongoing work after launch.',
+    },
+    faq: [
+      { q: 'How is an app billed?', a: `By the week, from ${mvpRate}. A first version takes ${mvpWeeks}, with the scope agreed in writing before work starts.` },
+      { q: 'Not sure the idea will work?', a: 'Start with the one-week Idea Sprint: a working prototype on your data, the risks in writing and a fixed quote for the build.', link: { label: 'Idea Sprint', href: '/services/forward-deployed-engineering/#price-idea-sprint' } },
+      { q: 'Can my team take over after launch?', a: 'Yes. If you want ongoing help after that, Product Partner is the monthly option.' },
+      { q: 'Who will I work with?', a: "Me, one person based in Phoenix. You talk to the person who writes the code." },
+    ],
+    partner: { title: 'Card payments', slugs: ['blue-finch'], pitch: { 'blue-finch': 'Taking card payments? 0% processing rate on eligible card sales through BlueFinch.' } },
+    closing: {
+      salutation: PROBLEM,
+      title: 'Describe the app in one line.',
+      lede: 'Who will use it, and what should they be able to do?',
+      secondary: EMAIL,
+    },
+    // The hero photo (proof.mjs `transit`) in an arch, with its own caption.
+    fig: { photo: 'transit', caption: 'Between meetings, Tokyo. Building from the back seat between customer meetings.' },
+    accent: { headline: 'use.', who: 'apps', get: 'includes', how: 'built', proof: 'built', closing: 'line.' },
+    cta: { label: 'Start your app', href: bookHref('apps') },
+    // The page's title, meta description and related services (src/pages/services.mjs reads
+    // PAGES[slug] first, then this). Title gets " — Will West" from the generator.
+    page: {
+      title: 'Apps for your team and customers',
+      description: `Internal tools for your staff and apps for your customers, built by Will West. A first version live in ${mvpWeeks}, from ${mvpRate}.`,
+      related: ['forward-deployed-engineering', 'saas-replacement', 'agentic-workflows'],
+    },
   },
 ];
 

@@ -83,10 +83,9 @@
   background: var(--raise);
 }
 
+/* The Tokyo customer session: Will's face sits low and left of centre, his team behind. */
 .abt-hero__arch img {
-  height: 112%;
-  margin-top: -6%;
-  object-position: 50% 22%;
+  object-position: 50% 40%;
 }
 
 .abt-hero__circle {
@@ -396,7 +395,7 @@
   .abt-hero__grid { grid-template-columns: minmax(0, 1fr); }
   .abt-hero__photo { order: -1; max-width: none; margin-bottom: 30px; padding: 0; }
   .abt-hero__arch { aspect-ratio: 16 / 10.5; border-radius: 180px 180px 22px 22px; }
-  .abt-hero__arch img { height: 112%; margin-top: 0; object-position: 50% 4%; }
+  .abt-hero__arch img { object-position: 50% 52%; }
   .abt-hero__circle { left: auto; right: 14px; bottom: -34px; width: 96px; border-width: 5px; }
   .abt-hero__caption { max-width: 62%; margin: 14px 0 0; font-size: 12.5px; text-align: left; }
   .abt-hero__title { font-size: clamp(38px, 10.4vw, 46px); line-height: 1.02; }
