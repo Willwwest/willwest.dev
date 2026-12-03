@@ -11,7 +11,7 @@
 //   label       the breadcrumb and hero label (E0: the full name; consulting differs)
 //   headline    hero H1 · subline: hero deck · line: the index line (D2) · highlights: three D2 items
 //   startWith   the spec block's "Start with" when it differs from the entry offer's name (E4)
-//   specThen    a monthly pricing key shown as "then $…/mo" under the timeline (E0, websites only)
+//   specThen    a recurring pricing key shown as "then $…/mo" under the timeline (none set today)
 //   who / forWho · get / deliverables · how / steps · proofBlock · cost · faq · partner · closing
 //   partner     { title, slugs, pitch: { slug: line } }: the related section's partner cards; a
 //               pitch is that card's one cross-sell line (v2.1 referral addendum)
@@ -46,10 +46,9 @@ export const services = [
     url: '/services/websites/',
     headline: 'I build your website and keep it running.',
     subline:
-      'A custom site, written to turn visitors into booked calls and live on your domain in two to three weeks. After launch, hosting, updates and edits are billed monthly.',
-    line: 'A custom site in two to three weeks, then hosted and edited on a monthly plan.',
-    highlights: ['Custom design and copy', 'Tested on phone, tablet and desktop', 'Hosting, updates and edits after launch'],
-    specThen: 'managed-site',
+      'A clean, fast site for your business, live on your domain in two to three weeks. Hosting, updates and edits are billed by the year.',
+    line: 'A site live in two to three weeks, hosted and kept up to date.',
+    highlights: ['Tested on phone, tablet and desktop', 'Hosting, updates and edits included', 'Get found on Google and in AI answers'],
     summary: 'I design it, write it and build it, then keep it current after launch.',
     who: { title: 'Who I build sites for' },
     forWho: [
@@ -64,14 +63,14 @@ export const services = [
       'Search basics: titles, sitemap, speed',
       'Booking, quote or order-ahead flows',
       'Launch on your domain',
-      'Monthly plan: hosting, security updates, monitoring and edits on request',
+      'Hosting, security updates and edits on request, billed yearly',
     ],
     how: { title: 'How a site gets built', lede: 'Two to three weeks from the quote to launch.' },
     steps: [
       { title: 'Scope', body: 'Tell me about the business and what the site has to do.' },
       { title: 'Draft', body: 'You review real pages with your own copy on them, early.' },
       { title: 'Launch', body: 'I build it, test it on phone, tablet and desktop, then launch it on your domain.' },
-      { title: 'Run', body: 'After launch I host it, keep it updated and make your edits, on the monthly plan.' },
+      { title: 'Run', body: 'After launch I host it, keep it updated and make your edits, billed by the year.' },
     ],
     proof: ['third-strand-coffee'],
     proofBlock: {
@@ -81,14 +80,14 @@ export const services = [
       caption:
         'I built the Third Strand Coffee Co. preview for a Glendale coffee shop. From November 20 through January 6, holiday bulbs replace the warm globe lights.',
     },
-    pricingKeys: ['launch-site', 'managed-site'],
+    pricingKeys: ['basic-site', 'site-seo'],
     cost: {
-      line: 'Your written quote states the launch price and monthly management separately.',
+      line: 'Start with the basic site, or add the work to get found on Google and in AI answers.',
     },
     faq: [
-      { q: 'How is the site billed?', a: 'You pay once for the launch. After that, hosting, updates and edits are billed monthly.' },
+      { q: 'How is the site billed?', a: 'By the year. The Basic website starts at $100 a year, and Website + SEO/AIO starts at $500 a year.' },
       { q: 'Can you rebuild the site I already have?', a: 'Yes. I keep what works, move the content over and redirect old links so search engines can follow the move.' },
-      { q: 'What does the monthly plan cover?', a: 'Hosting, security updates, uptime monitoring and content edits when you ask for them. One person handles all of it.' },
+      { q: 'What does the yearly price cover?', a: 'Hosting, security updates and content edits when you ask for them. One person handles all of it.' },
     ],
     partner: { title: 'Card payments', slugs: ['blue-finch'], pitch: { 'blue-finch': 'Taking card payments? 0% processing rate on eligible card sales through BlueFinch.' } },
     closing: {
@@ -170,7 +169,7 @@ export const services = [
       headlines: { 'domo-delivery-practice': 'A 67-person delivery practice, built from zero at Domo inside a year' },
       photo: 'keynote',
     },
-    pricingKeys: ['idea-sprint', 'mvp-build', 'product-partner'],
+    pricingKeys: ['idea-sprint', 'app-mvp', 'product-partner'],
     cost: {
       line: 'The Idea Sprint tests the idea on your data before you commit to a build.',
     },
@@ -245,8 +244,8 @@ export const services = [
     },
     pricingKeys: ['workflow-audit'],
     cost: {
-      line: 'Larger workflows are scoped as an MVP build.',
-      link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#price-mvp-build' },
+      line: 'Larger workflows are scoped as an App MVP.',
+      link: { label: 'App MVP', href: '/services/forward-deployed-engineering/#price-app-mvp' },
     },
     faq: [
       { q: 'Which work suits an agent?', a: 'Classification, extraction, routing and retrieval make up most of the volume. They run below frontier capability, which is why local models keep taking more of them.' },
@@ -436,7 +435,7 @@ export const services = [
       { title: 'Frame', body: 'I pick themes with your leaders and set up safe access to real data.' },
       { title: 'Build', body: 'Mixed teams build for one or two days. I unblock, coach and keep time.' },
       { title: 'Demo', body: 'Every team demos to the room, and judges score impact and feasibility.' },
-      { title: 'Fund', body: 'The winning idea can become an MVP build, quoted in writing like any other.' },
+      { title: 'Fund', body: 'The winning idea can become an App MVP, quoted in writing like any other.' },
     ],
     proof: [],
     proofBlock: {
@@ -451,7 +450,7 @@ export const services = [
     faq: [
       { q: 'Do people need to code?', a: 'No. Mixed teams pair builders with the people closest to the problem.' },
       { q: 'What do we keep?', a: 'The working prototypes your teams build, and a ranked shortlist of what to fund next.' },
-      { q: 'What happens to the winning idea?', a: 'It can become an MVP build over two to four weeks. I scope that work in writing.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#price-mvp-build' } },
+      { q: 'What happens to the winning idea?', a: 'It can become an App MVP over two to four weeks. I scope that work in writing.', link: { label: 'App MVP', href: '/services/forward-deployed-engineering/#price-app-mvp' } },
     ],
     partner: null,
     closing: {
@@ -546,7 +545,7 @@ export const services = [
       { q: 'What should we bring?', a: 'A workflow someone on your team owns, such as an analyst checking reports for errors or an ops team classifying and routing records.' },
       { q: 'Who joins the first session?', a: 'The workflow owner and the people responsible for your data and security. They know what blocked earlier attempts.' },
       { q: 'Do we have to build with you?', a: 'No, the plan is yours. If you do build with me, the first builds in it come with fixed quotes.' },
-      { q: 'How long does an MVP build take?', a: 'An MVP build takes two to four weeks, with the scope agreed in writing before work starts.', link: { label: 'MVP build', href: '/services/forward-deployed-engineering/#price-mvp-build' } },
+      { q: 'How long does an App MVP take?', a: 'An App MVP takes two to four weeks, with the scope agreed in writing before work starts.', link: { label: 'App MVP', href: '/services/forward-deployed-engineering/#price-app-mvp' } },
     ],
     partner: { title: 'A bigger team', slugs: ['clearsquare'], pitch: { clearsquare: 'Need more hands? A full data team through ClearSquare.' } },
     closing: {

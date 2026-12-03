@@ -39,20 +39,24 @@ for (const p of pricing) {
   if (pkeys.has(p.key)) err(`pricing duplicate key ${p.key}`);
   pkeys.add(p.key);
   if (!SLUGS.includes(p.service) && p.service !== 'partners') err(`pricing ${p.key}: bad service ${p.service}`);
-  if (!['one-time', 'month', 'quote'].includes(p.price?.unit)) err(`pricing ${p.key}: bad unit`);
+  if (!['one-time', 'month', 'year', 'week', 'quote'].includes(p.price?.unit)) err(`pricing ${p.key}: bad unit`);
   if (!['published', 'proposed', 'referral'].includes(p.status)) err(`pricing ${p.key}: bad status`);
   if (p.price.unit === 'quote') {
     if (p.priceLabel !== 'Quoted on request') err(`pricing ${p.key}: invalid quote label`);
     if (p.price.min !== null || p.price.max !== null) err(`pricing ${p.key}: quote rows carry null min/max`);
   } else {
-    if (!(Number.isFinite(p.price.min) && Number.isFinite(p.price.max) && p.price.min >= 0 && p.price.min < p.price.max)) err(`pricing ${p.key}: min/max`);
-    const want = `$${p.price.min.toLocaleString('en-US')}–$${p.price.max.toLocaleString('en-US')}${p.price.unit === 'month' ? '/mo' : ''}`;
+    // max null: an open-ended "from" price ('$100+/yr').
+    const open = p.price.max === null;
+    if (!(Number.isFinite(p.price.min) && p.price.min > 0 && (open || (Number.isFinite(p.price.max) && p.price.min < p.price.max)))) err(`pricing ${p.key}: min/max`);
+    const suffix = { 'one-time': '', month: '/mo', year: '/yr', week: '/wk' }[p.price.unit];
+    const want = `$${p.price.min.toLocaleString('en-US')}${open ? '+' : `–$${p.price.max?.toLocaleString('en-US')}`}${suffix}`;
     if (p.priceLabel !== want) err(`pricing ${p.key}: priceLabel "${p.priceLabel}" != "${want}"`);
   }
   if (p.service === 'partners' && (p.status !== 'referral' || p.price.unit !== 'quote')) err(`pricing ${p.key}: partner rows are referral + quote`);
   if (!isStr(p.offer) || !isStr(p.timeline) || !arr(p.includes, p.service === 'partners' ? 0 : 1, 6)) err(`pricing ${p.key}: offer/timeline/includes`);
-  // leadDays (ART-DIRECTION.md 12.1): [min, max] days for one-time rows, null for monthly and quote.
-  if (p.price.unit === 'one-time') {
+  // leadDays (ART-DIRECTION.md 12.1): [min, max] days wherever the timeline is a duration
+  // ('2–3 weeks'), null where it is a billing note ('Billed monthly') or the row is quote-only.
+  if (p.price.unit !== 'quote' && !/^billed /i.test(p.timeline)) {
     const ld = p.leadDays;
     if (!(Array.isArray(ld) && ld.length === 2 && ld.every((n) => Number.isFinite(n) && n > 0) && ld[0] <= ld[1] && ld[1] <= 42)) err(`pricing ${p.key}: leadDays must be [min, max] days, 0 < min <= max <= 42`);
     else {
@@ -60,7 +64,7 @@ for (const p of pricing) {
       if (!want) err(`pricing ${p.key}: cannot read a lead time from timeline "${p.timeline}" (teach leadFromTimeline)`);
       else if (want[0] !== ld[0] || want[1] !== ld[1]) err(`pricing ${p.key}: leadDays [${ld}] disagree with timeline "${p.timeline}" ([${want}])`);
     }
-  } else if (p.leadDays !== null) err(`pricing ${p.key}: leadDays must be null on ${p.price.unit} rows`);
+  } else if (p.leadDays !== null) err(`pricing ${p.key}: leadDays must be null on quote rows and billing-note timelines`);
 }
 // The lead time a timeline string states, in days: '2–3 weeks' [14, 21], '1 week' [7, 7],
 // 'Half or full day' [0.5, 1], 'Full day' [1, 1], '1–2 days plus prep' [1, 2] (prep not counted).
@@ -76,12 +80,20 @@ function leadFromTimeline(t) {
   if (s === 'half day') return [0.5, 0.5];
   return null;
 }
-const LEGACY = { 'idea-sprint': [2000, 3000, 'one-time'], 'mvp-build': [15000, 30000, 'one-time'], 'product-partner': [6000, 10000, 'month'] };
-for (const [k, [lo, hi, unit]] of Object.entries(LEGACY)) {
+// Prices Will has published: the two legacy offers (legacy-source:pricing/index.html) and his
+// current website and app prices (laptop-lid wrap, 30 Nov 2026). max null = open-ended "from".
+const PUBLISHED = {
+  'idea-sprint': [2000, 3000, 'one-time'],
+  'product-partner': [6000, 10000, 'month'],
+  'basic-site': [100, null, 'year'],
+  'site-seo': [500, null, 'year'],
+  'app-mvp': [500, null, 'week'],
+};
+for (const [k, [lo, hi, unit]] of Object.entries(PUBLISHED)) {
   const p = pricing.find((r) => r.key === k);
-  if (!p || p.price.min !== lo || p.price.max !== hi || p.price.unit !== unit || p.status !== 'published') err(`pricing ${k}: must match legacy ${lo}–${hi} ${unit} published`);
+  if (!p || p.price.min !== lo || p.price.max !== hi || p.price.unit !== unit || p.status !== 'published') err(`pricing ${k}: must match published ${lo}–${hi ?? 'open'} ${unit}`);
 }
-for (const p of pricing) if (p.status === 'published' && !LEGACY[p.key]) err(`pricing ${p.key}: only the three legacy offers may be 'published'`);
+for (const p of pricing) if (p.status === 'published' && !PUBLISHED[p.key]) err(`pricing ${p.key}: only Will's published offers may be 'published'`);
 if (!arr(guarantees, 2, 4) || !guarantees.every((g) => isStr(g.title) && isStr(g.body))) err('guarantees');
 for (const g of guarantees) {
   if (g.appliesTo && !(Array.isArray(g.appliesTo) && g.appliesTo.every((s) => SLUGS.includes(s)) && isStr(g.scope))) err(`guarantee ${g.title}: appliesTo must list service slugs and carry a scope label`);
@@ -96,14 +108,15 @@ for (const g of guarantees) {
 for (const s of SLUGS) if (!D.guaranteesFor(s).some((g) => /24 hours/.test(g.title))) err(`guarantees: ${s} has no 24-hour quote promise near its price`);
 for (const b of bundles) for (const k of b.includes) if (!pkeys.has(k)) err(`bundle ${b.key}: unknown pricingKey ${k}`);
 const mvpRate = pricing.find((r) => r.key === estimator.pricingKey);
-if (mvpRate?.price.min !== estimator.base || mvpRate?.price.max !== estimator.cap) err('estimator base/cap must equal the MVP build range');
-if (!Number.isSafeInteger(estimator.spread) || estimator.spread <= 0 || estimator.spread > estimator.cap - estimator.base) err('estimator: invalid build spread');
+if (mvpRate?.price.min !== estimator.rate || mvpRate?.price.unit !== estimator.unit || estimator.unit !== 'week') err('estimator rate/unit must equal the App MVP weekly rate');
+if (!Array.isArray(mvpRate?.leadDays) || estimator.minWeeks !== mvpRate.leadDays[0] / 7 || estimator.maxWeeks !== mvpRate.leadDays[1] / 7) err('estimator: week span must equal the App MVP timeline');
+if (!Number.isSafeInteger(estimator.phasePoints) || estimator.phasePoints <= 0) err('estimator: invalid phase threshold');
 if (![estimator.sprintKey, estimator.partnerKey].every((key) => pricing.some((row) => row.key === key && row.service === mvpRate?.service))) err('estimator: recommendation outside the MVP service');
 let previousThreshold = -1;
-for (const { maxAdd, weeks } of estimator.weeks) {
-  if (!(maxAdd > previousThreshold && (Number.isSafeInteger(maxAdd) || maxAdd === Infinity))) err('estimator: week thresholds must increase');
-  if (!Number.isSafeInteger(weeks) || weeks <= 0) err('estimator: invalid week count');
-  previousThreshold = maxAdd;
+for (const { maxPoints, weeks } of estimator.weeks) {
+  if (!(maxPoints > previousThreshold && (Number.isSafeInteger(maxPoints) || maxPoints === Infinity))) err('estimator: week thresholds must increase');
+  if (!Number.isSafeInteger(weeks) || weeks < estimator.minWeeks || weeks > estimator.maxWeeks) err('estimator: week count outside the App MVP timeline');
+  previousThreshold = maxPoints;
 }
 if (previousThreshold !== Infinity) err('estimator: missing final week band');
 const legacyInputs = {
@@ -121,7 +134,7 @@ for (const { name, label, options } of estimator.inputs) {
     if (Object.keys(estimator[name] ?? {}).some((value) => !choices.includes(value))) err(`estimator input ${name}: unselectable price factor`);
     for (const value of choices) {
       const amount = estimator[name]?.[value];
-      if (!Number.isSafeInteger(amount) || amount < 0 || amount > estimator.cap) err(`estimator input ${name}: invalid factor for ${value}`);
+      if (!Number.isSafeInteger(amount) || amount < 0 || amount > estimator.phasePoints) err(`estimator input ${name}: invalid factor for ${value}`);
     }
   }
 }
@@ -208,7 +221,7 @@ services.forEach((s, i) => {
   if (s.partner && !(isStr(s.partner.title) && arr(s.partner.slugs, 1, 3))) err(`service ${s.slug}: partner { title, slugs }`);
   for (const [k, v] of Object.entries(s.partner?.pitch ?? {})) if (!s.partner.slugs.includes(k) || !isStr(v)) err(`service ${s.slug}: partner pitch ${k} must name a listed partner and be a line`);
   if (s.cost?.guarantees) for (const k of s.cost.guarantees) if (!D.guaranteesFor(s.slug).some((g) => g.key === k)) err(`service ${s.slug}: cost.guarantees names "${k}", which does not hold for this service`);
-  if (s.specThen) { const t = pricing.find((p) => p.key === s.specThen); if (!t || t.price.unit !== 'month' || !s.pricingKeys.includes(t.key)) err(`service ${s.slug}: specThen must be one of its own monthly pricing keys`); }
+  if (s.specThen) { const t = pricing.find((p) => p.key === s.specThen); if (!t || !['month', 'year'].includes(t.price.unit) || !s.pricingKeys.includes(t.key)) err(`service ${s.slug}: specThen must be one of its own recurring pricing keys`); }
   if (!Array.isArray(s.proof)) err(`service ${s.slug}: proof`);
   for (const w of s.proof) if (!wslugs.has(w)) err(`service ${s.slug}: proof slug ${w} not in work.mjs`);
   if (!arr(s.pricingKeys, 1, 4)) err(`service ${s.slug}: pricingKeys`);
@@ -429,9 +442,10 @@ for (const [where, s] of strings) {
 const allowedPrices = new Set();
 for (const { price, priceLabel } of pricing) {
   if (price.unit === 'quote') continue;
-  const unit = price.unit === 'month' ? '/mo' : '';
+  const unit = { 'one-time': '', month: '/mo', year: '/yr', week: '/wk' }[price.unit];
   allowedPrices.add(priceLabel);
   for (const amount of [price.min, price.max]) {
+    if (amount == null) continue;
     allowedPrices.add(`$${amount.toLocaleString('en-US')}${unit}`);
   }
 }
@@ -443,7 +457,7 @@ const billing = /\s*\/[a-z]+|\s+per\s+[a-z]+|\s+a\s+(?:month|year|day|week|seat|
 const currency = new RegExp(`[-−]?${amount}(?:${rangeEnd})?(?:${billing})?`, 'gi');
 for (const [where, s] of strings.filter(([w]) => /^(services|partners|tiers|hackathon|saasPlaybooks)/.test(w))) {
   for (const [match] of s.matchAll(currency)) {
-    const label = match.replace(/ (?:a|per) month$/, '/mo');
+    const label = match.replace(/ (?:a|per) month$/, '/mo').replace(/ (?:a|per) year$/, '/yr').replace(/ (?:a|per) week$/, '/wk');
     if (!allowedPrices.has(label)) err(`price not from pricing.mjs in ${where}: ${match}`);
   }
 }

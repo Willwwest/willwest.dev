@@ -1,8 +1,9 @@
 // Home (clean design, Dec 2026; ported from the approved prototype v3/clean, copy COPY-V4).
 //
 //   1 Cover #top           dark hero under the transparent header: H1 with its accent word, the
-//                          offer, the arch portrait + circle headshot, the proof line, and the
-//                          service lead-time chart (src/figs/scope.mjs links + a decorative scale)
+//                          offer, the three pillars (websites, AI workflows, apps, each with its
+//                          starting price), the arch portrait + circle headshot, the proof line,
+//                          and the service lead-time chart (src/figs/scope.mjs links + a scale)
 //   - Marquee              client names in italic serif (decorative echo of the credits)
 //   2 Credits              one centred logo wall on a cream card (ruling C1: no industry heads)
 //   3 Services #services   terms beside the price menu (#prices)
@@ -24,12 +25,20 @@ import { scopeFigure } from '../figs/scope.mjs';
 import { bricksFigure } from '../figs/bricks.mjs';
 import { seatsFigure } from '../figs/seats.mjs';
 import { record, ledger, ruler as rulerData, printout as fixLog, career } from '../data/proof.mjs';
+import { priceFor, fromLabel } from '../data/pricing.mjs';
 
 // --- copy (COPY-V2 C) ------------------------------------------------------------------------
 
 const COPY = {
-  h1: accent('I build AI where your data already lives.', 'lives.'),
-  deck: "Custom AI tools and apps that work inside the systems you already use. They go through your security review, and your team runs them when I'm done. Most projects go live in one to four weeks.",
+  h1: accent('I build what your business runs on.', 'runs on.'),
+  deck: 'Websites that bring in customers, AI that takes repeat work off your team, and apps for your staff or your customers. Fixed quotes, and you talk to the person who builds it.',
+  // The three pillars under the offer: a service page and the pricing.mjs row whose starting
+  // price it shows (Will, 3 Dec 2026). Names are the hook's words; the pages keep their names.
+  pillars: [
+    { name: 'Impactful websites', href: '/services/websites/', price: 'basic-site' },
+    { name: 'Agentic workflow optimization', href: '/services/agentic-workflows/', price: 'workflow-audit' },
+    { name: 'Internal and external apps', href: '/services/forward-deployed-engineering/', price: 'app-mvp' },
+  ],
   scopeCaption: 'How long the first project takes, by service: half a day to six weeks. Brackets mark services often bought together.',
   credits: accent("Who I've built for", 'built'),
   services: {
@@ -89,6 +98,17 @@ function inject(markup, needle, replacement) {
   return html`${raw(s.replace(needle, String(replacement)))}`;
 }
 
+// Three links under the offer, each a serif name with its starting price ('from $100/yr').
+// Prices come from pricing.mjs rows; nothing is typed here.
+function pillars() {
+  return html`<ul class="cover__pillars" role="list" aria-label="What I build">
+        ${COPY.pillars.map((p) => {
+          const [word, ...rest] = fromLabel(priceFor(p.price).price).split(' ');
+          return html`<li><a class="pillar" href="${p.href}"><span class="pillar__name">${p.name}</span> <span class="pillar__price">${word} <span class="pillar__figure">${rest.join(' ')}</span></span></a></li>`;
+        })}
+      </ul>`;
+}
+
 function cover(ctx) {
   const d = ctx.data;
   const [a, b] = d.headlineStats || [];
@@ -104,6 +124,7 @@ function cover(ctx) {
         ${button({ label: d.callLabel('a 20-minute call'), href: ctx.bookHref(), variant: 'primary', className: 'cover__cta', attrs: { 'data-bottom-bar-yield': true } })}
         ${linkArrow({ label: 'See prices', href: '/pricing/', attrs: { 'data-bottom-bar-yield': true } })}
       </div>
+      ${pillars()}
       ${signoff(ctx, { lead: ctx.site.name, line: null, className: 'cover__signoff' })}
     </div>
     <figure class="cover__photo">
@@ -346,9 +367,9 @@ function letter(ctx) {
 
 export default {
   path: '/',
-  title: 'Will West — Applied AI & forward deployed engineering',
+  title: 'Will West — Websites, AI workflows and apps',
   description:
-    'Will West builds AI agents and custom apps inside your systems and hands them to your team: 200+ AI apps live at 100+ enterprises.',
+    'Websites, AI workflows and apps for your staff or your customers, from Will West, with fixed quotes. 200+ AI apps live at 100+ enterprises.',
   bodyClass: 'page-home',
   render(ctx) {
     return html`${cover(ctx)}

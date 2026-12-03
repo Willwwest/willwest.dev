@@ -76,12 +76,11 @@ function slugId(prefix, text) {
 }
 
 // A price range is never broken (5.4, 8.7: .price is nowrap, and Chrome still breaks at a <wbr>
-// inside nowrap, so there is none); a trailing '/mo' is set as a quieter mono unit.
+// inside nowrap, so there is none); a trailing '/mo', '/yr' or '/wk' is set as a quieter mono unit.
 function priceMarkup(label) {
   const text = String(label);
-  const mo = /\/mo$/.test(text);
-  const core = mo ? text.slice(0, -3) : text;
-  return html`${core}${mo ? html`<span class="price__unit">/mo</span>` : null}`;
+  const m = /^(.*?)(\/(?:mo|yr|wk))$/.exec(text);
+  return m ? html`${m[1]}<span class="price__unit">${m[2]}</span>` : html`${text}`;
 }
 
 /**
@@ -172,7 +171,7 @@ export function metaParts(parts) {
 
 /**
  * The entry price for one service, read from its FIRST pricingKey only (never another service's
- * offer, never the lowest across keys): 'From $4,000', 'From $300/mo', or 'Quoted' for a
+ * offer, never the lowest across keys): 'From $2,000', 'From $100/yr', or 'Quoted' for a
  * quote-only row. Null when the service has no priced row. The rule lives in data/index.mjs
  * fromPrice() (also ctx.data.fromPrice), so every page agrees.
  */
@@ -371,7 +370,7 @@ export function priceCards(rows, { level = 3, className = null, showKickers = tr
   function kicker(row) {
     // Each training tier already names its group size. None requires another tier.
     if (row.service === 'ai-training') return null;
-    if (row.key === 'managed-site') return 'After launch';
+    if (row.key === 'site-seo') return 'To get found';
     if (row.key === 'product-partner') return 'Ongoing after launch';
     if (row === entry) return 'Start here';
     return 'Next';
@@ -428,7 +427,7 @@ export function relatedServices(services, { level = 3, className = null, showPri
 
 // --- serviceIndex (8.4) ----------------------------------------------------------------------
 
-// 'From $4,000' -> ['from', '$4,000'] for the index's mono word + serif figure; 'Quoted' stays whole.
+// 'From $2,000' -> ['from', '$2,000'] for the index's mono word + serif figure; 'Quoted' stays whole.
 function splitFrom(label) {
   const m = /^From (.+)$/.exec(String(label || ''));
   return m ? ['from', m[1]] : [null, label];
@@ -460,7 +459,7 @@ export function serviceIndex(ctx, { variant = 'home', slugs = null, level = null
   const rows = chosen.map((s) => {
     const entry = table.find((p) => p.key === s.pricingKeys[0]);
     const [word, figure] = splitFrom(entryPrice(s, table));
-    const price = html`<span class="idx__price">${word ? html`<span class="idx__from">${word}</span> ` : null}<span class="price">${figure}</span></span>`;
+    const price = html`<span class="idx__price">${word ? html`<span class="idx__from">${word}</span> ` : null}<span class="price">${priceMarkup(figure)}</span></span>`;
     if (variant === 'compact') {
       return html`<li class="idx__item"><a ${attrs({ class: 'idx__row', href: s.url, 'data-node': s.slug })}><${h} class="idx__name">${s.name}</${h}>${showPrices ? price : icon('arrow')}</a></li>`;
     }

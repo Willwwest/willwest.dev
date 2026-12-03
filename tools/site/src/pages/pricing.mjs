@@ -20,8 +20,8 @@ import {
 } from '../components/ui.mjs';
 import { closingLetter, offerInclusions } from '../components/sections.mjs';
 
-const sprint = priceFor('idea-sprint');
-const mvp = priceFor('mvp-build');
+const mvp = priceFor('app-mvp');
+const site = priceFor('basic-site');
 const usd = (n) => '$' + n.toLocaleString('en-US');
 
 const COPY = {
@@ -36,7 +36,7 @@ const COPY = {
   },
   estimate: {
     title: accent('Estimate your project', 'project'),
-    lede: 'Pick a service and an offer to see the range. For an MVP build, five quick questions narrow it down.',
+    lede: 'Pick a service and an offer to see the price. For an App MVP, five quick questions set the length.',
   },
   questions: accent('Common questions', 'questions'),
 };
@@ -78,7 +78,7 @@ function hero(ctx) {
 // Where an offer sits in the sequence: a plain note under its name (C1), never above it.
 function stepNote(slug, row, i) {
   if (slug === 'ai-training') return null; // each tier already names its group size
-  const label = ({ 'managed-site': 'After launch', 'product-partner': 'Ongoing after launch' })[row.key]
+  const label = ({ 'site-seo': 'To get found', 'product-partner': 'Ongoing after launch' })[row.key]
     || (i === 0 ? 'Start here' : 'Next');
   return html`<span class="${i === 0 ? 'offer__step offer__step--start' : 'offer__step'}">${label}</span>`;
 }
@@ -116,8 +116,8 @@ function rateCard({ data }) {
   </section>`;
 }
 
-// The ruler marks equal dollar intervals across the published MVP range. Its two ends
-// move as the buyer answers. All the same information is in the adjacent text readout.
+// The ruler marks the App MVP's published length, in weeks (2 to 4). Its two ends move as the
+// buyer answers. All the same information is in the adjacent text readout.
 function priceRuler(model) {
   return html`<figure class="prc-ruler" data-prc-ruler>
     <svg aria-hidden="true" width="100%" height="17" focusable="false" shape-rendering="crispEdges">
@@ -126,8 +126,8 @@ function priceRuler(model) {
       <line data-prc-span class="prc-ruler__span" x1="0%" x2="100%" y1="7" y2="7"/>
       <circle data-prc-point class="prc-ruler__point" cx="100%" cy="7" r="4" visibility="hidden"/>
     </svg>
-    <div class="range-field__scale"><span>${usd(model.base)}</span><span>${usd(model.cap)}</span></div>
-    <figcaption class="caption">The scale is the published MVP range. The bar is your estimate.</figcaption>
+    <div class="range-field__scale"><span>${model.minWeeks} weeks</span><span>${model.maxWeeks} weeks</span></div>
+    <figcaption class="caption">The scale is the published App MVP length. The bar is your estimate.</figcaption>
   </figure>`;
 }
 
@@ -230,7 +230,7 @@ function questions() {
 export default {
   path: '/pricing/',
   title: 'Pricing',
-  description: `Published prices for every Will West service, from a ${usd(sprint.price.min)} Idea Sprint to a ${usd(mvp.price.min)} to ${usd(mvp.price.max)} MVP build, with a written, fixed quote within 24 hours.`,
+  description: `Published prices for every Will West service: websites from ${usd(site.price.min)} a year, app builds from ${usd(mvp.price.min)} a week, and a fixed quote within 24 hours.`,
   render(ctx) {
     return html`${hero(ctx)}${rateCard(ctx)}${estimator(ctx)}${questions()}${closingLetter(ctx)}`;
   },

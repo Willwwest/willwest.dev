@@ -4,36 +4,35 @@ import { decimalUnits } from '../src/lib/decimal-units.mjs';
 import { MAILTO_LIMIT } from './mailto.js';
 
 const dollars = (n) => '$' + n.toLocaleString('en-US');
-const rounded = (n) => dollars(Math.round(n / 500) * 500);
+// An open-ended rate label reads as a starting price: '$100+/yr' -> 'From $100/yr'.
+const fromLabel = (label) => String(label).replace(/^(\$[\d,]+)\+(\/[a-z]+)?$/, (_, amount, unit = '') => `From ${amount}${unit}`);
 
+// The App MVP is billed by the week from a starting rate (model.rate). The scope answers pick a
+// length inside its published timeline; the estimate is that length times the starting rate,
+// shown as a "from" price. Unanswered or unsure factors widen the length, never the rate.
 function mvpEstimate(model, answers, offers) {
-  let low = model.base;
-  let high = model.base;
-  let known = 0;
+  let low = 0;
+  let high = 0;
   const factors = [];
   for (const key of ['systems', 'security', 'users']) {
     const value = answers[key];
-    const costs = model[key];
+    const points = model[key];
     const input = model.inputs.find((input) => input.name === key);
     if (!value || value === 'unsure') {
-      const amounts = Object.keys(input.options).filter((option) => option !== 'unsure').map((option) => costs[option]);
+      const amounts = Object.keys(input.options).filter((option) => option !== 'unsure').map((option) => points[option]);
       low += Math.min(...amounts);
-      const upper = Math.max(...amounts);
-      high += upper;
-      if (value === 'unsure') factors.push([key === 'systems' ? 'Systems undecided' : 'Review undecided', 'Up to +' + dollars(upper)]);
+      high += Math.max(...amounts);
+      if (value === 'unsure') factors.push([key === 'systems' ? 'Systems undecided' : 'Review undecided', 'May add time']);
     } else {
-      low += costs[value];
-      high += costs[value];
-      known++;
-      factors.push([input.options[value], costs[value] ? '+' + dollars(costs[value]) : 'Included']);
+      low += points[value];
+      high += points[value];
+      factors.push([input.options[value], points[value] ? 'Adds time' : 'Included']);
     }
   }
-  if (known === 3) high = low + model.spread;
-  if (factors.length) factors.unshift(['Core build', dollars(model.base)]);
-  const over = low > model.cap;
-  low = Math.min(low, model.cap);
-  high = Math.min(high, model.cap);
-  const weeks = (amount) => model.weeks.find((band) => band.maxAdd === null || amount - model.base <= band.maxAdd).weeks;
+  const rate = `${dollars(model.rate)}/wk`;
+  if (factors.length) factors.unshift(['Weekly rate', `From ${rate}`]);
+  const over = low > model.phasePoints;
+  const weeks = (points) => model.weeks.find((band) => band.maxPoints === null || points <= band.maxPoints).weeks;
   const first = weeks(low);
   const last = weeks(high);
   const unsure = ['goal', 'systems', 'security'].filter((key) => answers[key] === 'unsure').length;
@@ -41,13 +40,14 @@ function mvpEstimate(model, answers, offers) {
   const sprint = offers.find((r) => r.key === model.sprintKey);
   const partner = offers.find((r) => r.key === model.partnerKey);
   const reason = over ? 'to split this build into phases' : 'to test the open questions on your data';
-  const position = (amount) => (amount - model.base) / (model.cap - model.base) * 100 + '%';
+  const span = model.maxWeeks - model.minWeeks;
+  const position = (n) => (span > 0 ? (n - model.minWeeks) / span * 100 : 0) + '%';
   return {
-    price: over ? 'Over ' + dollars(model.cap) : low === high ? rounded(low) : rounded(low) + '–' + rounded(high),
-    time: over ? 'Best split into phases' : first === last ? `About ${first} weeks` : `${first}–${last} weeks`,
-    advice: sprintFirst ? `Start with an ${sprint.offer} (${sprint.priceLabel}) ${reason}.` : 'The price depends on how many systems it connects to, the security review, and who will use it.',
+    price: `From ${dollars(model.rate * first)}`,
+    time: over ? `${model.maxWeeks}+ weeks, best split into phases` : first === last ? `About ${first} weeks, from ${rate}` : `${first}–${last} weeks, from ${rate}`,
+    advice: sprintFirst ? `Start with an ${sprint.offer} (${sprint.priceLabel}) ${reason}.` : 'The number of weeks depends on how many systems it connects to, the security review, and who will use it.',
     after: answers.after === 'partner' ? `After launch: ${partner.offer}, ${partner.priceLabel}.` : '',
-    span: over ? null : [position(low), position(high)],
+    span: over ? null : [position(first), position(last)],
     factors,
   };
 }
@@ -165,7 +165,7 @@ function wireEstimator(form) {
     if (!row) return clearResult('Choose a service and offer.', current ? offer : service);
 
     const scope = [`Service: ${service.selectedOptions[0].label}`, `Offer: ${row.offer}`];
-    let estimate = { price: row.priceLabel, time: row.timeline, advice: row.blurb };
+    let estimate = { price: fromLabel(row.priceLabel), time: row.timeline, advice: row.blurb };
     if (isMvp) {
       const answers = {};
       for (const { name, label, options } of model.inputs) {

@@ -359,7 +359,7 @@ export function ruler(marks, opts = {}) {
  */
 export function priceText(label, { lg = false, className = null } = {}) {
   const s = String(label ?? '');
-  const m = /^(.*?)(\/(?:mo|month|yr|year|day|seat))$/.exec(s);
+  const m = /^(.*?)(\/(?:mo|month|yr|year|wk|week|day|seat))$/.exec(s);
   return html`<span class="${cx('price', lg && 'price--lg', className)}">${m ? html`${m[1]}<span class="price__unit">${m[2]}</span>` : s}</span>`;
 }
 

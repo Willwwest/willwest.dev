@@ -111,7 +111,7 @@ const priceId = (key) => `price-${key}`;
 const heroPriced = (service) => [service.pricingKeys[0], service.specThen].filter(Boolean);
 
 // The offer card: Start with · Price · Timeline, read from the entry row (pricingKeys[0]);
-// websites adds its monthly row under the timeline ("then $300–$900/mo").
+// a service with specThen adds that recurring row under the timeline ("then $…/mo"; none today).
 function spec(ctx, service) {
   const rows = ctx.data.pricingForService(service.slug);
   const entry = rows[0];
@@ -358,7 +358,7 @@ function cost(ctx, service, terms) {
   const pricedInHero = heroPriced(service);
   // Every offer card prints its price, the start card included (the menu leads with prices).
   // The hero offer card already holds the #price-<key> targets for the entry amount (and
-  // websites' monthly one, specThen), so those cards here carry no second id.
+  // a specThen row's), so those cards here carry no second id.
   const offers = rows.map((r) => (pricedInHero.includes(r.key) ? r : {
     ...r, offer: html`<span class="svc-cost__target" id="${priceId(r.key)}">${r.offer}</span>`,
   }));

@@ -47,7 +47,7 @@ export const hackathon = {
     { title: 'Frame', body: 'I pick themes with your leaders and set up safe access to real data.' },
     { title: 'Build', body: 'Mixed teams build for one or two days. I unblock, coach and keep time.' },
     { title: 'Demo', body: 'Every team demos to the room, and judges score impact and feasibility.' },
-    { title: 'Fund', body: 'The winning idea can become an MVP build, quoted in writing like any other.' },
+    { title: 'Fund', body: 'The winning idea can become an App MVP, quoted in writing like any other.' },
   ],
   youGet: [
     'Prep with your leads: themes, data access and team mix',
