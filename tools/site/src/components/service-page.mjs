@@ -407,7 +407,7 @@ function related(ctx, service, slugs = []) {
       ${list.length ? serviceIndex(ctx, { variant: 'compact', slugs: list, level: 3, showPrices: false, className: 'svc-related__idx' }) : null}
       ${bench.length ? html`<div class="svc-partner" id="partners">
         <h3 class="svc-partner__title">${service.partner.title}</h3>
-        <ul class="nameplates svc-partner__plates" role="list" data-count="${bench.length}">${bench.map((p) => html`<li class="nameplates__item">${partnerCard(p, { level: 4, cta: 'page' })}</li>`)}</ul>
+        <ul class="nameplates svc-partner__plates" role="list" data-count="${bench.length}">${bench.map((p) => html`<li class="nameplates__item">${partnerCard(p, { level: 4, cta: 'page', line: service.partner.pitch?.[p.slug] })}</li>`)}</ul>
       </div>` : null}
     </div>
   </div>

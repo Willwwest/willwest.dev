@@ -236,22 +236,24 @@ export function workCard(item, { level = 3, link = true, variant = 'auto', image
 
 /**
  * A partners.mjs entry as a nameplate card: the name in Newsreader (no category kicker, ruling
- * C1), the one allowed line (partner.line, COPY-V2 C8) and one text link. Never a logo.
- * cta: 'page' links to /partners/<slug>/ ("About Blue Finch"); 'book' (default) is the partner's
- * call (partner.cta). detail: true adds the partner page's first sentence (partner.subline).
- * Wrap rows in <ul class="nameplates" role="list"><li>…</li></ul> for the ruled list.
- * partnerCard(partner, { level = 3, className, detail = false, cta: 'book' | 'page' })
+ * C1), one line (partner.line, or `line` to set a page's own cross-sell line) and one text link.
+ * Never a logo. cta: 'page' links to /partners/<slug>/ ("About BlueFinch"); 'book' (default) is
+ * the partner's call (partner.cta). detail: true adds the partner page's first sentence
+ * (partner.subline). place: true adds the partner's location (partner.place) as a small note
+ * under the line. Wrap rows in <ul class="nameplates" role="list"><li>…</li></ul>.
+ * partnerCard(partner, { level = 3, className, detail = false, place = false, line, cta: 'book' | 'page' })
  */
-export function partnerCard(partner, { level = 3, className = null, detail = false, cta: ctaMode = 'book' } = {}) {
+export function partnerCard(partner, { level = 3, className = null, detail = false, place = false, line: lineOverride = null, cta: ctaMode = 'book' } = {}) {
   const h = headingTag(level, 'partnerCard()');
   const about = { label: `About ${partner.name}`, href: `/partners/${partner.slug}/` };
   const cta = ctaMode === 'page' ? about : partner.cta || about;
-  const line = partner.line || partner.headline || partner.subline;
+  const line = lineOverride || partner.line || partner.headline || partner.subline;
   return html`<article ${attrs({ class: cx('nameplate', className), 'data-partner': partner.slug })}>
   <${h} class="nameplate__name">${partner.name}</${h}>
   <div class="nameplate__text">
     ${line ? html`<p class="nameplate__line">${line}</p>` : null}
     ${detail && partner.subline && partner.subline !== line ? html`<p class="nameplate__line">${partner.subline}</p>` : null}
+    ${place && partner.place ? html`<p class="nameplate__place">${partner.place}</p>` : null}
     <p class="nameplate__link">${linkArrow({ label: cta.label, href: cta.href })}</p>
   </div>
 </article>`;

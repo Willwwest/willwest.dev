@@ -206,6 +206,7 @@ services.forEach((s, i) => {
   if (s.how && s.how.lede !== null && s.how.lede !== undefined && !isStr(s.how.lede)) err(`service ${s.slug}: how.lede`);
   if (s.closing?.secondary && !(isStr(s.closing.secondary.label) && /^(\/|mailto:)/.test(s.closing.secondary.href ?? ''))) err(`service ${s.slug}: closing.secondary`);
   if (s.partner && !(isStr(s.partner.title) && arr(s.partner.slugs, 1, 3))) err(`service ${s.slug}: partner { title, slugs }`);
+  for (const [k, v] of Object.entries(s.partner?.pitch ?? {})) if (!s.partner.slugs.includes(k) || !isStr(v)) err(`service ${s.slug}: partner pitch ${k} must name a listed partner and be a line`);
   if (s.cost?.guarantees) for (const k of s.cost.guarantees) if (!D.guaranteesFor(s.slug).some((g) => g.key === k)) err(`service ${s.slug}: cost.guarantees names "${k}", which does not hold for this service`);
   if (s.specThen) { const t = pricing.find((p) => p.key === s.specThen); if (!t || t.price.unit !== 'month' || !s.pricingKeys.includes(t.key)) err(`service ${s.slug}: specThen must be one of its own monthly pricing keys`); }
   if (!Array.isArray(s.proof)) err(`service ${s.slug}: proof`);

@@ -168,6 +168,69 @@
   min-height: 6rem;
 }
 
+/* A partner's optional questions (client/book.js shows the chosen partner's group): a cream
+   panel across the form's full width, under the topic. */
+.bk-body .bk-partner {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(20px, 3vw, 30px);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: var(--cream);
+}
+
+.bk-body .bk-partner[hidden] {
+  display: none;
+}
+
+.bk-body .bk-partner__legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font: 400 clamp(1.25rem, 1.1rem + .5vw, 1.5rem)/1.25 var(--font-display);
+  color: var(--ink-1);
+}
+
+.bk-body .bk-partner__note {
+  clear: both;
+  margin: 6px 0 20px;
+  padding-top: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.bk-body .bk-partner__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px var(--grid-gap);
+}
+
+.bk-body .bk-partner .input,
+.bk-body .bk-partner .select {
+  background: var(--white);
+}
+
+.bk-body .bk-partner textarea {
+  min-height: 4.5rem;
+}
+
+.bk-body .bk-checks {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (min-width: 48em) {
+  .bk-body .bk-partner__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .bk-body .select { padding-right: var(--space-6); }
 
 .bk-body .bk-action {
