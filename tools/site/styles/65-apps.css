@@ -1,0 +1,50 @@
+/* --------------------------------------------------------------------------
+   Apps page (/services/apps/): the hero photo in an arch (service-page.mjs
+   heroFigure 'photo'). Everything else is the shared service template
+   (51-services.css). The photo is a phone shot (proof.mjs sharp: false), so it
+   never renders wider than 0.6 x its 880px source.
+   -------------------------------------------------------------------------- */
+.svc-arch {
+  width: 100%;
+  max-width: min(440px, 100%);
+  margin: 0;
+}
+
+.svc-arch__frame {
+  aspect-ratio: 4 / 5;
+}
+
+.svc-arch__img {
+  display: block;
+  object-position: 50% 40%;
+}
+
+.svc-arch__caption {
+  margin-top: 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--on-dark-2);
+}
+
+.svc-arch__caption b {
+  font-weight: 600;
+  color: var(--cream);
+}
+
+/* Phones and tablets: the arch sits under the text, a little narrower. */
+@media (max-width: 63.99em) {
+  .svc-hero__figure--photo .svc-arch {
+    max-width: min(380px, 100%);
+  }
+}
+
+@media (min-width: 64em) {
+  .svc-hero__figure--photo {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .svc-hero__figure--photo .svc-arch { animation: load-up 1.6s var(--ease) .2s both; }
+}

@@ -62,7 +62,10 @@ export const pricing = [
     'published'),
 
   // Forward deployed engineering (published: Idea Sprint and Product Partner from
-  // legacy-source:pricing/index.html; App MVP from Will's prices, 30 Nov 2026, billed by the week)
+  // legacy-source:pricing/index.html; App MVP from Will's prices, 30 Nov 2026, billed by the week).
+  // The apps page (/services/apps/) also sells App MVP and Product Partner as shared rows
+  // (services.mjs `sharedKeys`); they stay owned here, so the /pricing/ estimator finds the
+  // Idea Sprint and Product Partner in the same panel as the App MVP.
   row('idea-sprint', 'forward-deployed-engineering', 'Idea Sprint', 2000, 3000, 'one-time', '1 week',
     'A week to test whether the idea holds up on your real data.',
     ['A working prototype on your real data', 'The risks, in writing', 'A fixed quote for the build'],
@@ -145,7 +148,7 @@ export const pricing = [
 // replacement; the websites wording is the REDESIGN.md section 6 proposal and is PENDING Will
 // (COPY-V2 F-3), because the legacy deliverable does not describe a website.
 // Read them through guaranteesFor(slug), never by index.
-export const BUILD_SERVICES = ['websites', 'forward-deployed-engineering', 'agentic-workflows', 'saas-replacement'];
+export const BUILD_SERVICES = ['websites', 'forward-deployed-engineering', 'agentic-workflows', 'saas-replacement', 'apps'];
 
 const personalReply = 'I read every message myself.';
 
@@ -167,6 +170,8 @@ export const guarantees = [
       'forward-deployed-engineering': { body: dayOneSoftware },
       'agentic-workflows': { body: dayOneSoftware },
       'saas-replacement': { body: dayOneSoftware },
+      // The App MVP had the checkpoint as an FDE build ("MVP build, Day-1 refundable checkpoint").
+      apps: { body: dayOneSoftware },
     },
   },
   {

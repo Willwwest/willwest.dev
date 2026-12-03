@@ -1,10 +1,16 @@
 // /partners/ and the three partner pages, in the clean design (ruling C1: no eyebrows).
 //
 // Each partner page: a dark hero under the header (.hero-under) with one italic accent word, the
-// lede, the call and the small print (the referral-fee disclosure beside the primary), and the
-// "Comes up in these services" card; then "Why go through me" (three numbered points in the
-// italic promise numerals), the partner's own sections (a two-column list of rows, numbered
-// steps, a statement or short rows), the facts line, the other two partners and the letter.
+// lede, the call and the small print (the referral-fee disclosure beside the primary); beside it,
+// top-aligned with the H1, a raised card: "<Partner> at a glance" (the facts line as rows, the
+// domain as plain text) and the services where the partner comes up. Then "Why go through me"
+// (three numbered points in the italic promise numerals), the partner's own sections (a
+// two-column list of rows, numbered steps, a statement or short rows), the other two partners
+// and the letter.
+//
+// Partner cards (hub and "Other partners"): rendered here, not with partnerCard(), so the hub
+// can carry the facts. A dark head holds the name and the place; the card line, the remaining
+// facts and the link sit below. No monogram, no logo.
 // The bands alternate paper and cream; the "Other partners" band takes whichever the last
 // section did not, and the letter follows it.
 //
@@ -17,7 +23,7 @@ import { html } from '../lib/html.mjs';
 import { partners } from '../data/partners.mjs';
 import { priceFor } from '../data/pricing.mjs';
 import { accent, button, linkArrow, notes } from '../components/ui.mjs';
-import { closingLetter, partnerCard, relatedServices } from '../components/sections.mjs';
+import { closingLetter, relatedServices } from '../components/sections.mjs';
 
 const DISCLOSURE = "I'm paid a referral fee when you sign up through me.";
 
@@ -130,6 +136,24 @@ const COPY = {
   },
 };
 
+// A partner card: the name and place on a dark head, then the card line, the facts the place
+// does not already say, and "About <name>". Facts are partners.mjs `facts`, said as written.
+function card(p, level) {
+  const h = `h${level}`;
+  const rest = p.facts.filter((f) => !f.includes(p.place));
+  return html`<article class="nameplate ptn-card" data-partner="${p.slug}">
+    <div class="ptn-card__head">
+      <${h} class="nameplate__name ptn-card__name">${p.name}</${h}>
+      <p class="ptn-card__place">${p.facts.find((f) => f.includes(p.place)) || p.place}</p>
+    </div>
+    <div class="nameplate__text ptn-card__body">
+      <p class="nameplate__line ptn-card__line">${p.line}</p>
+      ${rest.length ? html`<ul class="ptn-card__facts" role="list">${rest.map((f) => html`<li>${f}</li>`)}</ul>` : null}
+      <p class="nameplate__link">${linkArrow({ label: `About ${p.name}`, href: `/partners/${p.slug}/` })}</p>
+    </div>
+  </article>`;
+}
+
 const hub = {
   path: '/partners/',
   section: '/partners/',
@@ -148,25 +172,32 @@ const hub = {
     <section class="section section--cream ptn-bench ptn-bench--hub" aria-label="The partners">
       <div class="container">
         <ul class="nameplates" role="list">${partners.map((p) => html`<li class="nameplates__item" data-reveal>
-          ${partnerCard(p, { cta: 'page', level: 2, place: true })}
+          ${card(p, 2)}
         </li>`)}</ul>
       </div>
     </section>${closingLetter(ctx)}`;
   },
 };
 
-// The services that refer to this partner, in a raised card beside the hero copy.
-function comesUp(services, slug) {
-  if (!services.length) return null;
-  return html`<aside class="ptn-hero__card" aria-labelledby="${slug}-services-title">
-    <h2 class="ptn-hero__card-title" id="${slug}-services-title">${accent('Comes up in these services', 'services')}</h2>
-    ${relatedServices(services, { level: null, showPrices: false })}
+// The raised card beside the hero copy: the partner's facts as rows (the domain is plain text,
+// never a link: v2.1), then the services where the partner comes up.
+function glance(p, services) {
+  const facts = [...p.facts, p.domain];
+  return html`<aside class="ptn-hero__card" aria-labelledby="${p.slug}-glance-title">
+    <h2 class="ptn-hero__card-title" id="${p.slug}-glance-title">${accent(`${p.name} at a glance`, 'glance')}</h2>
+    <div class="ptn-hero__card-grid">
+      <ul class="ptn-glance" role="list">${facts.map((f) => html`<li class="${f === p.domain ? 'ptn-glance__item ptn-glance__item--domain' : 'ptn-glance__item'}">${f}</li>`)}</ul>
+      ${services.length ? html`<div class="ptn-hero__card-services">
+        <h3 class="ptn-hero__card-sub" id="${p.slug}-services-title">Comes up in these services</h3>
+        ${relatedServices(services, { level: null, showPrices: false })}
+      </div>` : null}
+    </div>
   </aside>`;
 }
 
 function hero(ctx, p, copy, services) {
   const fine = [copy.honest, `${priceFor(p.pricingKey).priceLabel}.`, DISCLOSURE].filter(Boolean).join(' ');
-  return html`<section class="${`section section--ground hero-under ptn-hero${services.length ? '' : ' ptn-hero--solo'}`}" aria-labelledby="${p.slug}-title">
+  return html`<section class="section section--ground hero-under ptn-hero ptn-hero--partner" aria-labelledby="${p.slug}-title">
     <div class="container ptn-hero__grid">
       <div class="ptn-hero__entry">
         <h1 class="h1 ptn-hero__title" id="${p.slug}-title">${accent(...copy.h1)}</h1>
@@ -178,7 +209,7 @@ function hero(ctx, p, copy, services) {
         </div>
         <p class="ptn-hero__fine">${fine}</p>
       </div>
-      ${comesUp(services, p.slug)}
+      ${glance(p, services)}
     </div>
   </section>`;
 }
@@ -209,14 +240,7 @@ function sectionBody(s) {
   throw new Error(`partners.mjs: unknown section kind ${s.kind}`);
 }
 
-// The facts line: plain text only, the partner's domain included, never a link (v2.1).
-function factsLine(p) {
-  const items = [...p.facts, p.domain];
-  const last = items.length - 1;
-  return html`<p class="ptn-facts"><span class="visually-hidden">About ${p.name}: </span>${items.map((f, i) => html`<span class="ptn-facts__item">${f}${i < last ? html`<span class="visually-hidden">,</span><span aria-hidden="true">&nbsp;·</span>` : null}</span>${i < last ? ' ' : null}`)}</p>`;
-}
-
-function sectionBlock(p, s, tone, last) {
+function sectionBlock(p, s, tone) {
   const tid = `${p.slug}-${s.id}-title`;
   return html`<section class="${`section section--${tone} ptn-sec ptn-sec--${s.kind}`}" aria-labelledby="${tid}">
     <div class="container ptn-sec__grid">
@@ -224,7 +248,6 @@ function sectionBlock(p, s, tone, last) {
         <h2 class="h2 ptn-sec__title" id="${tid}">${accent(...s.title)}</h2>
       </div>
       <div class="ptn-sec__body" data-reveal>${sectionBody(s)}</div>
-      ${last ? html`<div class="ptn-sec__foot" data-reveal>${factsLine(p)}</div>` : null}
     </div>
   </section>`;
 }
@@ -239,7 +262,7 @@ function otherPartners(slug, tone) {
         ${linkArrow({ label: 'All partners', href: '/partners/' })}
       </div>
       <ul class="nameplates ptn-bench__pair" role="list">${rest.map((p) => html`<li class="nameplates__item" data-reveal>
-        ${partnerCard(p, { cta: 'page', level: 3, place: true })}
+        ${card(p, 3)}
       </li>`)}</ul>
     </div>
   </section>`;
@@ -258,7 +281,7 @@ export default [
       // "Why go through me" is paper; the partner's sections alternate cream, paper, ...
       const tones = copy.sections.map((_, i) => (i % 2 ? 'paper' : 'cream'));
       const lastTone = tones[tones.length - 1];
-      return html`${hero(ctx, p, copy, services)}${whyBlock(p, copy)}${copy.sections.map((s, i) => sectionBlock(p, s, tones[i], i === copy.sections.length - 1))}${otherPartners(p.slug, lastTone === 'cream' ? 'paper' : 'cream')}${closingLetter(ctx, p.cta)}`;
+      return html`${hero(ctx, p, copy, services)}${whyBlock(p, copy)}${copy.sections.map((s, i) => sectionBlock(p, s, tones[i]))}${otherPartners(p.slug, lastTone === 'cream' ? 'paper' : 'cream')}${closingLetter(ctx, p.cta)}`;
     },
   })),
 ];

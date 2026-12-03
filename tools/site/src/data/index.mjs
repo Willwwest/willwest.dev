@@ -17,11 +17,15 @@ import { pricing, UNIT_SUFFIX } from './pricing.mjs';
 import { partners } from './partners.mjs';
 import { work, workCategories } from './work.mjs';
 
-// Full rate card: group every offer by its owner, including the three partner referrals.
+// Full rate card: group every offer by its owner, including the three partner referrals. A
+// service that only sells shared rows (apps: the App MVP, owned by forward-deployed-engineering)
+// has no panel of its own, so each row prints once and the estimator keeps the App MVP, Idea
+// Sprint and Product Partner in one panel.
 export const pricingPanels = [
   ...services.map(({ slug, short }) => ({ slug, label: short })),
   { slug: 'partners', label: 'Partners' },
-].map((panel) => ({ ...panel, rows: pricing.filter((row) => row.service === panel.slug) }));
+].map((panel) => ({ ...panel, rows: pricing.filter((row) => row.service === panel.slug) }))
+  .filter((panel) => panel.rows.length);
 
 // The option values in the rendered select are also the client's ?topic= allowlist.
 export const bookingTopics = [...services, ...partners].map(({ slug, name }) => ({ value: slug, label: name }));
@@ -31,7 +35,7 @@ export function servicesForPartner(slug) {
   return services.filter((service) => service.partner?.slugs.includes(slug));
 }
 
-// Pricing rows for a service, in that service's pricingKeys order.
+// Pricing rows for a service, in that service's pricingKeys order (its own rows and any shared ones).
 export function pricingForService(slug) {
   const s = services.find((x) => x.slug === slug);
   if (!s) return [];

@@ -1,24 +1,32 @@
 // /book/ (clean design, Dec 2026; prototype v3/clean, copy to the COPY-V4 standard).
 //
-//   1 Hero   dark, under the transparent header: the letter's salutation, the h1 with its accent
-//            word, the deck and the signature; an arch photo of Will at work with his headshot
-//            in a circle (decorative; the caption is the photo's own)
-//   2 Form   paper: the project note on a white card; "What happens next" beside it
+//   1 Hero   dark, under the transparent header: the h1 with its accent word and the deck; an
+//            arch photo of Will at work with his headshot in a circle (decorative; the caption is
+//            the photo's own). No salutation and no name chip (ruling C1).
+//   2 Form   paper: the project note on a white card; "What happens next" beside it. After
+//            "Email this to Will", client/book.js opens the mailto draft and shows the sent panel
+//            under the form: the draft should be open in the email app; for webmail or a laptop
+//            with no mail app, "Copy message" (subject and body) and the address to paste it to.
+//            No network call: the panel only copies text to the clipboard.
 //
 // Ruling C1: no eyebrows; the two terms are plain notes, said once. Every fact comes from
 // src/data (facts policy); only wording is set here.
 import { html, attrs } from '../lib/html.mjs';
 import { callLabel } from '../data/site.mjs';
 import { accent, button, field, notes, radioCards, selectField, textareaField } from '../components/ui.mjs';
-import { caption, decoPhoto, signoff } from '../components/sections.mjs';
+import { caption, decoPhoto } from '../components/sections.mjs';
 import { phoenixClock } from '../components/shell.mjs';
 
 const COPY = {
-  salutation: 'To whoever owns the problem,',
   h1: accent("Tell me what you're trying to build.", 'build.'),
   deck: "A line or two about the project and what's in the way is enough to start.",
   instruction: "Fill this in and your email app opens a draft to send me. That's how we set up the call.",
   deadline: 'You get a fixed quote in writing within 24 hours. I read every message myself.',
+  sent: {
+    title: accent('Check your email app for the draft.', 'draft.'),
+    send: 'It should have opened there. Send it and it comes straight to me.',
+    alt: 'Nothing opened, or you use email in a browser? Copy the message and paste it into any email to',
+  },
   next: accent('What happens next', 'next'),
   terms: {
     'fixed-price': { title: 'No surprise invoices.', body: 'We agree on scope and price in writing before work starts.' },
@@ -109,6 +117,25 @@ function bookingForm(ctx) {
   </form>`;
 }
 
+// Shown by client/book.js after "Email this to Will": the copy fallback for webmail and for
+// computers with no email app. Focus moves to it; the status line announces each copy.
+function sentPanel(ctx) {
+  const email = ctx.site.email;
+  const c = COPY.sent;
+  return html`<div class="bk-sent" id="book-sent" tabindex="-1" role="region" aria-labelledby="book-sent-title" data-book-sent hidden>
+    <h2 class="h3 bk-sent__title" id="book-sent-title">${c.title}</h2>
+    <p class="bk-sent__send">${c.send}</p>
+    <p class="bk-sent__alt">${c.alt} <strong class="bk-sent__address" data-book-address>${email}</strong>.</p>
+    <label class="visually-hidden" for="book-sent-text">Your message, with its subject line</label>
+    <textarea class="input bk-sent__text" id="book-sent-text" rows="8" readonly data-book-sent-text></textarea>
+    <div class="bk-sent__actions">
+      ${button({ label: 'Copy message', variant: 'primary', icon: null, attrs: { 'data-book-copy': true } })}
+      <button class="bk-sent__quiet" type="button" data-book-copy-address>Copy the address</button>
+    </div>
+    <p class="bk-sent__status" role="status" aria-live="polite" data-book-copy-status></p>
+  </div>`;
+}
+
 function margin(ctx) {
   const order = ['fixed-price', 'day-one'];
   const terms = order.map((key) => ctx.data.guarantees.find((g) => g.key === key)).filter(Boolean)
@@ -144,10 +171,8 @@ export default {
     return html`<section class="bk-hero hero-under on-dark" aria-labelledby="book-title">
       <div class="container bk-hero__grid">
         <header class="bk-opening">
-          <p class="letter__salutation bk-salutation">${COPY.salutation}</p>
           <h1 class="h1 bk-title" id="book-title">${COPY.h1}</h1>
           <p class="lede bk-deck">${COPY.deck}</p>
-          ${signoff(ctx, { lead: ctx.site.name, line: null, className: 'bk-signoff' })}
           ${ctx.site.bookingUrl ? button({ label: 'Pick a time', href: ctx.bookHref(), variant: 'primary', attrs: { 'data-bottom-bar-yield': true } }) : null}
         </header>
         ${heroPhoto(ctx)}
@@ -155,7 +180,7 @@ export default {
     </section>
     <section class="section section--paper bk-body" aria-label="Project note">
       <div class="container bk-grid">
-        <div class="bk-card">${bookingForm(ctx)}</div>
+        <div class="bk-card">${bookingForm(ctx)}${sentPanel(ctx)}</div>
         ${margin(ctx)}
       </div>
     </section>`;

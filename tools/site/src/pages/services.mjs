@@ -19,6 +19,32 @@ import { servicePage, serviceTerm, linkedText } from '../components/service-page
 import { services, serviceBySlug, priceFor, callLabel, guarantees } from '../data/index.mjs';
 import { UNIT_WORDS } from '../data/pricing.mjs';
 
+// --- the three pillars ---------------------------------------------------------------------------
+// The home hook sells three things (websites, AI workflows, apps); training and hackathons follow
+// as the team offers. Every page that groups the services uses this list (the /services/ hub and
+// /pricing/). A slug the data does not hold yet (the `apps` page, until it lands) is skipped, and a
+// service in the data that no pillar names fails the build, so nothing drops off a page unseen.
+// Titles are h2s with one accent word each.
+
+export const PILLARS = [
+  { key: 'websites', label: 'Websites', title: accent('Websites, hosted and kept current', 'current'), slugs: ['websites'] },
+  { key: 'ai-workflows', label: 'AI workflows', title: accent('AI workflows and strategy', 'strategy'), slugs: ['agentic-workflows', 'consulting'] },
+  { key: 'apps', label: 'Apps', title: accent('Apps for your staff and customers', 'customers'), slugs: ['apps', 'forward-deployed-engineering', 'saas-replacement'] },
+  {
+    key: 'team', label: 'For your team', title: accent('Training and hackathons for your team', 'team'), slugs: ['ai-training', 'hackathons'],
+    // /training/ shows both offers on one page (its URL is printed and linked from outside).
+    more: { text: 'Planning both?', label: 'See training and hackathons on one page', href: '/training/' },
+  },
+];
+
+// The pillars with their services (data objects, in pillar order) for a list of services.
+export function pillarsOf(list) {
+  const placed = new Set(PILLARS.flatMap((p) => p.slugs));
+  const stray = list.filter((s) => !placed.has(s.slug)).map((s) => s.slug);
+  if (stray.length) throw new Error(`services.mjs PILLARS: no pillar for ${stray.join(', ')}`);
+  return PILLARS.map((p) => ({ ...p, services: p.slugs.map((slug) => list.find((s) => s.slug === slug)).filter(Boolean) }));
+}
+
 // --- page config ---------------------------------------------------------------------------------
 // Titles get " — Will West" from the generator. Descriptions stay at 155 characters or fewer.
 
@@ -243,7 +269,7 @@ const copiedServices = services.map(withCopy);
 // --- /services/ hub ------------------------------------------------------------------------------
 
 const HUB = {
-  title: accent('Seven services, each with a published price', 'price'),
+  title: accent('Websites, AI workflows and apps, each with a published price.', 'price.'),
   lede: 'Every service starts with a fixed first project and a price you can read before we talk.',
   terms: { title: html`Service <em>terms</em>` },
   start: {
@@ -288,12 +314,19 @@ function hubOpening(ctx) {
 </section>`;
 }
 
-// The seven services as one rounded sheet, like the home page's price menu.
+// The services by pillar (websites, AI workflows, apps, then the team offers): each group an h2
+// over one rounded sheet, like the home page's price menu. The services' own numbers stay off this
+// page, since the grouping puts them out of order. Group ids are group-<pillar> (each service row
+// keeps id=<slug> from serviceIndex()).
 function hubSheets(ctx) {
-  return html`<section class="section section--paper svc-hub__sheets" id="all" aria-labelledby="all-title">
-  <div class="container">
-    <h2 class="visually-hidden" id="all-title">All seven services</h2>
-    <div class="svc-hub__card" data-reveal>${serviceIndex(hubCtx(ctx), { variant: 'sheet', level: 3, className: 'svc-hub__idx' })}</div>
+  const groups = pillarsOf(copiedServices).filter((p) => p.services.length);
+  return html`<section class="section section--paper svc-hub__sheets" id="all" aria-label="Services by kind">
+  <div class="container svc-hub__groups">
+    ${groups.map((p) => html`<section class="svc-hub__group" id="group-${p.key}" aria-labelledby="group-${p.key}-title">
+      <h2 class="h2 svc-hub__group-title" id="group-${p.key}-title" data-reveal>${p.title}</h2>
+      <div class="svc-hub__card" data-reveal>${serviceIndex(hubCtx(ctx), { variant: 'sheet', level: 3, slugs: p.services.map((x) => x.slug), className: 'svc-hub__idx' })}</div>
+      ${p.more ? html`<p class="svc-hub__more">${p.more.text} <a class="svc-link" href="${p.more.href}">${p.more.label}</a>.</p>` : null}
+    </section>`)}
   </div>
 </section>`;
 }
@@ -358,14 +391,15 @@ ${closingLetter(ctx)}`;
 const hubPage = {
   path: '/services/',
   title: 'Services: agents, apps, websites and AI training',
-  description: 'Websites, forward deployed engineering, AI agents, SaaS replacement, AI training, hackathons and consulting from Will West, each with a published price.',
+  description: 'Websites, AI workflows and apps from Will West, plus AI training and hackathons for your team. Every service has a published price.',
   section: '/services/',
   bodyClass: 'page-services',
   render: hub,
 };
 
 const servicePages = services.map((service) => {
-  const config = PAGES[service.slug];
+  // A service can carry its own page config in the data (`page`: the apps service does).
+  const config = PAGES[service.slug] || service.page;
   if (!config) throw new Error(`services.mjs: no page config for "${service.slug}"`);
   return {
     path: service.url,

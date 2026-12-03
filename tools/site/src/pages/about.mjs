@@ -1,7 +1,9 @@
 // About (clean design, Dec 2026; copy to the COPY-V4 standard).
 //
-//   1 Hero (dark, under the header)  h1 with its accent, deck, background, sign-off; the
-//                                    Domopalooza arch with the Milwaukee Tool sales floor as a circle
+//   1 Hero (dark, under the header)  h1 with its accent, deck, background, sign-off; the Tokyo
+//                                    customer session (proof.mjs `workshop`, its own caption) in the
+//                                    arch, with the Milwaukee Tool sales floor as a circle. Not the
+//                                    Domopalooza portrait: home's hero already leads with it.
 //   2 Practice (paper)               the 67 numeral beside the Domo practice
 //   3 Career (cream)                 one rounded card per role, photo on top
 //   4 Keynote and podcast (night)    two cards; the podcast carries its tape
@@ -47,7 +49,8 @@ const COPY = {
 const full = (ph) => ph && { ...ph, src: ph.fullSrc || ph.src, width: ph.fullWidth || ph.width, height: ph.fullHeight || ph.height, srcAvifSmall: null, srcAvif: null };
 
 function hero(ctx) {
-  const { portrait, career } = ctx.data;
+  const { portrait, career, photos } = ctx.data;
+  const lead = photos.find((p) => p.key === 'workshop') || portrait;
   const sales = career.find((r) => r.era.includes('Milwaukee'))?.photo;
   return html`<section class="section section--ground hero-under abt-hero" aria-labelledby="about-title">
   <div class="container abt-hero__grid">
@@ -58,9 +61,9 @@ function hero(ctx) {
       ${signoff(ctx, { line: COPY.signoffLine, className: 'abt-hero__signoff' })}
     </div>
     <figure class="abt-hero__photo">
-      <div class="arch abt-hero__arch" data-parallax="-0.05">${picture(portrait, { eager: true, sizes: '(min-width: 64em) 480px, (min-width: 48em) 46vw, 100vw' })}</div>
+      <div class="arch abt-hero__arch" data-parallax="-0.05">${picture(lead, { eager: true, sizes: '(min-width: 64em) 480px, (min-width: 48em) 46vw, 100vw' })}</div>
       ${sales ? decoPhoto(full(sales), { className: 'photo-circle abt-hero__circle', sizes: '240px', parallax: 0.05 }) : null}
-      <figcaption class="caption abt-hero__caption">${caption(portrait.caption)}</figcaption>
+      <figcaption class="caption abt-hero__caption">${caption(lead.caption)}</figcaption>
     </figure>
   </div>
 </section>`;

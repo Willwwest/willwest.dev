@@ -2,13 +2,13 @@
 //
 //   1 Cover #top           dark hero under the transparent header: H1 with its accent word, the
 //                          offer, the three pillars (websites, AI workflows, apps, each with its
-//                          starting price), the arch portrait + circle headshot, the proof line,
-//                          and the service lead-time chart (src/figs/scope.mjs links + a scale)
-//   - Marquee              client names in italic serif (decorative echo of the credits)
+//                          starting price), the arch portrait + circle headshot, the proof line
 //   2 Credits              one centred logo wall on a cream card (ruling C1: no industry heads)
 //   3 Services #services   terms beside the price menu (#prices)
-//   4 Record #record       sales-era photos, the numeral 67, background, ledger + ruler
-//   5 Work #work           a scroll-snap carousel of four cards (arrows from client/motion.js)
+//   4 Work #work           evergreen band: a scroll-snap carousel of four paper cards (arrows
+//                          from client/motion.js)
+//   5 Record #record       cream band (class home-past, so the shared dark .home-record rules
+//                          stay off): sales-era photos, the numeral 67, background, the ruler
 //   6 Replace SaaS #replace night band; the bricks drawing on a cream card
 //   7 Training #training   arch + card photo pair, the hall photo with the tier pills
 //   8 Partners #partners   three cards
@@ -20,11 +20,10 @@
 
 import { html, attrs, raw } from '../lib/html.mjs';
 import { sectionHead, logoStrip, linkArrow, button, meta, notes, ruler, accent } from '../components/ui.mjs';
-import { workCard, partnerCard, ctaBand, proofBand, photoBand, printout, signoff, rateCard, caption, decoPhoto, LETTER_TITLE } from '../components/sections.mjs';
-import { scopeFigure } from '../figs/scope.mjs';
+import { workCard, partnerCard, ctaBand, photoBand, printout, rateCard, caption, decoPhoto, LETTER_TITLE } from '../components/sections.mjs';
 import { bricksFigure } from '../figs/bricks.mjs';
 import { seatsFigure } from '../figs/seats.mjs';
-import { record, ledger, ruler as rulerData, printout as fixLog, career } from '../data/proof.mjs';
+import { record, ruler as rulerData, printout as fixLog, career } from '../data/proof.mjs';
 import { priceFor, fromLabel } from '../data/pricing.mjs';
 
 // --- copy (COPY-V2 C) ------------------------------------------------------------------------
@@ -37,9 +36,8 @@ const COPY = {
   pillars: [
     { name: 'Impactful websites', href: '/services/websites/', price: 'basic-site' },
     { name: 'Agentic workflow optimization', href: '/services/agentic-workflows/', price: 'workflow-audit' },
-    { name: 'Internal and external apps', href: '/services/forward-deployed-engineering/', price: 'app-mvp' },
+    { name: 'Internal and external apps', href: '/services/apps/', price: 'app-mvp' },
   ],
-  scopeCaption: 'How long the first project takes, by service: half a day to six weeks. Brackets mark services often bought together.',
   credits: accent("Who I've built for", 'built'),
   services: {
     title: accent('Every service starts with a published price.', 'published'),
@@ -53,7 +51,6 @@ const COPY = {
   },
   record: {
     label: 'people on the delivery team I built from scratch at Domo, within a year.',
-    source: 'Domo.',
     body: "Discovery calls, executive meetings, a quota to hit. That's why I can help you decide what's worth building before anyone writes code.",
   },
   work: { title: accent('Recent work', 'work') },
@@ -71,25 +68,14 @@ const COPY = {
   },
   partners: { title: accent('Through partners', 'partners'), note: 'Priced on request' },
   letter: {
-    salutation: 'To whoever owns the problem,',
     title: LETTER_TITLE,
     lede: "Twenty minutes on what you want to build and what's in the way.",
   },
 };
 
-// The marquee under the hero: client names from proof.mjs logos, in this order.
-const MARQUEE = ['regions', 'usbank', 'cisco', 'ups', 'yum', 'sixflags', 'fidelity', 'omnicom', 'seattletimes', 'manulife', 'roberthalf', 'fogo', 'tamu', 'concentrix'];
-
 // --- shared bits -----------------------------------------------------------------------------
 
 const findPhoto = (ctx, key) => (ctx.data.photos || []).find((p) => p.key === key);
-
-// --- 1. Cover --------------------------------------------------------------------------------
-
-// The lead-time scale drawn behind the scope's seven links: the company square, five time ticks
-// and three brackets joining the services sold together (decorative; the links carry the text).
-const LEAD_TICKS = [['d1', '1 day'], ['w1', '1 week'], ['w2', '2 weeks'], ['w4', '4 weeks'], ['w6', '6 weeks']];
-const leadScale = html`<div class="lead-scale" data-deco aria-hidden="true"><span class="lead-scale__origin"></span>${LEAD_TICKS.map(([k, t]) => html`<span class="lead-scale__tick" data-t="${k}">${t}</span>`)}<span class="lead-bundle lead-bundle--a"></span><span class="lead-bundle lead-bundle--b"></span><span class="lead-bundle lead-bundle--c"></span></div>`;
 
 // String surgery on a figure renderer this page does not own: fail loudly if its markup moves.
 function inject(markup, needle, replacement) {
@@ -97,6 +83,8 @@ function inject(markup, needle, replacement) {
   if (!s.includes(needle)) throw new Error(`home.mjs: "${needle}" not found in a figure's markup`);
   return html`${raw(s.replace(needle, String(replacement)))}`;
 }
+
+// --- 1. Cover --------------------------------------------------------------------------------
 
 // Three links under the offer, each a serif name with its starting price ('from $100/yr').
 // Prices come from pricing.mjs rows; nothing is typed here.
@@ -113,8 +101,6 @@ function cover(ctx) {
   const d = ctx.data;
   const [a, b] = d.headlineStats || [];
   const portrait = d.portrait;
-  const scope = inject(scopeFigure(ctx, { scene: false, caption: COPY.scopeCaption, className: 'cover__scope' }),
-    '<nav class="scope__nodes"', html`${leadScale}\n    <nav class="scope__nodes"`);
   return html`<section class="cover hero-under" id="top" aria-labelledby="cover-title">
   <div class="container cover__grid">
     <h1 class="display cover__title" id="cover-title">${COPY.h1}</h1>
@@ -125,7 +111,6 @@ function cover(ctx) {
         ${linkArrow({ label: 'See prices', href: '/pricing/', attrs: { 'data-bottom-bar-yield': true } })}
       </div>
       ${pillars()}
-      ${signoff(ctx, { lead: ctx.site.name, line: null, className: 'cover__signoff' })}
     </div>
     <figure class="cover__photo">
       <div class="arch" data-parallax="-0.06"><picture>
@@ -139,20 +124,8 @@ function cover(ctx) {
       <p ${attrs({ 'aria-describedby': d.logos?.length ? 'credits-source' : null })}><span class="cover__num">${a.value}</span> AI apps live at <span class="cover__num">${b.value}</span> companies, from banks to universities.</p>
       ${d.logos?.length ? linkArrow({ label: 'Client credits', href: '#credits-source', quiet: true }) : null}
     </div>` : null}
-    ${scope}
   </div>
-</section>
-${marquee(ctx)}`;
-}
-
-// A band of client names between the hero and the credits. Decorative (the logo wall below names
-// the same clients): aria-hidden, and it overflows on purpose while it slides.
-function marquee(ctx) {
-  const names = MARQUEE.map((key) => (ctx.data.logos || []).find((l) => l.key === key)?.name).filter(Boolean);
-  if (!names.length) return null;
-  const run = html`<div class="marquee__run">${names.map((n) => html`<span>${n}</span>`)}</div>`;
-  // data-qa-ignore: the track is twice the band's width and slides by design (REDESIGN.md §9).
-  return html`<div class="marquee" data-deco aria-hidden="true" data-qa-ignore="overflow clip"><div class="marquee__track">${run}${run}</div></div>`;
+</section>`;
 }
 
 // --- 2. Credits ------------------------------------------------------------------------------
@@ -191,42 +164,7 @@ function services(ctx) {
 </section>`;
 }
 
-// --- 4. The record ---------------------------------------------------------------------------
-
-// Opener C: the numeral stands on a 1px rule with its label and source under it, the h2 and
-// Will's background beside it. Row 2: the sourced ledger (8.12), then the ruler (8.16, ui.mjs) set
-// as its last row.
-function theRecord() {
-  // The sales years, as photos: the Milwaukee Tool demo day and the Turo trophy (career data).
-  const [milwaukee, turo] = ['Milwaukee', 'Turo'].map((who) => career.find((r) => r.era.includes(who))?.photo);
-  const full = (ph) => ph && { ...ph, src: ph.fullSrc || ph.src, width: ph.fullWidth || ph.width, height: ph.fullHeight || ph.height, srcAvifSmall: null };
-  // C4 puts applications and enterprises in the cover, and the two keynote figures in Recent work.
-  const [, industries, training] = ledger;
-  const rows = [{ ...industries, source: 'Domo and independent consulting' }, training];
-  const short = COPY.record;
-  return html`<section class="section section--tight home-record" id="record" aria-labelledby="record-title">
-  <div class="container">
-    <div class="record">
-      ${milwaukee && turo ? html`<div class="record__photos" data-deco aria-hidden="true">${decoPhoto(full(milwaukee), { className: 'record__main', sizes: '600px', parallax: -0.04 })}${decoPhoto(turo, { className: 'record__trophy', sizes: '240px', parallax: 0.05 })}</div>` : null}
-      <div class="record__poster">
-        <p class="record__figure"><span class="poster record__numeral">${record.numeral}</span> <span class="record__label">${short.label}</span></p>
-        ${meta(short.source, { className: 'record__source' })}
-      </div>
-      <div class="record__text">
-        <h2 class="h2 record__title" id="record-title">${accent(record.title, 'sales.')}</h2>
-        <p class="record__body">${short.body}</p>
-        <p class="record__link">${linkArrow(record.link)}</p>
-      </div>
-    </div>
-    <div class="record__ledger">
-      ${proofBand(rows, { caption: 'The record, with sources' })}
-      ${ruler(rulerData.marks, { label: rulerData.label, caption: rulerData.caption, className: 'record__ruler' })}
-    </div>
-  </div>
-</section>`;
-}
-
-// --- 5. Recent work --------------------------------------------------------------------------
+// --- 4. Recent work --------------------------------------------------------------------------
 
 // The episode as a strip of tape (13.1 row 5): a 1px mono ruler from 00:00 to its length, a tick
 // every five minutes. Decorative: the meta line already says "39 min".
@@ -252,25 +190,52 @@ function work(ctx) {
   const shop = get('third-strand-coffee');
   const pod = get('governed-agents-podcast');
   if (!lead || !side) return null;
-  return html`<section class="section home-work" id="work" aria-labelledby="work-title">
+  return html`<section class="section section--ground home-work" id="work" aria-labelledby="work-title">
   <div class="container">
     ${sectionHead({ type: 'titled', title: COPY.work.title, id: 'work-title', className: 'home-work__head' })}
     <div class="paper">
-      ${workCard(lead, { variant: 'lead', image: findPhoto(ctx, 'podium-wide'), sizes: '(min-width: 64em) 62vw, 100vw', className: 'paper__lead' })}
+      ${workCard(lead, { variant: 'lead', image: findPhoto(ctx, 'podium-wide'), sizes: '(min-width: 64em) 62vw, 100vw', className: 'paper__lead on-light' })}
       ${workCard(side, {
         // 'plain', not 'readout' (integration gate, 7.5 rule 6): the printout head right under the
         // story already reads "25 fixes · 5 ETLs · 0 errors" (8.13), so the large readout said it twice.
         variant: 'plain',
-        className: 'paper__side',
+        className: 'paper__side on-light',
         // The log is the card's picture: a screen cropped to the card's 16:10 frame, its caption
         // over a fade at the foot. Cropped and overlaid on purpose (REDESIGN.md §9 opt-out); the
         // whole log is in the markup and on the audit page.
         extra: printout(fixLog.rows, { ...fixLog, className: 'paper__printout', qaIgnore: 'overlap clip' }),
       })}
-      ${shop ? workCard(shop, { variant: 'capture', sizes: '(min-width: 64em) 480px, 100vw', className: 'paper__shop' }) : null}
-      ${pod ? workCard(pod, { variant: 'plain', extra: tape(pod.minutes || 39), className: 'paper__pod' }) : null}
+      ${shop ? workCard(shop, { variant: 'capture', sizes: '(min-width: 64em) 480px, 100vw', className: 'paper__shop on-light' }) : null}
+      ${pod ? workCard(pod, { variant: 'plain', extra: tape(pod.minutes || 39), className: 'paper__pod on-light' }) : null}
     </div>
     <p class="home-work__all">${linkArrow({ label: 'See all work', href: '/work/' })}</p>
+  </div>
+</section>`;
+}
+
+// --- 5. The record ---------------------------------------------------------------------------
+
+// The sales-era photos beside the numeral on its rule (its label names Domo, so no source line)
+// and Will's background; the build-speed ruler (ui.mjs) runs the full width of the grid under both.
+function theRecord() {
+  // The sales years, as photos: the Milwaukee Tool demo day and the Turo trophy (career data).
+  const [milwaukee, turo] = ['Milwaukee', 'Turo'].map((who) => career.find((r) => r.era.includes(who))?.photo);
+  const full = (ph) => ph && { ...ph, src: ph.fullSrc || ph.src, width: ph.fullWidth || ph.width, height: ph.fullHeight || ph.height, srcAvifSmall: null };
+  const short = COPY.record;
+  return html`<section class="section section--tight home-past" id="record" aria-labelledby="record-title">
+  <div class="container">
+    <div class="record">
+      ${milwaukee && turo ? html`<div class="record__photos" data-deco aria-hidden="true">${decoPhoto(full(milwaukee), { className: 'record__main', sizes: '600px', parallax: -0.04 })}${decoPhoto(turo, { className: 'record__trophy', sizes: '240px', parallax: 0.05 })}</div>` : null}
+      <div class="record__poster">
+        <p class="record__figure"><span class="poster record__numeral">${record.numeral}</span> <span class="record__label">${short.label}</span></p>
+      </div>
+      <div class="record__text">
+        <h2 class="h2 record__title" id="record-title">${accent(record.title, 'sales.')}</h2>
+        <p class="record__body">${short.body}</p>
+        <p class="record__link">${linkArrow(record.link)}</p>
+      </div>
+      ${ruler(rulerData.marks, { label: rulerData.label, caption: rulerData.caption, className: 'record__ruler' })}
+    </div>
   </div>
 </section>`;
 }
@@ -321,7 +286,7 @@ function training(ctx) {
     <div class="home-train__head">
       <h2 class="h2 home-train__title" id="training-title">${c.title}</h2>
       <p class="lede home-train__deck">${c.deck}</p>
-      <p class="home-train__link">${linkArrow({ label: 'See training and hackathons', href: '/training/' })}</p>
+      <p class="home-train__link">${linkArrow({ label: 'See training and hackathons', href: '/services/ai-training/' })}</p>
     </div>
     <div class="home-train__figure">${seatsRoom(ctx, seatsFigure({ tiers: ctx.data.tiers }, { scene: false, caption: null }))}</div>
     ${photoBand(photos, {
@@ -357,7 +322,6 @@ function letter(ctx) {
   const c = COPY.letter;
   return ctaBand({
     id: 'start',
-    salutation: c.salutation,
     title: c.title,
     lede: c.lede,
     primary: { label: ctx.data.callLabel('a 20-minute call'), href: ctx.bookHref() },
@@ -369,14 +333,14 @@ export default {
   path: '/',
   title: 'Will West — Websites, AI workflows and apps',
   description:
-    'Websites, AI workflows and apps for your staff or your customers, from Will West, with fixed quotes. 200+ AI apps live at 100+ enterprises.',
+    'Websites, AI workflows and apps for your staff or your customers, from Will West, with fixed quotes. 200+ AI apps live at 100+ companies.',
   bodyClass: 'page-home',
   render(ctx) {
     return html`${cover(ctx)}
 ${credits(ctx)}
 ${services(ctx)}
-${theRecord(ctx)}
 ${work(ctx)}
+${theRecord(ctx)}
 ${saas(ctx)}
 ${training(ctx)}
 ${partners(ctx)}

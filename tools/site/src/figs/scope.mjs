@@ -52,6 +52,7 @@ export const BEARINGS = {
   'ai-training': 218,
   hackathons: 268,
   consulting: 318,
+  apps: 348, // added Dec 2026 with the apps service (08); styleguide specimen only
 };
 
 // Ring days and their labels (COPY-V2 C1).
@@ -95,7 +96,8 @@ export function leadLabel([min, max]) {
 
 /** The plotted services in publication order, with the entry offer's lead time. */
 export function scopeServices({ services, pricing }) {
-  return services.map((s) => {
+  // Only the seven charted services have a bearing; later services (apps) are not plotted.
+  return services.filter((s) => s.slug in BEARINGS).map((s) => {
     const entry = pricing.find((p) => p.key === s.pricingKeys[0]);
     if (!entry || !Array.isArray(entry.leadDays)) throw new Error(`scope: ${s.slug} entry row has no leadDays (pricing.mjs)`);
     if (!(s.slug in BEARINGS)) throw new Error(`scope: no bearing for ${s.slug}`);

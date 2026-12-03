@@ -21,7 +21,7 @@
 //                                                a .nameplate row (7.4 nameplates): category, name, the one
 //                                                allowed line, then "About <name>" (cta: 'page') or the
 //                                                partner's call (cta: 'book', the default)
-//   ctaBand({ title, lede, primary, secondary, salutation, id, service, omit })
+//   ctaBand({ title, lede, primary, secondary, id, service, omit, photo })
 //                                                the closing letter (8.14), a whole <section>
 //   proofBand(stats, { caption, className })     ledger rows (8.12) in a <table class="ledger">
 //   priceCards(rows, { level, className })       offer columns (8.8), labelled by their relationship
@@ -50,6 +50,8 @@ import {
   services as allServices,
   pricing as allPricing,
   headshot,
+  portrait,
+  photos as allPhotos,
   careerFieldPhoto,
   fromPrice as entryPrice,
 } from '../data/index.mjs';
@@ -269,19 +271,83 @@ function withEndMark(text) {
   return html`${nobreak(head)}<span class="letter__last">${tail}<span class="letter__mark" aria-hidden="true"></span></span>`;
 }
 
+// The letter's photo (cleanup, Dec 2026): every page used to close on the Logisteed photo. Now
+// each page gets a real photo of Will's work chosen from LETTER_PHOTOS by the page's service (or,
+// through closingLetter(), its path), so neighbouring pages differ; Logisteed stays the default
+// (the home page). Each key has its own crop in 55-sections.css (.letter__photo--<key>).
+const photoByKey = (key) => allPhotos.find((p) => p.key === key) || null;
+const LETTER_PHOTOS = {
+  logisteed: careerFieldPhoto,
+  workshop: photoByKey('workshop'),
+  training: photoByKey('training'),
+  transit: photoByKey('transit'),
+  keynote: photoByKey('keynote'),
+  'podium-wide': photoByKey('podium-wide'),
+  portrait: portrait ? { ...portrait, key: 'portrait' } : null,
+  // The enablement session at 1200px (the 720px one in proof.mjs is too small for the card).
+  'domo-enablement': (() => {
+    const p = photoByKey('domo-enablement');
+    return p ? { ...p, src: '/assets/domo-stc-1200.7bad58ff.jpg', srcAvif: null, srcAvifSmall: null, srcSmall: p.src, srcSmallWidth: p.width, width: 1200, height: 800 } : null;
+  })(),
+};
+const LETTER_PHOTO_BY_SERVICE = {
+  websites: 'workshop',
+  'agentic-workflows': 'transit',
+  apps: 'keynote',
+  'forward-deployed-engineering': 'logisteed',
+  'saas-replacement': 'podium-wide',
+  consulting: 'portrait',
+  'ai-training': 'domo-enablement',
+  hackathons: 'training',
+};
+// Partner pages only get photos with no other company's name in them (no Domo stage, no Logisteed
+// wall), so no photo reads as a link between a partner and someone else.
+const LETTER_PHOTO_BY_PATH = {
+  '/services/': 'portrait',
+  '/work/': 'transit',
+  '/work/domo-ai-pipeline-audit/': 'domo-enablement',
+  '/pricing/': 'keynote',
+  '/about/': 'training',
+  '/partners/': 'workshop',
+  '/partners/blue-finch/': 'transit',
+  '/partners/go-ai/': 'training',
+  '/partners/clearsquare/': 'workshop',
+};
+// Any other page: a stable pick from these unbranded photos by its path (same page, same photo).
+const ROTATION = ['workshop', 'training', 'transit'];
+export function letterPhotoKey({ service = null, path = null } = {}) {
+  if (service && LETTER_PHOTO_BY_SERVICE[service]) return LETTER_PHOTO_BY_SERVICE[service];
+  if (!path || path === '/') return 'logisteed';
+  if (LETTER_PHOTO_BY_PATH[path]) return LETTER_PHOTO_BY_PATH[path];
+  let h = 0;
+  for (const ch of path) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return ROTATION[h % ROTATION.length];
+}
+// A photo argument may be a key from LETTER_PHOTOS, a photo object, or null (no photo).
+function letterPhoto(photo, service) {
+  if (photo === null || photo === false) return null;
+  if (typeof photo === 'string') return LETTER_PHOTOS[photo] ? { key: photo, img: LETTER_PHOTOS[photo] } : null;
+  if (photo && photo.src) return { key: Object.keys(LETTER_PHOTOS).find((k) => LETTER_PHOTOS[k]?.src === photo.src) || photo.key || null, img: photo };
+  const key = letterPhotoKey({ service });
+  return LETTER_PHOTOS[key] ? { key, img: LETTER_PHOTOS[key] } : null;
+}
+
 /**
- * The closing letter (8.14, opener E): a double rule, the italic salutation, the h2, a serif deck
- * that ends in the red end mark, the primary (it tells the phone bottom bar to step aside) with
- * "or write to quotes@willwest.dev" beside it, the signature (headshot, name, Phoenix, the reply
- * note and, once client/folio.js has run, "It's 9:41 am here."), and two promises with red
- * numerals: the first two guarantees that hold for `service` (a slug) or, without one, the first
- * two with their scope named ("… on every build"). `omit` drops guarantees by key. A `mailto:`
- * secondary is dropped: the "or write to" line already gives the address.
- * ctaBand({ title, lede, primary: { label, href }, secondary: { label, href }, salutation, id,
- *           service, omit, eyebrow (ignored, Week 2) })
+ * The closing letter (8.14, opener E): the h2, a serif deck, the primary (it tells the phone
+ * bottom bar to step aside) with "or write to quotes@willwest.dev" beside it, the signature
+ * (headshot, name, Phoenix, the reply note and, once client/folio.js has run, "It's 9:41 am
+ * here."), and two promises: the first two guarantees that hold for `service` (a slug) or,
+ * without one, the first two with their scope named ("… on every build"). `omit` drops
+ * guarantees by key. A `mailto:` secondary is dropped: the "or write to" line already gives the
+ * address. The photo comes from letterPhoto() (a key, a photo object, null for none, or by
+ * `service`). `salutation` and `eyebrow` are accepted and ignored (ruling C1: the italic line
+ * above the title repeated on every page and read as an eyebrow).
+ * ctaBand({ title, lede, primary: { label, href }, secondary: { label, href }, id, service,
+ *           omit, photo, salutation (ignored), eyebrow (ignored) })
  */
-export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow = null, id = null, service = null, omit = [], salutation = null, photo = careerFieldPhoto } = {}) {
+export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow = null, id = null, service = null, omit = [], salutation = null, photo = undefined } = {}) {
   void eyebrow; // Week 2 argument: eyebrows are gone (V6)
+  void salutation; // ruling C1: no line above the letter's title
   if (!title || !primary || !primary.href || !primary.label) throw new Error('ctaBand(): title and primary { label, href } are required');
   const hid = id || slugId('cta', title);
   const promises = (service ? guaranteesFor(service) : guarantees)
@@ -290,13 +356,13 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
     .map((g) => (!service && g.scope ? `${g.title} on ${g.scope.toLowerCase()}` : g.title));
   const shot = headshot;
   const email = site.email;
+  const pic = letterPhoto(photo, service);
   const secondaryLink = secondary?.href && !/^mailto:/i.test(secondary.href)
     ? linkArrow({ label: secondary.label, href: secondary.href, className: 'letter__secondary' })
     : null;
   return html`<section class="section letter" aria-labelledby="${hid}">
   <div class="container letter__card">
   <div class="letter__inner">
-    ${salutation ? html`<p class="letter__salutation">${salutation}</p>` : null}
     <h2 class="h2 letter__title" id="${hid}">${nobreak(title)}</h2>
     ${lede ? html`<p class="lede letter__deck">${withEndMark(lede)}</p>` : null}
     <div class="letter__actions">
@@ -309,21 +375,21 @@ export function ctaBand({ title, lede = null, primary, secondary = null, eyebrow
     </div>
     ${promises.length ? html`<ol class="notes notes--mono letter__promises" role="list">${promises.map((t, i) => html`<li class="notes__item"><span class="notes__no" aria-hidden="true">${i + 1}</span><p class="notes__text">${t}</p></li>`)}</ol>` : null}
   </div>
-  ${photo ? decoPhoto(photo, { className: 'letter__photo', sizes: '(min-width: 64em) 520px, 100vw' }) : null}
+  ${pic ? decoPhoto(pic.img, { className: cx('letter__photo', pic.key && `letter__photo--${pic.key}`), sizes: '(min-width: 64em) 520px, 100vw' }) : null}
   </div>
 </section>`;
 }
 
 // The closing letter's headline, with its italic accent words (the home page uses it too).
-export const LETTER_TITLE = html`Got a problem like this? I'd like to <em>hear about it.</em>`;
+export const LETTER_TITLE = html`Tell me what you're trying to <em>build.</em>`;
 
 // C10 closing letter for the Week 5 pages. A partner's own call can carry its
 // topic through the letter. These pages place any terms next to the relevant offer.
 export function closingLetter(ctx, primary = { label: ctx.data.callLabel('a 20-minute call'), href: ctx.bookHref() }) {
   const opening = "Twenty minutes on what you want to build and what's in the way.";
   return ctaBand({
-    salutation: 'To whoever owns the problem,',
     title: LETTER_TITLE,
+    photo: letterPhotoKey({ path: ctx.page?.path }),
     lede: ctx.page?.path === '/pricing/' ? opening : `${opening} If it fits, I'll put the scope in writing before either of us commits.`,
     primary,
     omit: guarantees.map((term) => term.key),

@@ -154,6 +154,18 @@
   margin-top: 22px;
 }
 
+/* No meta line over the headline (ruling C1), so the headline keeps its own room under the panel. */
+.wk-card--panel .story__title {
+  margin-top: 26px;
+}
+
+/* The photo captions on the training and Third Strand cards repeat the headline right under them
+   ("Domo. Claude Code enablement session." over "Claude Code, taught live"; "Third Strand Coffee
+   Co." twice), so the cards drop them; the headline and text carry the facts. */
+.wk-grid .wk-card .story__media > .story__caption {
+  display: none;
+}
+
 .wk-card--panel .story__links {
   margin: auto 30px 30px;
   padding-top: 20px;
@@ -210,8 +222,11 @@
 }
 
 .wk-numeral__figure .wk-figure__value {
-  padding-right: .06em;
+  padding-right: .16em; /* room for the italic 7's overhang inside the clipped gradient */
+  margin-right: -.1em;
   font: italic 400 clamp(96px, 11vw, 156px)/.82 var(--font-display);
+  font-variant-numeric: proportional-nums; /* after the shorthand, which resets it */
+  letter-spacing: -0.02em;
   color: transparent;
   -webkit-background-clip: text;
   background-clip: text;
@@ -235,6 +250,7 @@
 
 .wk-figure .wk-figure__value {
   font: italic 400 clamp(40px, 4vw, 54px)/1 var(--font-display);
+  font-variant-numeric: proportional-nums;
   color: var(--signal);
 }
 
@@ -293,7 +309,8 @@
     grid-column: 2;
   }
 
-  .wk-card--panel .story__meta {
+  .wk-card--panel .story__meta,
+  .wk-card--panel .story__title {
     margin-top: 28px;
   }
 
@@ -329,7 +346,8 @@
     margin-inline: 40px;
   }
 
-  .wk-card--wide .story__meta {
+  .wk-card--wide .story__meta,
+  .wk-card--wide .story__title {
     margin-top: 40px;
   }
 

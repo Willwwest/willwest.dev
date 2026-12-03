@@ -1054,7 +1054,7 @@
 
 /* --------------------------------------------------------------------------
    Hub. Hero: the H1, lede and actions left; the terms on a raised evergreen
-   card right. Then the seven services on one white sheet, where to start,
+   card right. Then the services by pillar on white sheets, where to start,
    the credits, the partners and the letter.
    -------------------------------------------------------------------------- */
 .svc-hub-hero {
@@ -1120,7 +1120,24 @@
   .svc-hub__terms { grid-column: 8 / 13; }
 }
 
-/* The seven services on one white sheet. */
+/* The services by pillar: an h2 over one white sheet per group. */
+.svc-hub__groups {
+  display: grid;
+  gap: clamp(48px, 6vw, 80px);
+}
+
+.svc-hub__group {
+  display: grid;
+  gap: clamp(20px, 2.6vw, 32px);
+  min-width: 0;
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+.page-services .svc-hub__group-title {
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
 .svc-hub__card {
   padding: clamp(6px, 1.5vw, 18px) clamp(18px, 3.4vw, 48px);
   border-radius: var(--radius-2);
@@ -1150,6 +1167,31 @@
 
 .svc-hub__idx .idx__main {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* The services' numbers stay off the grouped hub (the grouping puts them out of order): the row
+   drops the number column at every width. Two classes: 55-sections.css loads after this file. */
+.svc-hub__idx.idx .idx__no {
+  display: none;
+}
+
+.svc-hub__idx.idx .idx__row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.svc-hub__idx.idx .idx__row > :is(.idx__main, .idx__list, .idx__offer) {
+  grid-column: 1;
+}
+
+@media (min-width: 40em) {
+  .svc-hub__idx.idx .idx__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .svc-hub__idx.idx .idx__row > .idx__offer { grid-column: 2; grid-row: 1; }
+}
+
+@media (min-width: 64em) {
+  .svc-hub__idx.idx .idx__row { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 3fr); }
+  .svc-hub__idx.idx .idx__row > .idx__list { grid-column: 2; grid-row: 1; }
+  .svc-hub__idx.idx .idx__row > .idx__offer { grid-column: 3; }
 }
 
 /* Where to start: two paths as white cards, the three steps and the call under both. */
@@ -2089,4 +2131,9 @@
 /* --- 05 The 200 seats (WS5): the Domopalooza hall with the tier pills ----- */
 .svc-hero .sfig-seats {
   margin: 0;
+}
+
+/* Under the team sheet: the one page with training and hackathons together (/training/). */
+.svc-hub__more {
+  color: var(--ink-3);
 }

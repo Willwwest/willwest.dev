@@ -61,11 +61,8 @@ function wireEstimator(form) {
   const groups = [...form.querySelectorAll('.radio-group')];
   const send = part('send');
   const mailbox = `mailto:${form.dataset.prcMailbox}`;
-  const rateTabs = document.querySelector('#rates [role="tablist"]');
-  const activeTab = () => rateTabs.querySelector('[aria-selected="true"]');
   let step = 0;
   let populatedService;
-  let edited = false;
   let checkEmail = false;
 
   // Keep typing in the email and notes fields from repeatedly announcing an
@@ -175,7 +172,8 @@ function wireEstimator(form) {
         answers[name] = checked.value;
         scope.push(`${label} ${options[checked.value]}`);
       }
-      estimate = mvpEstimate(model, answers, current.rows);
+      // The Idea Sprint and Product Partner may sit on another card than the App MVP.
+      estimate = mvpEstimate(model, answers, panels.flatMap((p) => p.rows));
     }
     if (training) scope.push(`People in the session: ${count}`);
     part('result').hidden = false;
@@ -223,21 +221,7 @@ function wireEstimator(form) {
     return true;
   }
 
-  function syncRateTab() {
-    const tab = activeTab();
-    if (!edited && service.value !== tab.dataset.service) {
-      service.value = tab.dataset.service;
-      refresh();
-    }
-    part('switch').hidden = service.value === tab.dataset.service;
-    part('switch').querySelector('.btn__label').textContent = `Estimate ${tab.textContent.trim()}`;
-  }
-
-  function onEdit() {
-    edited = true;
-    refresh();
-    syncRateTab();
-  }
+  const onEdit = () => refresh();
   // WebKit can focus the enclosing main on label mousedown, scrolling the
   // choice out from under the pointer before its native click is delivered.
   part('questions').addEventListener('mousedown', (event) => {
@@ -251,14 +235,6 @@ function wireEstimator(form) {
   email.addEventListener('blur', () => {
     checkEmail = Boolean(email.value);
     refresh();
-  });
-  part('switch').addEventListener('click', () => {
-    service.value = activeTab().dataset.service;
-    onEdit();
-    service.focus();
-  });
-  new MutationObserver(syncRateTab).observe(rateTabs, {
-    subtree: true, attributes: true, attributeFilter: ['aria-selected'],
   });
 
   part('back').addEventListener('click', () => {
@@ -289,7 +265,7 @@ function wireEstimator(form) {
   // that lose native controls. Leave contact details to native form restoration.
   addEventListener('pagehide', () => {
     history.replaceState({ ...history.state, pricingSelection: {
-      service: service.value, offer: offer.value, people: people.value, edited, step,
+      service: service.value, offer: offer.value, people: people.value, step,
       answers: model.inputs.map(({ name }) => form.elements.namedItem(name).value),
     } }, '');
   });
@@ -297,7 +273,6 @@ function wireEstimator(form) {
     const saved = history.state?.pricingSelection;
     if (saved && panels.some((p) => p.slug === saved.service)) {
       service.value = saved.service;
-      edited = saved.edited;
       people.value = saved.people;
       if (populatedService !== saved.service) {
         setOffers(saved.offer);
@@ -309,7 +284,6 @@ function wireEstimator(form) {
       step = Math.max(0, Math.min(saved.step || 0, groups.length - 1));
       showStep();
     }
-    syncRateTab();
     refresh();
   }
   part('result').tabIndex = -1;

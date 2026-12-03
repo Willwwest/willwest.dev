@@ -1,14 +1,16 @@
 // Service page template, clean design (v3 "clean", approved 1 Dec 2026). Used by
-// src/pages/services.mjs for the six /services/<slug>/ pages and /consulting/. Every word comes
+// src/pages/services.mjs for the /services/<slug>/ pages (apps included) and /consulting/. Every word comes
 // from the service object services.mjs hands in (src/data/services.mjs with the page's plain-
 // language copy laid over it); prices only from pricing.mjs rows. Styles: styles/51-services.css
-// (prefix .svc-, figures .sfig). Nothing here writes style="" or a handler.
+// (prefix .svc-, figures .sfig); the apps hero arch in styles/65-apps.css. Nothing here writes
+// style="" or a handler.
 //
 //   servicePage(ctx, service, { related: [slugs] })
 //
 // The page alternates grounds the way the home page does (ruling: evergreen and cream rhythm):
 //   hero        evergreen, under the header   H1 with its accent word, deck, offer card, actions,
-//                                             the figure on a cream card (or the photo / bricks)
+//                                             the figure on a cream card (or the photo / bricks;
+//                                             apps: a proof.mjs photo in an arch)
 //   [band]      paper      agentic page only: the podium photo as a wide rounded card
 //   #who        paper      three statements between brass hairlines
 //   #get        cream      h2 + intro left, deliverables on a white card right (FDE: + photo)
@@ -68,7 +70,7 @@ export function linkedText(text, link, { className = 'svc-link' } = {}) {
 const acc = (text, word) => (word ? accent(text, word) : text);
 
 // A <picture> for a proof.mjs photo (AVIF srcset + JPEG), width/height always set (CLS 0).
-function picture(img, { className = null, sizes = null } = {}) {
+function picture(img, { className = null, sizes = null, eager = false } = {}) {
   if (!img || !img.src) return null;
   const avif = img.srcAvif
     ? img.srcAvifSmall && img.srcAvifSmallWidth
@@ -76,7 +78,7 @@ function picture(img, { className = null, sizes = null } = {}) {
       : img.srcAvif
     : null;
   return html`<picture>${avif ? html`<source ${attrs({ type: 'image/avif', srcset: avif, sizes: avif.includes(' ') ? sizes : null })}>` : null}<img ${attrs({
-    class: className, src: img.src, alt: img.alt || '', width: img.width, height: img.height, loading: 'lazy', decoding: 'async',
+    class: className, src: img.src, alt: img.alt || '', width: img.width, height: img.height, loading: eager ? 'eager' : 'lazy', decoding: 'async',
   })}></picture>`;
 }
 
@@ -144,6 +146,15 @@ function heroFigure(ctx, service) {
       : fig;
     return { kind: 'seats', markup };
   }
+  if (service.figure === 'photo') {
+    // Apps: a real photo in the home page's arch, its caption on the evergreen ground.
+    const img = photo(ctx, service.fig.photo);
+    if (!img) throw new Error(`service-page.mjs: ${service.slug} hero photo "${service.fig.photo}" is not in proof.mjs`);
+    return { kind: 'photo', markup: html`<figure class="svc-arch">
+  <div class="arch svc-arch__frame">${picture(img, { className: 'svc-arch__img', sizes: '(min-width: 64em) 440px, (min-width: 40em) 400px, 88vw', eager: true })}</div>
+  <figcaption class="svc-arch__caption">${caption(service.fig.caption)}</figcaption>
+</figure>` };
+  }
   const markup = serviceFigure(ctx, service);
   return markup ? { kind: 'card', markup } : null;
 }
@@ -189,7 +200,7 @@ function who(service) {
   <div class="container">
     <h2 class="h2 svc-who__title" id="who-title" data-reveal>${acc(service.who.title, a.who)}</h2>
     <ul class="svc-tri" role="list">
-      ${service.forWho.map((line) => html`<li class="svc-tri__item" data-reveal>${line}</li>`)}
+      ${service.forWho.map((line) => html`<li class="svc-tri__item" data-reveal>${typeof line === 'string' ? line : linkedText(line.text, line.link)}</li>`)}
     </ul>
   </div>
 </section>`;

@@ -2,7 +2,8 @@
 //
 //   1 Hero            dark, under the transparent header: the h1 with its accent word, the offer
 //                     line, the call and the estimate link; the three terms beside it
-//   2 Rates #rates    paper: the services as pill tabs over one white price card per service
+//   2 Rates #rates    paper: pill jump links to the groups (websites, AI workflows, apps, for your
+//                     team, partners), then each group's h2 over one white price card per service
 //   3 Estimate        cream: the estimator (#estimate, #quote) with the quote on a white card
 //   4 Questions       paper: the h2 beside the FAQ
 //   5 Letter          the shared closing letter
@@ -15,10 +16,11 @@ import { priceFor } from '../data/pricing.mjs';
 import { partners } from '../data/partners.mjs';
 import { seatTiers } from '../figs/seats.mjs';
 import {
-  accent, button, faq, field, linkArrow, notes, priceTable, radioCards,
-  selectField, tabs, textareaField,
+  accent, button, faq, field, icon, linkArrow, notes, priceTable, radioCards,
+  selectField, textareaField,
 } from '../components/ui.mjs';
 import { closingLetter, offerInclusions } from '../components/sections.mjs';
+import { pillarsOf } from './services.mjs';
 
 const mvp = priceFor('app-mvp');
 const site = priceFor('basic-site');
@@ -26,7 +28,7 @@ const usd = (n) => '$' + n.toLocaleString('en-US');
 
 const COPY = {
   h1: accent('Every price on one page.', 'page.'),
-  lede: "Pick a service to see what's included, what it costs and how long it takes.",
+  lede: "Websites, AI workflows and apps, then training for your team. Each offer shows what's included, what it costs and how long it takes.",
   // The three guarantees in plain words (pricing.mjs keeps the formal titles). Numbered 1 to 3:
   // the superscript 1 on every build offer points at the first.
   terms: {
@@ -75,43 +77,101 @@ function hero(ctx) {
   </section>`;
 }
 
-// Where an offer sits in the sequence: a plain note under its name (C1), never above it.
-function stepNote(slug, row, i) {
-  if (slug === 'ai-training') return null; // each tier already names its group size
+// The rate groups: the three pillars of the home hook (services.mjs PILLARS), then the team
+// offers, then the partners. One white card per service, every price on one scroll; the chips
+// above are plain jump links to the groups (no tabs). Each pricing.mjs row prints exactly once.
+// The App MVP sits in the Apps group: on the `apps` service's card once the data has one (its
+// shared pricingKeys, or the app-mvp row placed there explicitly), else on the engineering card,
+// which leads that group. Ids: the groups #websites, #ai-workflows, #apps, #team, #partners; a
+// card #rates-<service slug>; an offer #price-<pricing key>.
+const MVP_KEY = 'app-mvp';
+
+function rateGroups({ data }) {
+  const claimed = new Set();
+  const take = (keys) => keys.filter((k) => !claimed.has(k) && claimed.add(k));
+  const rowsOf = (keys) => keys.map((k) => data.pricing.find((r) => r.key === k));
+  const card = (service) => {
+    const own = data.pricing.filter((r) => r.service === service.slug).map((r) => r.key);
+    let keys = [...new Set([...(service.pricingKeys || []), ...own])];
+    if (service.slug === 'apps' && !keys.includes(MVP_KEY)) keys = [MVP_KEY, ...keys];
+    return { slug: service.slug, title: service.name, href: service.url, rows: rowsOf(take(keys)) };
+  };
+  const groups = pillarsOf(data.services).map((p) => ({
+    id: p.key, label: p.label, title: p.title, more: p.more, cards: p.services.map(card).filter((c) => c.rows.length),
+  }));
+  groups.push({
+    id: 'partners', label: 'Partners', title: accent('Through partners', 'partners'),
+    cards: [{ slug: 'partners', title: null, rows: rowsOf(take(data.pricing.filter((r) => r.service === 'partners').map((r) => r.key))) }],
+  });
+  const missing = data.pricing.filter((r) => !claimed.has(r.key)).map((r) => r.key);
+  if (missing.length) throw new Error(`pricing.mjs: rows on no card: ${missing.join(', ')}`);
+  // Cards keep the pillar order. One-offer cards sit two to a row; an odd one out moves to the
+  // end of its group and runs full width.
+  for (const g of groups) {
+    const singles = g.cards.filter((c) => c.rows.length === 1);
+    const lone = singles.length % 2 ? singles[singles.length - 1] : null;
+    g.cards = [...g.cards.filter((c) => c !== lone), ...(lone ? [lone] : [])];
+    for (const c of g.cards) c.wide = c.rows.length > 1 || c === lone;
+  }
+  return groups.filter((g) => g.cards.length);
+}
+
+// Where an offer sits in the sequence: a plain note under its name (C1), never above it. Only on
+// a card with more than one offer.
+function stepNote(card, row, i) {
+  if (card.rows.length < 2 || card.slug === 'ai-training') return null; // each tier names its group size
   const label = ({ 'site-seo': 'To get found', 'product-partner': 'Ongoing after launch' })[row.key]
     || (i === 0 ? 'Start here' : 'Next');
   return html`<span class="${i === 0 ? 'offer__step offer__step--start' : 'offer__step'}">${label}</span>`;
 }
 
+// The card title's last word and its arrow never part across a line.
+function lastWordWith(text, mark) {
+  const i = text.lastIndexOf(' ');
+  return html`${text.slice(0, i + 1)}<span class="nowrap">${text.slice(i + 1)}${mark}</span>`;
+}
+
 // The same accessible table rows form the offer columns of one white card per service.
-function rateCard({ data }) {
-  const items = data.pricingPanels.map(({ slug, label, rows }) => {
-    const referrals = slug === 'partners';
-    const offers = rows.map((source, i) => {
-      const row = plainRow(source);
-      if (referrals) {
-        const partner = data.partnerBySlug(row.key);
-        return { ...row, offer: html`<a href="/partners/${partner.slug}/">${partner.name}</a>` };
-      }
-      const step = stepNote(slug, row, i);
-      // The step note comes first in the source but sits under the name (CSS order), so the
-      // superscript build mark that priceTable() appends stays beside the name.
-      return { ...row, includes: offerInclusions(row), offer: html`${step}<span class="prc-offers__name">${row.offer}</span>` };
-    });
-    return {
-      id: slug, service: slug, label,
-      panel: html`${referrals ? html`<p class="prc-referral-term">${rows[0].priceLabel}</p>` : null}
-        ${priceTable(offers, {
-          caption: `${label} prices and scope`, markBuilds: true,
-          columns: referrals ? ['offer', 'what'] : ['offer', 'price', 'time', 'what', 'includes'],
-          labels: referrals ? { offer: 'Partner', what: 'Service' } : {},
-          className: 'prc-offers',
-        })}`,
-    };
+function priceCard(ctx, card) {
+  const { data } = ctx;
+  const referrals = card.slug === 'partners';
+  const offers = card.rows.map((source, i) => {
+    const row = plainRow(source);
+    const anchor = `price-${row.key}`;
+    if (referrals) {
+      const partner = data.partnerBySlug(row.key);
+      return { ...row, offer: html`<a id="${anchor}" href="/partners/${partner.slug}/">${partner.name}</a>` };
+    }
+    // The step note comes first in the source but sits under the name (CSS order), so the
+    // superscript build mark that priceTable() appends stays beside the name.
+    return { ...row, includes: offerInclusions(row), offer: html`${stepNote(card, row, i)}<span class="prc-offers__name" id="${anchor}">${row.offer}</span>` };
   });
-  return html`<section class="section section--paper prc-rates" aria-label="Published rates">
+  const titleId = `rates-${card.slug}-title`;
+  return html`<article class="${card.wide ? 'prc-card prc-card--wide' : 'prc-card'}" id="rates-${card.slug}" ${card.title ? html`aria-labelledby="${titleId}"` : html`aria-label="Partner services"`} data-rows="${card.rows.length}">
+    ${card.title ? html`<h3 class="prc-card__title" id="${titleId}"><a href="${card.href}">${lastWordWith(card.title, icon('arrow'))}</a></h3>` : null}
+    ${referrals ? html`<p class="prc-referral-term">${card.rows[0].priceLabel}</p>` : null}
+    ${priceTable(offers, {
+      caption: `${card.title || 'Partner'} prices and scope`, markBuilds: true,
+      columns: referrals ? ['offer', 'what'] : ['offer', 'price', 'time', 'what', 'includes'],
+      labels: referrals ? { offer: 'Partner', what: 'Service' } : {},
+      className: 'prc-offers',
+    })}
+  </article>`;
+}
+
+function rateCard(ctx, groups) {
+  return html`<section class="section section--paper prc-rates" id="rates" aria-label="Published rates">
     <div class="container prc-rates__inner">
-      ${tabs({ id: 'rates', label: 'Prices by service', items, panelLevel: 2 })}
+      <nav class="prc-jump" aria-label="Jump to prices">
+        <ul class="prc-jump__list" role="list">
+          ${groups.map((g) => html`<li><a class="prc-jump__chip" href="#${g.id}">${g.label}</a></li>`)}
+        </ul>
+      </nav>
+      ${groups.map((g) => html`<section class="prc-group" id="${g.id}" aria-labelledby="${g.id}-title">
+        <h2 class="h2 prc-group__title" id="${g.id}-title" data-reveal>${g.title}</h2>
+        <div class="prc-group__cards">${g.cards.map((c) => priceCard(ctx, c))}</div>
+        ${g.more ? html`<p class="prc-group__more">${g.more.text} <a class="prc-group__link" href="${g.more.href}">${g.more.label}</a>.</p>` : null}
+      </section>`)}
     </div>
   </section>`;
 }
@@ -131,8 +191,10 @@ function priceRuler(model) {
   </figure>`;
 }
 
-function estimator(ctx) {
-  const { pricingPanels, estimator: source, tiers } = ctx.data;
+function estimator(ctx, groups) {
+  const { estimator: source, tiers } = ctx.data;
+  // The estimator's services follow the cards, in page order: each card's slug and the rows it prints.
+  const pricingPanels = groups.flatMap((g) => g.cards).map(({ slug, title, rows }) => ({ slug, label: title || 'Partners', rows }));
   const model = {
     ...source,
     inputs: source.inputs.map((input) => ({
@@ -169,7 +231,6 @@ function estimator(ctx) {
             })}
             ${selectField({ id: 'prc-offer', name: 'offer', label: 'Offer', options: [] })}
           </div>
-          ${button({ label: 'Estimate this service', className: 'prc-est__switch', attrs: { 'data-prc-switch': true, hidden: true } })}
           <div class="prc-est__questions" data-prc-questions>
             <p class="prc-est__step" data-prc-step></p>
             ${model.inputs.map(({ name, label, options }) => radioCards({
@@ -232,6 +293,7 @@ export default {
   title: 'Pricing',
   description: `Published prices for every Will West service: websites from ${usd(site.price.min)} a year, app builds from ${usd(mvp.price.min)} a week, and a fixed quote within 24 hours.`,
   render(ctx) {
-    return html`${hero(ctx)}${rateCard(ctx)}${estimator(ctx)}${questions()}${closingLetter(ctx)}`;
+    const groups = rateGroups(ctx);
+    return html`${hero(ctx)}${rateCard(ctx, groups)}${estimator(ctx, groups)}${questions()}${closingLetter(ctx)}`;
   },
 };
