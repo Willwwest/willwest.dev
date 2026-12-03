@@ -13,7 +13,7 @@ export { printout as fixLog } from './proof.mjs';
 export { tiers, hackathon, trainingIntro } from './training.mjs';
 
 import { services } from './services.mjs';
-import { pricing } from './pricing.mjs';
+import { pricing, UNIT_SUFFIX } from './pricing.mjs';
 import { partners } from './partners.mjs';
 import { work, workCategories } from './work.mjs';
 
@@ -45,8 +45,8 @@ export function proofForService(slug) {
   return s.proof.map((w) => work.find((x) => x.slug === w)).filter(Boolean);
 }
 
-// A service's entry price, read from its first pricingKey: 'From $4,000',
-// 'From $300/mo' for a monthly row, 'Quoted' for a quote-only row, null when nothing is priced.
+// A service's entry price, read from its first pricingKey: 'From $2,000',
+// 'From $100/yr' for a yearly row, 'From $500/wk' for a weekly one, 'Quoted' for a quote-only row, null when nothing is priced.
 // `service` is a slug or a services.mjs entry; `table` defaults to pricing.mjs. This is the one
 // rule: components/sections.mjs fromPrice() delegates here.
 export function fromPrice(service, table = pricing) {
@@ -56,7 +56,7 @@ export function fromPrice(service, table = pricing) {
   if (!row || !row.price) return null;
   if (row.price.unit === 'quote') return 'Quoted';
   if (row.price.min == null) return null;
-  return `From $${Number(row.price.min).toLocaleString('en-US')}${row.price.unit === 'month' ? '/mo' : ''}`;
+  return `From $${Number(row.price.min).toLocaleString('en-US')}${UNIT_SUFFIX[row.price.unit] ?? ''}`;
 }
 
 // Work categories with at least one item, in filter order. Use it to hide empty chips (e.g. 'saas').

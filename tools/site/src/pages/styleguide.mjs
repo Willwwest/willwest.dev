@@ -263,8 +263,8 @@ const TYPE = [
   { name: 'h3, FAQ question', cls: '.h3', token: '--text-xl', spec: 'Newsreader 400 · 1.15 · −0.01em', sample: () => html`<p class="h3">What does a website cost?</p>` },
   { name: 'Index name', cls: '.idx__name', token: null, px: '22 / 23 / 24px', spec: 'Newsreader 400 · 1.15 · −0.01em (55-sections.css)', sample: () => html`<p class="sg-t-index">Website build &amp; management</p>` },
   { name: 'Deck, lede', cls: '.lede', token: '--text-deck', spec: 'Libre Franklin 380 · 1.65 · --muted', sample: () => html`<p class="lede">${HOME_DECK}</p>` },
-  { name: 'Price', cls: '.price', token: '--text-price', spec: 'Newsreader 500 tabular · nowrap · /mo in mono 12', sample: () => html`<p class="sg-row">${priceText(priceFor('launch-site').priceLabel)}${priceText(priceFor('managed-site').priceLabel)}</p>` },
-  { name: 'Large price', cls: '.price--lg', token: '--text-price-lg', spec: 'Newsreader 400 tabular · 1.05 · the cost block only', sample: () => html`<p>${priceText(priceFor('mvp-build').priceLabel, { lg: true })}</p>` },
+  { name: 'Price', cls: '.price', token: '--text-price', spec: 'Newsreader 500 tabular · nowrap · /mo in mono 12', sample: () => html`<p class="sg-row">${priceText(priceFor('basic-site').priceLabel)}${priceText(priceFor('product-partner').priceLabel)}</p>` },
+  { name: 'Large price', cls: '.price--lg', token: '--text-price-lg', spec: 'Newsreader 400 tabular · 1.05 · the cost block only', sample: () => html`<p>${priceText(priceFor('app-mvp').priceLabel, { lg: true })}</p>` },
   { name: 'Body', cls: 'body', token: '--text-base', spec: 'Libre Franklin 380 · 1.6 · --ink · max 62ch', sample: () => html`<p class="measure">Discovery calls, executive meetings, a quota to hit. That's why I can help you decide what's worth building before anyone writes code. <strong>Emphasis in body is Franklin 600.</strong> An inline link reads <a href="#sg-type">like this</a>.</p>` },
   { name: 'Long-form body', cls: '.prose', token: '--text-lg', spec: 'Libre Franklin 400 · 1.65 · 62ch', sample: () => html`<div class="prose"><p>Two mortgage pipelines ran without a single error and still gave wrong numbers. One typo in a filter, "Prinicial residence", was quietly dropping every matching record.</p></div>` },
   { name: 'Small body, list rows', cls: '.small', token: '--text-sm', spec: 'Libre Franklin 400 · 1.5', sample: () => html`<p class="small">Tested on phone, tablet and desktop</p>` },
@@ -484,8 +484,8 @@ export default {
 
     // Forms (8.21) -------------------------------------------------------------------------------
     const topics = services.map((s) => ({ value: s.slug, label: s.name }));
-    const securityAddon = (key) => priceText(`+$${estimator.security[key].toLocaleString('en-US')}`);
-    const managed = byKey('managed-site');
+    const securityAddon = (key) => (estimator.security[key] ? 'Adds time' : 'Included');
+    const managed = byKey('site-seo');
     const forms = block('forms', 'Forms', 'Section 8.21 · an underline, a mono label, no box', [
       sub('Fields', html`<div class="sg-form">
   ${field({ id: 'sg-name', label: 'Name', autocomplete: 'name', required: true })}
@@ -518,7 +518,7 @@ export default {
     type: 'checkbox',
     columns: 2,
     options: [
-      { value: 'managed', title: 'Managed site', text: 'Hosting and security updates, edits on request', meta: managed ? priceText(managed.priceLabel) : null, checked: true },
+      { value: 'managed', title: 'Website + SEO/AIO', text: 'Get found on Google and in AI answers', meta: managed ? priceText(managed.priceLabel) : null, checked: true },
       { value: 'none', title: 'Unavailable option', text: 'Disabled', disabled: true },
     ],
     error: 'Pick at least one, or skip this step.',

@@ -17,6 +17,7 @@ import { button, linkArrow, logoStrip, notes, steps, accent } from '../component
 import { partnerCard, closingLetter, serviceIndex } from '../components/sections.mjs';
 import { servicePage, serviceTerm, linkedText } from '../components/service-page.mjs';
 import { services, serviceBySlug, priceFor, callLabel, guarantees } from '../data/index.mjs';
+import { UNIT_WORDS } from '../data/pricing.mjs';
 
 // --- page config ---------------------------------------------------------------------------------
 // Titles get " — Will West" from the generator. Descriptions stay at 155 characters or fewer.
@@ -24,13 +25,13 @@ import { services, serviceBySlug, priceFor, callLabel, guarantees } from '../dat
 function proseMinimum(key) {
   const { price } = priceFor(key);
   if (price.unit === 'quote') throw new Error(`Expected a numeric offer for ${key} in service metadata`);
-  return `$${price.min.toLocaleString('en-US')}${price.unit === 'month' ? ' a month' : ''}`;
+  return `$${price.min.toLocaleString('en-US')}${UNIT_WORDS[price.unit] ?? ''}`;
 }
 
 const PAGES = {
   websites: {
     title: 'Website build and management',
-    description: `A custom website from ${proseMinimum('launch-site')}, live on your domain in two to three weeks, then hosted, updated and edited on a monthly plan from ${proseMinimum('managed-site')}.`,
+    description: `A website from ${proseMinimum('basic-site')}, hosted and kept up to date, live in two to three weeks. Get found on Google and in AI answers from ${proseMinimum('site-seo')}.`,
     related: ['agentic-workflows', 'saas-replacement', 'consulting'],
   },
   'forward-deployed-engineering': {
@@ -77,14 +78,14 @@ for (const [slug, p] of Object.entries(PAGES)) {
 
 const COPY = {
   websites: {
-    subline: 'A custom site that turns visitors into booked calls, live on your domain in two to three weeks. After launch, hosting, updates and edits are one monthly bill.',
+    subline: 'A clean, fast site for your business, live on your domain in two to three weeks. Hosting, updates and edits come in one yearly bill.',
     get: { intro: 'I design it, write it and build it. After launch, I keep it current.' },
     deliverables: [null, null, 'Search basics: page titles, a sitemap, fast pages'],
     proofBlock: {
       caption: 'I built the Third Strand Coffee Co. preview for a Glendale coffee shop. From November 20 to January 6, holiday bulbs replace the warm globe lights.',
     },
-    cost: { line: 'Your written quote lists the launch price and the monthly plan separately.' },
-    faq: [null, null, { a: 'Hosting, security updates, uptime monitoring and content edits whenever you ask. One person handles all of it.' }],
+    cost: { line: 'Start with the basic site, or add the work to get found on Google and in AI answers.' },
+    faq: [null, null, { a: 'Hosting, security updates and content edits whenever you ask. One person handles all of it.' }],
     accent: { headline: 'running.', who: 'sites', get: 'launch', how: 'built', proof: 'build', closing: 'line.' },
   },
   'forward-deployed-engineering': {

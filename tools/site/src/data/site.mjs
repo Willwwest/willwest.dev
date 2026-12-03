@@ -4,7 +4,7 @@
 
 export const site = {
   name: 'Will West',
-  role: 'Applied AI and forward deployed engineering',
+  role: 'Websites, AI workflows and apps',
   origin: 'https://willwest.dev',
   email: 'quotes@willwest.dev',
   // While null, every call link goes to /book/ (the mailto route) and every label says "Set up …"
@@ -36,7 +36,7 @@ export const site = {
   // The mobile menu lists the nav, then About (COPY-V2 B1); the footer's Company column is
   // Work, Replace SaaS, Partners, About, Pricing (ART-DIRECTION.md 8.10).
   menuExtra: [{ label: 'About', href: '/about/' }],
-  footerTagline: 'Applied AI and custom software. Based in Phoenix, on site when the work needs it.',
+  footerTagline: 'Websites, AI workflows and apps. Based in Phoenix, on site when the work needs it.',
   replyNote: 'Usually replies same day',
   // The home hero's copy lives in src/pages/home.mjs (COPY-V2 C1); the Week 2 hero block is gone.
 };

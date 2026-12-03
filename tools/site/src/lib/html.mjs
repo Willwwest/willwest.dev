@@ -40,7 +40,7 @@ export function raw(markup) {
 // '1–4 weeks' never split at the hyphen or en dash ('20-/minute' at 390px). Escapes the text and
 // wraps each short hyphenated compound (≤ 12 characters, so a long one can still wrap on a
 // narrow screen) and each duration or dollar range with its unit in <span class="nowrap">.
-const NOBREAK = /\$\d+(?:[,.]\d+)*–\$\d+(?:[,.]\d+)*(?:\/mo)?\b|\b(?:\d+–\d+(?:\s(?:days?|weeks?|wks|hours?|hrs|minutes?|min))?|[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)\b/g;
+const NOBREAK = /\$\d+(?:[,.]\d+)*–\$\d+(?:[,.]\d+)*(?:\/mo)?\b|\$\d+(?:[,.]\d+)*\+?\/(?:mo|yr|wk)\b|\b(?:\d+–\d+(?:\s(?:days?|weeks?|wks|hours?|hrs|minutes?|min))?|[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+)\b/g;
 
 export function nobreak(text) {
   if (text instanceof SafeHtml) return text;

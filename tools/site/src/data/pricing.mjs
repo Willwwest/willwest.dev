@@ -1,18 +1,22 @@
 // Every price on the site comes from this file (REDESIGN.md section 2).
 //
 // status:
-//   'published' — the three legacy offers, exact numbers from legacy-source:pricing/index.html.
+//   'published' — prices Will has published: the Idea Sprint and Product Partner from
+//                 legacy-source:pricing/index.html, and his current website and app prices
+//                 (the laptop-lid wrap, 30 Nov 2026): Basic website, Website + SEO/AIO, App MVP.
 //   'proposed'  — new rows from the plan doc, not yet confirmed by Will. They render normally;
 //                 keep the flag so they are easy to find and confirm.
 //   'referral'  — partner offerings. No partner rates exist, so these are quote-only.
 //
-// price.unit: 'one-time' | 'month' | 'quote'. Quote rows carry min/max null.
-// priceLabel uses an en dash and no spaces: '$15,000–$30,000', '$300–$900/mo'.
+// price.unit: 'one-time' | 'month' | 'year' | 'week' | 'quote'. Quote rows carry min/max null.
+// price.max null on a priced row means an open-ended "from" price: '$100+/yr', '$500+/wk'.
+// priceLabel uses an en dash and no spaces for a range: '$2,000–$3,000', '$6,000–$10,000/mo'.
+// Units print as '/mo', '/yr', '/wk' (UNIT_SUFFIX); one-time rows print none.
 //
 // leadDays: [min, max] calendar days from start to delivery, read from `timeline` (a week is 7,
-// half a day 0.5, prep not counted). null for monthly and quote rows. The home hero's service
-// scope plots each service's ENTRY row by it (ART-DIRECTION.md 12.1); validate.mjs checks that
-// it agrees with `timeline`.
+// half a day 0.5, prep not counted). null where the timeline is a billing note ('Billed monthly',
+// 'Billed yearly') or the row is quote-only. A service's ENTRY row must have it (the lead-time
+// scale plots it); validate.mjs checks that it agrees with `timeline`.
 
 const usd = (n) => '$' + n.toLocaleString('en-US');
 
@@ -25,30 +29,46 @@ export function timelineInWords(timeline) {
   });
 }
 
+export const UNIT_SUFFIX = { 'one-time': '', month: '/mo', year: '/yr', week: '/wk' };
+// Spelled out for prose and meta descriptions ('$100 a year').
+export const UNIT_WORDS = { 'one-time': '', month: ' a month', year: ' a year', week: ' a week' };
+
+// '$2,000–$3,000', '$6,000–$10,000/mo', '$100+/yr' (open-ended), 'Quoted on request'.
+export function formatPrice({ min, max, unit }) {
+  if (unit === 'quote') return 'Quoted on request';
+  const amount = max == null ? `${usd(min)}+` : `${usd(min)}–${usd(max)}`;
+  return amount + UNIT_SUFFIX[unit];
+}
+
+// 'from $100/yr', 'from $2,000', 'from $500/wk': the starting price in running text.
+export function fromLabel({ min, unit }) {
+  return `from ${usd(min)}${UNIT_SUFFIX[unit] ?? ''}`;
+}
+
 function row(key, service, offer, min, max, unit, timeline, blurb, includes, status, leadDays = null) {
-  const priceLabel =
-    unit === 'quote' ? 'Quoted on request' : `${usd(min)}–${usd(max)}${unit === 'month' ? '/mo' : ''}`;
+  const priceLabel = formatPrice({ min, max, unit });
   return { key, service, offer, price: { min, max, unit }, priceLabel, timeline, leadDays, blurb, includes, status };
 }
 
 export const pricing = [
-  // Websites (proposed)
-  row('launch-site', 'websites', 'Launch site', 4000, 8000, 'one-time', '2–3 weeks',
-    'A custom site, written and built to turn visitors into booked calls.',
-    ['Custom design and copy', 'Tested on phone, tablet and desktop', 'Search basics: titles, sitemap, speed', 'Launch on your domain'],
-    'proposed', [14, 21]),
-  row('managed-site', 'websites', 'Managed site', 300, 900, 'month', 'Billed monthly',
-    'Hosting, security updates and edits after launch, billed monthly.',
-    ['Hosting and security updates', 'Content edits on request', 'Uptime monitoring', 'One point of contact'],
-    'proposed'),
+  // Websites (published: Will's prices, 30 Nov 2026). Billed by the year, from the starting price.
+  row('basic-site', 'websites', 'Basic website', 100, null, 'year', '2–3 weeks',
+    'A clean, fast site for your business, hosted and kept up to date. About $8 a month.',
+    ['Clean design', 'Tested on phone, tablet and desktop', 'Search basics: titles, sitemap, speed', 'Launch on your domain', 'Hosting, security updates and edits on request'],
+    'published', [14, 21]),
+  row('site-seo', 'websites', 'Website + SEO/AIO', 500, null, 'year', 'Billed yearly',
+    'Your site, plus the work to get found on Google and in AI answers like ChatGPT.',
+    ['Everything in the Basic website', 'Search optimization for Google', 'AI-answer optimization for tools like ChatGPT', 'Hosting, security updates and edits on request'],
+    'published'),
 
-  // Forward deployed engineering (published, legacy-source:pricing/index.html)
+  // Forward deployed engineering (published: Idea Sprint and Product Partner from
+  // legacy-source:pricing/index.html; App MVP from Will's prices, 30 Nov 2026, billed by the week)
   row('idea-sprint', 'forward-deployed-engineering', 'Idea Sprint', 2000, 3000, 'one-time', '1 week',
     'A week to test whether the idea holds up on your real data.',
     ['A working prototype on your real data', 'The risks, in writing', 'A fixed quote for the build'],
     'published', [7, 7]),
-  row('mvp-build', 'forward-deployed-engineering', 'MVP build', 15000, 30000, 'one-time', '2–4 weeks',
-    'A first version that goes live, built where your data already lives.',
+  row('app-mvp', 'forward-deployed-engineering', 'App MVP', 500, null, 'week', '2–4 weeks',
+    'A first version of your app that goes live, built where your data already lives. Billed by the week.',
     ['Built inside your environment', 'Through your security review', 'Handed to the team that will run it'],
     'published', [14, 28]),
   row('product-partner', 'forward-deployed-engineering', 'Product Partner', 6000, 10000, 'month', 'Billed monthly',
@@ -180,26 +200,29 @@ export const bundles = [
   {
     key: 'launch-pack',
     name: 'Launch Pack',
-    includes: ['launch-site', 'managed-site', 'workflow-audit'],
+    includes: ['basic-site', 'workflow-audit'],
     pitch: 'A new site, kept running, plus your first agent. One plan, one point of contact.',
   },
   {
     key: 'ai-ready-team',
     name: 'AI-Ready Team',
-    includes: ['training-department', 'hackathon', 'mvp-build'],
+    includes: ['training-department', 'hackathon', 'app-mvp'],
     pitch: 'Train the team, run the hackathon, then ship the winning idea as an MVP.',
   },
 ];
 
-// Legacy MVP estimator factors (legacy-source:pricing/index.html, `var P`). Each answer maps to a
-// fixed add-on, so the range shown is the range the written quote lands in. The base and cap are
-// the published MVP build range; change prices here and nowhere else.
-const mvp = pricing.find((p) => p.key === 'mvp-build');
+// The App MVP estimator on /pricing/. The App MVP is billed by the week from its starting rate
+// (price.min, open-ended), so the estimate is a length in weeks times that rate: "from $1,500,
+// about 3 weeks". The legacy scope questions (legacy-source:pricing/index.html, `var P`) pick the
+// length: each answer adds scope points (the legacy add-on amounts divided by 500), and the point
+// total maps to a week count inside the row's published timeline (leadDays, 2–4 weeks). Nothing
+// here is a price: the only price is the row's rate; change prices in the rows above.
+const mvp = pricing.find((p) => p.key === 'app-mvp');
 export const estimator = {
-  pricingKey: 'mvp-build',
+  pricingKey: 'app-mvp',
   // After the service picker, the legacy MVP scope questions, in order.
-  // Only systems/security/users affect the range. "unsure" is an unknown
-  // factor, not a zero-cost choice. The old savings/payback step is excluded.
+  // Only systems/security/users affect the length. "unsure" is an unknown
+  // factor, not a zero-scope choice. The old savings/payback step is excluded.
   inputs: [
     { name: 'goal', label: 'What do you want AI to do?', options: {
       docs: 'Answer questions from our documents and data', ops: 'Take over a workflow people repeat every week',
@@ -218,18 +241,21 @@ export const estimator = {
       self: 'Our team takes it over', partner: "We'd like ongoing help building on it", unsure: 'Decide later',
     } },
   ],
-  base: mvp.price.min,
-  cap: mvp.price.max,
-  spread: 2500,
-  systems: { one: 0, few: 4000, many: 8000 },
-  security: { light: 0, standard: 2500, regulated: 6000 },
-  users: { team: 0, company: 2000, customers: 5000 },
-  // Weeks from the add-on total: <= 3,000 → 2 weeks, <= 8,000 → 3 weeks, otherwise 4.
+  rate: mvp.price.min,
+  unit: mvp.price.unit,
+  minWeeks: mvp.leadDays[0] / 7,
+  maxWeeks: mvp.leadDays[1] / 7,
+  systems: { one: 0, few: 8, many: 16 },
+  security: { light: 0, standard: 5, regulated: 12 },
+  users: { team: 0, company: 4, customers: 10 },
+  // Weeks from the point total: <= 6 → 2 weeks, <= 16 → 3 weeks, otherwise 4.
   weeks: [
-    { maxAdd: 3000, weeks: 2 },
-    { maxAdd: 8000, weeks: 3 },
-    { maxAdd: Infinity, weeks: 4 },
+    { maxPoints: 6, weeks: 2 },
+    { maxPoints: 16, weeks: 3 },
+    { maxPoints: Infinity, weeks: 4 },
   ],
+  // Past this many points the build is best split into phases (the legacy range's ceiling).
+  phasePoints: 30,
   sprintKey: 'idea-sprint',
   partnerKey: 'product-partner',
 };
@@ -290,7 +316,7 @@ export const keepSaasWhen = [
 ];
 
 // /replace/ measures existing subscriptions. Both inputs come from the visitor.
-// The MVP quote estimator above belongs exclusively to /pricing/.
+// The App MVP estimator above belongs exclusively to /pricing/.
 export const saasEstimator = {
   pricingKey: 'saas-replacement-app',
   inputs: {

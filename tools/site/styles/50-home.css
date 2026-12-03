@@ -99,6 +99,64 @@
   margin-top: 26px;
 }
 
+/* The three pillars under the actions: a serif name over its starting price, three across on a
+   hairline; a stacked list on phones (below). Links, no icons, no labels above them (C1). */
+.cover__pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 34em;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pillar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-night);
+  color: var(--cream);
+  text-decoration: none;
+  transition: border-color .3s ease, transform .3s ease;
+}
+
+.pillar__name {
+  font: 400 19px/1.2 var(--font-display);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.pillar__price {
+  margin-top: auto;
+  color: var(--on-dark-2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.pillar__figure {
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+}
+
+.pillar:hover {
+  border-color: var(--brass);
+}
+
+.pillar:hover .pillar__name {
+  color: var(--brass-hi);
+}
+
+.pillar:focus-visible {
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pillar:hover { transform: translateY(-2px); }
+}
+
 .cover__photo {
   grid-area: photo;
   position: relative;
@@ -863,6 +921,11 @@
   .cover__actions .btn { flex: 1 1 100%; }
   .cover__actions .link-arrow { flex: 1 1 100%; justify-content: center; }
   .cover__signoff { margin-top: 18px; }
+  .cover__pillars { grid-template-columns: 1fr; gap: 0; max-width: none; margin-top: 26px; }
+  .pillar { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 48px; padding: 12px 0; }
+  .pillar__name { font-size: 18px; }
+  .pillar__price { margin-top: 0; }
+  .cover__pillars li:last-child .pillar { border-bottom: 1px solid var(--line-night); }
   .cover__proof { margin-top: 84px; }
   .cover__proof p { font-size: 27px; }
   .marquee { padding: 18px 0; }
